@@ -13,7 +13,6 @@ from tkinter import messagebox, ttk
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
-from sklearn.model_selection import ParameterGrid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,6 +46,84 @@ METRIC_HELP = {
 }
 LOWER_BETTER = {"brier", "log_loss", "mae", "rmse", "median_ae", "max_error", "reconstruction_mse"}
 SKIP_GAP = {"n", "threshold", "positive_rate", "predicted_positive_rate", "n_components", "bias"}
+
+# ---------------------------------------------------------------- Tham số của các mô hình tự viết
+# Tham số có trong các bước của tài liệu (buổi 3-12); các tham số còn lại của file train là phần mở rộng.
+CORE_PARAMS = {
+    "logistic": ["learning_rate", "epochs"],
+    "softmax": ["learning_rate", "epochs"],
+    "linear_regression": ["learning_rate", "epochs"],
+    "ridge": ["learning_rate", "epochs", "alpha"],
+    "lasso": ["learning_rate", "epochs", "alpha"],
+    "bernoulli_nb": ["alpha", "fit_prior"],
+    "multinomial_nb": ["alpha", "fit_prior"],
+    "decision_tree": ["criterion", "max_depth", "min_samples_split", "min_samples_leaf"],
+    "pca": ["n_components"],
+    "dummy": ["strategy", "quantile"],
+}
+# Tham số chỉ có tác dụng khi tham số khác ở một giá trị nhất định: tên -> (tham số điều khiển, điều kiện, giải thích)
+DEPENDS = {
+    "power_t": ("lr_schedule", lambda v: v == "invscaling", "chỉ dùng khi lr_schedule = invscaling"),
+    "validation_fraction": ("early_stopping", lambda v: v is True, "chỉ dùng khi early_stopping bật"),
+    "l1_ratio": ("alpha", lambda v: isinstance(v, (int, float)) and v > 0, "chỉ dùng khi alpha > 0"),
+    "quantile": ("strategy", lambda v: v == "quantile", "chỉ dùng khi strategy = quantile"),
+}
+# Tham số chỉ nhận đúng các giá trị trong danh sách (ô chọn không cho gõ tự do)
+ENUM_PARAMS = {"lr_schedule", "criterion", "class_weight", "strategy"}
+# strategy của mô hình mốc phụ thuộc loại bài
+DUMMY_STRATEGIES = {"binary": ["auto", "prior", "most_frequent", "stratified", "uniform"],
+                    "multiclass": ["auto", "prior", "most_frequent", "stratified", "uniform"],
+                    "regression": ["auto", "mean", "median", "quantile"]}
+
+
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _max_features_ok(v):
+    return v is None or v in ("sqrt", "log2") or (_is_int(v) and v >= 1) or (isinstance(v, float) and 0 < v <= 1)
+
+
+# Kiểm tra giá trị: tên -> (hàm kiểm tra, mô tả miền hợp lệ)
+RULES = {
+    "learning_rate": (lambda v: _is_num(v) and v > 0, "số > 0"),
+    "epochs": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "batch_size": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "momentum": (lambda v: _is_num(v) and 0 <= v < 1, "số trong [0, 1)"),
+    "power_t": (lambda v: _is_num(v) and v > 0, "số > 0"),
+    "validation_fraction": (lambda v: _is_num(v) and 0 < v < 1, "số trong (0, 1)"),
+    "n_iter_no_change": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "tol": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
+    "alpha": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
+    "l1_ratio": (lambda v: _is_num(v) and 0 <= v <= 1, "số trong [0, 1]"),
+    "random_state": (lambda v: v is None or _is_int(v), "số nguyên hoặc None"),
+    "max_depth": (lambda v: v is None or (_is_int(v) and v >= 1), "số nguyên >= 1 hoặc None (không giới hạn)"),
+    "min_samples_split": (lambda v: _is_int(v) and v >= 2, "số nguyên >= 2"),
+    "min_samples_leaf": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "min_impurity_decrease": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
+    "max_features": (_max_features_ok, "None, 'sqrt', 'log2', số nguyên >= 1 hoặc tỷ lệ trong (0, 1]"),
+    "binarize": (lambda v: v is None or _is_num(v), "số hoặc None"),
+    "n_components": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "quantile": (lambda v: _is_num(v) and 0 <= v <= 1, "số trong [0, 1]"),
+    "min_df": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "ngram_max": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "country_max_categories": (lambda v: _is_int(v) and v >= 2, "số nguyên >= 2"),
+    "iqr_k": (lambda v: _is_num(v) and v > 0, "số > 0"),
+}
+
+
+def check_value(name, value, choices=None):
+    """Lỗi (chuỗi) nếu giá trị không hợp lệ, None nếu hợp lệ."""
+    if name in ENUM_PARAMS and choices and value not in choices:
+        return f"{name} phải là một trong {choices} (đang là {value!r})"
+    rule = RULES.get(name)
+    if rule and not rule[0](value):
+        return f"{name} phải là {rule[1]} (đang là {value!r})"
+    return None
 
 
 def module(algo):
@@ -114,13 +191,15 @@ def overview(task, meta):
                 f"  {'loss_train'.ljust(w)}  epoch đầu {fit['loss_train_first']:.4f} -> epoch cuối {fit['loss_train_last']:.4f}"
                 + (f"   (loss holdout tốt nhất {fit['loss_holdout_best']:.4f})" if "loss_holdout_best" in fit else ""),
                 f"  {'lr_last'.ljust(w)}  {fit['lr_last']:g}"]
-    if "n_iter" in fit:
-        conv = fit.get("converged")
-        out.append(f"  {'n_iter'.ljust(w)}  {fit['n_iter']} vòng (epoch)" + (f" / max_iter {fit['max_iter']}"
-                   if "max_iter" in fit else "") + ("" if conv is None else
-                                                    ("  -> đã hội tụ" if conv else "  -> CHƯA HỘI TỤ, tăng max_iter hoặc tol")))
+    elif meta["algo"] in ("bernoulli_nb", "multinomial_nb", "decision_tree", "pca", "dummy"):
+        how = {"bernoulli_nb": "đếm tần suất một lần (không lặp, không có epoch)",
+               "multinomial_nb": "đếm tần suất một lần (không lặp, không có epoch)",
+               "decision_tree": "dựng cây tham lam theo Gain, dừng theo điều kiện dừng (không có epoch)",
+               "pca": "tính trực tiếp trị riêng / vector riêng của ma trận hiệp phương sai (không có epoch)",
+               "dummy": "chỉ thống kê nhãn trên train (không học từ đặc trưng)"}[meta["algo"]]
+        out.append(f"  {'cách học'.ljust(w)}  {how}")
     for k, v in fit.items():
-        if k in ("n_iter", "max_iter", "converged", "epochs_run", "epochs_max", "best_epoch", "diverged",
+        if k in ("converged", "epochs_run", "epochs_max", "best_epoch", "diverged",
                  "loss_train_first", "loss_train_last", "lr_last", "loss_holdout_best"):
             continue
         out.append(f"  {k.ljust(w)}  {json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else fmt(v)}")
@@ -136,9 +215,11 @@ def overview(task, meta):
         arrow = " (↓ tốt)" if k in LOWER_BETTER else ""
         out.append(f"  {(k + (' ★' if k == metric else '')).ljust(kw + 2)}  {fmt(t):>10}  "
                    f"{fmt(v) if v is not None else 'chưa chấm':>10}  {gap:>9}   {metric_help(k)}{arrow}")
-    if fit.get("converged") is False:
-        out += ["", "=> Mô hình CHƯA HỘI TỤ: chỉ số chưa phản ánh đúng khả năng của mô hình. Tăng max_iter "
-                    "(hoặc tăng tol, đổi solver) rồi train lại trước khi so sánh."]
+    if fit.get("diverged"):
+        out += ["", "=> Loss PHÂN KỲ: learning_rate quá lớn (hoặc momentum quá cao). Giảm learning_rate rồi train lại."]
+    elif fit.get("converged") is False:
+        out += ["", "=> Mô hình CHƯA HỘI TỤ: chạy hết epochs mà loss vẫn còn giảm, chỉ số chưa phản ánh đúng khả năng "
+                    "của mô hình. Tăng epochs hoặc learning_rate (hoặc tăng tol) rồi train lại trước khi so sánh."]
     elif val:
         out += ["", overfit_note(task, train, val)]
     if meta.get("warnings"):
@@ -171,7 +252,7 @@ class TrainApp(tk.Tk):
         self.geometry("1500x940")
         self.jobs = queue.Queue()
         self.busy = False
-        self.param_vars = {}
+        self.param_vars, self.param_choices, self.param_widgets = {}, {}, {}
         self.action_buttons = []
         self._build()
         self.on_task()
@@ -203,10 +284,14 @@ class TrainApp(tk.Tk):
         params.pack(fill="x")
         self.prep_frame = ttk.LabelFrame(params, text="Tiền xử lý", padding=6)
         self.prep_frame.pack(side="left", fill="y", padx=(0, 8))
-        self.param_frame = ttk.LabelFrame(params, text="Thuật toán", padding=6)
-        self.param_frame.pack(side="left", fill="both", expand=True)
+        self.core_frame = ttk.LabelFrame(params, text="Tham số theo tài liệu", padding=6)
+        self.core_frame.pack(side="left", fill="y", padx=(0, 8))
+        self.ext_frame = ttk.LabelFrame(params, text="Tham số mở rộng (tùy chọn)", padding=6)
+        self.ext_frame.pack(side="left", fill="both", expand=True)
         self.hint = ttk.Label(self, foreground="#555", padding=(8, 2),
-                              text="Rê chuột lên tên tham số để xem giải thích. Ô có danh sách vẫn gõ được giá trị khác.")
+                              text="Rê chuột lên tên tham số để xem giải thích và miền giá trị hợp lệ. Ô xám là tham số "
+                                   "không có tác dụng với lựa chọn hiện tại. Các bước của thuật toán: tab "
+                                   "\"Thuật toán: các bước\".")
         self.hint.pack(fill="x")
 
         bar = ttk.Frame(self, padding=(8, 2))
@@ -236,6 +321,8 @@ class TrainApp(tk.Tk):
         nb.pack(fill="both", expand=True, padx=8, pady=6)
         nb.add(self._build_runs_tab(nb), text="Run của bài (train + validation)")
         nb.add(self._build_final_tab(nb), text="Mô hình đã chốt")
+        frame, self.theory_text = self._text(nb)
+        nb.add(frame, text="Thuật toán: các bước")
 
     def _text(self, parent):
         frame = ttk.Frame(parent)
@@ -274,7 +361,7 @@ class TrainApp(tk.Tk):
         self.name_var = tk.StringVar()
         name_entry = ttk.Entry(row, textvariable=self.name_var, width=24)
         name_entry.pack(side="left", padx=4)
-        Tooltip(name_entry, "Tên trùng thuật toán chính của bài (ví dụ 'logistic' cho M1) là mô hình chính mà ứng "
+        Tooltip(name_entry, "Tên trùng thuật toán chính của bài (ví dụ 'logistic' cho xac_suat_huy) là mô hình chính mà ứng "
                             "dụng và test dùng; tên khác là mô hình đối chứng.")
         for text, cmd in [("Chốt mô hình", self.finalize_selected), ("Xóa run", self.delete_selected),
                           ("Nạp thông số của run này lên trên", self.load_params)]:
@@ -356,62 +443,111 @@ class TrainApp(tk.Tk):
         self.refresh()
 
     def _param_widgets(self, frame, spec, per_row):
+        """spec: {tên: (mặc định, danh sách gợi ý, giải thích)}. Tham số trong ENUM_PARAMS chỉ chọn trong danh sách."""
         for w in frame.winfo_children():
             w.destroy()
         for i, (name, (default, choices, helptext)) in enumerate(spec.items()):
             r, c = i // per_row, (i % per_row) * 2
-            label = ttk.Label(frame, text=name + (" ⓘ" if helptext else ""))
+            label = ttk.Label(frame, text=name + " ⓘ")
             label.grid(row=r, column=c, sticky="e", padx=(8, 4), pady=2)
-            Tooltip(label, f"{helptext}\nMặc định: {default}" if helptext else f"Mặc định: {default}")
+            tip = [helptext] if helptext else []
+            if name in RULES:
+                tip.append(f"Giá trị hợp lệ: {RULES[name][1]}")
+            if name in DEPENDS:
+                tip.append(f"Lưu ý: {DEPENDS[name][2]}")
+            tip.append(f"Mặc định: {default}")
+            Tooltip(label, "\n".join(tip))
             if isinstance(default, bool):
                 var = tk.BooleanVar(value=default)
-                ttk.Checkbutton(frame, variable=var).grid(row=r, column=c + 1, sticky="w")
+                w = ttk.Checkbutton(frame, variable=var)
             else:
                 var = tk.StringVar(value=str(default))
                 if choices:
-                    w = ttk.Combobox(frame, textvariable=var, width=13,
-                                     values=[str(x) for x in dict.fromkeys(list(choices) + [default])])
+                    values = list(dict.fromkeys(list(choices) + ([] if name in ENUM_PARAMS else [default])))
+                    w = ttk.Combobox(frame, textvariable=var, width=13, values=[str(x) for x in values],
+                                     state="readonly" if name in ENUM_PARAMS else "normal")
                 else:
                     w = ttk.Entry(frame, textvariable=var, width=15)
-                w.grid(row=r, column=c + 1, sticky="w")
+            w.grid(row=r, column=c + 1, sticky="w")
             self.param_vars[name] = (var, default)
+            self.param_choices[name] = list(choices) if choices else None
+            self.param_widgets[name] = (label, w)
         if not spec:
             ttk.Label(frame, text="(không có)", foreground="#777").grid(row=0, column=0, sticky="w")
 
+    def _value(self, name):
+        val = self.param_vars[name][0].get()
+        return runs._parse_value(val.strip()) if isinstance(val, str) else val
+
+    def _wire_dependencies(self):
+        """Làm xám tham số không có tác dụng với lựa chọn hiện tại (ví dụ power_t khi lr_schedule khác invscaling)."""
+        for name, (ctrl, cond, _) in DEPENDS.items():
+            if name not in self.param_vars or ctrl not in self.param_vars:
+                continue
+
+            def update(*_, name=name, ctrl=ctrl, cond=cond):
+                active = cond(self._value(ctrl))
+                label, w = self.param_widgets[name]
+                label.config(foreground="" if active else "#999")
+                if isinstance(w, ttk.Combobox):
+                    w.config(state=("readonly" if name in ENUM_PARAMS else "normal") if active else "disabled")
+                else:
+                    w.config(state="normal" if active else "disabled")
+
+            self.param_vars[ctrl][0].trace_add("write", update)
+            update()
+
     def on_algo(self):
-        algo = self.algo_var.get()
+        algo, task = self.algo_var.get(), self.task
         mod = module(algo)
-        self.param_vars = {}
-        self.algo_doc.config(text=" ".join(mod.__doc__.split()))
-        self._param_widgets(self.prep_frame, tasks.prep_params(self.task, algo), 2)
+        self.param_vars, self.param_choices, self.param_widgets = {}, {}, {}
+        doc = (mod.__doc__ or "").strip()
+        self.algo_doc.config(text=doc.splitlines()[0] if doc else "")
+        self.theory_text.delete("1.0", "end")
+        self.theory_text.insert("1.0", f"src/train_{algo}.py\n\n{doc}")
+        self._param_widgets(self.prep_frame, tasks.prep_params(task, algo), 1)
         help_ = getattr(mod, "HELP", {})
-        self._param_widgets(self.param_frame, {k: (v, mod.CHOICES.get(k), help_.get(k, ""))
-                                               for k, v in mod.DEFAULTS.items()}, 4)
-        self.grid_var.set(repr(config.grid_for(algo, self.task)))
+        choices = dict(mod.CHOICES)
+        if algo == "dummy":
+            kind = tasks.TASKS[task]["kind"]
+            choices["strategy"] = DUMMY_STRATEGIES[kind] + (["ratio"] if task.startswith("du_bao_phong") else [])
+        spec = {k: (v, choices.get(k), help_.get(k, "")) for k, v in mod.DEFAULTS.items()}
+        core = [k for k in CORE_PARAMS.get(algo, []) if k in spec]
+        self._param_widgets(self.core_frame, {k: spec[k] for k in core}, 1)
+        self._param_widgets(self.ext_frame, {k: v for k, v in spec.items() if k not in core}, 3)
+        self._wire_dependencies()
+        self.grid_var.set(repr(config.grid_for(algo, task)))
 
     def parse_grid(self):
         grid = ast.literal_eval(self.grid_var.get().strip() or "{}")
-        if not isinstance(grid, dict) or not all(isinstance(v, list) for v in grid.values()):
-            raise ValueError("Lưới phải là dict {'tham số': [giá trị, ...]}")
+        if not isinstance(grid, dict) or not all(isinstance(v, list) and v for v in grid.values()):
+            raise ValueError("Lưới phải là dict {'tham số': [giá trị, ...]} (mỗi danh sách có ít nhất 1 giá trị)")
         unknown = set(grid) - set(self.param_vars)
         if unknown:
             raise ValueError(f"Lưới có tham số không thuộc thuật toán này: {sorted(unknown)}")
+        for k, values in grid.items():
+            for v in values:
+                err = check_value(k, v, self.param_choices.get(k))
+                if err:
+                    raise ValueError(f"Lưới: {err}")
         return grid
 
     def update_grid_count(self):
         try:
-            self.grid_count.config(text=f"{len(ParameterGrid(self.parse_grid()))} bộ", foreground="#555")
-        except Exception:
-            self.grid_count.config(text="lưới sai cú pháp", foreground="#b00020")
+            self.grid_count.config(text=f"{len(runs.param_grid(self.parse_grid()))} bộ", foreground="#555")
+        except Exception as e:
+            self.grid_count.config(text=str(e)[:90], foreground="#b00020")
 
     def params(self):
-        out = {}
-        for k, (var, default) in self.param_vars.items():
-            val = var.get()
-            out[k] = runs._parse_value(val.strip()) if isinstance(val, str) else val
-            if isinstance(default, (int, float)) and not isinstance(default, bool) and \
-                    not isinstance(out[k], (int, float, type(None))):
-                raise ValueError(f"Thông số {k} phải là số (đang nhập '{val}')")
+        """Đọc giá trị các ô, kiểm tra miền hợp lệ; báo mọi lỗi một lần."""
+        out, errors = {}, []
+        for k in self.param_vars:
+            out[k] = self._value(k)
+            err = check_value(k, out[k], self.param_choices.get(k))
+            if err:
+                errors.append(err)
+        if errors:
+            raise ValueError("\n".join(errors))
         return out
 
     def load_params(self):
@@ -429,7 +565,7 @@ class TrainApp(tk.Tk):
 
     def dependency(self):
         task = self.task
-        dep = runs.DEPENDS_ON.get(task.split("_")[0])
+        dep = runs.depends_on(task)
         if dep is None:
             return True, ""
         if not runs.has_final(dep, config.MAIN_ALGO[dep]):
@@ -532,7 +668,7 @@ class TrainApp(tk.Tk):
         params, grid = self.checked(self.params), self.checked(self.parse_grid)
         if params is None or grid is None:
             return
-        combos = list(ParameterGrid(grid))
+        combos = runs.param_grid(grid)
 
         def work():
             for i, combo in enumerate(combos):
@@ -621,7 +757,7 @@ class TrainApp(tk.Tk):
             tree.insert("", "end", iid=m["run_id"], values=[
                 m["run_id"], m["algo"], fmt(v) if val else "chưa chấm", fmt(t),
                 f"{t - v:+.4f}" if t is not None and v is not None else "",
-                fit_.get("epochs_run", fit_.get("n_iter", "")),
+                fit_.get("epochs_run", ""),
                 "PHÂN KỲ" if fit_.get("diverged") else fmt(fit_["converged"]) if "converged" in fit_ else "",
                 f"{m['train_seconds']:.2f}",
                 *[fmt(val.get(k)) for k in extra], params_text(m["params"]), "; ".join(m.get("warnings") or []),

@@ -42,16 +42,17 @@ class Models:
     def __init__(self):
         from src.interpret import feature_names
         from src.train_pca import theme_names
-        self.booking = {"m1": final("M1"), "m2": final("M2"), "m3": final("M3")}
-        self.thresholds = final_meta("M1")["risk_thresholds"]
-        self.leaf_actions = final_meta("M3")["leaf_actions"]
-        self.m4 = {k: final(f"M4_k{k}") for k in HORIZONS}
-        self.m4_meta = {k: final_meta(f"M4_k{k}") for k in HORIZONS}
-        self.review = {t: final(t) for t in ["M5", "M6", "M7", "M8"]}
-        self.urgent_threshold = final_meta("M5")["threshold"]
-        self.theme_names = theme_names(self.review["M8"].named_steps["model"].n_components_)
-        m9 = final("M9")
-        self.theme_importance = dict(zip(feature_names(m9, "M9"), m9.named_steps["model"].feature_importances_))
+        self.booking = {t: final(t) for t in ["xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy"]}
+        self.thresholds = final_meta("xac_suat_huy")["risk_thresholds"]
+        self.leaf_actions = final_meta("luat_rui_ro_huy")["leaf_actions"]
+        self.du_bao_phong = {k: final(f"du_bao_phong_k{k}") for k in HORIZONS}
+        self.du_bao_phong_meta = {k: final_meta(f"du_bao_phong_k{k}") for k in HORIZONS}
+        self.review = {t: final(t) for t in ["review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan"]}
+        self.urgent_threshold = final_meta("review_khan")["threshold"]
+        self.theme_names = theme_names(self.review["chu_de_phan_nan"].named_steps["model"].n_components_)
+        luat_chu_de = final("luat_chu_de")
+        self.theme_importance = dict(zip(feature_names(luat_chu_de, "luat_chu_de"),
+                                         luat_chu_de.named_steps["model"].feature_importances_))
 
     def score(self, df):
         return score_bookings(df, self.booking, self.thresholds, self.leaf_actions)
@@ -104,7 +105,7 @@ class BookingTab(ttk.Frame):
         self.canvas = FigureCanvasTkAgg(self.fig, master=inner)
         inner.add(self.canvas.get_tk_widget(), weight=1)
         ttk.Label(lower, foreground="#555", wraplength=1300, justify="left",
-                  text="hold_0 = số đơn đang giữ hôm nay; k = mô hình M4 dùng cho đêm đó; có thể nhận thêm = "
+                  text="hold_0 = số đơn đang giữ hôm nay; k = mô hình du_bao_phong dùng cho đêm đó; có thể nhận thêm = "
                        "max(0, ⌊C − dự báo − MAE⌋). Đêm cách hôm nay < 7 ngày dùng mô hình k = 7 (xấp xỉ).").pack(
             anchor="w", pady=(4, 0))
         pane.add(lower, weight=2)
@@ -149,7 +150,7 @@ class BookingTab(ttk.Frame):
                   {"hotel": 100, "arrival_date": 95, "total_nights": 80, "adr": 60, "deposit_type": 95,
                    "market_segment": 110, "p_cancel": 70, "p_late": 70, "value": 70, "money_at_risk": 95,
                    "risk": 85, "action": 300})
-        f = forecast_upcoming(self.scored, today, self.models.m4, self.models.m4_meta)
+        f = forecast_upcoming(self.scored, today, self.models.du_bao_phong, self.models.du_bao_phong_meta)
         cols = ["hotel", "night", "h", "k", "hold_0", "exp_cancel", "forecast", "capacity", "free_rooms", "mae",
                 "can_accept"]
         fill_tree(self.night_tree, f[cols], {"forecast": "{:.0f}", "free_rooms": "{:.0f}", "exp_cancel": "{:.1f}",
@@ -241,7 +242,7 @@ class OneBookingTab(ttk.Frame):
         self.out["Tiền có thể mất"].config(text=f"{r.money_at_risk:,.0f} EUR")
         self.out["Mức rủi ro"].config(text=r.risk)
         self.timing.config(text="Nếu hủy: " + ", ".join(f"{c} {r[f'p_{c}_given_cancel']:.1%}" for c in TIMING_CLASSES))
-        self.action.config(text=f"Hành động gợi ý (M3): {r.action}")
+        self.action.config(text=f"Hành động gợi ý (luat_rui_ro_huy): {r.action}")
 
 
 class ReviewTab(ttk.Frame):
@@ -264,7 +265,7 @@ class ReviewTab(ttk.Frame):
         lower = ttk.Frame(pane)
         ttk.Label(lower, font=("Segoe UI", 10, "bold"),
                   text="Chủ đề phàn nàn (review Tiêu cực, chủ đề có điểm PCA lớn nhất; "
-                       "xếp theo số review × mức ảnh hưởng M9)").pack(anchor="w", pady=(6, 2))
+                       "xếp theo số review × mức ảnh hưởng luat_chu_de)").pack(anchor="w", pady=(6, 2))
         frame, self.theme_tree = make_tree(lower, height=8)
         frame.pack(fill="both", expand=True)
         pane.add(lower, weight=2)
@@ -284,10 +285,10 @@ class ReviewTab(ttk.Frame):
             messagebox.showerror("Không đọc được file", f"{type(e).__name__}: {e}")
             return
         m = self.models
-        p_urg = m.review["M5"].predict_proba(text)[:, 1]
-        sent = m.review["M6"].predict(text)
+        p_urg = m.review["review_khan"].predict_proba(text)[:, 1]
+        sent = m.review["cam_xuc"].predict(text)
         rv = rv.assign(p_khan=p_urg, khan=p_urg >= m.urgent_threshold, cam_xuc=sent,
-                       sao_uoc_tinh=m.review["M7"].predict(text))
+                       sao_uoc_tinh=m.review["so_sao"].predict(text))
         self.file_label.config(text=f"Đang dùng: {path} ({len(rv)} review)")
         share = pd.Series(sent).value_counts(normalize=True).reindex(SENTIMENT_CLASSES).fillna(0)
         for k in SENTIMENT_CLASSES:
@@ -300,13 +301,13 @@ class ReviewTab(ttk.Frame):
                   {"Review": 900, "p_khan": 70, "sao_uoc_tinh": 90, "cam_xuc": 90})
         neg = text[np.asarray(sent) == "Tieu_cuc"]
         if len(neg):
-            z = m.review["M8"].transform(neg)
+            z = m.review["chu_de_phan_nan"].transform(neg)
             top = pd.Series(np.asarray(m.theme_names)[z.argmax(1)]).value_counts()
-            themes = pd.DataFrame({"so_review": top, "muc_anh_huong_M9": pd.Series(m.theme_importance)}).fillna(0)
-            themes["diem_uu_tien"] = themes.so_review * themes.muc_anh_huong_M9
+            themes = pd.DataFrame({"so_review": top, "muc_anh_huong_luat_chu_de": pd.Series(m.theme_importance)}).fillna(0)
+            themes["diem_uu_tien"] = themes.so_review * themes.muc_anh_huong_luat_chu_de
             themes = themes.sort_values("diem_uu_tien", ascending=False).rename_axis("chu_de").reset_index()
             fill_tree(self.theme_tree, themes, {"so_review": "{:.0f}"},
-                      {"chu_de": 200, "so_review": 90, "muc_anh_huong_M9": 130, "diem_uu_tien": 110})
+                      {"chu_de": 200, "so_review": 90, "muc_anh_huong_luat_chu_de": 130, "diem_uu_tien": 110})
 
     def show_review(self, event):
         sel = self.urgent_tree.selection()
@@ -336,12 +337,12 @@ class OneReviewTab(ttk.Frame):
         if not raw:
             return
         m, t = self.models.review, normalize_text(pd.Series([raw]))
-        p6 = pd.Series(m["M6"].predict_proba(t)[0], index=m["M6"].classes_)
+        p6 = pd.Series(m["cam_xuc"].predict_proba(t)[0], index=m["cam_xuc"].classes_)
         self.out["Cảm xúc"].config(text=p6.idxmax())
-        self.out["P(khẩn)"].config(text=f"{m['M5'].predict_proba(t)[0, 1]:.1%}")
-        self.out["Số sao ước tính"].config(text=f"{m['M7'].predict(t)[0]:.2f}")
+        self.out["P(khẩn)"].config(text=f"{m['review_khan'].predict_proba(t)[0, 1]:.1%}")
+        self.out["Số sao ước tính"].config(text=f"{m['so_sao'].predict(t)[0]:.2f}")
         self.probs.config(text="Xác suất cảm xúc: " + ", ".join(f"{c} {p6[c]:.1%}" for c in SENTIMENT_CLASSES))
-        las = m["M7"]
+        las = m["so_sao"]
         x = las.named_steps["vec"].transform(t).toarray()[0]
         contrib = pd.Series(x * las.named_steps["model"].estimator_.coef_,
                             index=las.named_steps["vec"].get_feature_names_out())

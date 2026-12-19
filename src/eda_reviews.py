@@ -59,13 +59,13 @@ def main():
     rating = df.Rating.value_counts().sort_index()
     out += ["\n### 2. Phân bố Rating", md_table(pd.DataFrame({"so_review": rating, "ty_le": rating / len(df)})),
             f"- Rating trung bình {df.Rating.mean():.3f}, trung vị {df.Rating.median():.0f}, độ lệch chuẩn {df.Rating.std():.3f} "
-            f"(mốc DummyRegressor(mean) cho M7 có MAE ≈ {np.abs(df.Rating - df.Rating.mean()).mean():.3f} sao)."]
+            f"(mốc DummyRegressor(mean) cho so_sao có MAE ≈ {np.abs(df.Rating - df.Rating.mean()).mean():.3f} sao)."]
     urg = df.urgent.value_counts().sort_index()
     sen = df.sentiment.value_counts().reindex(SENTIMENT_CLASSES)
-    out += ["\n**M5 urgent (Rating ≤ 2)**", md_table(pd.DataFrame({"so_review": urg, "ty_le": urg / len(df)})),
-            "\n**M6 sentiment 3 mức**", md_table(pd.DataFrame({"so_review": sen, "ty_le": sen / len(df)})),
-            f"- Lớp khẩn chiếm {pct(df.urgent.mean())} -> lệch; chọn mô hình M5 theo PR-AUC, M6 theo macro-F1. "
-            "Mốc Dummy luôn đoán lớp đông: accuracy M6 ≈ "
+    out += ["\n**review_khan urgent (Rating ≤ 2)**", md_table(pd.DataFrame({"so_review": urg, "ty_le": urg / len(df)})),
+            "\n**cam_xuc sentiment 3 mức**", md_table(pd.DataFrame({"so_review": sen, "ty_le": sen / len(df)})),
+            f"- Lớp khẩn chiếm {pct(df.urgent.mean())} -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. "
+            "Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ "
             f"{(df.sentiment == 'Tich_cuc').mean():.3f} nhưng macro-F1 thấp."]
 
     # ------------------------------------------------------------ 3. Độ dài
@@ -86,7 +86,7 @@ def main():
         rows[w] = {"ty_le_review_co_tu": has.mean(), "ty_le_khan_khi_co": df.urgent[has].mean() if has.any() else np.nan,
                    "ty_le_khan_khi_khong": df.urgent[~has].mean(),
                    "trong_stop_words_english": w in ENGLISH_STOP_WORDS}
-    out += ["\n### 4. Từ phủ định (lý do không dùng stop_words='english' cho M5, M6, M7)",
+    out += ["\n### 4. Từ phủ định (lý do không dùng stop_words='english' cho review_khan, cam_xuc, so_sao)",
             md_table(pd.DataFrame(rows).T, "{:.3f}"),
             "- Tính trên văn bản gốc (chữ thường), trước khi thay n't.",
             f"- Bộ dữ liệu tách rời 'n't' thành token riêng ({n_nt:,} lần, ví dụ 'did n't'). Tokenizer mặc định: "
@@ -118,10 +118,10 @@ def main():
             f"nhưng phủ {cov.get(TEXT_MAX_FEATURES, 1.0):.1%} lượt từ; phần bị bỏ là từ rất hiếm. Với unigram + bigram "
             f"chỉ giữ {TEXT_MAX_FEATURES / len(bi.vocabulary_):.1%} số cụm (các cụm phổ biến nhất)."]
 
-    # ------------------------------------------------------------ 7. Dữ liệu cho PCA (M8)
+    # ------------------------------------------------------------ 7. Dữ liệu cho PCA (chu_de_phan_nan)
     neg = tr[tr.urgent == 1]
     cvt = CountVectorizer(min_df=THEME_MIN_DF, stop_words="english").fit(neg.Review)
-    out += ["\n### 7. Review 1-2 sao trong train (dữ liệu cho PCA M8)",
+    out += ["\n### 7. Review 1-2 sao trong train (dữ liệu cho PCA chu_de_phan_nan)",
             f"- Số review 1-2 sao trong train: **{len(neg):,}** (1 sao: {int((neg.Rating == 1).sum()):,}, "
             f"2 sao: {int((neg.Rating == 2).sum()):,}); validation: {int(((df.split == 'val') & (df.urgent == 1)).sum()):,}; test: {int(((df.split == 'test') & (df.urgent == 1)).sum()):,}",
             f"- Từ vựng TF-IDF chủ đề (min_df={THEME_MIN_DF}, stop_words='english') trên tập này: "

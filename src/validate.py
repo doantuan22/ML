@@ -1,5 +1,5 @@
 """Chạy các run đã train trên tập validation, ghi điểm vào run và tổng hợp vào docs/validation_summary.md.
-Chạy: python -m src.validate [--task M1] [--run <run_id>] [--redo]"""
+Chạy: python -m src.validate [--task xac_suat_huy] [--run <run_id>] [--redo]"""
 import argparse
 from datetime import datetime
 

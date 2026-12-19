@@ -9,10 +9,10 @@ import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibrationDisplay
 from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay, RocCurveDisplay
-from sklearn.tree import plot_tree
 
 from src import config, interpret, metrics, runs, tasks
 from src.config import MAIN_ALGO, TIMING_CLASSES
+from src.train_decision_tree import plot_tree
 from src.report_utils import md_table, plt
 from src.revenue import money_at_risk
 
@@ -40,10 +40,10 @@ def evaluate_finals():
         for _, name in finals:
             model, meta = runs.load_final(task, name), runs.load_final_meta(task, name)
             m = metrics.score(task, model, X, y)
-            if task == "M5" and "threshold" in meta:
+            if task == "review_khan" and "threshold" in meta:
                 m["at_threshold"] = metrics.binary_metrics(y, model.predict_proba(X)[:, 1], meta["threshold"])
                 m["threshold"] = meta["threshold"]
-            if task.startswith("M4"):
+            if task.startswith("du_bao_phong"):
                 runs.update_final_meta(task, name, mae=m["mae"], mae_source="test")
             results[task][name] = {"algo": meta["algo"], "params": meta["params"], "main": name == MAIN_ALGO[task],
                                    "val": meta.get("val"), "test": m}
@@ -55,13 +55,13 @@ def evaluate_finals():
 
 
 def chain_evaluation(top=0.10, n_random=200):
-    """Tổng tiền thực sự mất (hủy sát ngày / no-show, không Non Refund) nằm trong top 10% danh sách test M1,
-    xếp theo: tiền có thể mất (M1 × M2), P(hủy), P(hủy) × giá trị, ngẫu nhiên."""
-    rows = tasks.rows("M1", "test")
-    X, _ = tasks.load("M1", "test")
-    p_cancel = runs.load_final("M1", MAIN_ALGO["M1"]).predict_proba(X)[:, 1]
-    m2 = runs.load_final("M2", MAIN_ALGO["M2"])
-    p_late = metrics.ordered_proba(m2, X, TIMING_CLASSES)[:, TIMING_CLASSES.index("Sat_ngay")]
+    """Tổng tiền thực sự mất (hủy sát ngày / no-show, không Non Refund) nằm trong top 10% danh sách test xac_suat_huy,
+    xếp theo: tiền có thể mất (xac_suat_huy × thoi_diem_huy), P(hủy), P(hủy) × giá trị, ngẫu nhiên."""
+    rows = tasks.rows("xac_suat_huy", "test")
+    X, _ = tasks.load("xac_suat_huy", "test")
+    p_cancel = runs.load_final("xac_suat_huy", MAIN_ALGO["xac_suat_huy"]).predict_proba(X)[:, 1]
+    thoi_diem_huy = runs.load_final("thoi_diem_huy", MAIN_ALGO["thoi_diem_huy"])
+    p_late = metrics.ordered_proba(thoi_diem_huy, X, TIMING_CLASSES)[:, TIMING_CLASSES.index("Sat_ngay")]
     value, _, at_risk = money_at_risk(p_cancel, p_late, rows.adr, rows.total_nights, rows.deposit_type)
     lost = np.where((rows.cancel_timing.to_numpy() == "Sat_ngay") & (rows.deposit_type.to_numpy() != "Non Refund"),
                     value, 0.0)
@@ -82,54 +82,54 @@ def make_figures():
     def finals(task):
         return [n for _, n in runs.list_final(task)]
 
-    X1, y1 = tasks.load("M1", "test")
+    X1, y1 = tasks.load("xac_suat_huy", "test")
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.5))
-    for n in finals("M1"):
-        p = runs.load_final("M1", n).predict_proba(X1)[:, 1]
+    for n in finals("xac_suat_huy"):
+        p = runs.load_final("xac_suat_huy", n).predict_proba(X1)[:, 1]
         RocCurveDisplay.from_predictions(y1, p, name=n, ax=ax[0])
         PrecisionRecallDisplay.from_predictions(y1, p, name=n, ax=ax[1])
-    ax[0].set_title("M1 ROC (test)")
-    ax[1].set_title("M1 Precision-Recall (test)")
-    save(fig, "m1_roc_pr")
+    ax[0].set_title("xac_suat_huy ROC (test)")
+    ax[1].set_title("xac_suat_huy Precision-Recall (test)")
+    save(fig, "xac_suat_huy_roc_pr")
 
-    main1 = runs.load_final("M1", MAIN_ALGO["M1"])
+    main1 = runs.load_final("xac_suat_huy", MAIN_ALGO["xac_suat_huy"])
     fig, ax = plt.subplots(figsize=(5, 4.5))
     ConfusionMatrixDisplay.from_predictions(y1, (main1.predict_proba(X1)[:, 1] >= 0.5).astype(int),
                                             display_labels=["Không hủy", "Hủy"], ax=ax, colorbar=False)
-    ax.set_title(f"M1 {MAIN_ALGO['M1']}, ngưỡng 0,5")
-    save(fig, "m1_confusion")
+    ax.set_title(f"xac_suat_huy {MAIN_ALGO['xac_suat_huy']}, ngưỡng 0,5")
+    save(fig, "xac_suat_huy_confusion")
 
     fig, ax = plt.subplots(figsize=(5.5, 5))
-    for n in finals("M1"):
+    for n in finals("xac_suat_huy"):
         if not n.startswith("dummy"):
-            CalibrationDisplay.from_predictions(y1, runs.load_final("M1", n).predict_proba(X1)[:, 1], n_bins=10,
+            CalibrationDisplay.from_predictions(y1, runs.load_final("xac_suat_huy", n).predict_proba(X1)[:, 1], n_bins=10,
                                                 strategy="uniform", name=n, ax=ax)
-    ax.set_title("M1 biểu đồ hiệu chỉnh (test)")
-    save(fig, "m1_calibration")
+    ax.set_title("xac_suat_huy biểu đồ hiệu chỉnh (test)")
+    save(fig, "xac_suat_huy_calibration")
 
-    X2, y2 = tasks.load("M2", "test")
-    names2 = [n for n in finals("M2") if not n.startswith("dummy")]
+    X2, y2 = tasks.load("thoi_diem_huy", "test")
+    names2 = [n for n in finals("thoi_diem_huy") if not n.startswith("dummy")]
     fig, axes = plt.subplots(1, len(names2), figsize=(5.5 * len(names2), 4.5), squeeze=False)
     for ax, n in zip(axes[0], names2):
-        pred = runs.load_final("M2", n).predict(X2)
+        pred = runs.load_final("thoi_diem_huy", n).predict(X2)
         ConfusionMatrixDisplay.from_predictions(y2, pred, labels=TIMING_CLASSES, normalize="true", ax=ax,
                                                 colorbar=False, values_format=".2f")
-        ax.set_title(f"M2 {n} (chuẩn hóa theo hàng)")
-    save(fig, "m2_confusion")
+        ax.set_title(f"thoi_diem_huy {n} (chuẩn hóa theo hàng)")
+    save(fig, "thoi_diem_huy_confusion")
 
-    main2 = runs.load_final("M2", MAIN_ALGO["M2"])
+    main2 = runs.load_final("thoi_diem_huy", MAIN_ALGO["thoi_diem_huy"])
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     for ax, c in zip(axes, TIMING_CLASSES):
         pc = metrics.ordered_proba(main2, X2, TIMING_CLASSES)[:, TIMING_CLASSES.index(c)]
         CalibrationDisplay.from_predictions((y2 == c).astype(int), pc, n_bins=10, strategy="uniform", ax=ax, name=c)
-        ax.set_title(f"M2 hiệu chỉnh lớp {c}")
-    save(fig, "m2_calibration")
+        ax.set_title(f"thoi_diem_huy hiệu chỉnh lớp {c}")
+    save(fig, "thoi_diem_huy_calibration")
 
-    for task in ("M3", "M9"):
+    for task in ("luat_rui_ro_huy", "luat_chu_de"):
         if runs.has_final(task, MAIN_ALGO[task]):
             pipe = interpret.unwrap(runs.load_final(task, MAIN_ALGO[task]))
             names = list(interpret.feature_names(pipe, task))
-            labels = ["Không hủy", "Hủy"] if task == "M3" else ["Không khẩn", "Khẩn"]
+            labels = ["Không hủy", "Hủy"] if task == "luat_rui_ro_huy" else ["Không khẩn", "Khẩn"]
             fig, ax = plt.subplots(figsize=(22, 9))
             plot_tree(pipe.named_steps["model"], feature_names=names, class_names=labels, filled=True,
                       proportion=True, impurity=False, fontsize=7, ax=ax)
@@ -141,45 +141,46 @@ def make_figures():
     for ax, (h, g) in zip(axes, nt.groupby("hotel")):
         ax.plot(g.night, g.occupied_rooms, color="black", lw=1.2, label="thực tế")
         for k in config.HORIZONS:
-            t = f"M4_k{k}"
+            t = f"du_bao_phong_k{k}"
             if runs.has_final(t, MAIN_ALGO[t]):
                 ax.plot(g.night, runs.load_final(t, MAIN_ALGO[t]).predict(g), lw=0.9, label=f"{t} {MAIN_ALGO[t]}")
-        ax.set(title=f"M4 {h}: thực tế và dự báo trên 6 tháng test", ylabel="phòng có khách")
+        ax.set(title=f"du_bao_phong {h}: thực tế và dự báo trên 6 tháng test", ylabel="phòng có khách")
         ax.legend(fontsize=7, ncol=4)
-    save(fig, "m4_forecast")
+    save(fig, "du_bao_phong_forecast")
 
-    X5, y5 = tasks.load("M5", "test")
+    X5, y5 = tasks.load("review_khan", "test")
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.5))
-    for n in finals("M5"):
-        PrecisionRecallDisplay.from_predictions(y5, runs.load_final("M5", n).predict_proba(X5)[:, 1], name=n,
+    for n in finals("review_khan"):
+        PrecisionRecallDisplay.from_predictions(y5, runs.load_final("review_khan", n).predict_proba(X5)[:, 1], name=n,
                                                 ax=ax[0])
-    ax[0].set_title("M5 Precision-Recall (test)")
-    m5, meta5 = runs.load_final("M5", MAIN_ALGO["M5"]), runs.load_final_meta("M5", MAIN_ALGO["M5"])
-    ConfusionMatrixDisplay.from_predictions(y5, (m5.predict_proba(X5)[:, 1] >= meta5["threshold"]).astype(int),
+    ax[0].set_title("review_khan Precision-Recall (test)")
+    review_khan = runs.load_final("review_khan", MAIN_ALGO["review_khan"])
+    meta5 = runs.load_final_meta("review_khan", MAIN_ALGO["review_khan"])
+    ConfusionMatrixDisplay.from_predictions(y5, (review_khan.predict_proba(X5)[:, 1] >= meta5["threshold"]).astype(int),
                                             display_labels=["Không khẩn", "Khẩn"], ax=ax[1], colorbar=False)
-    ax[1].set_title(f"M5 {MAIN_ALGO['M5']} tại ngưỡng {meta5['threshold']:.3g}")
-    save(fig, "m5_pr_confusion")
+    ax[1].set_title(f"review_khan {MAIN_ALGO['review_khan']} tại ngưỡng {meta5['threshold']:.3g}")
+    save(fig, "review_khan_pr_confusion")
 
-    X6, y6 = tasks.load("M6", "test")
-    names6 = [n for n in finals("M6") if not n.startswith("dummy")]
+    X6, y6 = tasks.load("cam_xuc", "test")
+    names6 = [n for n in finals("cam_xuc") if not n.startswith("dummy")]
     fig, axes = plt.subplots(1, len(names6), figsize=(5.5 * len(names6), 4.5), squeeze=False)
     for ax, n in zip(axes[0], names6):
-        ConfusionMatrixDisplay.from_predictions(y6, runs.load_final("M6", n).predict(X6),
+        ConfusionMatrixDisplay.from_predictions(y6, runs.load_final("cam_xuc", n).predict(X6),
                                                 labels=config.SENTIMENT_CLASSES, normalize="true", ax=ax,
                                                 colorbar=False, values_format=".2f")
-        ax.set_title(f"M6 {n} (chuẩn hóa theo hàng)")
-    save(fig, "m6_confusion")
+        ax.set_title(f"cam_xuc {n} (chuẩn hóa theo hàng)")
+    save(fig, "cam_xuc_confusion")
 
-    X7, y7 = tasks.load("M7", "test")
-    names7 = [n for n in finals("M7") if not n.startswith("dummy")]
+    X7, y7 = tasks.load("so_sao", "test")
+    names7 = [n for n in finals("so_sao") if not n.startswith("dummy")]
     fig, axes = plt.subplots(1, len(names7), figsize=(5 * len(names7), 4.5), sharey=True, squeeze=False)
     for ax, n in zip(axes[0], names7):
-        pred = runs.load_final("M7", n).predict(X7)
+        pred = runs.load_final("so_sao", n).predict(X7)
         ax.boxplot([pred[y7 == s] for s in range(1, 6)], showfliers=False)
         ax.set_xticks(range(1, 6), [str(s) for s in range(1, 6)])
         ax.plot([1, 5], [1, 5], "k--", lw=0.8)
-        ax.set(title=f"M7 {n}", xlabel="Rating thật", ylabel="dự đoán")
-    save(fig, "m7_actual_vs_pred")
+        ax.set(title=f"so_sao {n}", xlabel="Rating thật", ylabel="dự đoán")
+    save(fig, "so_sao_actual_vs_pred")
 
     from src.fit import inner
     curves = [(t, inner(interpret.unwrap(runs.load_final(t, a))).history_) for t, a in MAIN_ALGO.items()
@@ -194,14 +195,14 @@ def make_figures():
             ax.legend(fontsize=7)
         save(fig, "sgd_loss_curves")
 
-    pca = runs.load_final("M8", MAIN_ALGO["M8"]).named_steps["model"]
+    pca = runs.load_final("chu_de_phan_nan", MAIN_ALGO["chu_de_phan_nan"]).named_steps["model"]
     ev = pca.explained_variance_ratio_
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.bar(range(1, len(ev) + 1), ev, label="từng thành phần")
     ax.plot(range(1, len(ev) + 1), np.cumsum(ev), "o-", color="crimson", label="tích lũy")
-    ax.set(title="M8 tỷ lệ phương sai giải thích (train)", xlabel="thành phần", ylabel="tỷ lệ")
+    ax.set(title="chu_de_phan_nan tỷ lệ phương sai giải thích (train)", xlabel="thành phần", ylabel="tỷ lệ")
     ax.legend()
-    save(fig, "m8_variance")
+    save(fig, "chu_de_phan_nan_variance")
 
 
 def write_report(results, chain):
@@ -217,17 +218,17 @@ def write_report(results, chain):
                 "params": ", ".join(f"{k}={v}" for k, v in r["params"].items())}
         out += [f"\n## {task}. {spec['name']} (chỉ số chính: {spec['metric']})",
                 md_table(pd.DataFrame(rows).T.rename_axis("mo_hinh"), "{:.4f}")]
-        if task == "M5":
+        if task == "review_khan":
             for name, r in models.items():
                 if "at_threshold" in r["test"]:
                     a = r["test"]["at_threshold"]
                     out.append(f"- {name} tại ngưỡng {r['test']['threshold']:.4g} (chọn trên validation): "
                                f"recall {a['recall']:.3f}, precision {a['precision']:.3f}")
-        if task == "M3" and runs.has_final("M3", MAIN_ALGO["M3"]):
+        if task == "luat_rui_ro_huy" and runs.has_final("luat_rui_ro_huy", MAIN_ALGO["luat_rui_ro_huy"]):
             from src.actions import leaf_ids
-            leaf = pd.DataFrame(runs.load_final_meta("M3", MAIN_ALGO["M3"])["leaf_actions"]).T
-            X3, y3 = tasks.load("M3", "test")
-            rate = pd.Series(y3).groupby(leaf_ids(runs.load_final("M3", MAIN_ALGO["M3"]), X3)).mean()
+            leaf = pd.DataFrame(runs.load_final_meta("luat_rui_ro_huy", MAIN_ALGO["luat_rui_ro_huy"])["leaf_actions"]).T
+            X3, y3 = tasks.load("luat_rui_ro_huy", "test")
+            rate = pd.Series(y3).groupby(leaf_ids(runs.load_final("luat_rui_ro_huy", MAIN_ALGO["luat_rui_ro_huy"]), X3)).mean()
             leaf["cancel_rate_test"] = rate.reindex(leaf.index.astype(int)).to_numpy()
             out += ["\n**Bảng lá -> hành động (thống kê trên train; cột cancel_rate_test để kiểm tra)**",
                     md_table(leaf.rename_axis("la"), "{:.3f}")]
@@ -236,13 +237,13 @@ def write_report(results, chain):
             desc = interpret.describe(task, models[main]["algo"], runs.load_final(task, main))
             if desc:
                 out += [f"\n**Diễn giải mô hình chính ({main})**", desc]
-    out += ["\n## Đánh giá cả chuỗi Chức năng 1 (tập test M1)",
+    out += ["\n## Đánh giá cả chuỗi Chức năng 1 (tập test xac_suat_huy)",
             f"- {chain['n_test']:,} đơn; top 10% = {chain['n_top']:,} đơn; tổng tiền thực sự mất "
             f"(hủy sát ngày / no-show, không Non Refund) = {chain['total_lost']:,.0f} EUR.",
             "- Tỷ lệ tiền thực sự mất nằm trong top 10% danh sách:",
-            f"  - xếp theo tiền có thể mất (M1 × M2 × giá trị): **{chain['money_at_risk']:.1%}**",
+            f"  - xếp theo tiền có thể mất (xac_suat_huy × thoi_diem_huy × giá trị): **{chain['money_at_risk']:.1%}**",
             f"  - xếp theo P(hủy) đơn thuần: {chain['p_cancel']:.1%}",
-            f"  - xếp theo P(hủy) × giá trị (không dùng M2): {chain['p_cancel_x_value']:.1%}",
+            f"  - xếp theo P(hủy) × giá trị (không dùng thoi_diem_huy): {chain['p_cancel_x_value']:.1%}",
             f"  - xếp ngẫu nhiên: {chain['random_mean']:.1%} ± {chain['random_std']:.1%}"]
     path = (config.MODEL_DIR if tasks.is_smoke() else config.DOCS_DIR) / "results_summary.md"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")

@@ -68,8 +68,8 @@ def three_way_split(index, strat):
 
 
 def split_bookings(df):
-    """Phân tầng theo nhãn gộp (Khong_huy / Som / Vua / Sat_ngay): giữ tỷ lệ hủy cho M1 và tỷ lệ 3 lớp
-    cho M2 cùng lúc. M1, M2, M3 dùng chung lần chia này."""
+    """Phân tầng theo nhãn gộp (Khong_huy / Som / Vua / Sat_ngay): giữ tỷ lệ hủy cho xac_suat_huy và tỷ lệ 3 lớp
+    cho thoi_diem_huy cùng lúc. xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy dùng chung lần chia này."""
     return three_way_split(df.index, df["cancel_timing"].fillna("Khong_huy"))
 
 
@@ -94,7 +94,7 @@ def clean_reviews(raw):
 
 
 def split_reviews(df):
-    """Phân tầng theo Rating. M5, M6, M7, M8, M9 dùng chung lần chia này."""
+    """Phân tầng theo Rating. review_khan, cam_xuc, so_sao, chu_de_phan_nan, luat_chu_de dùng chung lần chia này."""
     return three_way_split(df.index, df["Rating"])
 
 

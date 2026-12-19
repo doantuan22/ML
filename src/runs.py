@@ -5,9 +5,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import itertools
+
 import joblib
 import numpy as np
-from sklearn.model_selection import ParameterGrid
 
 from src import config
 
@@ -39,12 +40,19 @@ def _write_json(path, obj):
     path.write_text(json.dumps(jsonable(obj), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-DEPENDS_ON = {"M4": "M1", "M9": "M8"}
+# Bài phụ thuộc mô hình chính của bài khác: khóa là tiền tố tên bài (du_bao_phong_k7, _k14, _k30 dùng chung một khóa).
+DEPENDS_ON = {"du_bao_phong": "xac_suat_huy", "luat_chu_de": "chu_de_phan_nan"}
+
+
+def depends_on(task):
+    """Tên bài mà `task` cần mô hình chính đã chốt (None nếu không phụ thuộc bài nào)."""
+    return next((dep for prefix, dep in DEPENDS_ON.items() if task.startswith(prefix)), None)
 
 
 def dependency(task):
-    """Run nguồn của mô hình chính mà bài này dựa vào (M4 dùng P(hủy) của M1, M9 dùng điểm chủ đề của M8)."""
-    dep = DEPENDS_ON.get(task.split("_")[0])
+    """Run nguồn của mô hình chính mà bài này dựa vào (du_bao_phong dùng P(hủy) của xac_suat_huy,
+    luat_chu_de dùng điểm chủ đề của chu_de_phan_nan)."""
+    dep = depends_on(task)
     if dep is None or not has_final(dep, config.MAIN_ALGO[dep]):
         return None
     return {"task": dep, "run": load_final_meta(dep, config.MAIN_ALGO[dep])["source_run"]}
@@ -140,8 +148,14 @@ def _parse_value(text):
     return text
 
 
+def param_grid(grid):
+    """Mọi tổ hợp của lưới {tham số: [giá trị, ...]} (tích Descartes), tên tham số xếp theo thứ tự chữ cái."""
+    keys = sorted(grid)
+    return [dict(zip(keys, values)) for values in itertools.product(*(grid[k] for k in keys))]
+
+
 def cli(train_fn, algo, defaults):
-    """python -m src.train_<thuật toán> --task M1 [--<tham số> <giá trị> ...] [--grid]"""
+    """python -m src.train_<thuật toán> --task xac_suat_huy [--<tham số> <giá trị> ...] [--grid]"""
     from src.tasks import TASKS, prep_params
     task_names = [t for t, spec in TASKS.items() if algo in spec["algos"]]
     pre = argparse.ArgumentParser(add_help=False)
@@ -155,7 +169,7 @@ def cli(train_fn, algo, defaults):
         p.add_argument(f"--{k}", type=_parse_value, default=v)
     args = vars(p.parse_args())
     task, use_grid = args.pop("task"), args.pop("grid")
-    combos = list(ParameterGrid(config.grid_for(algo, task))) if use_grid else [{}]
+    combos = param_grid(config.grid_for(algo, task)) if use_grid else [{}]
     for combo in combos:
         t = time.perf_counter()
         run_id = train_fn(task, **{**args, **combo})

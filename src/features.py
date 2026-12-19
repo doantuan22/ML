@@ -33,7 +33,7 @@ class IQRClipper(BaseEstimator, TransformerMixin):
         return np.asarray(input_features, dtype=object)
 
 
-# ---------------------------------------------------------------- Bảng đơn (M1, M2, M3)
+# ---------------------------------------------------------------- Bảng đơn (xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy)
 def booking_columns(changeable=False):
     num = NUM_FEATURES + (CHANGEABLE_FEATURES if changeable else [])
     return num, CAT_FEATURES, [COUNTRY_COL]
@@ -68,7 +68,7 @@ def booking_X(df, changeable=False):
     return X
 
 
-# ---------------------------------------------------------------- Bảng theo đêm (M4)
+# ---------------------------------------------------------------- Bảng theo đêm (du_bao_phong)
 NIGHT_CAT = ["hotel", "day_of_week", "month"]
 NIGHT_NUM_CAL = ["is_weekend", "year"]
 
@@ -85,7 +85,7 @@ def night_preprocessor(k):
 
 
 class RatioBaseline(BaseEstimator, RegressorMixin):
-    """Mốc nghiệp vụ M4: occupied = otb_k × (tổng occupied / tổng otb_k trên train)."""
+    """Mốc nghiệp vụ du_bao_phong: occupied = otb_k × (tổng occupied / tổng otb_k trên train)."""
 
     def __init__(self, col="otb_7"):
         self.col = col
@@ -98,7 +98,7 @@ class RatioBaseline(BaseEstimator, RegressorMixin):
         return self.ratio_ * np.asarray(X[self.col], dtype=float)
 
 
-# ---------------------------------------------------------------- Văn bản (M5, M6, M7, M8)
+# ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao, chu_de_phan_nan)
 def count_vectorizer(binary=False, max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=1):
     # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
     return CountVectorizer(binary=binary, min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max))
@@ -114,7 +114,7 @@ def _to_dense(X):
 
 
 def theme_vectorizer(max_features=THEME_MAX_FEATURES, min_df=THEME_MIN_DF):
-    """M8: bỏ stop word để thành phần chính không bị từ phổ biến chi phối; rồi chuyển sang ma trận đặc cho PCA."""
+    """chu_de_phan_nan: bỏ stop word để thành phần chính không bị từ phổ biến chi phối; rồi chuyển sang ma trận đặc cho PCA."""
     return [("tfidf", TfidfVectorizer(min_df=min_df, max_features=max_features, stop_words="english")),
             ("dense", FunctionTransformer(_to_dense, accept_sparse=True))]
 
@@ -139,7 +139,7 @@ class ColumnSigner(BaseEstimator, TransformerMixin):
 
 
 class ClipRegressor(BaseEstimator, RegressorMixin):
-    """Bọc một hồi quy, cắt dự đoán về [lo, hi] (M7: số sao 1..5)."""
+    """Bọc một hồi quy, cắt dự đoán về [lo, hi] (so_sao: số sao 1..5)."""
 
     def __init__(self, estimator=None, lo=1.0, hi=5.0):
         self.estimator = estimator

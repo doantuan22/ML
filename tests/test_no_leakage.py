@@ -102,7 +102,7 @@ def test_changeable_variant_exists():
     assert "assigned_room_type" not in alt
 
 
-def test_leaf_risk_matches_m1_thresholds():
+def test_leaf_risk_matches_xac_suat_huy_thresholds():
     from src.actions import action_for
     base = {"share_group": 0.0, "share_no_deposit": 0.0}
     assert action_for({**base, "cancel_rate": config.HIGH_RISK_PRECISION}) == "Gọi điện xác nhận"
@@ -110,15 +110,15 @@ def test_leaf_risk_matches_m1_thresholds():
     assert action_for({**base, "cancel_rate": 0.5}) == "Gửi email / SMS nhắc xác nhận"
 
 
-# 5-6. M4 chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
-def test_m4_time_split(raw):
+# 5-6. du_bao_phong chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
+def test_du_bao_phong_time_split(raw):
     from src.nightly import build_nightly
     from src.tasks import time_split
     n = build_nightly(raw, lags=[7, 14, 21])
     s = time_split(n.night)
     tr, va, te = n[s == "train"], n[s == "val"], n[s == "test"]
     assert tr.night.max() < va.night.min() and va.night.max() < te.night.min()
-    assert va.night.min() == config.M4_VAL_START and te.night.min() == config.M4_TEST_START
+    assert va.night.min() == config.DU_BAO_PHONG_VAL_START and te.night.min() == config.DU_BAO_PHONG_TEST_START
     assert te.night.max() == config.NIGHT_END
 
 
@@ -131,11 +131,11 @@ def test_nightly_built_from_raw_not_dedup(raw):
 # 7. PCA fit trên review 1-2 sao của train
 def test_pca_training_texts():
     from src.tasks import rows
-    t = rows("M8", "train")
+    t = rows("chu_de_phan_nan", "train")
     assert (t.split == "train").all() and (t.Rating <= 2).all() and (t.urgent == 1).all()
 
 
-# 8. M1, M2 dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng
+# 8. xac_suat_huy, thoi_diem_huy dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng
 def test_shared_split_and_timing_labels(bookings):
     c = bookings[bookings.is_canceled == 1]
     assert c.cancel_timing.notna().all() and bookings.loc[bookings.is_canceled == 0, "cancel_timing"].isna().all()

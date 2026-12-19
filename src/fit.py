@@ -13,7 +13,7 @@ def inner(model):
 
 
 def fit_info(model):
-    """Thông số đầu ra của lần fit: số vòng lặp, hội tụ, kích thước mô hình, số hệ số khác 0..."""
+    """Thông số đầu ra của lần fit: số epoch, hội tụ, kích thước mô hình, số hệ số khác 0, độ sâu cây..."""
     est, info = inner(model), {}
     steps = getattr(model, "named_steps", {})
     for name in ("vec", "tfidf"):
@@ -29,14 +29,6 @@ def fit_info(model):
                  "lr_last": h["lr"][-1]}
         if "loss_holdout" in h:
             info["loss_holdout_best"] = float(min(h["loss_holdout"]))
-    n_iter = None if hasattr(est, "history_") else getattr(est, "n_iter_", None)
-    if n_iter is not None:
-        info["n_iter"] = int(np.max(n_iter))
-        if getattr(est, "max_iter", None):
-            info["max_iter"] = int(est.max_iter)
-            info["converged"] = bool(info["n_iter"] < est.max_iter)
-    if hasattr(est, "dual_gap_"):
-        info["dual_gap"] = float(np.max(est.dual_gap_))
     if hasattr(est, "coef_"):
         coef = np.asarray(est.coef_, float)
         info |= {"n_coef": int(coef.size), "n_coef_nonzero": int(np.count_nonzero(coef)),
@@ -44,7 +36,7 @@ def fit_info(model):
                  "coef_l2_norm": float(np.linalg.norm(coef))}
     if hasattr(est, "get_depth"):
         info |= {"depth": int(est.get_depth()), "n_leaves": int(est.get_n_leaves()),
-                 "node_count": int(est.tree_.node_count)}
+                 "node_count": int(est.node_count_)}
     if hasattr(est, "class_count_"):
         info["class_count"] = {str(c): int(n) for c, n in zip(est.classes_, est.class_count_)}
     if hasattr(est, "explained_variance_ratio_"):

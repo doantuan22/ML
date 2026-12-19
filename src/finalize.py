@@ -1,6 +1,6 @@
 """Chốt run đã chọn làm mô hình cuối của một bài (models/final/<bài>__<tên>.pkl).
-Với mô hình chính: hiệu chỉnh xác suất M1, ngưỡng rủi ro M1, ngưỡng khẩn M5 đều chọn trên validation.
-Chạy: python -m src.finalize --task M1 --run <run_id> [--name logistic]   hoặc   python -m src.finalize --best [--task M1]"""
+Với mô hình chính: hiệu chỉnh xác suất xac_suat_huy, ngưỡng rủi ro xac_suat_huy, ngưỡng khẩn review_khan đều chọn trên validation.
+Chạy: python -m src.finalize --task xac_suat_huy --run <run_id> [--name logistic]   hoặc   python -m src.finalize --best [--task xac_suat_huy]"""
 import argparse
 
 import numpy as np
@@ -38,7 +38,7 @@ def finalize(task, run_id, name=None):
     info = {"source_run": run_id, "algo": meta["algo"], "params": meta["params"], "val": meta.get("val")}
     is_main = name == MAIN_ALGO[task]
 
-    if task == "M1" and is_main:
+    if task == "xac_suat_huy" and is_main:
         X, y = tasks.load(task, "val")
         if meta["params"].get("class_weight") == "balanced":
             model = CalibratedClassifierCV(FrozenEstimator(model), method="sigmoid").fit(X, y)
@@ -46,25 +46,25 @@ def finalize(task, run_id, name=None):
         p = model.predict_proba(X)[:, 1]
         info["risk_thresholds"] = {"low": threshold_low_rate(y, p, LOW_RISK_CANCEL_RATE),
                                    "high": threshold_for_precision(y, p, HIGH_RISK_PRECISION)}
-    if task == "M5" and meta["algo"] != "dummy":
+    if task == "review_khan" and meta["algo"] != "dummy":
         X, y = tasks.load(task, "val")
         info["threshold"] = threshold_for_recall(y, model.predict_proba(X)[:, 1], URGENT_RECALL)
-    if task == "M3":
+    if task == "luat_rui_ro_huy":
         info["leaf_actions"] = meta["extra"]["leaf_actions"]
-    if task.startswith("M4"):
+    if task.startswith("du_bao_phong"):
         train = tasks.rows(task, "train")
         info["capacity"] = train.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE).to_dict()
         info["mae"] = (meta.get("val") or {}).get("mae")
         info["mae_source"] = "val"
 
     runs.save_final(task, name, model, info)
-    if task == "M1" and is_main:
+    if task == "xac_suat_huy" and is_main:
         tasks.clear_nightly_cache()
     return name
 
 
 def best_runs(task):
-    """Run có điểm validation tốt nhất cho mỗi thuật toán (M1/M2: tách riêng bản có/không có cột có thể đổi)."""
+    """Run có điểm validation tốt nhất cho mỗi thuật toán (xac_suat_huy/thoi_diem_huy: tách riêng bản có/không có cột có thể đổi)."""
     metric, best = tasks.TASKS[task]["metric"], {}
     sign = 1 if tasks.higher_is_better(task) else -1
     for m in runs.list_runs(task):

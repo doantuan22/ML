@@ -1,8 +1,8 @@
 """Diễn giải mô hình: hệ số, odds ratio, từ đặc trưng, luật cây, top từ của chủ đề PCA (trả về markdown)."""
 import numpy as np
 import pandas as pd
-from sklearn.tree import export_text
 
+from src.train_decision_tree import export_text
 from src.report_utils import md_table
 from src.tasks import TASKS
 

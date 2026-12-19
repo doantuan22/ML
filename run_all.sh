@@ -23,20 +23,20 @@ grid() {  # grid <bài> <thuật toán>...: train cả lưới của từng thu�
   for algo in "$@"; do
     $PY -m src.train_$algo --task "$task" --grid
     [ "$algo" = logistic ] || [ "$algo" = softmax ] || [ "$algo" = decision_tree ] || continue
-    case $task in M1|M2) $PY -m src.train_$algo --task "$task" --grid --changeable True ;; esac
+    case $task in xac_suat_huy|thoi_diem_huy) $PY -m src.train_$algo --task "$task" --grid --changeable True ;; esac
   done
   $PY -m src.validate --task "$task"
   $PY -m src.finalize --best --task "$task"
 }
 
-grid M1 dummy logistic decision_tree      # M1 chốt trước M4 (exp_cancel_k dùng P(hủy) của M1)
-grid M2 dummy softmax decision_tree
-grid M3 decision_tree
-for k in 7 14 30; do grid M4_k$k dummy linear_regression ridge lasso; done
-grid M5 dummy bernoulli_nb logistic
-grid M6 dummy multinomial_nb softmax
-grid M7 dummy linear_regression ridge lasso
-grid M8 pca                               # M8 chốt trước M9 (M9 dùng điểm chủ đề của M8)
-grid M9 dummy decision_tree logistic
+grid xac_suat_huy dummy logistic decision_tree      # xac_suat_huy chốt trước du_bao_phong (exp_cancel_k dùng P(hủy) của xac_suat_huy)
+grid thoi_diem_huy dummy softmax decision_tree
+grid luat_rui_ro_huy decision_tree
+for k in 7 14 30; do grid du_bao_phong_k$k dummy linear_regression ridge lasso; done
+grid review_khan dummy bernoulli_nb logistic
+grid cam_xuc dummy multinomial_nb softmax
+grid so_sao dummy linear_regression ridge lasso
+grid chu_de_phan_nan pca                               # chu_de_phan_nan chốt trước luat_chu_de (luat_chu_de dùng điểm chủ đề của chu_de_phan_nan)
+grid luat_chu_de dummy decision_tree logistic
 [ -n "${HOTEL_ML_SMOKE:-}" ] || $PY -m src.make_demo
 echo "Xong train + validation. Xem docs/validation_summary.md; khi đã chốt xong mới chạy: python -m src.test"

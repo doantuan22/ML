@@ -28,7 +28,7 @@
 | adr = 0 | 1778 |
 | total_nights = 0 | 651 |
 | bị xóa (tổng khách = 0 hoặc adr > 1000) | 167 |
-- adr = 0 (phần lớn Complementary) và total_nights = 0 (khách nghỉ trong ngày) vẫn giữ cho M1, M2; đơn total_nights = 0 không tạo dòng nào trong bảng theo đêm.
+- adr = 0 (phần lớn Complementary) và total_nights = 0 (khách nghỉ trong ngày) vẫn giữ cho xac_suat_huy, thoi_diem_huy; đơn total_nights = 0 không tạo dòng nào trong bảng theo đêm.
 
 ### 2.1. Phân bố is_canceled (bảng đơn sạch)
 | is_canceled | so_don | ty_le |
@@ -105,7 +105,7 @@
 | Vua | 36 |
 | Sat_ngay | 17 |
 
-### 3. Ngoại lệ theo IQR (k = 1.5, tính trên train M1: 61,059 dòng)
+### 3. Ngoại lệ theo IQR (k = 1.5, tính trên train xac_suat_huy: 61,059 dòng)
 | muc | Q1 | Q3 | IQR | nguong_duoi | nguong_tren | min | max | so_duoi | so_tren | ty_le_bi_cat | ty_le_khac_0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | lead_time | 11.00 | 125.00 | 114.00 | -160.00 | 296.00 | 0.00 | 737.00 | 0.00 | 1640.00 | 0.03 | 0.93 |
@@ -378,21 +378,21 @@
 | 3 | 2184 | 0.1066 |
 | 4 | 6039 | 0.2947 |
 | 5 | 9054 | 0.4419 |
-- Rating trung bình 3.952, trung vị 4, độ lệch chuẩn 1.233 (mốc DummyRegressor(mean) cho M7 có MAE ≈ 0.954 sao).
+- Rating trung bình 3.952, trung vị 4, độ lệch chuẩn 1.233 (mốc DummyRegressor(mean) cho so_sao có MAE ≈ 0.954 sao).
 
-**M5 urgent (Rating ≤ 2)**
+**review_khan urgent (Rating ≤ 2)**
 | urgent | so_review | ty_le |
 |---|---|---|
 | 0 | 17277 | 0.8432 |
 | 1 | 3214 | 0.1568 |
 
-**M6 sentiment 3 mức**
+**cam_xuc sentiment 3 mức**
 | sentiment | so_review | ty_le |
 |---|---|---|
 | Tieu_cuc | 3214 | 0.1568 |
 | Trung_lap | 2184 | 0.1066 |
 | Tich_cuc | 15093 | 0.7366 |
-- Lớp khẩn chiếm 15.7% -> lệch; chọn mô hình M5 theo PR-AUC, M6 theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy M6 ≈ 0.737 nhưng macro-F1 thấp.
+- Lớp khẩn chiếm 15.7% -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ 0.737 nhưng macro-F1 thấp.
 
 ### 3. Số từ mỗi review theo Rating
 | Rating | count | mean | 50% | 95% | min | max |
@@ -404,7 +404,7 @@
 | 5 | 9054.0 | 94.0 | 69.0 | 242.0 | 7.0 | 1755.0 |
 - Tương quan Spearman số từ với Rating: -0.132 (review tiêu cực dài hơn một chút; độ dài không đủ để phân loại).
 
-### 4. Từ phủ định (lý do không dùng stop_words='english' cho M5, M6, M7)
+### 4. Từ phủ định (lý do không dùng stop_words='english' cho review_khan, cam_xuc, so_sao)
 | muc | ty_le_review_co_tu | ty_le_khan_khi_co | ty_le_khan_khi_khong | trong_stop_words_english |
 |---|---|---|---|---|
 | not | 0.593 | 0.219 | 0.066 | True |
@@ -443,7 +443,7 @@
 | 20000 | 0.998 |
 - max_features=10,000 giữ 47% từ vựng min_df=2 nhưng phủ 97.5% lượt từ; phần bị bỏ là từ rất hiếm. Với unigram + bigram chỉ giữ 5.7% số cụm (các cụm phổ biến nhất).
 
-### 7. Review 1-2 sao trong train (dữ liệu cho PCA M8)
+### 7. Review 1-2 sao trong train (dữ liệu cho PCA chu_de_phan_nan)
 - Số review 1-2 sao trong train: **2,250** (1 sao: 995, 2 sao: 1,255); validation: 482; test: 482
 - Từ vựng TF-IDF chủ đề (min_df=5, stop_words='english') trên tập này: 4,813 từ -> max_features=2,000; ma trận đặc 2,250 × 2,000 ≈ 36 MB (float64), chạy PCA được trên CPU.
 - Số mẫu / số chiều = 1.12; PCA tối đa 2000 thành phần, ta chỉ giữ 6-10.

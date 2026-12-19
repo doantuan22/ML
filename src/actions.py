@@ -1,4 +1,4 @@
-"""Bảng lá -> hành động của cây luật M3: thống kê từng lá rồi áp quy tắc cố định LEAF_ACTION_RULES (config.py)."""
+"""Bảng lá -> hành động của cây luật luat_rui_ro_huy: thống kê từng lá rồi áp quy tắc cố định LEAF_ACTION_RULES (config.py)."""
 import pandas as pd
 
 from src.config import HIGH_RISK_PRECISION, LEAF_ACTION_RULES, LOW_RISK_CANCEL_RATE

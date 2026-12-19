@@ -1,6 +1,6 @@
 {
-  "run_id": "logistic_20261219-163254-977920",
-  "task": "M1",
+  "run_id": "logistic_20261219-163207-319164",
+  "task": "xac_suat_huy",
   "algo": "logistic",
   "params": {
     "changeable": false,
@@ -23,8 +23,8 @@
     "l1_ratio": 0.0,
     "class_weight": null
   },
-  "created": "2026-12-19 16:32:54",
-  "train_seconds": 0.5108285999995132,
+  "created": "2026-12-19 16:32:07",
+  "train_seconds": 0.5908993000011833,
   "n_train": 61059,
   "fit": {
     "n_features": 70,
@@ -152,37 +152,5 @@
     ]
   },
   "extra": {},
-  "depends_on": null,
-  "val": {
-    "f1": 0.49358307318765177,
-    "f1_macro": 0.6752369394560098,
-    "precision": 0.6575785582255084,
-    "recall": 0.39505830094392,
-    "specificity": 0.9218601708320152,
-    "accuracy": 0.776843714176538,
-    "balanced_accuracy": 0.6584592358879676,
-    "roc_auc": 0.812425028030229,
-    "pr_auc": 0.6245004958996043,
-    "brier": 0.1489454245628377,
-    "log_loss": 0.46066085856737626,
-    "positive_rate": 0.2752770347726404,
-    "predicted_positive_rate": 0.165380206343141,
-    "n": 13085,
-    "threshold": 0.5,
-    "labels": [
-      0,
-      1
-    ],
-    "confusion": [
-      [
-        8742,
-        741
-      ],
-      [
-        2179,
-        1423
-      ]
-    ]
-  },
-  "validated": "2026-12-19 16:32:55"
+  "depends_on": null
 }

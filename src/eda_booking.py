@@ -1,6 +1,6 @@
 """EDA bộ Hotel Booking Demand (roadmap mục 2.3).
 Chạy: python -m src.eda_booking
-Chỉ đếm và mô tả, không fit mô hình. Ngưỡng IQR được tính trên phần TRAIN của lần chia M1
+Chỉ đếm và mô tả, không fit mô hình. Ngưỡng IQR được tính trên phần TRAIN của lần chia xac_suat_huy
 để khớp với cái IQRClipper sẽ học trong pipeline.
 Kết quả: phần 'booking' trong docs/eda_summary.md + biểu đồ booking_*.png trong reports/figures/."""
 import numpy as np
@@ -8,7 +8,7 @@ import pandas as pd
 
 from src.clean import add_derived, clean_bookings, load_bookings_raw, odd_mask, split_bookings
 from src.config import (ANOMALY_RATIO, CAPACITY_QUANTILE, CHANGEABLE_FEATURES, EARLY_DAYS, IQR_K,
-                        LATE_DAYS, M4_TEST_START, M4_VAL_START, MONTHS, TIMING_CLASSES)
+                        LATE_DAYS, DU_BAO_PHONG_TEST_START, DU_BAO_PHONG_VAL_START, MONTHS, TIMING_CLASSES)
 from src.labels import cancel_gap, timing_from_gap
 from src.nightly import build_nightly
 from src.report_utils import md_table, pct, plt, save_fig, write_section
@@ -85,7 +85,7 @@ def main():
         "bị xóa (tổng khách = 0 hoặc adr > 1000)": int(odd_mask(d).sum()),
     }, name="so_dong")
     out += ["\n### 1.3. Bản ghi bất thường (trên dữ liệu đã bỏ trùng)", md_table(odd),
-            "- adr = 0 (phần lớn Complementary) và total_nights = 0 (khách nghỉ trong ngày) vẫn giữ cho M1, M2; "
+            "- adr = 0 (phần lớn Complementary) và total_nights = 0 (khách nghỉ trong ngày) vẫn giữ cho xac_suat_huy, thoi_diem_huy; "
             "đơn total_nights = 0 không tạo dòng nào trong bảng theo đêm."]
 
     # ------------------------------------------------------------ 2. Nhãn is_canceled
@@ -148,7 +148,7 @@ def main():
                    "ty_le_bi_cat": float(((tr[c] < lo) | (tr[c] > hi)).mean()),
                    "ty_le_khac_0": float((tr[c] != 0).mean())}
     iqr = pd.DataFrame(rows).T
-    out += [f"\n### 3. Ngoại lệ theo IQR (k = {IQR_K}, tính trên train M1: {len(tr):,} dòng)", md_table(iqr, "{:.2f}")]
+    out += [f"\n### 3. Ngoại lệ theo IQR (k = {IQR_K}, tính trên train xac_suat_huy: {len(tr):,} dòng)", md_table(iqr, "{:.2f}")]
     out += ["- Tỷ lệ hủy của nhóm bị cắt (trên ngưỡng trên):"]
     for c in IQR_CANDIDATES:
         hi = rows[c]["nguong_tren"]
@@ -211,14 +211,14 @@ def main():
     # ------------------------------------------------------------ 8. Bảng theo đêm
     night_all = build_nightly(raw, drop_anomalies=False)
     lag_cols = [c for c in night_all.columns if c.startswith("otb_")]
-    tr_n = night_all[night_all.night < M4_VAL_START]
-    va_n = night_all[(night_all.night >= M4_VAL_START) & (night_all.night < M4_TEST_START)]
+    tr_n = night_all[night_all.night < DU_BAO_PHONG_VAL_START]
+    va_n = night_all[(night_all.night >= DU_BAO_PHONG_VAL_START) & (night_all.night < DU_BAO_PHONG_TEST_START)]
     out += ["\n### 7. Bảng theo đêm (từ dữ liệu chưa bỏ trùng)",
             f"- Số dòng: **{len(night_all):,}** (= 2 khách sạn × {night_all.night.nunique()} đêm, "
             f"{night_all.night.min().date()} đến {night_all.night.max().date()})",
-            f"- Chia theo thời gian: train (trước {M4_VAL_START.date()}) {len(tr_n):,} dòng; validation "
-            f"({M4_VAL_START.date()} đến trước {M4_TEST_START.date()}) {len(va_n):,} dòng; test (từ "
-            f"{M4_TEST_START.date()}) {len(night_all) - len(tr_n) - len(va_n):,} dòng. Chưa bỏ các đêm bất thường."]
+            f"- Chia theo thời gian: train (trước {DU_BAO_PHONG_VAL_START.date()}) {len(tr_n):,} dòng; validation "
+            f"({DU_BAO_PHONG_VAL_START.date()} đến trước {DU_BAO_PHONG_TEST_START.date()}) {len(va_n):,} dòng; test (từ "
+            f"{DU_BAO_PHONG_TEST_START.date()}) {len(night_all) - len(tr_n) - len(va_n):,} dòng. Chưa bỏ các đêm bất thường."]
     desc_n = night_all.groupby("hotel")["occupied_rooms"].describe()
     out += ["\n**occupied_rooms theo khách sạn**", md_table(desc_n, "{:.1f}")]
 
@@ -253,7 +253,7 @@ def main():
     cap = tr_n.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE)
     cap_tbl = pd.DataFrame({"suc_chua_p99_train": cap, "max_train": tr_n.groupby("hotel").occupied_rooms.max(),
                             "max_toan_bo": night_all.groupby("hotel").occupied_rooms.max(),
-                            "so_dem_test_vuot_p99": night_all[night_all.night >= M4_TEST_START]
+                            "so_dem_test_vuot_p99": night_all[night_all.night >= DU_BAO_PHONG_TEST_START]
                             .groupby("hotel").apply(lambda t: int((t.occupied_rooms > cap[t.name]).sum()),
                                                     include_groups=False)})
     out += ["\n**Sức chứa ước tính C (phân vị 99 occupied_rooms trên train)**", md_table(cap_tbl, "{:.1f}")]
@@ -299,8 +299,8 @@ def main():
         ax.plot(gg.night, gg.occupied_rooms, lw=0.8, label="occupied_rooms")
         ax.plot(gg.night, gg.otb_7, lw=0.6, alpha=0.7, label="otb_7")
         ax.axhline(cap[h], color="crimson", ls="--", lw=1, label=f"C = p99 train = {cap[h]:.0f}")
-        ax.axvline(M4_VAL_START, color="gray", ls=":", lw=1, label="bắt đầu validation")
-        ax.axvline(M4_TEST_START, color="black", ls=":", lw=1, label="bắt đầu test")
+        ax.axvline(DU_BAO_PHONG_VAL_START, color="gray", ls=":", lw=1, label="bắt đầu validation")
+        ax.axvline(DU_BAO_PHONG_TEST_START, color="black", ls=":", lw=1, label="bắt đầu test")
         for _, r in anom[anom.hotel == h].iterrows():
             ax.axvspan(pd.Timestamp(r.tu), pd.Timestamp(r.den), color="orange", alpha=0.3)
         ax.set(title=h, ylabel="số phòng")

@@ -1,17 +1,197 @@
-"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1, bước proximal đưa hệ số về đúng 0) bằng mini-batch SGD trên tập train (M7 số sao; đối chứng M4).
-Chỉnh được learning rate, số epoch, batch size, momentum, alpha; loss sau từng epoch được lưu."""
+"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1) trên tập train (so_sao số sao; đối chứng du_bao_phong).
+Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 4 (Linear Regression) + buổi 6 (Lasso thay bước 3-5):
+
+    Bước 1: khởi tạo w = 0 (n phần tử), b = 0
+    Bước 2: tính giá trị dự đoán  ŷ = X·w + b
+    Bước 3: sai số  e = ŷ - y,  hàm mất mát  J = (1/2m) Σ e² + α·Σ_j |w_j|
+    Bước 4: đạo hàm phần MSE  dw = (1/m) Xᵀ·e,  db = (1/m) Σ e;  đạo hàm phần L1 là α·sign(w_j)
+    Bước 5: cập nhật  w = w - η·dw,  b = b - η·db, rồi áp phần L1 bằng "soft-threshold":
+                w_j = sign(w_j)·max(|w_j| - η·α, 0)
+            tương đương trừ η·α·sign(w_j), nhưng hệ số nào nhỏ hơn η·α thì về ĐÚNG 0 thay vì dao động quanh 0,
+            nên Lasso chọn được đặc trưng (nhiều hệ số bằng 0).
+    Bước 6: sau mỗi epoch tính loss, nếu early_stopping thì tính loss trên phần holdout (tách từ tập train)
+            và giữ bộ (w, b) tốt nhất.
+
+Mở rộng so với tài liệu: mini-batch (bước 2-5 chạy trên từng nhóm batch_size mẫu), momentum
+(v = momentum·v - η·dw, w = w + v; momentum = 0 -> đúng bước 5).
+Nhãn y được chuẩn hóa (trừ trung bình, chia độ lệch chuẩn) khi train để learning rate không phụ thuộc đơn vị
+của nhãn; hệ số trả về theo đơn vị gốc. Loss ghi lại là MSE trên thang đã chuẩn hóa."""
+import warnings
+
+import numpy as np
+import scipy.sparse as sp
+from sklearn.base import BaseEstimator, RegressorMixin
+
 from src import fit, tasks
-from src.sgd import COMMON_CHOICES, COMMON_DEFAULTS, COMMON_HELP, SGDRegressorEpochs
 
 ALGO = "lasso"
-DEFAULTS = COMMON_DEFAULTS | {"alpha": 1e-3}
-CHOICES = COMMON_CHOICES | {"alpha": [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]}
-HELP = COMMON_HELP
+DEFAULTS = {"learning_rate": 0.05, "lr_schedule": "constant", "power_t": 0.5, "epochs": 200, "batch_size": 256,
+            "momentum": 0.9, "early_stopping": False, "validation_fraction": 0.1, "n_iter_no_change": 5,
+            "tol": 1e-3, "fit_intercept": True, "shuffle": True, "random_state": 42,
+            "alpha": 1e-3}
+CHOICES = {"learning_rate": [0.0001, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
+           "lr_schedule": ["constant", "invscaling", "adaptive"], "power_t": [0.25, 0.5, 1.0],
+           "epochs": [10, 20, 50, 100, 200, 500, 1000], "batch_size": [1, 32, 64, 128, 256, 512, 1024, 4096],
+           "momentum": [0.0, 0.5, 0.9, 0.95, 0.99], "validation_fraction": [0.1, 0.15, 0.2],
+           "n_iter_no_change": [3, 5, 10, 20], "tol": [1e-6, 1e-5, 1e-4, 1e-3],
+           "alpha": [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]}
+HELP = {
+    "learning_rate": "tốc độ học η: độ dài bước cập nhật trọng số; lớn quá -> loss dao động / phân kỳ, nhỏ quá -> hội tụ chậm",
+    "lr_schedule": "constant: giữ η; invscaling: η / (epoch+1)^power_t; adaptive: chia η cho 5 khi loss ngừng giảm",
+    "power_t": "số mũ giảm η khi lr_schedule = invscaling",
+    "epochs": "số epoch tối đa (mỗi epoch duyệt hết dữ liệu train một lần)",
+    "batch_size": "số mẫu mỗi lần cập nhật (1 = SGD thuần, lớn = ổn định hơn nhưng ít bước hơn)",
+    "momentum": "quán tính: cộng dồn hướng của các bước trước (0 = gradient descent thường)",
+    "early_stopping": "tách validation_fraction của tập train làm holdout, dừng khi loss holdout ngừng giảm, "
+                      "giữ trọng số ở epoch tốt nhất",
+    "validation_fraction": "tỷ lệ tập train tách làm holdout khi early_stopping (không đụng tập validation)",
+    "n_iter_no_change": "số epoch liên tiếp loss không giảm quá tol thì dừng",
+    "tol": "mức giảm loss tối thiểu để tính là còn tiến bộ",
+    "fit_intercept": "có học hệ số chặn b hay không",
+    "shuffle": "xáo trộn dữ liệu đầu mỗi epoch",
+    "random_state": "hạt giống ngẫu nhiên (xáo trộn, tách holdout)",
+    "alpha": "độ mạnh điều chuẩn α; lớn = hệ số nhỏ, ít overfit, nhiều hệ số về đúng 0",
+}
+
+
+class ConvergenceWarning(UserWarning):
+    """Cảnh báo chưa hội tụ / phân kỳ (fit.py nhận ra qua tên lớp)."""
+
+
+class LassoRegressionGD(RegressorMixin, BaseEstimator):
+    def __init__(self, learning_rate=0.05, lr_schedule="constant", power_t=0.5, epochs=200, batch_size=256,
+                 momentum=0.9, early_stopping=False, validation_fraction=0.1, n_iter_no_change=5, tol=1e-3,
+                 fit_intercept=True, shuffle=True, random_state=42, alpha=1e-3):
+        self.learning_rate = learning_rate
+        self.lr_schedule = lr_schedule
+        self.power_t = power_t
+        self.epochs = epochs
+        self.batch_size = batch_size
+        self.momentum = momentum
+        self.early_stopping = early_stopping
+        self.validation_fraction = validation_fraction
+        self.n_iter_no_change = n_iter_no_change
+        self.tol = tol
+        self.fit_intercept = fit_intercept
+        self.shuffle = shuffle
+        self.random_state = random_state
+        self.alpha = alpha
+
+    # ---------------------------------------------------------------- Bước 2: giá trị dự đoán
+    def du_doan(self, X, w, b):
+        return np.asarray(X @ w).ravel() + b
+
+    # ---------------------------------------------------------------- Bước 3: sai số và MSE
+    def ham_mat_mat(self, X, y, w, b):
+        e = self.du_doan(X, w, b) - y
+        return float(np.mean(e ** 2))
+
+    def dieu_chuan(self, w):
+        """Phần L1 của bước 3: α·‖w‖₁."""
+        return self.alpha * float(np.sum(np.abs(w)))
+
+    # ---------------------------------------------------------------- Bước 4: đạo hàm của J
+    def dao_ham(self, X, y, w, b):
+        e = self.du_doan(X, w, b) - y
+        m = len(y)
+        dw = np.asarray(X.T @ e).ravel() / m
+        db = np.sum(e) / m
+        return dw, db
+
+    # ---------------------------------------------------------------- Bước 5: cập nhật tham số
+    def cap_nhat(self, w, b, dw, db, vw, vb, lr):
+        vw = self.momentum * vw - lr * dw
+        w = w + vw
+        if self.fit_intercept:
+            vb = self.momentum * vb - lr * db
+            b = b + vb
+        # phần L1 (bước 5): soft-threshold, hệ số có |w_j| <= η·α về đúng 0
+        w = np.sign(w) * np.maximum(np.abs(w) - lr * self.alpha, 0.0)
+        return w, b, vw, vb
+
+    # ---------------------------------------------------------------- Huấn luyện
+    def fit(self, X, y):
+        X = X.tocsr() if sp.issparse(X) else np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+        self.y_mean_, self.y_scale_ = float(y.mean()), float(y.std() or 1.0)
+        y = (y - self.y_mean_) / self.y_scale_                 # chuẩn hóa nhãn
+        rng = np.random.default_rng(self.random_state)
+        if self.early_stopping:                                 # tách ngẫu nhiên một phần train làm holdout
+            perm = rng.permutation(len(y))
+            k = max(1, int(round(self.validation_fraction * len(y))))
+            ho, tr = np.sort(perm[:k]), np.sort(perm[k:])
+            X_ho, y_ho = X[ho], y[ho]
+            X, y = X[tr], y[tr]
+        m, n = X.shape
+
+        # Bước 1: khởi tạo tham số
+        w, b = np.zeros(n), 0.0
+        vw, vb = np.zeros(n), 0.0
+        lr = self.learning_rate
+        hist = {"epoch": [], "lr": [], "loss_train": [], "objective": []}
+        if self.early_stopping:
+            hist["loss_holdout"] = []
+        best, best_w, best_b, no_improve = np.inf, w.copy(), b, 0
+        self.converged_, self.diverged_, self.best_epoch_ = False, False, 0
+
+        for epoch in range(self.epochs):
+            if self.lr_schedule == "invscaling":
+                lr = self.learning_rate / (epoch + 1) ** self.power_t
+            order = rng.permutation(m) if self.shuffle else np.arange(m)
+            Xs, ys = X[order], y[order]
+            for start in range(0, m, self.batch_size):
+                xb, yb = Xs[start:start + self.batch_size], ys[start:start + self.batch_size]
+                dw, db = self.dao_ham(xb, yb, w, b)                           # bước 2 + 3 + 4
+                w, b, vw, vb = self.cap_nhat(w, b, dw, db, vw, vb, lr)       # bước 5
+
+            loss = self.ham_mat_mat(X, y, w, b)                               # MSE sau mỗi epoch
+            objective = 0.5 * loss + self.dieu_chuan(w)                      # J = ½·MSE + α·‖w‖₁
+            hist["epoch"].append(epoch + 1)
+            hist["lr"].append(float(lr))
+            hist["loss_train"].append(loss)
+            hist["objective"].append(float(objective))
+            if not np.isfinite(objective) or objective > 1e12:
+                self.diverged_ = True
+                warnings.warn(f"Loss phân kỳ ở epoch {epoch + 1} (learning_rate = {lr:g} quá lớn): giảm "
+                              "learning_rate.", ConvergenceWarning)
+                break
+            # Bước 6: so sánh loss (holdout nếu early_stopping) để giữ bộ (w, b) tốt nhất
+            monitor = objective
+            if self.early_stopping:
+                monitor = self.ham_mat_mat(X_ho, y_ho, w, b)
+                hist["loss_holdout"].append(monitor)
+            if monitor < best - self.tol:
+                best, best_w, best_b, no_improve, self.best_epoch_ = monitor, w.copy(), b, 0, epoch + 1
+            else:
+                no_improve += 1
+            if no_improve >= self.n_iter_no_change:
+                if self.lr_schedule == "adaptive" and lr / 5 > 1e-6:
+                    lr, no_improve = lr / 5, 0
+                    continue
+                self.converged_ = True
+                break
+
+        if not self.converged_ and not self.diverged_:
+            warnings.warn(f"Chạy hết {self.epochs} epoch mà loss vẫn còn giảm (> tol = {self.tol:g}): "
+                          "tăng epochs hoặc learning_rate.", ConvergenceWarning)
+        if self.early_stopping or self.diverged_:
+            w, b = best_w, best_b
+        # đưa hệ số về đơn vị gốc của nhãn: y = y_scale·(X·w + b) + y_mean
+        self.coef_ = w * self.y_scale_
+        self.intercept_ = float(b * self.y_scale_ + self.y_mean_)
+        self.n_iter_ = len(hist["epoch"])
+        self.history_ = hist
+        self.n_features_in_ = n
+        return self
+
+    # ---------------------------------------------------------------- Dự đoán
+    def predict(self, X):
+        return np.asarray(X @ self.coef_).ravel() + self.intercept_
 
 
 def build(task, params=None):
     prep, p = tasks.split_params(task, ALGO, tasks.full_params(task, ALGO, DEFAULTS, params or {}))
-    return tasks.pipeline(task, ALGO, SGDRegressorEpochs(**p, l1_ratio=1.0), prep)
+    return tasks.pipeline(task, ALGO, LassoRegressionGD(**p), prep)
 
 
 def train(task, **params):
@@ -19,5 +199,9 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
+    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
+    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
+    import importlib
+
     from src import runs
-    runs.cli(train, ALGO, DEFAULTS)
+    runs.cli(importlib.import_module(f"src.train_{ALGO}").train, ALGO, DEFAULTS)

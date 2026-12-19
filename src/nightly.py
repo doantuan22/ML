@@ -1,4 +1,4 @@
-"""Bảng theo đêm cho M4 (roadmap mục 3.1): mỗi dòng là một cặp (khách sạn, đêm).
+"""Bảng theo đêm cho du_bao_phong (roadmap mục 3.1): mỗi dòng là một cặp (khách sạn, đêm).
 Dựng từ dữ liệu CHƯA bỏ trùng: các dòng giống hệt nhau thường là nhiều phòng của một đoàn.
 reservation_status, reservation_status_date chỉ dùng để dựng nhãn/otb, không thành đặc trưng."""
 import pandas as pd
@@ -38,7 +38,7 @@ def otb(n, k):
 
 def exp_cancel(n, k, p_cancel):
     """Tổng P(hủy) của các đơn trong otb_k chưa đến tại ngày d-k (đơn đã đến thì không hủy được nữa).
-    p_cancel: Series theo row_id (chỉ số dòng gốc), lấy từ M1 (xem tasks.nightly)."""
+    p_cancel: Series theo row_id (chỉ số dòng gốc), lấy từ xac_suat_huy (xem tasks.nightly)."""
     m, cut = _holding(n, k)
     m &= n["arrival_date"] > cut
     sub = n[m]
