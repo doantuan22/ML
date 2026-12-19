@@ -9,7 +9,7 @@ Mô hình mốc không nhìn vào đặc trưng; dùng để biết mô hình th
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 
-from src import fit, tasks
+from src import fit, run_log, tasks
 from src.features import RatioBaseline
 
 ALGO = "dummy"
@@ -34,6 +34,14 @@ class BaselineClassifier(ClassifierMixin, BaseEstimator):
         self.classes_, counts = np.unique(np.asarray(y), return_counts=True)
         self.class_prior_ = counts / counts.sum()               # tỷ lệ mỗi lớp trên train
         self._rng = np.random.default_rng(self.random_state)
+        log = run_log.get()
+        log.step(f"Thống kê nhãn trên train ({counts.sum():,} mẫu): " + ", ".join(
+            f"{c}: {n:,} ({p:.4f})" for c, n, p in zip(self.classes_, counts, self.class_prior_)))
+        log.step(f"strategy = {self.strategy}: " + {
+            "prior": "mọi mẫu nhận xác suất = tỷ lệ lớp trên, nhãn = lớp nhiều nhất",
+            "most_frequent": f"luôn đoán lớp nhiều nhất {self.classes_[self.class_prior_.argmax()]}",
+            "stratified": "rút ngẫu nhiên nhãn theo tỷ lệ lớp trên",
+            "uniform": "rút ngẫu nhiên nhãn, các lớp đều nhau"}.get(self.strategy, ""))
         return self
 
     def predict_proba(self, X):
@@ -76,6 +84,8 @@ class BaselineRegressor(RegressorMixin, BaseEstimator):
             self.constant_ = float(y[lo] + (pos - lo) * (y[hi] - y[lo]))
         else:
             raise ValueError(f"strategy hồi quy không hợp lệ: {self.strategy!r}")
+        run_log.get().step(f"strategy = {self.strategy}: luôn dự đoán hằng số {self.constant_:.6g} tính trên "
+                           f"{len(y):,} nhãn train (min {y[0]:.4g}, max {y[-1]:.4g}, tb {y.mean():.4g})")
         return self
 
     def predict(self, X):

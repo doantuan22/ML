@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ui_common import Tooltip, enable_dpi, make_tree, plain  # noqa: E402
 
-from src import config, interpret, runs, tasks, validate  # noqa: E402
-from src.finalize import best_runs, finalize  # noqa: E402
+from src import config, interpret, run_log, runs, tasks, validate  # noqa: E402
+from src.finalize import finalize, finalize_best  # noqa: E402
 
 METRIC_HELP = {
     "f1": "F1 lớp dương (Hủy / Khẩn): trung bình điều hòa precision và recall",
@@ -661,7 +661,13 @@ class TrainApp(tk.Tk):
         task, algo, params = self.task, self.algo_var.get(), self.checked(self.params)
         if params is None:
             return
-        self.run_bg(f"Đang train {task} {algo}", lambda: self.train_one(task, algo, params, do_validate))
+        def work():
+            path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
+            with run_log.session(path, f"NHẬT KÝ TRAIN{' + VALIDATION' if do_validate else ''}  |  bài {task}  |  "
+                                       f"thuật toán {algo}  |  1 bộ tham số"):
+                return self.train_one(task, algo, params, do_validate)
+
+        self.run_bg(f"Đang train {task} {algo}", work)
 
     def train_grid(self):
         task, algo = self.task, self.algo_var.get()
@@ -671,9 +677,12 @@ class TrainApp(tk.Tk):
         combos = runs.param_grid(grid)
 
         def work():
-            for i, combo in enumerate(combos):
-                self.say(f"Lưới {i + 1}/{len(combos)}: {combo}")
-                self.train_one(task, algo, {**params, **combo}, True)
+            path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
+            with run_log.session(path, f"NHẬT KÝ TRAIN + VALIDATION  |  bài {task}  |  thuật toán {algo}  |  "
+                                       f"lưới {len(combos)} bộ tham số"):
+                for i, combo in enumerate(combos):
+                    self.say(f"Lưới {i + 1}/{len(combos)}: {combo}")
+                    self.train_one(task, algo, {**params, **combo}, True)
             best = validate.leaderboard(task).run_id.iloc[0]
             return f"Đã train và chấm {len(combos)} bộ thông số của {algo}; đang chọn run tốt nhất của bài", best
 
@@ -684,8 +693,7 @@ class TrainApp(tk.Tk):
         pending = [m["run_id"] for m in runs.list_runs(task) if "val" not in m]
 
         def work():
-            for r in pending:
-                validate.validate(task, r)
+            validate.validate_many(task, pending)
             return f"Đã chấm {len(pending)} run"
 
         self.run_bg("Đang chấm validation", work)
@@ -695,7 +703,7 @@ class TrainApp(tk.Tk):
         if not self.dependency()[0]:
             return
         self.run_bg("Đang chốt", lambda: "Đã chốt: " + ("; ".join(
-            f"{finalize(task, r, n)} <- {r}" for n, r in best_runs(task).items()) or "chưa có run nào được chấm"))
+            f"{n} <- {r}" for n, r in finalize_best(task)) or "chưa có run nào được chấm"))
 
     def write_summary(self):
         self.run_bg("Đang ghi", lambda: f"Đã ghi {validate.write_summary()}")

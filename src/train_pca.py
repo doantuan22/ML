@@ -14,7 +14,7 @@ import scipy.sparse as sp
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
 
-from src import fit, tasks
+from src import fit, run_log, tasks
 from src.config import N_THEMES, THEME_NAMES, THEME_SIGN
 from src.features import ColumnSigner
 
@@ -64,6 +64,35 @@ class PrincipalComponents(TransformerMixin, BaseEstimator):
         self.n_components_ = k
         self.n_features_in_ = n
         self.n_samples_ = m
+
+        log = run_log.get()
+        if log.active:
+            log.step(f"Dữ liệu: X có {m:,} mẫu × {n:,} đặc trưng (TF-IDF); giữ k = {k} thành phần")
+            log.step(f"Bước 1: trung bình từng cột μ_j = (1/m) Σ_i x_ij -> {run_log.summary(self.mean_)}; "
+                     f"trừ μ: X_lệch có trung bình cột lớn nhất |{np.abs(X_lech.mean(axis=0)).max():.2e}| (≈ 0)")
+            top = np.argsort(self.mean_)[::-1][:10]
+            log.line("    10 đặc trưng có trung bình lớn nhất: " + ", ".join(
+                f"{log.name(int(f))} ({self.mean_[f]:.4f})" for f in top))
+            log.step(f"Bước 2: ma trận hiệp phương sai C = X_lệchᵀ·X_lệch / (m - 1) = X_lệchᵀ·X_lệch / {m - 1}: "
+                     f"kích thước {n} × {n}, đối xứng (max |C - Cᵀ| = {np.abs(C - C.T).max():.1e}), "
+                     f"vết (tổng phương sai) = {np.trace(C):.6f}")
+            log.line(f"    đường chéo (phương sai từng đặc trưng): {run_log.summary(np.diag(C))}")
+            log.step(f"Bước 3: trị riêng / vector riêng của C (np.linalg.eigh). Tổng trị riêng = {tri_rieng.sum():.6f} "
+                     f"(= vết của C). {int(np.sum(tri_rieng > 1e-12)):,} trị riêng > 0")
+            cum = np.cumsum(tri_rieng[:k]) / tri_rieng.sum()
+            log.table([[j + 1, tri_rieng[j], tri_rieng[j] / tri_rieng.sum(), cum[j],
+                        float(np.linalg.norm(C @ W[j] - tri_rieng[j] * W[j]))] for j in range(k)],
+                      ["thành phần", "trị riêng λ", "tỷ lệ λ/Σλ", "tích lũy", "‖C·v - λ·v‖ (kiểm tra)"], digits=6)
+            log.line(f"    10 trị riêng tiếp theo (bị bỏ): " + ", ".join(f"{x:.4g}" for x in tri_rieng[k:k + 10]))
+            for j in range(k):
+                o = np.argsort(W[j])
+                log.line(f"    PC{j + 1} - đầu dương: " + ", ".join(f"{log.name(int(f)).split(' (#')[0]} ({W[j, f]:+.3f})"
+                                                                     for f in o[::-1][:8]))
+                log.line(f"          đầu âm   : " + ", ".join(f"{log.name(int(f)).split(' (#')[0]} ({W[j, f]:+.3f})"
+                                                              for f in o[:8]))
+            Z = X_lech @ W.T
+            log.step(f"Bước 4: chiếu Z = (X - μ)·Wᵀ -> {m:,} × {k}; phương sai từng cột của Z = "
+                     + ", ".join(f"{v:.4g}" for v in Z.var(axis=0, ddof=1)) + " (= các trị riêng)")
         return self
 
     def transform(self, X):

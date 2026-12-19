@@ -19,7 +19,7 @@ import numpy as np
 import scipy.sparse as sp
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from src import fit, tasks
+from src import fit, run_log, tasks
 
 ALGO = "bernoulli_nb"
 DEFAULTS = {"alpha": 1.0, "fit_prior": True, "binarize": 0.0}
@@ -71,6 +71,35 @@ class BernoulliNaiveBayes(ClassifierMixin, BaseEstimator):
         self.feature_log_prob_ = np.log(p)                                     # log P(x_i = 1 | C_k)
         self.feature_log_neg_prob_ = np.log(1 - p)                             # log P(x_i = 0 | C_k)
         self.n_features_in_ = n
+
+        log = run_log.get()
+        if log.active:
+            log.step(f"Nhị phân hóa đầu vào (giá trị > {self.binarize} -> 1): {m:,} mẫu × {n:,} đặc trưng, "
+                     f"tỷ lệ ô bằng 1 = {(X.sum() / (m * n)):.4%}")
+            log.step("GIAI ĐOẠN 1 - Bước 1: xác suất tiên nghiệm P(C_k) = m_k / m"
+                     + ("" if self.fit_prior else "  (fit_prior = False: dùng P(C_k) = 1/K cho mọi lớp)"))
+            log.table([[str(c), int(self.class_count_[k]), self.class_count_[k] / m, float(np.exp(self.class_log_prior_[k])),
+                        float(self.class_log_prior_[k])] for k, c in enumerate(self.classes_)],
+                      ["lớp", "m_k", "m_k / m", "P(C_k) dùng", "log P(C_k)"])
+            log.step(f"GIAI ĐOẠN 1 - Bước 2: P(x_i = 1 | C_k) = (N_ki + α) / (N_k + 2α), α = {alpha:g}")
+            for k, c in enumerate(self.classes_):
+                pk = p[k]
+                log.line(f"  Lớp {c}: N_k = {int(self.class_count_[k]):,} mẫu, mẫu số N_k + 2α = "
+                         f"{self.class_count_[k] + 2 * alpha:,.4g}; {int(np.sum(self.feature_count_[k] == 0)):,} đặc trưng "
+                         f"chưa từng xuất hiện trong lớp -> P = α/(N_k + 2α) = {alpha / (self.class_count_[k] + 2 * alpha):.3e}")
+                log.line(f"    P(x_i=1|C_k): {run_log.summary(pk)}")
+                top = np.argsort(pk)[::-1][:10]
+                log.line("    10 đặc trưng có P(x_i=1|C_k) lớn nhất: " + ", ".join(
+                    f"{log.name(int(f))}: ({int(self.feature_count_[k, f])}+{alpha:g})/({int(self.class_count_[k])}+{2 * alpha:g})"
+                    f"={pk[f]:.4f}" for f in top))
+            chenh = self.feature_log_prob_[-1] - self.feature_log_prob_[0]
+            log.step("Các đặc trưng phân biệt lớp mạnh nhất: log P(x_i=1|lớp cuối) - log P(x_i=1|lớp đầu)")
+            log.line("    nghiêng về lớp " + str(self.classes_[-1]) + ": " + ", ".join(
+                f"{log.name(int(f))} ({chenh[f]:+.3f})" for f in np.argsort(chenh)[::-1][:12]))
+            log.line("    nghiêng về lớp " + str(self.classes_[0]) + ": " + ", ".join(
+                f"{log.name(int(f))} ({chenh[f]:+.3f})" for f in np.argsort(chenh)[:12]))
+            log.step("GIAI ĐOẠN 2 (dự đoán): log P(C_k|x) = log P(C_k) + Σ_i [x_i·log p_ki + (1-x_i)·log(1-p_ki)], "
+                     "chọn lớp lớn nhất; xác suất = chuẩn hóa softmax các giá trị log")
         return self
 
     # ---------------------------------------------------------------- Giai đoạn 2: dự đoán

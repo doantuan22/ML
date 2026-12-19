@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.calibration import CalibrationDisplay
 from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay, RocCurveDisplay
 
-from src import config, interpret, metrics, runs, tasks
+from src import config, interpret, metrics, run_log, runs, tasks
 from src.config import MAIN_ALGO, TIMING_CLASSES
 from src.train_decision_tree import plot_tree
 from src.report_utils import md_table, plt
@@ -27,6 +27,7 @@ def save(fig, name):
     fig.tight_layout()
     fig.savefig(figure_dir() / f"test_{name}.png", dpi=150)
     plt.close(fig)
+    run_log.get().step(f"Lưu hình {figure_dir() / f'test_{name}.png'}")
 
 
 def evaluate_finals():
@@ -35,14 +36,28 @@ def evaluate_finals():
         finals = runs.list_final(task)
         if not finals:
             continue
-        X, y = tasks.load(task, "test")
+        log = run_log.get()
+        log.section(f"TEST - bài {task} ({tasks.TASKS[task]['name']}), chỉ số chính {tasks.TASKS[task]['metric']}")
+        with log.block("Đọc tập test (các dòng có split = 'test'; lần đầu tiên được dùng)"):
+            X, y = tasks.load(task, "test")
+            from src.fit import describe_data, describe_labels
+            log.line(f"X: {describe_data(X)}")
+            log.line(f"y: {describe_labels(task, y)}")
         results[task] = {}
         for _, name in finals:
             model, meta = runs.load_final(task, name), runs.load_final_meta(task, name)
+            log.step(f"Mô hình đã chốt '{name}'" + (" (CHÍNH)" if name == MAIN_ALGO[task] else " (đối chứng)")
+                     + f": thuật toán {meta['algo']}, run nguồn {meta['source_run']}")
+            log.kv(meta["params"])
             m = metrics.score(task, model, X, y)
+            log.metrics(m, "  Chỉ số trên tập test:")
+            if meta.get("val"):
+                mk = tasks.TASKS[task]["metric"]
+                log.line(f"  So với validation: {mk} validation = {meta['val'].get(mk)}, test = {m.get(mk)}")
             if task == "review_khan" and "threshold" in meta:
                 m["at_threshold"] = metrics.binary_metrics(y, model.predict_proba(X)[:, 1], meta["threshold"])
                 m["threshold"] = meta["threshold"]
+                log.metrics(m["at_threshold"], f"  Tại ngưỡng khẩn {meta['threshold']:.6g} (chọn trên validation):")
             if task.startswith("du_bao_phong"):
                 runs.update_final_meta(task, name, mae=m["mae"], mae_source="test")
             results[task][name] = {"algo": meta["algo"], "params": meta["params"], "main": name == MAIN_ALGO[task],
@@ -262,13 +277,26 @@ def main():
     if missing:
         print("Chưa chốt mô hình chính: " + ", ".join(missing))
         return
-    results = evaluate_finals()
-    chain = chain_evaluation()
-    make_figures()
-    (runs.final_dir() / "test_metrics.json").write_text(
-        json.dumps(runs.jsonable({"results": results, "chain": chain}), ensure_ascii=False, indent=2),
-        encoding="utf-8")
-    print(f"Đã ghi {write_report(results, chain)}")
+    path = run_log.log_dir("test") / f"test__{run_log.stamp()}.log"
+    with run_log.start(path, "NHẬT KÝ TEST  |  chạy các mô hình đã chốt trên tập test (một lần duy nhất)") as log:
+        log.section("1. CÁC MÔ HÌNH ĐÃ CHỐT")
+        log.table([[t, n, "chính" if n == MAIN_ALGO[t] else "đối chứng", runs.load_final_meta(t, n)["source_run"]]
+                   for t, n in runs.list_final()], ["bài", "tên", "vai trò", "run nguồn"])
+        results = evaluate_finals()
+        log.section("ĐÁNH GIÁ CẢ CHUỖI CHỨC NĂNG 1 (tập test xac_suat_huy)")
+        with log.block("Xếp đơn theo tiền có thể mất (xac_suat_huy × thoi_diem_huy × giá trị), so với các cách xếp khác"):
+            chain = chain_evaluation()
+            log.kv(chain)
+        log.section("BIỂU ĐỒ")
+        make_figures()
+        log.section("LƯU KẾT QUẢ")
+        (runs.final_dir() / "test_metrics.json").write_text(
+            json.dumps(runs.jsonable({"results": results, "chain": chain}), ensure_ascii=False, indent=2),
+            encoding="utf-8")
+        log.step(f"Ghi {runs.final_dir() / 'test_metrics.json'}")
+        report = write_report(results, chain)
+        log.step(f"Ghi báo cáo {report}")
+    print(f"Đã ghi {report}; log: {path}")
     mark.write_text(json.dumps({"time": f"{datetime.now():%Y-%m-%d %H:%M:%S}"}), encoding="utf-8")
 
 

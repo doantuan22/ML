@@ -7,7 +7,7 @@ import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
-from src import runs, tasks
+from src import run_log, runs, tasks
 from src.config import (CAPACITY_QUANTILE, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_RATE, MAIN_ALGO, URGENT_RECALL,
                         USE_CHANGEABLE)
 
@@ -37,29 +37,66 @@ def finalize(task, run_id, name=None):
     name = name or meta["algo"]
     info = {"source_run": run_id, "algo": meta["algo"], "params": meta["params"], "val": meta.get("val")}
     is_main = name == MAIN_ALGO[task]
+    path = run_log.log_dir(task) / f"finalize__{name}__{run_log.stamp()}.log"
+    with run_log.start(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  tên {name}  |  run nguồn {run_id}") as log:
+        log.section("1. THÔNG TIN")
+        log.kv({"bài": f"{task} - {tasks.TASKS[task]['name']}", "tên khi chốt": name,
+                "vai trò": "mô hình CHÍNH (ứng dụng và test dùng)" if is_main else "mô hình đối chứng",
+                "run nguồn": run_id, "thuật toán": meta["algo"], "log train": (meta.get("logs") or {}).get("train"),
+                "log validation": (meta.get("logs") or {}).get("validation")})
+        log.line("Tham số:")
+        log.kv(meta["params"])
+        log.metrics(meta.get("val") or {}, "Chỉ số validation của run nguồn:")
+        log.section("2. CÁC BƯỚC CHẠY")
 
-    if task == "xac_suat_huy" and is_main:
-        X, y = tasks.load(task, "val")
-        if meta["params"].get("class_weight") == "balanced":
-            model = CalibratedClassifierCV(FrozenEstimator(model), method="sigmoid").fit(X, y)
-            info["calibrated"] = True
-        p = model.predict_proba(X)[:, 1]
-        info["risk_thresholds"] = {"low": threshold_low_rate(y, p, LOW_RISK_CANCEL_RATE),
-                                   "high": threshold_for_precision(y, p, HIGH_RISK_PRECISION)}
-    if task == "review_khan" and meta["algo"] != "dummy":
-        X, y = tasks.load(task, "val")
-        info["threshold"] = threshold_for_recall(y, model.predict_proba(X)[:, 1], URGENT_RECALL)
-    if task == "luat_rui_ro_huy":
-        info["leaf_actions"] = meta["extra"]["leaf_actions"]
-    if task.startswith("du_bao_phong"):
-        train = tasks.rows(task, "train")
-        info["capacity"] = train.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE).to_dict()
-        info["mae"] = (meta.get("val") or {}).get("mae")
-        info["mae_source"] = "val"
+        if task == "xac_suat_huy" and is_main:
+            with log.block("Đọc tập validation để hiệu chỉnh xác suất và chọn ngưỡng rủi ro"):
+                X, y = tasks.load(task, "val")
+                log.line(f"{len(y):,} đơn, tỷ lệ hủy = {np.mean(y):.4f}")
+            if meta["params"].get("class_weight") == "balanced":
+                with log.block("Hiệu chỉnh xác suất (sigmoid / Platt) vì class_weight = balanced làm lệch xác suất"):
+                    p_raw = model.predict_proba(X)[:, 1]
+                    model = CalibratedClassifierCV(FrozenEstimator(model), method="sigmoid").fit(X, y)
+                    info["calibrated"] = True
+                    p_cal = model.predict_proba(X)[:, 1]
+                    log.line(f"P(hủy) trung bình: trước {p_raw.mean():.4f} -> sau {p_cal.mean():.4f} "
+                             f"(tỷ lệ hủy thật {np.mean(y):.4f})")
+            else:
+                log.step("Không hiệu chỉnh xác suất (class_weight không phải balanced)")
+            p = model.predict_proba(X)[:, 1]
+            with log.block("Chọn ngưỡng rủi ro trên validation"):
+                info["risk_thresholds"] = {"low": threshold_low_rate(y, p, LOW_RISK_CANCEL_RATE),
+                                           "high": threshold_for_precision(y, p, HIGH_RISK_PRECISION)}
+                log.line(f"ngưỡng THẤP: P(hủy) lớn nhất mà tỷ lệ hủy thật của nhóm dưới ngưỡng <= {LOW_RISK_CANCEL_RATE}"
+                         f" -> {info['risk_thresholds']['low']}")
+                log.line(f"ngưỡng CAO: P(hủy) nhỏ nhất mà precision của nhóm trên ngưỡng >= {HIGH_RISK_PRECISION}"
+                         f" -> {info['risk_thresholds']['high']}")
+        if task == "review_khan" and meta["algo"] != "dummy":
+            with log.block(f"Chọn ngưỡng khẩn trên validation: xác suất lớn nhất mà recall lớp khẩn >= {URGENT_RECALL}"):
+                X, y = tasks.load(task, "val")
+                pv = model.predict_proba(X)[:, 1]
+                info["threshold"] = threshold_for_recall(y, pv, URGENT_RECALL)
+                pred = pv >= info["threshold"]
+                log.line(f"ngưỡng = {info['threshold']:.6g}; tại ngưỡng này trên validation: recall = "
+                         f"{pred[np.asarray(y) == 1].mean():.4f}, precision = {np.asarray(y)[pred].mean():.4f}, "
+                         f"tỷ lệ bị gắn cờ = {pred.mean():.4f}")
+        if task == "luat_rui_ro_huy":
+            info["leaf_actions"] = meta["extra"]["leaf_actions"]
+            log.step(f"Lấy bảng lá -> hành động ({len(info['leaf_actions'])} lá) đã tính trên train lúc train")
+        if task.startswith("du_bao_phong"):
+            with log.block(f"Tính sức chứa mỗi khách sạn = phân vị {CAPACITY_QUANTILE} số phòng có khách trên train"):
+                train = tasks.rows(task, "train")
+                info["capacity"] = train.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE).to_dict()
+                info["mae"] = (meta.get("val") or {}).get("mae")
+                info["mae_source"] = "val"
+                log.kv(info["capacity"])
+                log.line(f"MAE validation (biên an toàn tạm thời, test sẽ ghi đè) = {info['mae']}")
 
-    runs.save_final(task, name, model, info)
-    if task == "xac_suat_huy" and is_main:
-        tasks.clear_nightly_cache()
+        runs.save_final(task, name, model, info | {"log": str(log.path)})
+        log.step(f"Lưu mô hình đã chốt: {runs.final_dir() / f'{task}__{name}.pkl'}")
+        if task == "xac_suat_huy" and is_main:
+            tasks.clear_nightly_cache()
+            log.step("Xóa bảng theo đêm đã lưu đệm (du_bao_phong sẽ tính lại exp_cancel_k bằng mô hình vừa chốt)")
     return name
 
 
@@ -78,6 +115,16 @@ def best_runs(task):
     return {n: m["run_id"] for n, m in best.items()}
 
 
+def finalize_best(task):
+    """Chốt run tốt nhất của mỗi thuật toán; tất cả ghi vào MỘT file log: models/logs/<bài>/finalize__<thời điểm>.log."""
+    best = best_runs(task)
+    if not best:
+        return []
+    path = run_log.log_dir(task) / f"finalize__{run_log.stamp()}.log"
+    with run_log.session(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  {len(best)} mô hình"):
+        return [(finalize(task, run_id, name), run_id) for name, run_id in best.items()]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--task", choices=list(tasks.TASKS))
@@ -87,8 +134,8 @@ def main():
     args = p.parse_args()
     if args.best:
         for task in [args.task] if args.task else tasks.TASKS:
-            for name, run_id in best_runs(task).items():
-                print(f"{task}: chốt {finalize(task, run_id, name)} <- {run_id}")
+            for name, run_id in finalize_best(task):
+                print(f"{task}: chốt {name} <- {run_id}")
     else:
         if not (args.task and args.run):
             p.error("cần --task và --run, hoặc --best")

@@ -58,8 +58,18 @@ def dependency(task):
     return {"task": dep, "run": load_final_meta(dep, config.MAIN_ALGO[dep])["source_run"]}
 
 
-def save(task, algo, model, params, seconds, n_train, extra=None, fit=None, train=None, warnings=None, history=None):
-    run_id = f"{algo}_{datetime.now():%Y%m%d-%H%M%S-%f}"
+def new_run_id(algo):
+    return f"{algo}_{datetime.now():%Y%m%d-%H%M%S-%f}"
+
+
+def log_path(task, run_id, stage):
+    """File log của một run ở một giai đoạn (train / validation)."""
+    return Path(config.LOG_DIR) / task / f"{run_id}__{stage}.log"
+
+
+def save(task, algo, model, params, seconds, n_train, extra=None, fit=None, train=None, warnings=None, history=None,
+         run_id=None, logs=None):
+    run_id = run_id or new_run_id(algo)
     d = runs_dir(task)
     d.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, d / f"{run_id}.pkl")
@@ -67,6 +77,7 @@ def save(task, algo, model, params, seconds, n_train, extra=None, fit=None, trai
                                         "created": f"{datetime.now():%Y-%m-%d %H:%M:%S}",
                                         "train_seconds": seconds, "n_train": n_train, "fit": fit or {},
                                         "train": train or {}, "warnings": warnings or [], "history": history, "extra": extra or {},
+                                        "logs": logs or {},
                                         "depends_on": dependency(task)})
     return run_id
 
@@ -96,6 +107,8 @@ def list_runs(task):
 def delete_run(task, run_id):
     for ext in ("pkl", "json"):
         (runs_dir(task) / f"{run_id}.{ext}").unlink(missing_ok=True)
+    for stage in ("train", "validation"):
+        log_path(task, run_id, stage).unlink(missing_ok=True)
 
 
 def save_final(task, name, model, meta):
@@ -170,9 +183,14 @@ def cli(train_fn, algo, defaults):
     args = vars(p.parse_args())
     task, use_grid = args.pop("task"), args.pop("grid")
     combos = param_grid(config.grid_for(algo, task)) if use_grid else [{}]
-    for combo in combos:
-        t = time.perf_counter()
-        run_id = train_fn(task, **{**args, **combo})
-        meta = load_meta(task, run_id)
-        print(f"{task} {run_id} ({time.perf_counter() - t:.1f}s) fit={meta['fit']}"
-              + (f" CẢNH BÁO: {meta['warnings']}" if meta["warnings"] else ""))
+    from src import run_log
+    path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
+    with run_log.session(path, f"NHẬT KÝ TRAIN  |  bài {task}  |  thuật toán {algo}  |  "
+                               + (f"lưới {len(combos)} bộ tham số" if use_grid else "1 bộ tham số")) as log:
+        for combo in combos:
+            t = time.perf_counter()
+            run_id = train_fn(task, **{**args, **combo})
+            meta = load_meta(task, run_id)
+            print(f"{task} {run_id} ({time.perf_counter() - t:.1f}s) fit={meta['fit']}"
+                  + (f" CẢNH BÁO: {meta['warnings']}" if meta["warnings"] else ""))
+    print(f"Log: {log.path}")

@@ -6,3 +6,5 @@ models/*.json
 __pycache__/
 *.pyc
 .pytest_cache/
+# Log chi tiết của từng lần chạy (sinh lại được, có thể lớn)
+models/logs/
