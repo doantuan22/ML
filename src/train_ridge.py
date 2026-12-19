@@ -1,25 +1,23 @@
-"""Huấn luyện Ridge Regression trên tập train (M4 dự báo theo đêm; so sánh ở M7)."""
-import time
-
-from sklearn.linear_model import Ridge
-
-from src import runs, tasks
+"""Huấn luyện Ridge Regression (MSE + điều chuẩn L2) bằng mini-batch SGD trên tập train (M4 dự báo theo đêm; đối chứng M7).
+Chỉnh được learning rate, số epoch, batch size, momentum, alpha; loss sau từng epoch được lưu."""
+from src import fit, tasks
+from src.sgd import COMMON_CHOICES, COMMON_DEFAULTS, COMMON_HELP, SGDRegressorEpochs
 
 ALGO = "ridge"
-DEFAULTS = {"alpha": 1.0}
-CHOICES = {"alpha": [0.01, 0.1, 1.0, 10.0, 100.0]}
+DEFAULTS = COMMON_DEFAULTS | {"alpha": 1e-3}
+CHOICES = COMMON_CHOICES | {"alpha": [1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0]}
+HELP = COMMON_HELP
 
 
-def build(task, alpha=1.0):
-    return tasks.pipeline(task, ALGO, Ridge(alpha=alpha))
+def build(task, params=None):
+    prep, p = tasks.split_params(task, ALGO, tasks.full_params(task, ALGO, DEFAULTS, params or {}))
+    return tasks.pipeline(task, ALGO, SGDRegressorEpochs(**p, l1_ratio=0.0), prep)
 
 
-def train(task, alpha=1.0):
-    X, y = tasks.load(task, "train")
-    start = time.perf_counter()
-    model = build(task, alpha).fit(X, y)
-    return runs.save(task, ALGO, model, {"alpha": alpha}, time.perf_counter() - start, len(y))
+def train(task, **params):
+    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params)
 
 
 if __name__ == "__main__":
+    from src import runs
     runs.cli(train, ALGO, DEFAULTS)

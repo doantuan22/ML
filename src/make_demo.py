@@ -1,4 +1,4 @@
-"""Tạo file demo cho ứng dụng: data/demo/upcoming_bookings.csv (đơn còn hiệu lực có đêm trong 30 ngày tới),
+"""Tạo file demo cho ứng dụng app/hotel_app.py: data/demo/upcoming_bookings.csv (đơn còn hiệu lực có đêm trong 30 ngày tới),
 data/demo/demo_today.txt và data/demo/reviews_batch.csv (300 review tập test, chỉ cột Review). Chạy: python -m src.make_demo"""
 import pandas as pd
 

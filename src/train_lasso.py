@@ -1,25 +1,23 @@
-"""Huấn luyện Lasso Regression trên tập train (M7 số sao và danh sách từ; chọn đặc trưng ở M4)."""
-import time
-
-from sklearn.linear_model import Lasso
-
-from src import runs, tasks
+"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1, bước proximal đưa hệ số về đúng 0) bằng mini-batch SGD trên tập train (M7 số sao; đối chứng M4).
+Chỉnh được learning rate, số epoch, batch size, momentum, alpha; loss sau từng epoch được lưu."""
+from src import fit, tasks
+from src.sgd import COMMON_CHOICES, COMMON_DEFAULTS, COMMON_HELP, SGDRegressorEpochs
 
 ALGO = "lasso"
-DEFAULTS = {"alpha": 0.1}
-CHOICES = {"alpha": [1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.1, 1.0, 10.0]}
+DEFAULTS = COMMON_DEFAULTS | {"alpha": 1e-3}
+CHOICES = COMMON_CHOICES | {"alpha": [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]}
+HELP = COMMON_HELP
 
 
-def build(task, alpha=0.1):
-    return tasks.pipeline(task, ALGO, Lasso(alpha=alpha, max_iter=50000))
+def build(task, params=None):
+    prep, p = tasks.split_params(task, ALGO, tasks.full_params(task, ALGO, DEFAULTS, params or {}))
+    return tasks.pipeline(task, ALGO, SGDRegressorEpochs(**p, l1_ratio=1.0), prep)
 
 
-def train(task, alpha=0.1):
-    X, y = tasks.load(task, "train")
-    start = time.perf_counter()
-    model = build(task, alpha).fit(X, y)
-    return runs.save(task, ALGO, model, {"alpha": alpha}, time.perf_counter() - start, len(y))
+def train(task, **params):
+    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params)
 
 
 if __name__ == "__main__":
+    from src import runs
     runs.cli(train, ALGO, DEFAULTS)

@@ -50,16 +50,15 @@ def dependency(task):
     return {"task": dep, "run": load_final_meta(dep, config.MAIN_ALGO[dep])["source_run"]}
 
 
-def save(task, algo, model, params, seconds, n_train, extra=None):
-    if task not in ("M1", "M2", "M3"):
-        params = {k: v for k, v in params.items() if k != "changeable"}
+def save(task, algo, model, params, seconds, n_train, extra=None, fit=None, train=None, warnings=None, history=None):
     run_id = f"{algo}_{datetime.now():%Y%m%d-%H%M%S-%f}"
     d = runs_dir(task)
     d.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, d / f"{run_id}.pkl")
     _write_json(d / f"{run_id}.json", {"run_id": run_id, "task": task, "algo": algo, "params": params,
                                         "created": f"{datetime.now():%Y-%m-%d %H:%M:%S}",
-                                        "train_seconds": seconds, "n_train": n_train, "extra": extra or {},
+                                        "train_seconds": seconds, "n_train": n_train, "fit": fit or {},
+                                        "train": train or {}, "warnings": warnings or [], "history": history, "extra": extra or {},
                                         "depends_on": dependency(task)})
     return run_id
 
@@ -143,12 +142,16 @@ def _parse_value(text):
 
 def cli(train_fn, algo, defaults):
     """python -m src.train_<thuật toán> --task M1 [--<tham số> <giá trị> ...] [--grid]"""
-    from src.tasks import TASKS
-    tasks = [t for t, spec in TASKS.items() if algo in spec["algos"]]
+    from src.tasks import TASKS, prep_params
+    task_names = [t for t, spec in TASKS.items() if algo in spec["algos"]]
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--task", choices=task_names)
+    task = pre.parse_known_args()[0].task
     p = argparse.ArgumentParser(description=train_fn.__module__)
-    p.add_argument("--task", required=True, choices=tasks)
+    p.add_argument("--task", required=True, choices=task_names)
     p.add_argument("--grid", action="store_true", help="train mọi bộ tham số trong lưới của config.py")
-    for k, v in defaults.items():
+    prep = {k: v[0] for k, v in prep_params(task, algo).items()} if task else {}
+    for k, v in (prep | dict(defaults)).items():
         p.add_argument(f"--{k}", type=_parse_value, default=v)
     args = vars(p.parse_args())
     task, use_grid = args.pop("task"), args.pop("grid")
@@ -156,4 +159,6 @@ def cli(train_fn, algo, defaults):
     for combo in combos:
         t = time.perf_counter()
         run_id = train_fn(task, **{**args, **combo})
-        print(f"{task} {run_id} {({**args, **combo})} ({time.perf_counter() - t:.1f}s)")
+        meta = load_meta(task, run_id)
+        print(f"{task} {run_id} ({time.perf_counter() - t:.1f}s) fit={meta['fit']}"
+              + (f" CẢNH BÁO: {meta['warnings']}" if meta["warnings"] else ""))

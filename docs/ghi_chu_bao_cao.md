@@ -44,13 +44,13 @@ Tất cả nằm trong `src/config.py`. Cột "Nguồn": **RM** = giữ đúng r
 | Lag số phòng đang giữ (`OTB_LAGS`) | 7, 14, 21, 28, 30, 37, 44 | **Mới** | Roadmap ghi k = 7, 14, 21, 30 nhưng mô hình mốc k dùng otb_k, otb_(k+7), otb_(k+14) nên k = 14 cần otb_28, k = 30 cần otb_37, otb_44 |
 | Tiền xử lý review | Chữ thường; thay `n't` bằng ` not` | **EDA, mới** | Bộ dữ liệu tách rời `n't` thành token riêng (18.984 lần, ví dụ "did n't"). Tokenizer mặc định của sklearn chỉ giữ từ ≥ 2 ký tự chữ/số nên "i did n't like it" thành ['did', 'like', 'it']: mất phủ định ở 41% review. Đây là quy tắc cố định, không học gì, nên làm trước khi chia tập |
 | Phân tầng khi chia bảng đơn | Theo nhãn gộp Khong_huy / Som / Vua / Sat_ngay | **Mới** | Roadmap ghi "stratify" theo is_canceled. Phân tầng theo nhãn gộp vẫn giữ tỷ lệ hủy cho M1 và đồng thời giữ tỷ lệ 3 lớp cho M2 (M1, M2, M3 dùng chung lần chia). Train 61.059 / validation 13.085 / test 13.085 |
-| Bản chính có dùng booking_changes, days_in_waiting_list (`USE_CHANGEABLE`) | Không | **Mới (cần xác nhận)** | Hai cột có thể đổi sau khi đặt. booking_changes = 0 có tỷ lệ hủy 30,2%, = 1 chỉ 13,9%: nghi rò rỉ thời gian (đơn tồn tại lâu mới có cơ hội được sửa). Bản `logistic_alt` (chốt từ run có changeable=True) có hai cột này để ghi chênh lệch như roadmap yêu cầu |
+| Cột ghi ở trạng thái cuối của đơn (`CHANGEABLE_FEATURES`, `USE_CHANGEABLE = False`) | booking_changes, days_in_waiting_list, required_car_parking_spaces: bỏ khỏi bản chính | **Đã chốt** | Ba cột được ghi ở trạng thái cuối của đơn, lúc dự đoán cho đơn sắp đến chưa biết giá trị cuối. booking_changes = 0 hủy 30,2%, = 1 chỉ 13,9% (đơn tồn tại lâu mới có cơ hội được sửa). required_car_parking_spaces ≥ 1: 0,0% hủy trên 7.306 đơn, dấu hiệu cột được ghi khi khách đã đến; giữ thì F1 đẹp nhưng không dùng được thật. Bản `_alt` (run có changeable=True) vẫn chạy để làm mốc; báo cáo ghi chênh lệch F1 giữa bản chính và `_alt` |
 | children thiếu (4 dòng) | Điền 0 bằng quy tắc khi tính total_guests, has_children | **Mới** | Roadmap ghi SimpleImputer(median) trong pipeline, nhưng children không phải đặc trưng trực tiếp mà chỉ dùng để tạo cột trước khi chia; trung vị của children là 0 nên kết quả giống hệt |
-| Đặc trưng M1 | Đúng danh sách roadmap mục 5 | RM | `meal`, `reserved_room_type`, `has_company` có trong bảng one-hot mục 3.2 nhưng không có trong danh sách đặc trưng M1, nên chưa dùng (xem mục 6) |
+| Đặc trưng M1 | Danh sách roadmap mục 5, bỏ required_car_parking_spaces, thêm meal, reserved_room_type, has_company | **Đã chốt** | Ba cột thêm đều biết ngay lúc đặt. Dùng reserved_room_type, không dùng assigned_room_type (gán lúc nhận phòng, đã xóa vì rò rỉ). Trên train: has_company có ở 6,0% đơn, hủy 11,4% so với 28,6%; meal = SC hủy 35,9% so với BB 26,5%; reserved_room_type H hủy 40,7%, A 26,0%. Bản chính có 70 đặc trưng sau one-hot, bản `_alt` 73 |
 | Hiệu chỉnh xác suất M1 | Nếu Logistic chọn class_weight='balanced' thì hiệu chỉnh sigmoid trên validation (CalibratedClassifierCV(FrozenEstimator(mô hình))) | RM, cách làm khác | Roadmap dùng cv=5; nay hiệu chỉnh trên tập validation. Bảng test có thêm dòng `logistic_chua_hieu_chinh`, vì F1 validation đo trên bản chưa hiệu chỉnh; hiệu chỉnh xong thì F1 tại ngưỡng 0,5 thường giảm (xác suất bị kéo về tỷ lệ thật 27,5%) |
 | Ngưỡng rủi ro M1 | Cao: precision ≥ 0,80; Thấp: tỷ lệ hủy thực ≤ 10% | RM | Chọn trên validation (roadmap: cross_val_predict trên train) |
-| Cây luật M3 | max_depth = 4, min_samples_leaf = 200, không class_weight | **Mới (tham số)** | Không cân bằng lớp để tỷ lệ hủy của lá là tỷ lệ thật; lá ≥ 200 đơn để luật ổn định |
-| Bảng lá → hành động | Hủy ≥ 60% và ≥ 50% khách đoàn → liên hệ trưởng đoàn; hủy ≥ 60% và ≥ 50% No Deposit → yêu cầu cọc; hủy ≥ 60% → gọi điện; hủy ≥ 30% → nhắc xác nhận; còn lại → không cần | **Mới (ngưỡng)** | Roadmap chỉ cho ví dụ; ngưỡng 60% / 30% do tôi chọn, chỉnh trong `LEAF_ACTION_RULES` |
+| Cây luật M3 | max_depth = 4, min_samples_leaf = 200, không class_weight | **Đã chốt** | Không cân bằng lớp để tỷ lệ hủy của lá là tỷ lệ thật; train có 61.059 đơn nên lá ≥ 200 đơn vẫn ổn định |
+| Bảng lá → hành động | Lá Cao: tỷ lệ hủy ≥ 0,80; lá Thấp: tỷ lệ hủy ≤ 0,10 (đúng hai mục tiêu `HIGH_RISK_PRECISION`, `LOW_RISK_CANCEL_RATE` của ngưỡng rủi ro M1). Cao và ≥ 50% khách đoàn → liên hệ trưởng đoàn; Cao và ≥ 50% No Deposit → yêu cầu cọc; Cao → gọi điện; Trung bình → nhắc email/SMS; Thấp → không cần | **Đã chốt** | Roadmap chỉ cho ví dụ. Bỏ ngưỡng 60% / 30% của bản trước: tỷ lệ hủy chung là 27,5% nên 30% gần như chỉ là "bằng trung bình". Dùng chung thước đo để cây và Logistic xếp nhóm như nhau. Khác biệt cần nêu: với M1, hai mục tiêu được áp lên xác suất dự đoán (chọn ngưỡng trên validation); với M3, áp lên tỷ lệ hủy thực của lá (thống kê trên train). Bảng lá có cột `risk` |
 | M5 ngưỡng khẩn | recall ≥ 0,90 trên validation | RM | Roadmap: cross_val_predict trên train |
 | M8 số chủ đề (`N_THEMES`) | 8 (tạm) | RM: chọn tay 6-10 | Chốt sau khi xem bảng phương sai và top từ ở lần train đầu; tên chủ đề và đổi dấu điền vào `THEME_NAMES`, `THEME_SIGN` |
 | M9 lưới | criterion, max_depth ∈ {3, 4}, min_samples_leaf ∈ {20, 50, 200}; class_weight='balanced' cố định | RM | |
@@ -86,11 +86,11 @@ Mỗi file một vai trò:
 | `src/validate.py` | Chấm run trên validation, ghi điểm vào file .json của run, sinh `docs/validation_summary.md` | chỉ validation |
 | `src/finalize.py` | Chốt run đã chọn vào `models/final/<bài>__<tên>.pkl`. Với mô hình chính: hiệu chỉnh xác suất M1, ngưỡng rủi ro M1, ngưỡng khẩn M5 (đều trên validation); bảng lá M3; sức chứa C và MAE của M4 | validation (sức chứa C tính trên train) |
 | `src/test.py` | Chạy **một lần** mọi mô hình đã chốt trên test: chỉ số, biểu đồ, diễn giải, đánh giá cả chuỗi; ghi `docs/results_summary.md`. Chạy lần hai bị chặn (cần `--force`) | chỉ test |
-| `app/train_ui.py` | Giao diện chỉnh thông số, train, chấm validation, xem diễn giải, chốt mô hình. Không có nút test | train, validation |
+| `app/train_ui.py` | Giao diện desktop (Tkinter) chỉnh thông số, train, chấm validation, xem diễn giải, chốt mô hình. Không có nút test | train, validation |
 | `src/tasks.py` | Định nghĩa bài M1-M9: dữ liệu X, y của từng tập, nhãn, chỉ số chính, thuật toán; tiền xử lý đặt trong Pipeline | |
 | `src/runs.py` | Lưu/đọc run và mô hình đã chốt; dòng lệnh chung của các file train | |
 | `src/metrics.py`, `src/interpret.py`, `src/actions.py` | Chỉ số đánh giá; diễn giải hệ số/cây/PCA; bảng lá → hành động của M3 | |
-| `src/make_demo.py` | Sinh file demo cho `app/streamlit_app.py` | |
+| `src/make_demo.py` | Sinh file demo cho `app/hotel_app.py` | |
 
 Bài và thuật toán (mô hình chính in đậm, là mô hình ứng dụng dùng; chọn trong `config.MAIN_ALGO`):
 
@@ -110,11 +110,18 @@ Thứ tự phụ thuộc: M4 cần M1 chính đã chốt (exp_cancel_k), M9 cầ
 
 Quy trình:
 
-1. `streamlit run app/train_ui.py`: chọn bài, thuật toán, chỉnh thông số (chọn trong danh sách hoặc gõ giá trị khác) → "Train + Validation"; hoặc "Chạy cả lưới" (lưới trong `config.GRIDS`). Bảng xếp hạng validation cập nhật ngay; xem diễn giải của từng run.
+1. `python app/train_ui.py` (cửa sổ desktop Tkinter): chọn bài, thuật toán, chỉnh thông số (chọn trong danh sách hoặc gõ giá trị khác) → "Train + Validation"; hoặc "Chạy cả lưới" (lưới trong `config.GRIDS`). Bảng xếp hạng validation cập nhật ngay; xem diễn giải của từng run.
 2. Lặp lại đến khi hài lòng, rồi "Chốt mô hình" (tên `logistic`, `ridge`... là mô hình chính; tên khác là mô hình đối chứng) hoặc "Chốt run tốt nhất của mỗi thuật toán".
 3. Khi đủ mô hình chính của cả 11 bài: `python -m src.test` (một lần).
 
-Ghi chú: sklearn 1.10 đổi tham số `C` của LogisticRegression thành `alpha = 1/C`; giao diện và lưới vẫn dùng `C` cho quen thuộc, code truyền `alpha = 1/C` (kết quả như nhau).
+Tham số và kết quả của mỗi lần train:
+
+- Mỗi file train khai báo **đủ tham số của thuật toán** (`DEFAULTS`, kèm giải thích trong `HELP`); tiền xử lý có tham số riêng theo bài (`tasks.prep_params`: changeable, country_max_categories, iqr_k cho bảng đơn; max_features, min_df, ngram_max, sublinear_tf cho văn bản). Tất cả chỉnh được trên giao diện và dòng lệnh (`python -m src.train_lasso --task M7 --help`).
+- **Train bằng mini-batch SGD:** Logistic, Softmax, Linear Regression, Ridge, Lasso không dùng solver của sklearn (lbfgs, coordinate descent, nghiệm đóng) mà train bằng mini-batch SGD tự viết (`src/sgd.py`) để chỉnh được learning rate, số epoch và vẽ loss theo epoch. Logistic: sigmoid + cross-entropy; Softmax: softmax + cross-entropy nhiều lớp (softmax thật, không phải One-vs-Rest như SGDClassifier của sklearn); hồi quy: MSE trên nhãn đã chuẩn hóa (hệ số trả về theo đơn vị gốc); Ridge: + ½·α·‖w‖²; Lasso: + α·‖w‖₁ bằng bước proximal (soft-threshold) để hệ số về đúng 0. Siêu tham số: learning_rate η (mặc định 0,05), lr_schedule (constant / invscaling / adaptive), epochs (mặc định 200), batch_size (256), momentum (0,9), alpha, l1_ratio, class_weight, early_stopping (tách validation_fraction của tập train làm holdout, giữ trọng số epoch tốt nhất), n_iter_no_change, tol (1e-3, như sklearn). Dừng khi hàm mục tiêu (hoặc loss holdout) không giảm quá tol trong n_iter_no_change epoch liên tiếp; báo phân kỳ khi loss thành vô cùng. Naive Bayes, Decision Tree, PCA không học bằng gradient nên không có learning rate / epoch. Báo cáo cần nêu: đây là thay đổi so với roadmap (roadmap dùng solver mặc định); SGD cho nghiệm gần với nghiệm tối ưu khi hội tụ nhưng phụ thuộc learning rate, nên lưới có thêm learning_rate.
+- **Kết quả đầu ra của lần fit** (`src/fit.py`, lưu ở khóa `fit` của run): số vòng đã chạy `n_iter`, đã hội tụ hay chưa, số đặc trưng, cỡ từ vựng, số hệ số khác 0, độ lớn hệ số, độ sâu/số lá của cây, số mẫu mỗi lớp của Naive Bayes, tỷ lệ phương sai của PCA; cảnh báo khi train (ví dụ ConvergenceWarning).
+- **Chỉ số trên train và validation** được tính đầy đủ (F1, precision, recall, specificity, accuracy, balanced accuracy, ROC-AUC, PR-AUC, Brier, log loss, ma trận nhầm lẫn; với nhiều lớp thêm precision/recall/F1 từng lớp; hồi quy: MAE, RMSE, R², median AE, sai số lớn nhất, bias). Giao diện đặt train, validation và chênh lệch cạnh nhau để nhận ra overfit / underfit / chưa hội tụ.
+
+Kết quả mỗi run có thêm lịch sử theo epoch (khóa `history`: loss train, loss holdout, hàm mục tiêu, learning rate); giao diện có tab "Biểu đồ loss theo epoch", `src/test.py` vẽ `test_sgd_loss_curves.png` cho các mô hình chính.
 
 ---
 
@@ -144,17 +151,18 @@ Ghi chú: sklearn 1.10 đổi tham số `C` của LogisticRegression thành `alp
 - Tháng: cao nhất tháng 7-8 (≈ 32%), thấp nhất tháng 1 và 11 (≈ 21-22%).
 - City Hotel 30,1%, Resort 23,5%. Transient 30,1%, Group 9,8%. Khách quen 7,7% so với 28,3%.
 - previous_cancellations > 0: 68,0% so với 26,7%. Yêu cầu đặc biệt càng nhiều càng ít hủy (0: 33,3% → ≥ 3: 16,2%).
-- **required_car_parking_spaces > 0: 0,0% hủy trên 7.306 đơn** (tách lớp hoàn hảo). Có lẽ chỗ đỗ xe chỉ được ghi khi khách đã đến. Báo cáo nên nêu: hệ số Logistic của cột này sẽ rất lớn (bị điều chuẩn C giới hạn), và đây có thể là một dạng rò rỉ của bộ dữ liệu; có thể thử bỏ cột này như booking_changes.
+- **required_car_parking_spaces > 0: 0,0% hủy trên 7.306 đơn** (tách lớp hoàn hảo). Có lẽ chỗ đỗ xe chỉ được ghi khi khách đã đến: đây là một dạng rò rỉ của bộ dữ liệu, nên cột này được xếp vào nhóm cột ghi ở trạng thái cuối và bỏ khỏi bản chính (mục 3.6).
 
 ### 3.5. Hiện tượng Non Refund
 - 1.037 đơn (1,2% bảng sạch) nhưng tỷ lệ hủy 94,7%. So với No Deposit: lead_time trung vị 189 so với 48 ngày; 94,7% khách Bồ Đào Nha (No Deposit 30,6%); 63,5% thuộc Groups, 27,6% Offline TA/TO; gần như không có yêu cầu đặc biệt (0,016 so với 0,708); khách quen 1,1%.
 - Trước bỏ trùng có 14.587 dòng Non Refund, sau bỏ trùng còn 1.038: **92,9% là dòng trùng**, tức nhiều phòng giống hệt nhau trong một lần đặt.
 - Kết luận cho báo cáo: đây là đơn đặt theo lô (đoàn, đại lý offline, đặt rất sớm), không phải quan hệ nhân quả "thu cọc thì khách hủy nhiều". Hệ số dương lớn của Non Refund trong Logistic phải diễn giải là "dấu hiệu của đơn lô", và tầng doanh thu coi tiền có thể mất của đơn này bằng 0 vì khách sạn giữ cọc.
 
-### 3.6. Cột có thể đổi sau khi đặt
+### 3.6. Cột ghi ở trạng thái cuối của đơn
 - booking_changes: 0 lần 30,2%; 1 lần 13,9%; 2 lần 20,2%; ≥ 3 lần 16,6%.
 - days_in_waiting_list > 0 chỉ 1% đơn, tỷ lệ hủy cao hơn (1-30 ngày 43,9%).
-- Bản chính bỏ hai cột; bản `_alt` giữ để ghi chênh lệch (mục 3.3 roadmap).
+- required_car_parking_spaces ≥ 1: 7.306 đơn, 0,0% hủy; = 0: 30,0%.
+- Bản chính bỏ cả ba cột; bản `_alt` giữ để làm mốc và ghi chênh lệch F1 (mục 3.3 roadmap).
 
 ### 3.7. Ngoại lệ IQR (fit trên train M1, 61.059 đơn)
 | Cột | Q1 | Q3 | Ngưỡng trên | Số đơn bị cắt | Ghi chú |
@@ -192,7 +200,7 @@ Ngưỡng dưới đều âm nên không cắt đầu dưới. Decision Tree kh�
 
 ---
 
-## 5. Kiểm tra chống rò rỉ (`tests/test_no_leakage.py`, 14 test, đều qua)
+## 5. Kiểm tra chống rò rỉ (`tests/test_no_leakage.py`, 15 test, đều qua)
 
 Đủ 9 điểm của roadmap mục 3.3: cột rò rỉ không nằm trong đặc trưng nào và đã bị xóa khỏi bảng sạch; bỏ trùng trên dữ liệu thô đủ cột trước khi chia; không dòng validation/test nào trùng nguyên văn với dòng train; tỷ lệ chia đúng 70/15/15; mọi mô hình của mọi bài là Pipeline (tiền xử lý học thống kê nằm trong Pipeline, fit trên train); IQRClipper chỉ học trên dữ liệu fit; cây không có StandardScaler; có bản với và không với booking_changes, days_in_waiting_list; M4 chia theo thời gian (mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation); bảng theo đêm dựng từ dữ liệu chưa bỏ trùng; PCA chỉ fit trên review 1-2 sao của train; M1/M2 dùng chung lần chia và tỷ lệ lớp giữa train, validation, test chênh < 1%; mỗi file chỉ đọc đúng tập của nó (file train chỉ đọc train, `validate.py` chỉ đọc validation, `finalize.py` không đọc test, `test.py` chỉ đọc test); giao diện train không gọi `src.test`.
 
@@ -202,13 +210,14 @@ Ngưỡng dưới đều âm nên không cắt đầu dưới. Decision Tree kh�
 
 ---
 
-## 6. Cần bạn xác nhận trước khi train
+## 6. Quyết định đã chốt trước khi train (19/12/2026)
 
-1. **Bản chính M1 bỏ booking_changes, days_in_waiting_list** (`USE_CHANGEABLE = False`). Bản có hai cột vẫn được train để ghi chênh lệch.
-2. **required_car_parking_spaces** tách lớp hoàn hảo (0% hủy). Giữ như roadmap, hay xử lý như booking_changes (thêm vào nhóm "có thể đổi")?
-3. **meal, reserved_room_type, has_company**: roadmap liệt kê trong bảng one-hot nhưng không trong danh sách đặc trưng M1. Hiện chưa dùng; có muốn thêm không?
-4. Ngưỡng bảng lá → hành động của M3 (60% / 30%) và min_samples_leaf = 200.
-5. Các điểm làm khác roadmap ở mục 2: không cắt IQR days_in_waiting_list, thay `n't`, phân tầng theo nhãn gộp, không dời ngày file demo.
+1. Bỏ booking_changes, days_in_waiting_list khỏi M1 chính (ghi ở trạng thái cuối của đơn). Vẫn chạy bản `_alt` làm mốc, ghi chênh lệch F1 vào báo cáo.
+2. required_car_parking_spaces xếp vào nhóm cột ghi ở trạng thái cuối, bỏ khỏi bản chính.
+3. Thêm meal, reserved_room_type, has_company vào đặc trưng M1, M2, M3 (dùng reserved_room_type, không dùng assigned_room_type).
+4. Lá M3 Cao / Thấp dùng đúng hai mục tiêu của ngưỡng rủi ro M1 (tỷ lệ hủy ≥ 0,80 / ≤ 0,10); giữ min_samples_leaf = 200.
+
+Còn lại các điểm làm khác roadmap ở mục 2 (không cắt IQR days_in_waiting_list, thay `n't`, phân tầng theo nhãn gộp, không dời ngày file demo) giữ như đã ghi.
 
 Sau khi train lần đầu còn một việc tay: xem bảng phương sai và top từ của M8 trong `docs/results_summary.md`, chọn `N_THEMES` (6-10), điền `THEME_NAMES`, `THEME_SIGN` trong `config.py`, rồi train lại PCA cho M8, chốt, sau đó train lại và chốt M9 (giao diện sẽ cảnh báo các run M9 cũ).
 
@@ -220,10 +229,10 @@ Sau khi train lần đầu còn một việc tay: xem bảng phương sai và to
 python -m src.eda_booking          # EDA (đã chạy)
 python -m src.eda_reviews
 python -m src.clean                # data/processed/*.parquet (đã chạy)
-python -m pytest -q tests          # 14 test chống rò rỉ
+python -m pytest -q tests          # 15 test chống rò rỉ
 
 # Train và validation (CHƯA chạy, chờ xác nhận)
-streamlit run app/train_ui.py      # giao diện: chỉnh thông số, train, validation, chốt
+python app/train_ui.py             # giao diện desktop: chỉnh thông số, train, validation, chốt
 
 # hoặc dòng lệnh
 python -m src.train_logistic --task M1 --C 0.1 --class_weight balanced   # một run
@@ -237,5 +246,5 @@ bash run_all.sh --smoke            # chạy thử nhanh, không ghi vào models/
 # Sau khi đã chốt xong mọi mô hình: chạy tập test MỘT LẦN
 python -m src.test
 python -m src.make_demo            # file demo
-streamlit run app/streamlit_app.py
+python app/hotel_app.py             # ứng dụng desktop dùng các mô hình đã chốt
 ```

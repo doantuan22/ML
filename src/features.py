@@ -39,17 +39,17 @@ def booking_columns(changeable=False):
     return num, CAT_FEATURES, [COUNTRY_COL]
 
 
-def booking_preprocessor(linear=True, changeable=False):
+def booking_preprocessor(linear=True, changeable=False, country_max_categories=COUNTRY_MAX_CATEGORIES, iqr_k=IQR_K):
     """linear=True: IQRClipper + StandardScaler cho Logistic/Softmax. linear=False: cho Decision Tree (không chuẩn hóa)."""
     num, cat, country = booking_columns(changeable)
     clip_cols = [c for c in IQR_COLS if c in num]
     other_num = [c for c in num if c not in clip_cols]
     country_pipe = Pipeline([
         ("impute", SimpleImputer(strategy="most_frequent")),
-        ("onehot", OneHotEncoder(max_categories=COUNTRY_MAX_CATEGORIES, handle_unknown="infrequent_if_exist")),
+        ("onehot", OneHotEncoder(max_categories=country_max_categories, handle_unknown="infrequent_if_exist")),
     ])
     if linear:
-        num_parts = [("num_iqr", Pipeline([("iqr", IQRClipper()), ("scale", StandardScaler())]), clip_cols),
+        num_parts = [("num_iqr", Pipeline([("iqr", IQRClipper(iqr_k)), ("scale", StandardScaler())]), clip_cols),
                      ("num", StandardScaler(), other_num)]
     else:
         num_parts = [("num", "passthrough", clip_cols + other_num)]
@@ -99,22 +99,23 @@ class RatioBaseline(BaseEstimator, RegressorMixin):
 
 
 # ---------------------------------------------------------------- Văn bản (M5, M6, M7, M8)
-def count_vectorizer(binary=False):
+def count_vectorizer(binary=False, max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=1):
     # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
-    return CountVectorizer(binary=binary, min_df=TEXT_MIN_DF, max_features=TEXT_MAX_FEATURES)
+    return CountVectorizer(binary=binary, min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max))
 
 
-def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES):
-    return TfidfVectorizer(min_df=TEXT_MIN_DF, max_features=max_features, ngram_range=(1, 2))
+def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=2, sublinear_tf=False):
+    return TfidfVectorizer(min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max),
+                           sublinear_tf=sublinear_tf)
 
 
 def _to_dense(X):
     return X.toarray()
 
 
-def theme_vectorizer():
+def theme_vectorizer(max_features=THEME_MAX_FEATURES, min_df=THEME_MIN_DF):
     """M8: bỏ stop word để thành phần chính không bị từ phổ biến chi phối; rồi chuyển sang ma trận đặc cho PCA."""
-    return [("tfidf", TfidfVectorizer(min_df=THEME_MIN_DF, max_features=THEME_MAX_FEATURES, stop_words="english")),
+    return [("tfidf", TfidfVectorizer(min_df=min_df, max_features=max_features, stop_words="english")),
             ("dense", FunctionTransformer(_to_dense, accept_sparse=True))]
 
 

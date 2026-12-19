@@ -1,7 +1,7 @@
 """Bảng lá -> hành động của cây luật M3: thống kê từng lá rồi áp quy tắc cố định LEAF_ACTION_RULES (config.py)."""
 import pandas as pd
 
-from src.config import LEAF_ACTION_RULES
+from src.config import HIGH_RISK_PRECISION, LEAF_ACTION_RULES, LOW_RISK_CANCEL_RATE
 
 
 def leaf_ids(pipe, X):
@@ -26,5 +26,7 @@ def leaf_table(pipe, X, rows):
         "share_no_deposit": g.deposit_type.apply(lambda s: (s == "No Deposit").mean()),
         "lead_time_median": g.lead_time.median(),
     })
+    t["risk"] = ["Cao" if r >= HIGH_RISK_PRECISION else "Thấp" if r <= LOW_RISK_CANCEL_RATE else "Trung bình"
+                 for r in t.cancel_rate]
     t["action"] = [action_for(r.to_dict()) for _, r in t.iterrows()]
     return t.sort_values("cancel_rate", ascending=False)

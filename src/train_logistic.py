@@ -1,27 +1,24 @@
-"""Huấn luyện Logistic Regression trên tập train (M1 xác suất hủy; đối chứng M5, M9).
-C là nghịch đảo độ mạnh điều chuẩn (sklearn 1.10 nhận alpha = 1/C)."""
-import time
-
-from sklearn.linear_model import LogisticRegression
-
-from src import runs, tasks
+"""Huấn luyện Logistic Regression bằng mini-batch SGD trên tập train (M1 xác suất hủy; đối chứng M5, M9).
+Chỉnh được learning rate, số epoch, batch size, momentum; loss sau từng epoch được lưu để vẽ biểu đồ."""
+from src import fit, tasks
+from src.sgd import COMMON_CHOICES, COMMON_DEFAULTS, COMMON_HELP, SGDClassifierEpochs
 
 ALGO = "logistic"
-DEFAULTS = {"C": 1.0, "class_weight": None, "changeable": False}
-CHOICES = {"C": [0.001, 0.01, 0.1, 1.0, 10.0, 100.0], "class_weight": [None, "balanced"]}
+DEFAULTS = COMMON_DEFAULTS | {"alpha": 1e-4, "l1_ratio": 0.0, "class_weight": None}
+CHOICES = COMMON_CHOICES | {"alpha": [0.0, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2], "l1_ratio": [0.0, 0.25, 0.5, 0.75, 1.0],
+                            "class_weight": [None, "balanced"]}
+HELP = COMMON_HELP
 
 
-def build(task, C=1.0, class_weight=None, changeable=False):
-    return tasks.pipeline(task, ALGO, LogisticRegression(alpha=1 / C, class_weight=class_weight, max_iter=3000), changeable)
+def build(task, params=None):
+    prep, p = tasks.split_params(task, ALGO, tasks.full_params(task, ALGO, DEFAULTS, params or {}))
+    return tasks.pipeline(task, ALGO, SGDClassifierEpochs(**p), prep)
 
 
-def train(task, C=1.0, class_weight=None, changeable=False):
-    params = {"C": C, "class_weight": class_weight, "changeable": changeable}
-    X, y = tasks.load(task, "train")
-    start = time.perf_counter()
-    model = build(task, **params).fit(X, y)
-    return runs.save(task, ALGO, model, params, time.perf_counter() - start, len(y))
+def train(task, **params):
+    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params)
 
 
 if __name__ == "__main__":
+    from src import runs
     runs.cli(train, ALGO, DEFAULTS)

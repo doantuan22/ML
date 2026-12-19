@@ -194,13 +194,19 @@ def main():
             "dấu hiệu đặt theo lô)."]
 
     # ------------------------------------------------------------ 7. Cột có thể đổi sau khi đặt
-    out.append("\n### 6. Cột có thể đổi sau khi đặt (booking_changes, days_in_waiting_list)")
+    out.append(f"\n### 6. Cột ghi ở trạng thái cuối của đơn ({', '.join(CHANGEABLE_FEATURES)})")
     for c in CHANGEABLE_FEATURES:
-        b = clean[c].clip(upper=3) if c == "booking_changes" else pd.cut(clean[c], [-1, 0, 30, np.inf],
-                                                                         labels=["0", "1-30", ">30"])
+        if c == "booking_changes":
+            b = clean[c].clip(upper=3)
+        elif c == "required_car_parking_spaces":
+            b = clean[c].clip(upper=1).map({0: "0", 1: ">=1"})
+        else:
+            b = pd.cut(clean[c], [-1, 0, 30, np.inf], labels=["0", "1-30", ">30"])
         out += [f"\n**{c}**", md_table(rate_table(clean.assign(_b=b), "_b").rename_axis(c))]
     out.append("- booking_changes > 0 có tỷ lệ hủy thấp hơn hẳn: một phần vì đơn càng tồn tại lâu càng có cơ hội "
                "được sửa -> nghi rò rỉ thời gian; chạy hai bản có/không có và ghi chênh lệch (mục 3.3).")
+    out.append("- required_car_parking_spaces >= 1 gần như không bao giờ hủy: dấu hiệu cột được ghi khi khách đã đến "
+               "-> bỏ khỏi bản chính, chỉ dùng ở bản _alt.")
 
     # ------------------------------------------------------------ 8. Bảng theo đêm
     night_all = build_nightly(raw, drop_anomalies=False)

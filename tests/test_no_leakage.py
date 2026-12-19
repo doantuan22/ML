@@ -72,8 +72,9 @@ def test_models_are_pipelines():
     for task, spec in TASKS.items():
         for algo in spec["algos"]:
             mod = importlib.import_module(f"src.train_{algo}")
-            e = mod.build(task, **mod.DEFAULTS)
+            e = mod.build(task)
             assert isinstance(e, (Pipeline, RatioBaseline)), (task, algo, type(e))
+            assert set(mod.DEFAULTS) <= set(getattr(mod, "HELP", {})) | {"C"}, (algo, "thiếu giải thích tham số")
     assert set(config.MAIN_ALGO) == set(TASKS)
     assert all(config.MAIN_ALGO[t] in TASKS[t]["algos"] for t in TASKS)
 
@@ -93,8 +94,20 @@ def test_tree_pipeline_has_no_scaler():
 
 # 4. Bản có/không có booking_changes, days_in_waiting_list
 def test_changeable_variant_exists():
-    assert not set(config.CHANGEABLE_FEATURES) & set(sum(booking_columns(False), []))
-    assert set(config.CHANGEABLE_FEATURES) <= set(sum(booking_columns(True), []))
+    main, alt = set(sum(booking_columns(False), [])), set(sum(booking_columns(True), []))
+    assert not set(config.CHANGEABLE_FEATURES) & main
+    assert set(config.CHANGEABLE_FEATURES) <= alt
+    assert {"booking_changes", "days_in_waiting_list", "required_car_parking_spaces"} <= set(config.CHANGEABLE_FEATURES)
+    assert {"meal", "reserved_room_type", "has_company"} <= main
+    assert "assigned_room_type" not in alt
+
+
+def test_leaf_risk_matches_m1_thresholds():
+    from src.actions import action_for
+    base = {"share_group": 0.0, "share_no_deposit": 0.0}
+    assert action_for({**base, "cancel_rate": config.HIGH_RISK_PRECISION}) == "Gọi điện xác nhận"
+    assert action_for({**base, "cancel_rate": config.LOW_RISK_CANCEL_RATE}) == "Không cần hành động"
+    assert action_for({**base, "cancel_rate": 0.5}) == "Gửi email / SMS nhắc xác nhận"
 
 
 # 5-6. M4 chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
@@ -155,8 +168,9 @@ def test_each_file_reads_only_its_split():
     import importlib
     for algo in TRAIN_MODULES:
         src_code = inspect.getsource(importlib.import_module(f"src.train_{algo}"))
-        assert _splits_used(src_code) <= {"train"} and "train" in _splits_used(src_code), algo
-    from src import finalize, test, validate
+        assert _splits_used(src_code) <= {"train"} and "fit.fit_and_save" in src_code, algo
+    from src import finalize, fit, test, validate
+    assert _splits_used(inspect.getsource(fit)) == {"train"}
     assert _splits_used(inspect.getsource(validate)) == {"val"}
     assert _splits_used(inspect.getsource(finalize)) <= {"val", "train"}
     assert "\"test\"" not in inspect.getsource(finalize)

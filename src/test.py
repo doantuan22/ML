@@ -47,7 +47,7 @@ def evaluate_finals():
                 runs.update_final_meta(task, name, mae=m["mae"], mae_source="test")
             results[task][name] = {"algo": meta["algo"], "params": meta["params"], "main": name == MAIN_ALGO[task],
                                    "val": meta.get("val"), "test": m}
-            if meta.get("calibrated"):
+            if meta.get("calibrated") and (runs.runs_dir(task) / f"{meta['source_run']}.pkl").exists():
                 raw = runs.load_model(task, meta["source_run"])
                 results[task][name + "_chua_hieu_chinh"] = {**results[task][name], "main": False,
                                                             "test": metrics.score(task, raw, X, y)}
@@ -180,6 +180,19 @@ def make_figures():
         ax.plot([1, 5], [1, 5], "k--", lw=0.8)
         ax.set(title=f"M7 {n}", xlabel="Rating thật", ylabel="dự đoán")
     save(fig, "m7_actual_vs_pred")
+
+    from src.fit import inner
+    curves = [(t, inner(interpret.unwrap(runs.load_final(t, a))).history_) for t, a in MAIN_ALGO.items()
+              if hasattr(inner(interpret.unwrap(runs.load_final(t, a))), "history_")]
+    if curves:
+        fig, axes = plt.subplots(1, len(curves), figsize=(4 * len(curves), 3.6), squeeze=False)
+        for ax, (t, h) in zip(axes[0], curves):
+            ax.plot(h["epoch"], h["loss_train"], label="train")
+            if "loss_holdout" in h:
+                ax.plot(h["epoch"][:len(h["loss_holdout"])], h["loss_holdout"], label="holdout")
+            ax.set(title=f"{t} {MAIN_ALGO[t]}", xlabel="epoch", ylabel="loss")
+            ax.legend(fontsize=7)
+        save(fig, "sgd_loss_curves")
 
     pca = runs.load_final("M8", MAIN_ALGO["M8"]).named_steps["model"]
     ev = pca.explained_variance_ratio_

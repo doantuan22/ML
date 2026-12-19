@@ -252,7 +252,7 @@
 
 - Non Refund trước khi bỏ trùng: 14,587 dòng -> sau bỏ trùng còn 1,038 (92.9% là dòng trùng: dấu hiệu đặt theo lô).
 
-### 6. Cột có thể đổi sau khi đặt (booking_changes, days_in_waiting_list)
+### 6. Cột ghi ở trạng thái cuối của đơn (booking_changes, days_in_waiting_list, required_car_parking_spaces)
 
 **booking_changes**
 | booking_changes | so_don | ty_le_huy |
@@ -268,7 +268,14 @@
 | 1-30 | 198 | 0.4394 |
 | >30 | 657 | 0.3151 |
 | 0 | 86374 | 0.2746 |
+
+**required_car_parking_spaces**
+| required_car_parking_spaces | so_don | ty_le_huy |
+|---|---|---|
+| 0 | 79923 | 0.3004 |
+| >=1 | 7306 | 0.0000 |
 - booking_changes > 0 có tỷ lệ hủy thấp hơn hẳn: một phần vì đơn càng tồn tại lâu càng có cơ hội được sửa -> nghi rò rỉ thời gian; chạy hai bản có/không có và ghi chênh lệch (mục 3.3).
+- required_car_parking_spaces >= 1 gần như không bao giờ hủy: dấu hiệu cột được ghi khi khách đã đến -> bỏ khỏi bản chính, chỉ dùng ở bản _alt.
 
 ### 7. Bảng theo đêm (từ dữ liệu chưa bỏ trùng)
 - Số dòng: **1,558** (= 2 khách sạn × 779 đêm, 2015-07-15 đến 2017-08-31)

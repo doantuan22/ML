@@ -22,7 +22,7 @@ def leaderboard(task):
             continue
         rows.append({"run_id": m["run_id"], "algo": m["algo"],
                      "params": ", ".join(f"{k}={v}" for k, v in m["params"].items()),
-                     **{k: v for k, v in m["val"].items() if isinstance(v, (int, float))}})
+                     **{k: v for k, v in m["val"].items() if isinstance(v, (int, float)) and k not in ("n", "threshold")}})
     if not rows:
         return pd.DataFrame()
     metric = tasks.TASKS[task]["metric"]

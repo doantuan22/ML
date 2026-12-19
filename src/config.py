@@ -45,14 +45,14 @@ DROP_AFTER_LABEL = LEAK_COLS + ["agent", "company"]
 
 # ---------------------------------------------------------------- Đặc trưng M1, M2, M3 (mục 5)
 NUM_FEATURES = ["lead_time", "adr", "previous_cancellations", "previous_bookings_not_canceled",
-                "total_of_special_requests", "required_car_parking_spaces",
-                "total_nights", "total_guests", "has_children", "has_agent", "is_repeated_guest"]
+                "total_of_special_requests", "total_nights", "total_guests", "has_children", "has_agent",
+                "has_company", "is_repeated_guest"]
 CAT_FEATURES = ["deposit_type", "market_segment", "distribution_channel", "customer_type",
-                "hotel", "arrival_date_month"]
+                "hotel", "arrival_date_month", "meal", "reserved_room_type"]
 COUNTRY_COL = "country"
-# Hai cột có thể đổi sau khi đặt; chạy hai bản có / không có (mục 3.3).
-CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list"]
-USE_CHANGEABLE = False         # mặc định khi train; bật để thử bản có hai cột này
+# Cột ghi ở trạng thái cuối của đơn (chưa biết lúc dự đoán): bản chính bỏ, bản _alt dùng để làm mốc.
+CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list", "required_car_parking_spaces"]
+USE_CHANGEABLE = False
 
 # Cột bị cắt ngoại lệ bằng IQRClipper (chỉ trong pipeline tuyến tính).
 # days_in_waiting_list có Q1 = Q3 = 0 -> IQR = 0 -> cắt sẽ biến cả cột thành 0 (xem EDA),
@@ -68,13 +68,12 @@ LOW_RISK_CANCEL_RATE = 0.10    # ngưỡng Thấp: xác suất lớn nhất mà 
 # ---------------------------------------------------------------- M3: cây luật và bảng lá -> hành động
 RULE_TREE_DEPTH = 4
 RULE_TREE_MIN_LEAF = 200
-# Quy tắc cố định (không phải đầu ra mô hình). Xét theo thứ tự, quy tắc đầu tiên khớp được chọn.
+# Lá Cao / Thấp dùng cùng thước đo với ngưỡng rủi ro M1. Quy tắc đầu tiên khớp được chọn.
 LEAF_ACTION_RULES = [
-    # (điều kiện trên thống kê lá, hành động)
-    ("cancel_rate >= 0.6 and share_group >= 0.5", "Liên hệ trưởng đoàn / đại lý xác nhận danh sách"),
-    ("cancel_rate >= 0.6 and share_no_deposit >= 0.5", "Đề nghị yêu cầu đặt cọc"),
-    ("cancel_rate >= 0.6", "Gọi điện xác nhận"),
-    ("cancel_rate >= 0.3", "Gửi email / SMS nhắc xác nhận"),
+    (f"cancel_rate >= {HIGH_RISK_PRECISION} and share_group >= 0.5", "Liên hệ trưởng đoàn / đại lý xác nhận danh sách"),
+    (f"cancel_rate >= {HIGH_RISK_PRECISION} and share_no_deposit >= 0.5", "Đề nghị yêu cầu đặt cọc"),
+    (f"cancel_rate >= {HIGH_RISK_PRECISION}", "Gọi điện xác nhận"),
+    (f"cancel_rate > {LOW_RISK_CANCEL_RATE}", "Gửi email / SMS nhắc xác nhận"),
     ("True", "Không cần hành động"),
 ]
 
@@ -117,23 +116,24 @@ MAIN_ALGO = {
 }
 
 # ---------------------------------------------------------------- Lưới siêu tham số (mục 4.1)
-_LOGIT = {"C": [0.01, 0.1, 1, 10], "class_weight": [None, "balanced"]}
+# logistic, softmax, linear_regression, ridge, lasso train bằng mini-batch SGD (src/sgd.py): lưới gồm learning rate
+_LOGIT = {"learning_rate": [0.001, 0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3], "class_weight": [None, "balanced"]}
 GRIDS = {
     "dummy": {},
     "logistic": _LOGIT,
     "softmax": _LOGIT,
     "decision_tree": {"criterion": ["gini", "entropy"], "max_depth": [3, 4, 5, 6, 8],
                       "min_samples_leaf": [20, 50, 200], "class_weight": [None, "balanced"]},
-    "linear_regression": {},
-    "ridge": {"alpha": [0.1, 1, 10, 100]},
-    "lasso": {"alpha": [0.01, 0.1, 1, 10]},
+    "linear_regression": {"learning_rate": [0.001, 0.01, 0.1]},
+    "ridge": {"learning_rate": [0.001, 0.01], "alpha": [1e-4, 1e-3, 1e-2, 1e-1]},
+    "lasso": {"learning_rate": [0.001, 0.01], "alpha": [1e-5, 1e-4, 1e-3, 1e-2]},
     "bernoulli_nb": {"alpha": [0.1, 0.5, 1.0, 2.0]},
     "multinomial_nb": {"alpha": [0.1, 0.5, 1.0, 2.0], "fit_prior": [True, False]},
     "pca": {"n_components": [6, 7, 8, 9, 10]},
 }
 GRID_OVERRIDES = {
-    ("ridge", "M7"): {"alpha": [0.1, 1, 10]},
-    ("lasso", "M7"): {"alpha": [1e-4, 3e-4, 1e-3, 3e-3]},
+    ("ridge", "M7"): {"learning_rate": [0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3]},
+    ("lasso", "M7"): {"learning_rate": [0.01, 0.1], "alpha": [1e-6, 1e-5, 1e-4]},
     ("decision_tree", "M3"): {"max_depth": [3, 4], "min_samples_leaf": [200]},
     ("decision_tree", "M9"): {"criterion": ["gini", "entropy"], "max_depth": [3, 4],
                               "min_samples_leaf": [20, 50, 200], "class_weight": ["balanced"]},

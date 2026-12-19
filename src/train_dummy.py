@@ -1,32 +1,35 @@
 """Huấn luyện mô hình mốc trên tập train: DummyClassifier / DummyRegressor, và mốc nghiệp vụ otb_k × tỷ lệ cho M4."""
-import time
-
 from sklearn.dummy import DummyClassifier, DummyRegressor
 
-from src import runs, tasks
+from src import fit, tasks
 from src.features import RatioBaseline
 
 ALGO = "dummy"
-DEFAULTS = {"strategy": "auto"}
-CHOICES = {"strategy": ["auto", "prior", "most_frequent", "stratified", "mean", "median", "ratio"]}
+DEFAULTS = {"strategy": "auto", "quantile": 0.5}
+CHOICES = {"strategy": ["auto", "prior", "most_frequent", "stratified", "uniform", "mean", "median", "quantile",
+                        "ratio"]}
+HELP = {"strategy": "phân loại: prior/most_frequent/stratified/uniform; hồi quy: mean/median/quantile; "
+                    "M4: ratio = otb_k × tỷ lệ; auto = prior hoặc mean",
+        "quantile": "phân vị dùng khi strategy = quantile"}
 
 
-def build(task, strategy="auto"):
-    spec = tasks.TASKS[task]
+def build(task, params=None):
+    p = tasks.full_params(task, ALGO, DEFAULTS, params or {})
+    spec, strategy = tasks.TASKS[task], p["strategy"]
     if strategy == "ratio":
         return RatioBaseline(col=f"otb_{spec['k']}")
     if spec["kind"] == "regression":
-        return tasks.pipeline(task, ALGO, DummyRegressor(strategy="mean" if strategy == "auto" else strategy))
+        strategy = "mean" if strategy == "auto" else strategy
+        return tasks.pipeline(task, ALGO, DummyRegressor(strategy=strategy, quantile=p["quantile"]
+                                                         if strategy == "quantile" else None))
     return tasks.pipeline(task, ALGO, DummyClassifier(strategy="prior" if strategy == "auto" else strategy,
                                                       random_state=42))
 
 
-def train(task, strategy="auto"):
-    X, y = tasks.load(task, "train")
-    start = time.perf_counter()
-    model = build(task, strategy).fit(X, y)
-    return runs.save(task, ALGO, model, {"strategy": strategy}, time.perf_counter() - start, len(y))
+def train(task, **params):
+    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params)
 
 
 if __name__ == "__main__":
+    from src import runs
     runs.cli(train, ALGO, DEFAULTS)
