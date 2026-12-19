@@ -1,0 +1,169 @@
+"""Danh sách kiểm tra chống rò rỉ (roadmap mục 3.3). Chạy: pytest -q"""
+import inspect
+
+import numpy as np
+import pandas as pd
+import pytest
+from sklearn.pipeline import Pipeline
+
+from src import config
+from src.clean import clean_bookings, clean_reviews, load_bookings_raw, load_reviews_raw, split_bookings, split_reviews
+from src.features import booking_columns, booking_preprocessor, night_columns
+
+
+@pytest.fixture(scope="module")
+def raw():
+    return load_bookings_raw()
+
+
+@pytest.fixture(scope="module")
+def bookings(raw):
+    df = clean_bookings(raw)
+    df["split"] = split_bookings(df)
+    return df
+
+
+@pytest.fixture(scope="module")
+def reviews():
+    df = clean_reviews(load_reviews_raw())
+    df["split"] = split_reviews(df)
+    return df
+
+
+# 1. Cột rò rỉ không nằm trong danh sách đặc trưng của mô hình nào
+def test_leak_columns_not_in_features():
+    feats = set()
+    for ch in (False, True):
+        feats |= set(sum(booking_columns(ch), []))
+    for k in config.HORIZONS:
+        feats |= set(night_columns(k))
+    feats |= {"hotel", "day_of_week", "month", "is_weekend", "year"}
+    assert not feats & set(config.LEAK_COLS + ["is_canceled", "cancel_timing", "cancel_gap"])
+
+
+def test_leak_columns_dropped_from_clean_table(bookings):
+    assert not set(config.LEAK_COLS) & set(bookings.columns)
+
+
+# 2. Bỏ trùng trên dữ liệu thô đủ cột, trước khi chia
+def test_dedup_before_split(raw, bookings):
+    assert len(bookings) <= len(raw.drop_duplicates())
+    assert bookings.index.isin(raw.drop_duplicates().index).all()
+    assert set(bookings.split) == {"train", "val", "test"}
+    # không dòng nào của val/test trùng nguyên văn (đủ 32 cột thô) với một dòng của train
+    key = pd.util.hash_pandas_object(raw.loc[bookings.index], index=False)
+    train_keys = set(key[bookings.split == "train"])
+    assert not set(key[bookings.split == "test"]) & train_keys
+    assert not set(key[bookings.split == "val"]) & train_keys
+    share = bookings.split.value_counts(normalize=True)
+    assert abs(share["train"] - 0.70) < 0.01 and abs(share["val"] - 0.15) < 0.01
+
+
+# 3. Mọi biến đổi học thống kê nằm trong Pipeline (fit trên train, áp dụng nguyên vẹn cho val/test)
+TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "linear_regression", "ridge", "lasso",
+                 "bernoulli_nb", "multinomial_nb", "pca"]
+
+
+def test_models_are_pipelines():
+    import importlib
+
+    from src.features import RatioBaseline
+    from src.tasks import TASKS
+    for task, spec in TASKS.items():
+        for algo in spec["algos"]:
+            mod = importlib.import_module(f"src.train_{algo}")
+            e = mod.build(task, **mod.DEFAULTS)
+            assert isinstance(e, (Pipeline, RatioBaseline)), (task, algo, type(e))
+    assert set(config.MAIN_ALGO) == set(TASKS)
+    assert all(config.MAIN_ALGO[t] in TASKS[t]["algos"] for t in TASKS)
+
+
+def test_iqr_clipper_fits_on_train_only():
+    from src.features import IQRClipper
+    a = np.arange(100, dtype=float).reshape(-1, 1)
+    c = IQRClipper().fit(a[:50])
+    assert c.hi_[0] < 100 and c.transform(np.array([[1000.0]]))[0, 0] == c.hi_[0]
+
+
+def test_tree_pipeline_has_no_scaler():
+    from sklearn.preprocessing import StandardScaler
+    ct = booking_preprocessor(linear=False)
+    assert not any(isinstance(t, StandardScaler) for _, t, _ in ct.transformers)
+
+
+# 4. Bản có/không có booking_changes, days_in_waiting_list
+def test_changeable_variant_exists():
+    assert not set(config.CHANGEABLE_FEATURES) & set(sum(booking_columns(False), []))
+    assert set(config.CHANGEABLE_FEATURES) <= set(sum(booking_columns(True), []))
+
+
+# 5-6. M4 chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
+def test_m4_time_split(raw):
+    from src.nightly import build_nightly
+    from src.tasks import time_split
+    n = build_nightly(raw, lags=[7, 14, 21])
+    s = time_split(n.night)
+    tr, va, te = n[s == "train"], n[s == "val"], n[s == "test"]
+    assert tr.night.max() < va.night.min() and va.night.max() < te.night.min()
+    assert va.night.min() == config.M4_VAL_START and te.night.min() == config.M4_TEST_START
+    assert te.night.max() == config.NIGHT_END
+
+
+def test_nightly_built_from_raw_not_dedup(raw):
+    from src.nightly import expand_nights
+    n = expand_nights(raw)
+    assert n.row_id.nunique() == int((raw.stays_in_weekend_nights + raw.stays_in_week_nights > 0).sum())
+
+
+# 7. PCA fit trên review 1-2 sao của train
+def test_pca_training_texts():
+    from src.tasks import rows
+    t = rows("M8", "train")
+    assert (t.split == "train").all() and (t.Rating <= 2).all() and (t.urgent == 1).all()
+
+
+# 8. M1, M2 dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng
+def test_shared_split_and_timing_labels(bookings):
+    c = bookings[bookings.is_canceled == 1]
+    assert c.cancel_timing.notna().all() and bookings.loc[bookings.is_canceled == 0, "cancel_timing"].isna().all()
+    late = c[c.cancel_timing == "Sat_ngay"]
+    assert (late.cancel_gap <= config.LATE_DAYS).mean() > 0.9   # phần còn lại là No-Show (gap có thể > 7)
+    assert (c.loc[c.cancel_timing == "Som", "cancel_gap"] > config.EARLY_DAYS).all()
+    v = c.loc[c.cancel_timing == "Vua", "cancel_gap"]
+    assert v.between(config.LATE_DAYS + 1, config.EARLY_DAYS).all()
+    # tỷ lệ lớp ở train, val, test gần nhau (phân tầng theo nhãn gộp)
+    pt = c.groupby("split").cancel_timing.value_counts(normalize=True).unstack()
+    assert (pt.loc["train"] - pt.loc["test"]).abs().max() < 0.01
+    assert (pt.loc["train"] - pt.loc["val"]).abs().max() < 0.01
+
+
+def test_review_split_and_negation(reviews):
+    assert reviews.Review.str.count("n't").sum() < 50   # chỉ còn vài dạng dính chữ như "don'ts"
+    pt = reviews.groupby("split").Rating.value_counts(normalize=True).unstack()
+    assert (pt.loc["train"] - pt.loc["test"]).abs().max() < 0.01
+    assert (pt.loc["train"] - pt.loc["val"]).abs().max() < 0.01
+
+
+# 9. Mỗi file một vai trò: train chỉ đọc tập train, validate/finalize chỉ đọc validation, test chỉ đọc test
+def _splits_used(source):
+    import re
+    return set(re.findall(r"""load\([^,()]+,\s*["'](\w+)["']\)""", source)) | \
+        set(re.findall(r"""rows\([^,()]+,\s*["'](\w+)["']\)""", source))
+
+
+def test_each_file_reads_only_its_split():
+    import importlib
+    for algo in TRAIN_MODULES:
+        src_code = inspect.getsource(importlib.import_module(f"src.train_{algo}"))
+        assert _splits_used(src_code) <= {"train"} and "train" in _splits_used(src_code), algo
+    from src import finalize, test, validate
+    assert _splits_used(inspect.getsource(validate)) == {"val"}
+    assert _splits_used(inspect.getsource(finalize)) <= {"val", "train"}
+    assert "\"test\"" not in inspect.getsource(finalize)
+    assert _splits_used(inspect.getsource(test)) == {"test"}
+
+
+def test_train_ui_has_no_test_button():
+    from pathlib import Path
+    ui = (Path(config.ROOT) / "app" / "train_ui.py").read_text(encoding="utf-8")
+    assert "src.test" not in ui.replace("python -m src.test", "") and "import test" not in ui

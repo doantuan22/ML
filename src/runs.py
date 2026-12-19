@@ -1,0 +1,159 @@
+"""Lưu trữ mô hình: mỗi lần train là một run (models/runs/<bài>/<run>.pkl + .json); mô hình đã chốt ở models/final/."""
+import argparse
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import joblib
+import numpy as np
+from sklearn.model_selection import ParameterGrid
+
+from src import config
+
+
+def runs_dir(task):
+    return Path(config.MODEL_DIR) / "runs" / task
+
+
+def final_dir():
+    return Path(config.MODEL_DIR) / "final"
+
+
+def jsonable(o):
+    if isinstance(o, dict):
+        return {str(k): jsonable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [jsonable(v) for v in o]
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    return o
+
+
+def _write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(jsonable(obj), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+DEPENDS_ON = {"M4": "M1", "M9": "M8"}
+
+
+def dependency(task):
+    """Run nguồn của mô hình chính mà bài này dựa vào (M4 dùng P(hủy) của M1, M9 dùng điểm chủ đề của M8)."""
+    dep = DEPENDS_ON.get(task.split("_")[0])
+    if dep is None or not has_final(dep, config.MAIN_ALGO[dep]):
+        return None
+    return {"task": dep, "run": load_final_meta(dep, config.MAIN_ALGO[dep])["source_run"]}
+
+
+def save(task, algo, model, params, seconds, n_train, extra=None):
+    if task not in ("M1", "M2", "M3"):
+        params = {k: v for k, v in params.items() if k != "changeable"}
+    run_id = f"{algo}_{datetime.now():%Y%m%d-%H%M%S-%f}"
+    d = runs_dir(task)
+    d.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, d / f"{run_id}.pkl")
+    _write_json(d / f"{run_id}.json", {"run_id": run_id, "task": task, "algo": algo, "params": params,
+                                        "created": f"{datetime.now():%Y-%m-%d %H:%M:%S}",
+                                        "train_seconds": seconds, "n_train": n_train, "extra": extra or {},
+                                        "depends_on": dependency(task)})
+    return run_id
+
+
+def load_model(task, run_id):
+    return joblib.load(runs_dir(task) / f"{run_id}.pkl")
+
+
+def load_meta(task, run_id):
+    return json.loads((runs_dir(task) / f"{run_id}.json").read_text(encoding="utf-8"))
+
+
+def update_meta(task, run_id, **fields):
+    meta = load_meta(task, run_id)
+    meta.update(fields)
+    _write_json(runs_dir(task) / f"{run_id}.json", meta)
+
+
+def list_runs(task):
+    d = runs_dir(task)
+    if not d.exists():
+        return []
+    return sorted((json.loads(f.read_text(encoding="utf-8")) for f in d.glob("*.json")),
+                  key=lambda m: m["created"])
+
+
+def delete_run(task, run_id):
+    for ext in ("pkl", "json"):
+        (runs_dir(task) / f"{run_id}.{ext}").unlink(missing_ok=True)
+
+
+def save_final(task, name, model, meta):
+    final_dir().mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, final_dir() / f"{task}__{name}.pkl")
+    _write_json(final_dir() / f"{task}__{name}.json", meta)
+
+
+def load_final(task, name):
+    return joblib.load(final_dir() / f"{task}__{name}.pkl")
+
+
+def load_final_meta(task, name):
+    return json.loads((final_dir() / f"{task}__{name}.json").read_text(encoding="utf-8"))
+
+
+def update_final_meta(task, name, **fields):
+    meta = load_final_meta(task, name)
+    meta.update(fields)
+    _write_json(final_dir() / f"{task}__{name}.json", meta)
+
+
+def has_final(task, name):
+    return (final_dir() / f"{task}__{name}.pkl").exists()
+
+
+def list_final(task=None):
+    if not final_dir().exists():
+        return []
+    out = []
+    for f in sorted(final_dir().glob("*.pkl")):
+        t, name = f.stem.split("__", 1)
+        if task is None or t == task:
+            out.append((t, name))
+    return out
+
+
+def _parse_value(text):
+    if text in ("None", "none"):
+        return None
+    if text in ("True", "true"):
+        return True
+    if text in ("False", "false"):
+        return False
+    for cast in (int, float):
+        try:
+            return cast(text)
+        except ValueError:
+            pass
+    return text
+
+
+def cli(train_fn, algo, defaults):
+    """python -m src.train_<thuật toán> --task M1 [--<tham số> <giá trị> ...] [--grid]"""
+    from src.tasks import TASKS
+    tasks = [t for t, spec in TASKS.items() if algo in spec["algos"]]
+    p = argparse.ArgumentParser(description=train_fn.__module__)
+    p.add_argument("--task", required=True, choices=tasks)
+    p.add_argument("--grid", action="store_true", help="train mọi bộ tham số trong lưới của config.py")
+    for k, v in defaults.items():
+        p.add_argument(f"--{k}", type=_parse_value, default=v)
+    args = vars(p.parse_args())
+    task, use_grid = args.pop("task"), args.pop("grid")
+    combos = list(ParameterGrid(config.grid_for(algo, task))) if use_grid else [{}]
+    for combo in combos:
+        t = time.perf_counter()
+        run_id = train_fn(task, **{**args, **combo})
+        print(f"{task} {run_id} {({**args, **combo})} ({time.perf_counter() - t:.1f}s)")

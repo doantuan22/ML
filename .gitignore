@@ -1,0 +1,8 @@
+# Dữ liệu không commit (roadmap mục 2.1)
+data/
+# Mô hình sinh lại được bằng run_all.sh
+models/*.pkl
+models/*.json
+__pycache__/
+*.pyc
+.pytest_cache/
