@@ -1,0 +1,43 @@
+{
+  "run_id": "dummy_20261224-152148-278933",
+  "task": "du_bao_phong_k30",
+  "algo": "dummy",
+  "params": {
+    "strategy": "auto",
+    "quantile": 0.5
+  },
+  "created": "2026-12-24 15:21:48",
+  "train_seconds": 0.0002276000000165368,
+  "n_train": 807,
+  "fit": {},
+  "train": {
+    "mae": 44.027660695064405,
+    "rmse": 52.66658336998853,
+    "r2": 0.0,
+    "median_ae": 31.485749690210667,
+    "max_error": 132.51425030978933,
+    "bias": -1.5778098915515485e-14,
+    "n": 807
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\du_bao_phong_k30\\train__dummy__20261224-152148.log",
+    "validation": "D:\\ML\\models\\logs\\du_bao_phong_k30\\train__dummy__20261224-152148.log"
+  },
+  "depends_on": {
+    "task": "xac_suat_huy",
+    "run": "logistic_20261224-151750-752142"
+  },
+  "val": {
+    "mae": 40.41784249693634,
+    "rmse": 46.96547364012058,
+    "r2": -0.001856371291089065,
+    "median_ae": 38.5,
+    "max_error": 104.51425030978933,
+    "bias": -2.021661292420619,
+    "n": 362
+  },
+  "validated": "2026-12-24 15:21:48"
+}

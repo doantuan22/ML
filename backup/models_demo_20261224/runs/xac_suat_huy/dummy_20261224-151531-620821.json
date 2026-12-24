@@ -1,0 +1,84 @@
+{
+  "run_id": "dummy_20261224-151531-620821",
+  "task": "xac_suat_huy",
+  "algo": "dummy",
+  "params": {
+    "strategy": "auto",
+    "quantile": 0.5
+  },
+  "created": "2026-12-24 15:15:31",
+  "train_seconds": 0.0013509999998859712,
+  "n_train": 61059,
+  "fit": {},
+  "train": {
+    "f1": 0.0,
+    "f1_macro": 0.4202140286574307,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "accuracy": 0.7247743985325669,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5,
+    "pr_auc": 0.27522560146743313,
+    "brier": 0.1994764697643228,
+    "log_loss": 0.5883873479251492,
+    "positive_rate": 0.27522560146743313,
+    "predicted_positive_rate": 0.0,
+    "n": 61059,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        44254,
+        0
+      ],
+      [
+        16805,
+        0
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\xac_suat_huy\\train__dummy__20261224-151531.log",
+    "validation": "D:\\ML\\models\\logs\\xac_suat_huy\\train__dummy__20261224-151531.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1": 0.0,
+    "f1_macro": 0.42019673874512586,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "accuracy": 0.7247229652273596,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5,
+    "pr_auc": 0.2752770347726404,
+    "brier": 0.19949959154480784,
+    "log_loss": 0.588437149215665,
+    "positive_rate": 0.2752770347726404,
+    "predicted_positive_rate": 0.0,
+    "n": 13085,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        9483,
+        0
+      ],
+      [
+        3602,
+        0
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:15:31"
+}

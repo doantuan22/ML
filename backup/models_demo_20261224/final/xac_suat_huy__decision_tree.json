@@ -1,0 +1,53 @@
+{
+  "source_run": "decision_tree_20261224-151953-694200",
+  "algo": "decision_tree",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 31,
+    "criterion": "entropy",
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 50,
+    "max_features": null,
+    "min_impurity_decrease": 0.0,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "val": {
+    "f1": 0.6314439001632843,
+    "f1_macro": 0.7259288152782777,
+    "precision": 0.5444489139179405,
+    "recall": 0.7515269294836202,
+    "specificity": 0.7611515343245808,
+    "accuracy": 0.7585021016431028,
+    "balanced_accuracy": 0.7563392319041005,
+    "roc_auc": 0.8441678826419737,
+    "pr_auc": 0.6715998904419329,
+    "brier": 0.16490653286200954,
+    "log_loss": 0.5245950882047549,
+    "positive_rate": 0.2752770347726404,
+    "predicted_positive_rate": 0.3799770729843332,
+    "n": 13085,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        7218,
+        2265
+      ],
+      [
+        895,
+        2707
+      ]
+    ]
+  },
+  "calibrated": true,
+  "risk_thresholds": {
+    "low": 0.2798272571732538,
+    "high": 0.5740717149533842
+  },
+  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__decision_tree__20261224-153640.log"
+}

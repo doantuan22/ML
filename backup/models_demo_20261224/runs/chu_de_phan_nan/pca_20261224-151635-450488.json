@@ -1,0 +1,51 @@
+{
+  "run_id": "pca_20261224-151635-450488",
+  "task": "chu_de_phan_nan",
+  "algo": "pca",
+  "params": {
+    "max_features": 2000,
+    "min_df": 5,
+    "n_components": 8,
+    "whiten": false
+  },
+  "created": "2026-12-24 15:16:36",
+  "train_seconds": 0.8329556000001048,
+  "n_train": 2250,
+  "fit": {
+    "vocab_size": 2000,
+    "n_features": 2000,
+    "n_components": 8,
+    "explained_variance_ratio_total": 0.053224768735956635,
+    "explained_variance_ratio": [
+      0.0143,
+      0.0081,
+      0.0069,
+      0.0059,
+      0.0049,
+      0.0047,
+      0.0043,
+      0.0042
+    ]
+  },
+  "train": {
+    "explained_variance": 0.05322476873595672,
+    "reconstruction_mse": 0.000442350525583718,
+    "n_components": 8,
+    "n": 2250
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\chu_de_phan_nan\\train__pca__20261224-151635.log",
+    "validation": "D:\\ML\\models\\logs\\chu_de_phan_nan\\train__pca__20261224-151635.log"
+  },
+  "depends_on": null,
+  "val": {
+    "explained_variance": 0.04669484395740098,
+    "reconstruction_mse": 0.00044458960175802986,
+    "n_components": 8,
+    "n": 482
+  },
+  "validated": "2026-12-24 15:16:36"
+}

@@ -1,0 +1,260 @@
+{
+  "run_id": "decision_tree_20261224-151801-299119",
+  "task": "luat_rui_ro_huy",
+  "algo": "decision_tree",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "criterion": "entropy",
+    "max_depth": 4,
+    "min_samples_split": 2,
+    "min_samples_leaf": 200,
+    "max_features": null,
+    "min_impurity_decrease": 0.0,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "created": "2026-12-24 15:18:02",
+  "train_seconds": 1.1424850000000788,
+  "n_train": 61059,
+  "fit": {
+    "n_features": 70,
+    "depth": 4,
+    "n_leaves": 16,
+    "node_count": 31
+  },
+  "train": {
+    "f1": 0.5110634741852269,
+    "f1_macro": 0.6844021847906947,
+    "precision": 0.656185855570069,
+    "recall": 0.4185063969056828,
+    "specificity": 0.916730691010982,
+    "accuracy": 0.7796066100001637,
+    "balanced_accuracy": 0.6676185439583324,
+    "roc_auc": 0.8048975661811727,
+    "pr_auc": 0.5615274005796891,
+    "brier": 0.1505837067992057,
+    "log_loss": 0.45415270045209927,
+    "positive_rate": 0.27522560146743313,
+    "predicted_positive_rate": 0.1755351381450728,
+    "n": 61059,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        40569,
+        3685
+      ],
+      [
+        9772,
+        7033
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {
+    "leaf_actions": {
+      "24": {
+        "n": 653,
+        "cancel_rate": 0.9770290964777948,
+        "late_rate": 0.03522205206738132,
+        "share_group": 0.7075038284839203,
+        "share_no_deposit": 0.0,
+        "lead_time_median": 200.0,
+        "risk": "Cao",
+        "action": "Liên hệ trưởng đoàn / đại lý xác nhận danh sách"
+      },
+      "28": {
+        "n": 10065,
+        "cancel_rate": 0.6353700943864878,
+        "late_rate": 0.050571286636860405,
+        "share_group": 0.0,
+        "share_no_deposit": 0.9995032290114257,
+        "lead_time_median": 76.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "30": {
+        "n": 3555,
+        "cancel_rate": 0.4829817158931083,
+        "late_rate": 0.0669479606188467,
+        "share_group": 0.06554149085794655,
+        "share_no_deposit": 0.99943741209564,
+        "lead_time_median": 70.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "23": {
+        "n": 5897,
+        "cancel_rate": 0.3847719179243683,
+        "late_rate": 0.11344751568594201,
+        "share_group": 0.37137527556384603,
+        "share_no_deposit": 0.9972867559776157,
+        "lead_time_median": 66.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "29": {
+        "n": 15551,
+        "cancel_rate": 0.24821554883930294,
+        "late_rate": 0.03163783679506141,
+        "share_group": 0.06128223265384863,
+        "share_no_deposit": 0.99954986817568,
+        "lead_time_median": 73.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "14": {
+        "n": 1229,
+        "cancel_rate": 0.24328722538649308,
+        "late_rate": 0.21236777868185516,
+        "share_group": 0.06672091131000814,
+        "share_no_deposit": 0.9983726606997559,
+        "lead_time_median": 5.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "27": {
+        "n": 596,
+        "cancel_rate": 0.22651006711409397,
+        "late_rate": 0.04865771812080537,
+        "share_group": 0.8875838926174496,
+        "share_no_deposit": 1.0,
+        "lead_time_median": 91.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "22": {
+        "n": 2831,
+        "cancel_rate": 0.14835747085835393,
+        "late_rate": 0.03496997527375486,
+        "share_group": 0.10173083716001413,
+        "share_no_deposit": 0.9996467679265277,
+        "lead_time_median": 68.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "16": {
+        "n": 1106,
+        "cancel_rate": 0.12658227848101267,
+        "late_rate": 0.10849909584086799,
+        "share_group": 0.07414104882459313,
+        "share_no_deposit": 0.9990958408679927,
+        "lead_time_median": 8.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "13": {
+        "n": 2683,
+        "cancel_rate": 0.12038762579202385,
+        "late_rate": 0.11554230339172568,
+        "share_group": 0.23033917256802086,
+        "share_no_deposit": 0.9891912038762579,
+        "lead_time_median": 5.0,
+        "risk": "Trung bình",
+        "action": "Gửi email / SMS nhắc xác nhận"
+      },
+      "9": {
+        "n": 2876,
+        "cancel_rate": 0.09770514603616133,
+        "late_rate": 0.09770514603616133,
+        "share_group": 0.0810152990264256,
+        "share_no_deposit": 0.9982614742698191,
+        "lead_time_median": 0.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      },
+      "15": {
+        "n": 2691,
+        "cancel_rate": 0.06131549609810479,
+        "late_rate": 0.06131549609810479,
+        "share_group": 0.07209215904868078,
+        "share_no_deposit": 0.9992567818654775,
+        "lead_time_median": 4.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      },
+      "10": {
+        "n": 811,
+        "cancel_rate": 0.036991368680641186,
+        "late_rate": 0.036991368680641186,
+        "share_group": 0.08631319358816276,
+        "share_no_deposit": 1.0,
+        "lead_time_median": 0.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      },
+      "8": {
+        "n": 1561,
+        "cancel_rate": 0.03459320948110186,
+        "late_rate": 0.03459320948110186,
+        "share_group": 0.1031390134529148,
+        "share_no_deposit": 0.9974375400384369,
+        "lead_time_median": 0.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      },
+      "7": {
+        "n": 1140,
+        "cancel_rate": 0.014912280701754385,
+        "late_rate": 0.014912280701754385,
+        "share_group": 0.10350877192982456,
+        "share_no_deposit": 0.9964912280701754,
+        "lead_time_median": 0.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      },
+      "21": {
+        "n": 7814,
+        "cancel_rate": 0.007934476580496544,
+        "late_rate": 0.0030714102892244687,
+        "share_group": 0.3923726644484259,
+        "share_no_deposit": 0.991425646275915,
+        "lead_time_median": 100.0,
+        "risk": "Thấp",
+        "action": "Không cần hành động"
+      }
+    }
+  },
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\train__decision_tree__20261224-151801.log",
+    "validation": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\train__decision_tree__20261224-151801.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1": 0.512863913337847,
+    "f1_macro": 0.685412313988043,
+    "precision": 0.6569817866435386,
+    "recall": 0.42059966685174904,
+    "specificity": 0.9165875777707476,
+    "accuracy": 0.7800534963698892,
+    "balanced_accuracy": 0.6685936223112483,
+    "roc_auc": 0.8061558387629917,
+    "pr_auc": 0.5650062048261645,
+    "brier": 0.15010000125531345,
+    "log_loss": 0.45243354131203534,
+    "positive_rate": 0.2752770347726404,
+    "predicted_positive_rate": 0.1762323270920902,
+    "n": 13085,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        8692,
+        791
+      ],
+      [
+        2087,
+        1515
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:18:03"
+}

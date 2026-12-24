@@ -1,0 +1,45 @@
+{
+  "run_id": "dummy_20261224-153429-074206",
+  "task": "du_bao_phong_k14",
+  "algo": "dummy",
+  "params": {
+    "strategy": "ratio",
+    "quantile": 0.5
+  },
+  "created": "2026-12-24 15:34:29",
+  "train_seconds": 0.00021900000001551234,
+  "n_train": 807,
+  "fit": {
+    "ratio": 1.1317820959063045
+  },
+  "train": {
+    "mae": 19.259470266534247,
+    "rmse": 23.646648725458178,
+    "r2": 0.7984100351667812,
+    "median_ae": 17.193868135683033,
+    "max_error": 88.70544760234239,
+    "bias": -2.2540141307879263e-15,
+    "n": 807
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\du_bao_phong_k14\\train__dummy__20261224-153429.log",
+    "validation": "D:\\ML\\models\\logs\\du_bao_phong_k14\\train__dummy__20261224-153429.log"
+  },
+  "depends_on": {
+    "task": "xac_suat_huy",
+    "run": "decision_tree_20261224-151953-694200"
+  },
+  "val": {
+    "mae": 17.77259313983572,
+    "rmse": 21.280358248763427,
+    "r2": 0.794313436988385,
+    "median_ae": 17.220777263134806,
+    "max_error": 59.46493271576179,
+    "bias": -0.9132173062370258,
+    "n": 362
+  },
+  "validated": "2026-12-24 15:34:29"
+}

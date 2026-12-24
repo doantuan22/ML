@@ -1,0 +1,58 @@
+{
+  "source_run": "decision_tree_20261224-152654-546115",
+  "algo": "decision_tree",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "criterion": "entropy",
+    "max_depth": 6,
+    "min_samples_split": 2,
+    "min_samples_leaf": 100,
+    "max_features": null,
+    "min_impurity_decrease": 0.0,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "val": {
+    "f1_macro": 0.661833566037877,
+    "f1_weighted": 0.7126499813810497,
+    "precision_macro": 0.7322853611134232,
+    "recall_macro": 0.6367238550657075,
+    "accuracy": 0.7334813992226541,
+    "balanced_accuracy": 0.6367238550657075,
+    "log_loss": 0.656358414700837,
+    "n": 3602,
+    "f1_Som": 0.8343115124153498,
+    "precision_Som": 0.7383140231721934,
+    "recall_Som": 0.9590036325895174,
+    "f1_Vua": 0.5561762880198634,
+    "precision_Vua": 0.691358024691358,
+    "recall_Vua": 0.4652128764278297,
+    "f1_Sat_ngay": 0.5950128976784179,
+    "precision_Sat_ngay": 0.7671840354767184,
+    "recall_Sat_ngay": 0.4859550561797753,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1848,
+        51,
+        28
+      ],
+      [
+        438,
+        448,
+        77
+      ],
+      [
+        217,
+        149,
+        346
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__decision_tree__20261224-153506.log"
+}

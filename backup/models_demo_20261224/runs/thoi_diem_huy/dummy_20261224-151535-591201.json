@@ -1,0 +1,104 @@
+{
+  "run_id": "dummy_20261224-151535-591201",
+  "task": "thoi_diem_huy",
+  "algo": "dummy",
+  "params": {
+    "strategy": "auto",
+    "quantile": 0.5
+  },
+  "created": "2026-12-24 15:15:35",
+  "train_seconds": 0.004900200000065524,
+  "n_train": 16805,
+  "fit": {},
+  "train": {
+    "f1_macro": 0.232378441937693,
+    "f1_weighted": 0.3730223653502652,
+    "precision_macro": 0.17835961519389068,
+    "recall_macro": 0.3333333333333333,
+    "accuracy": 0.5350788455816721,
+    "balanced_accuracy": 0.3333333333333333,
+    "log_loss": 1.0077012792456688,
+    "n": 16805,
+    "f1_Som": 0.697135325813079,
+    "precision_Som": 0.5350788455816721,
+    "recall_Som": 1.0,
+    "f1_Vua": 0.0,
+    "precision_Vua": 0.0,
+    "recall_Vua": 0.0,
+    "f1_Sat_ngay": 0.0,
+    "precision_Sat_ngay": 0.0,
+    "recall_Sat_ngay": 0.0,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        8992,
+        0,
+        0
+      ],
+      [
+        4492,
+        0,
+        0
+      ],
+      [
+        3321,
+        0,
+        0
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__dummy__20261224-151535.log",
+    "validation": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__dummy__20261224-151535.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.2323506360402725,
+    "f1_weighted": 0.3729092245832358,
+    "precision_macro": 0.17832685545067553,
+    "recall_macro": 0.3333333333333333,
+    "accuracy": 0.5349805663520266,
+    "balanced_accuracy": 0.3333333333333333,
+    "log_loss": 1.0077840485176126,
+    "n": 3602,
+    "f1_Som": 0.6970519081208175,
+    "precision_Som": 0.5349805663520266,
+    "recall_Som": 1.0,
+    "f1_Vua": 0.0,
+    "precision_Vua": 0.0,
+    "recall_Vua": 0.0,
+    "f1_Sat_ngay": 0.0,
+    "precision_Sat_ngay": 0.0,
+    "recall_Sat_ngay": 0.0,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1927,
+        0,
+        0
+      ],
+      [
+        963,
+        0,
+        0
+      ],
+      [
+        712,
+        0,
+        0
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:15:35"
+}

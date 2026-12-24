@@ -1,0 +1,184 @@
+{
+  "run_id": "softmax_20261224-151536-001333",
+  "task": "thoi_diem_huy",
+  "algo": "softmax",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "iqr_k": 1.5,
+    "learning_rate": 0.05,
+    "lr_schedule": "constant",
+    "power_t": 0.5,
+    "epochs": 200,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 0.001,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 0.0001,
+    "l1_ratio": 0.0,
+    "class_weight": null
+  },
+  "created": "2026-12-24 15:15:36",
+  "train_seconds": 0.27170299999988856,
+  "n_train": 16805,
+  "fit": {
+    "n_features": 70,
+    "epochs_run": 10,
+    "epochs_max": 200,
+    "best_epoch": 5,
+    "converged": true,
+    "diverged": false,
+    "loss_train_first": 0.7864680640012559,
+    "loss_train_last": 0.7801606562243678,
+    "lr_last": 0.05,
+    "n_coef": 210,
+    "n_coef_nonzero": 210,
+    "coef_abs_max": 1.0266739466553803,
+    "coef_l2_norm": 2.2441900733132476
+  },
+  "train": {
+    "f1_macro": 0.5966633832636681,
+    "f1_weighted": 0.6624156989235599,
+    "precision_macro": 0.630990344971049,
+    "recall_macro": 0.5838594251208851,
+    "accuracy": 0.6806902707527521,
+    "balanced_accuracy": 0.5838594251208851,
+    "log_loss": 0.7801606562243678,
+    "n": 16805,
+    "f1_Som": 0.8147998993204127,
+    "precision_Som": 0.7443207946288972,
+    "recall_Som": 0.9000222419928826,
+    "f1_Vua": 0.48386704005844394,
+    "precision_Vua": 0.5339962375705456,
+    "recall_Vua": 0.4423419412288513,
+    "f1_Sat_ngay": 0.4913232104121475,
+    "precision_Sat_ngay": 0.6146540027137042,
+    "recall_Sat_ngay": 0.4092140921409214,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        8093,
+        623,
+        276
+      ],
+      [
+        1929,
+        1987,
+        576
+      ],
+      [
+        851,
+        1111,
+        1359
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "lr": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05
+    ],
+    "loss_train": [
+      0.7864680640012559,
+      0.7830819993330929,
+      0.7829150566499827,
+      0.7818742333059507,
+      0.7798502330989078,
+      0.7811425626307751,
+      0.7796620981176786,
+      0.7804763762791206,
+      0.7798028440439516,
+      0.7801606562243678
+    ],
+    "objective": [
+      0.7866011157775825,
+      0.7832515936460503,
+      0.7831009914714616,
+      0.7820744594214083,
+      0.780063431991226,
+      0.7813644960687697,
+      0.7798906105670113,
+      0.7807075364547268,
+      0.7800477740665033,
+      0.7804124756786257
+    ]
+  },
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__softmax__20261224-151536.log",
+    "validation": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__softmax__20261224-151536.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.5747838345023827,
+    "f1_weighted": 0.6431223565118984,
+    "precision_macro": 0.6078166134526423,
+    "recall_macro": 0.5635563735409582,
+    "accuracy": 0.6632426429761243,
+    "balanced_accuracy": 0.5635563735409582,
+    "log_loss": 0.8137628984835955,
+    "n": 3602,
+    "f1_Som": 0.8036465638148668,
+    "precision_Som": 0.7311782220331774,
+    "recall_Som": 0.8920601971977167,
+    "f1_Vua": 0.4476409666283084,
+    "precision_Vua": 0.5019354838709678,
+    "recall_Vua": 0.4039460020768432,
+    "f1_Sat_ngay": 0.4730639730639731,
+    "precision_Sat_ngay": 0.5903361344537815,
+    "recall_Sat_ngay": 0.3946629213483146,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1719,
+        134,
+        74
+      ],
+      [
+        453,
+        389,
+        121
+      ],
+      [
+        179,
+        252,
+        281
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:15:36"
+}

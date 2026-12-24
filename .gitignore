@@ -8,3 +8,6 @@ __pycache__/
 .pytest_cache/
 # Log chi tiết của từng lần chạy (sinh lại được, có thể lớn)
 models/logs/
+
+# Log trong bản sao lưu: chỉ giữ trên máy
+backup/**/logs/

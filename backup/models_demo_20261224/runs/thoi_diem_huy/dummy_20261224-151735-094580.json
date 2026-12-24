@@ -1,0 +1,104 @@
+{
+  "run_id": "dummy_20261224-151735-094580",
+  "task": "thoi_diem_huy",
+  "algo": "dummy",
+  "params": {
+    "strategy": "stratified",
+    "quantile": 0.5
+  },
+  "created": "2026-12-24 15:17:35",
+  "train_seconds": 0.007799599999998463,
+  "n_train": 16805,
+  "fit": {},
+  "train": {
+    "f1_macro": 0.3414989795524974,
+    "f1_weighted": 0.4034112503540246,
+    "precision_macro": 0.3415337352918349,
+    "recall_macro": 0.341476037929642,
+    "accuracy": 0.4037488842606367,
+    "balanced_accuracy": 0.34147603792964193,
+    "log_loss": 21.491068548583982,
+    "n": 16805,
+    "f1_Som": 0.537488908606921,
+    "precision_Som": 0.5360619469026549,
+    "recall_Som": 0.5389234875444839,
+    "f1_Vua": 0.2808472486831783,
+    "precision_Vua": 0.28278041074249605,
+    "recall_Vua": 0.27894033837934107,
+    "f1_Sat_ngay": 0.20616078136739294,
+    "precision_Sat_ngay": 0.20575884823035392,
+    "recall_Sat_ngay": 0.20656428786510087,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        4846,
+        2343,
+        1803
+      ],
+      [
+        2394,
+        1253,
+        845
+      ],
+      [
+        1800,
+        835,
+        686
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__dummy__20261224-151735.log",
+    "validation": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__dummy__20261224-151735.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.343234968140722,
+    "f1_weighted": 0.3993638053230303,
+    "precision_macro": 0.34321432081633496,
+    "recall_macro": 0.3433195153624038,
+    "accuracy": 0.39838978345363685,
+    "balanced_accuracy": 0.3433195153624038,
+    "log_loss": 21.684230120548822,
+    "n": 3602,
+    "f1_Som": 0.5228758169934641,
+    "precision_Som": 0.5268703898840885,
+    "recall_Som": 0.5189413596263622,
+    "f1_Vua": 0.2791411042944785,
+    "precision_Vua": 0.27492447129909364,
+    "recall_Vua": 0.2834890965732087,
+    "f1_Sat_ngay": 0.22768798313422348,
+    "precision_Sat_ngay": 0.22784810126582278,
+    "recall_Sat_ngay": 0.22752808988764045,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1000,
+        547,
+        380
+      ],
+      [
+        521,
+        273,
+        169
+      ],
+      [
+        377,
+        173,
+        162
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:17:35"
+}

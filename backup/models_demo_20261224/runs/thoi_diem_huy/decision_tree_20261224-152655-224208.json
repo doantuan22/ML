@@ -1,0 +1,117 @@
+{
+  "run_id": "decision_tree_20261224-152655-224208",
+  "task": "thoi_diem_huy",
+  "algo": "decision_tree",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "criterion": "entropy",
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 50,
+    "max_features": null,
+    "min_impurity_decrease": 0.0,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "created": "2026-12-24 15:26:55",
+  "train_seconds": 0.516190700000152,
+  "n_train": 16805,
+  "fit": {
+    "n_features": 70,
+    "depth": 10,
+    "n_leaves": 164,
+    "node_count": 327
+  },
+  "train": {
+    "f1_macro": 0.6845950728159357,
+    "f1_weighted": 0.7312849668683044,
+    "precision_macro": 0.7530308028940963,
+    "recall_macro": 0.657539549431883,
+    "accuracy": 0.7482296935435883,
+    "balanced_accuracy": 0.657539549431883,
+    "log_loss": 0.5981294539131335,
+    "n": 16805,
+    "f1_Som": 0.841811231990591,
+    "precision_Som": 0.7524969335903277,
+    "recall_Som": 0.955182384341637,
+    "f1_Vua": 0.5932635876499107,
+    "precision_Vua": 0.6948595337716676,
+    "recall_Vua": 0.517586821015138,
+    "f1_Sat_ngay": 0.6187103988073053,
+    "precision_Sat_ngay": 0.8117359413202934,
+    "recall_Sat_ngay": 0.49984944293887384,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        8589,
+        305,
+        98
+      ],
+      [
+        1880,
+        2325,
+        287
+      ],
+      [
+        945,
+        716,
+        1660
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__decision_tree__20261224-152655.log",
+    "validation": "D:\\ML\\models\\logs\\thoi_diem_huy\\train__decision_tree__20261224-152655.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.6573303918057919,
+    "f1_weighted": 0.7086065840013843,
+    "precision_macro": 0.7200200136018412,
+    "recall_macro": 0.6337639736179167,
+    "accuracy": 0.7279289283731261,
+    "balanced_accuracy": 0.6337639736179167,
+    "log_loss": 0.7670544855697069,
+    "n": 3602,
+    "f1_Som": 0.8310918623204924,
+    "precision_Som": 0.7410569105691057,
+    "recall_Som": 0.9460300985988583,
+    "f1_Vua": 0.5520581113801453,
+    "precision_Vua": 0.6618287373004355,
+    "recall_Vua": 0.4735202492211838,
+    "f1_Sat_ngay": 0.5888412017167381,
+    "precision_Sat_ngay": 0.7571743929359823,
+    "recall_Sat_ngay": 0.48174157303370785,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1823,
+        67,
+        37
+      ],
+      [
+        434,
+        456,
+        73
+      ],
+      [
+        203,
+        166,
+        343
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:26:55"
+}

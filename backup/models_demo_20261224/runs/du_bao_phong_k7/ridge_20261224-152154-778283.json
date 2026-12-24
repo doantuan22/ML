@@ -1,0 +1,106 @@
+{
+  "run_id": "ridge_20261224-152154-778283",
+  "task": "du_bao_phong_k7",
+  "algo": "ridge",
+  "params": {
+    "learning_rate": 0.01,
+    "lr_schedule": "constant",
+    "power_t": 0.5,
+    "epochs": 1000,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 1e-05,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 1.0
+  },
+  "created": "2026-12-24 15:21:54",
+  "train_seconds": 0.012054299999817886,
+  "n_train": 807,
+  "fit": {
+    "n_features": 27,
+    "epochs_run": 7,
+    "epochs_max": 1000,
+    "best_epoch": 2,
+    "converged": true,
+    "diverged": false,
+    "loss_train_first": 0.5161035907216539,
+    "loss_train_last": 0.21627669325007035,
+    "lr_last": 0.01,
+    "n_coef": 27,
+    "n_coef_nonzero": 27,
+    "coef_abs_max": 10.05960401789873,
+    "coef_l2_norm": 16.564451296172972
+  },
+  "train": {
+    "mae": 19.381922548920404,
+    "rmse": 24.49288851883547,
+    "r2": 0.7837233067499296,
+    "median_ae": 14.8766507051824,
+    "max_error": 69.68990992310293,
+    "bias": -0.384780323422701,
+    "n": 807
+  },
+  "warnings": [],
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "lr": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "loss_train": [
+      0.5161035907216539,
+      0.12268906980660757,
+      0.10893709186798231,
+      0.10180671479729785,
+      0.0884444647874496,
+      0.16409038713951465,
+      0.21627669325007035
+    ],
+    "objective": [
+      0.2699599735084981,
+      0.14107515154362782,
+      0.20931641701704412,
+      0.20472703521581984,
+      0.14713612239148552,
+      0.1442391712361811,
+      0.15759831361591814
+    ]
+  },
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\du_bao_phong_k7\\train__ridge__20261224-152154.log",
+    "validation": "D:\\ML\\models\\logs\\du_bao_phong_k7\\train__ridge__20261224-152154.log"
+  },
+  "depends_on": {
+    "task": "xac_suat_huy",
+    "run": "logistic_20261224-151750-752142"
+  },
+  "val": {
+    "mae": 17.850873377850228,
+    "rmse": 20.94286387123338,
+    "r2": 0.800785846172769,
+    "median_ae": 16.383025272589123,
+    "max_error": 49.64267174702104,
+    "bias": -3.87373372686116,
+    "n": 362
+  },
+  "validated": "2026-12-24 15:21:54"
+}

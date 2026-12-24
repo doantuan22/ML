@@ -1,0 +1,190 @@
+{
+  "run_id": "softmax_20261224-151736-562817",
+  "task": "cam_xuc",
+  "algo": "softmax",
+  "params": {
+    "max_features": 10000,
+    "min_df": 2,
+    "ngram_max": 2,
+    "sublinear_tf": false,
+    "learning_rate": 0.5,
+    "lr_schedule": "constant",
+    "power_t": 0.5,
+    "epochs": 200,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 0.0001,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 0.001,
+    "l1_ratio": 0.0,
+    "class_weight": "balanced"
+  },
+  "created": "2026-12-24 15:17:47",
+  "train_seconds": 7.698473299999932,
+  "n_train": 14343,
+  "fit": {
+    "vocab_size": 10000,
+    "n_features": 10000,
+    "epochs_run": 11,
+    "epochs_max": 200,
+    "best_epoch": 6,
+    "converged": true,
+    "diverged": false,
+    "loss_train_first": 0.9113067152106009,
+    "loss_train_last": 0.7291864693191255,
+    "lr_last": 0.5,
+    "n_coef": 30000,
+    "n_coef_nonzero": 30000,
+    "coef_abs_max": 2.4659026472738477,
+    "coef_l2_norm": 16.152272060704032
+  },
+  "train": {
+    "f1_macro": 0.761990230279615,
+    "f1_weighted": 0.8719735164820894,
+    "precision_macro": 0.7628232695139378,
+    "recall_macro": 0.7612252902037406,
+    "accuracy": 0.8724116293662414,
+    "balanced_accuracy": 0.7612252902037407,
+    "log_loss": 0.6044402132890246,
+    "n": 14343,
+    "f1_Tieu_cuc": 0.8141592920353983,
+    "precision_Tieu_cuc": 0.8105726872246696,
+    "recall_Tieu_cuc": 0.8177777777777778,
+    "f1_Trung_lap": 0.5394300861497681,
+    "precision_Trung_lap": 0.5463087248322148,
+    "recall_Trung_lap": 0.5327225130890052,
+    "f1_Tich_cuc": 0.9323813126536789,
+    "precision_Tich_cuc": 0.9315883964849286,
+    "recall_Tich_cuc": 0.9331755797444392,
+    "labels": [
+      "Tieu_cuc",
+      "Trung_lap",
+      "Tich_cuc"
+    ],
+    "confusion": [
+      [
+        1840,
+        180,
+        230
+      ],
+      [
+        220,
+        814,
+        494
+      ],
+      [
+        210,
+        496,
+        9859
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "lr": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "loss_train": [
+      0.9113067152106009,
+      0.8176574959985613,
+      0.7844668201206657,
+      0.7695572189025993,
+      0.7579021515700529,
+      0.7357135914651236,
+      0.7322934147657681,
+      0.7460525237018797,
+      0.7277413815724386,
+      0.7444145118481775,
+      0.7291864693191255
+    ],
+    "objective": [
+      0.9328041938861713,
+      0.8762491003120341,
+      0.8695138166552097,
+      0.8714359143615971,
+      0.8700070894793598,
+      0.8546003821886246,
+      0.8553076903371194,
+      0.8721381542891629,
+      0.8558991907581674,
+      0.874210804221556,
+      0.8596344156806255
+    ]
+  },
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\cam_xuc\\train__softmax__20261224-151736.log",
+    "validation": "D:\\ML\\models\\logs\\cam_xuc\\train__softmax__20261224-151736.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.7044148040479842,
+    "f1_weighted": 0.8428359267113184,
+    "precision_macro": 0.7098358759005489,
+    "recall_macro": 0.7000156097847064,
+    "accuracy": 0.8458035133376708,
+    "balanced_accuracy": 0.7000156097847064,
+    "log_loss": 0.6275950785178591,
+    "n": 3074,
+    "f1_Tieu_cuc": 0.7851239669421488,
+    "precision_Tieu_cuc": 0.7818930041152263,
+    "recall_Tieu_cuc": 0.7883817427385892,
+    "f1_Trung_lap": 0.41033925686591277,
+    "precision_Trung_lap": 0.436426116838488,
+    "recall_Trung_lap": 0.3871951219512195,
+    "f1_Tich_cuc": 0.9177811883358913,
+    "precision_Tich_cuc": 0.9111885067479321,
+    "recall_Tich_cuc": 0.924469964664311,
+    "labels": [
+      "Tieu_cuc",
+      "Trung_lap",
+      "Tich_cuc"
+    ],
+    "confusion": [
+      [
+        380,
+        42,
+        60
+      ],
+      [
+        57,
+        127,
+        144
+      ],
+      [
+        49,
+        122,
+        2093
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:17:48"
+}

@@ -1,0 +1,98 @@
+{
+  "run_id": "decision_tree_20261224-152224-928754",
+  "task": "luat_chu_de",
+  "algo": "decision_tree",
+  "params": {
+    "criterion": "entropy",
+    "max_depth": 4,
+    "min_samples_split": 2,
+    "min_samples_leaf": 20,
+    "max_features": null,
+    "min_impurity_decrease": 0.0,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "created": "2026-12-24 15:22:25",
+  "train_seconds": 0.10389749999990272,
+  "n_train": 14343,
+  "fit": {
+    "n_features": 8,
+    "depth": 4,
+    "n_leaves": 16,
+    "node_count": 31
+  },
+  "train": {
+    "f1": 0.5387931034482759,
+    "f1_macro": 0.7194856026952177,
+    "precision": 0.4817799579537491,
+    "recall": 0.6111111111111112,
+    "specificity": 0.8776978417266187,
+    "accuracy": 0.8358781287038973,
+    "balanced_accuracy": 0.7444044764188649,
+    "roc_auc": 0.8151924804983599,
+    "pr_auc": 0.516851107874129,
+    "brier": 0.16217857234001437,
+    "log_loss": 0.5058271747985842,
+    "positive_rate": 0.1568709475005229,
+    "predicted_positive_rate": 0.19898208185177438,
+    "n": 14343,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        10614,
+        1479
+      ],
+      [
+        875,
+        1375
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\luat_chu_de\\train__decision_tree__20261224-152224.log",
+    "validation": "D:\\ML\\models\\logs\\luat_chu_de\\train__decision_tree__20261224-152224.log"
+  },
+  "depends_on": {
+    "task": "chu_de_phan_nan",
+    "run": "pca_20261224-151948-427494"
+  },
+  "val": {
+    "f1": 0.504708097928437,
+    "f1_macro": 0.7006434709068059,
+    "precision": 0.46206896551724136,
+    "recall": 0.5560165975103735,
+    "specificity": 0.8796296296296297,
+    "accuracy": 0.8288874430709173,
+    "balanced_accuracy": 0.7178231135700015,
+    "roc_auc": 0.8025523794887557,
+    "pr_auc": 0.45206738423622017,
+    "brier": 0.16494598619956644,
+    "log_loss": 0.5187700146084921,
+    "positive_rate": 0.1567989590110605,
+    "predicted_positive_rate": 0.18867924528301888,
+    "n": 3074,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        2280,
+        312
+      ],
+      [
+        214,
+        268
+      ]
+    ]
+  },
+  "validated": "2026-12-24 15:22:26"
+}
