@@ -1,4 +1,4 @@
-"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1) trên tập train (so_sao số sao; đối chứng du_bao_phong).
+"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1) trên tập train (so_sao số sao).
 Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 4 (Linear Regression) + buổi 6 (Lasso thay bước 3-5):
 
     Bước 1: khởi tạo w = 0 (n phần tử), b = 0

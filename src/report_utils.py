@@ -52,3 +52,4 @@ def save_fig(fig, filename):
     fig.tight_layout()
     fig.savefig(FIG_DIR / filename, dpi=DPI)
     plt.close(fig)
+    print(f"Đã lưu biểu đồ {filename}")

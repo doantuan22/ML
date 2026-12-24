@@ -11,7 +11,6 @@ if [ "${1:-}" = "--smoke" ]; then
   export HOTEL_ML_MODEL_DIR="${HOTEL_ML_MODEL_DIR:-$(mktemp -d)}"
   echo "Smoke: ghi vào $HOTEL_ML_MODEL_DIR"
 else
-  $PY -m src.download_data
   $PY -m src.eda_booking
   $PY -m src.eda_reviews
   $PY -m src.clean                          # chia cứng train / val / test = 70 / 15 / 15
@@ -29,14 +28,14 @@ grid() {  # grid <bài> <thuật toán>...: train cả lưới của từng thu�
   $PY -m src.finalize --best --task "$task"
 }
 
-grid xac_suat_huy dummy logistic decision_tree      # xac_suat_huy chốt trước du_bao_phong (exp_cancel_k dùng P(hủy) của xac_suat_huy)
-grid thoi_diem_huy dummy softmax decision_tree
+grid xac_suat_huy dummy decision_tree      # xac_suat_huy chốt trước du_bao_phong (exp_cancel_k dùng P(hủy) của xac_suat_huy)
+grid thoi_diem_huy dummy decision_tree
 grid luat_rui_ro_huy decision_tree
-for k in 7 14 30; do grid du_bao_phong_k$k dummy linear_regression ridge lasso; done
-grid review_khan dummy bernoulli_nb logistic
-grid cam_xuc dummy multinomial_nb softmax
-grid so_sao dummy linear_regression ridge lasso
+for k in 7 14 30; do grid du_bao_phong_k$k dummy ridge; done
+grid review_khan dummy logistic
+grid cam_xuc dummy softmax
+grid so_sao dummy lasso
 grid chu_de_phan_nan pca                               # chu_de_phan_nan chốt trước luat_chu_de (luat_chu_de dùng điểm chủ đề của chu_de_phan_nan)
-grid luat_chu_de dummy decision_tree logistic
+grid luat_chu_de dummy logistic
 [ -n "${HOTEL_ML_SMOKE:-}" ] || $PY -m src.make_demo
 echo "Xong train + validation. Xem docs/validation_summary.md; khi đã chốt xong mới chạy: python -m src.test"

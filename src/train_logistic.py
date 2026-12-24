@@ -1,4 +1,4 @@
-"""Huấn luyện Logistic Regression trên tập train (xac_suat_huy xác suất hủy; đối chứng review_khan, luat_chu_de).
+"""Huấn luyện Logistic Regression trên tập train (review_khan cờ khẩn, luat_chu_de luật chủ đề).
 Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 7-8 (phân loại 2 lớp, nhãn y ∈ {0, 1}):
 
     Bước 1: khởi tạo w = 0 (n phần tử), b = 0

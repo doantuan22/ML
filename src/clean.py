@@ -1,11 +1,15 @@
 """Làm sạch theo quy tắc (roadmap mục 3.1) và chia cứng train / val / test (mục 4).
-Chạy: python -m src.clean  -> data/processed/bookings_clean.parquet, reviews_clean.parquet
+Chạy: python -m src.clean  -> data/processed/bookings_clean và reviews_clean, mỗi bảng 2 định dạng:
+.parquet (code train đọc, giữ đúng kiểu dữ liệu) và .csv (mở bằng Excel để xem, code không đọc lại).
 Các bước ở đây không học thống kê nào từ dữ liệu, nên làm trước khi chia tập là hợp lệ."""
+import re
+
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.config import (ADR_MAX, BOOKING_CSV, DROP_AFTER_LABEL, PROCESSED_DIR, RANDOM_STATE,
+from src.config import (ADR_MAX, BOOKING_CSV, CAT_FEATURES, COUNTRY_COL, COUNTRY_MISSING, DROP_AFTER_LABEL,
+                        MAX_GUESTS, MEAL_ALIASES, NIGHTLY_CACHE, NUM_FEATURES, PROCESSED_DIR, RANDOM_STATE,
                         REVIEW_CSV, TEST_SIZE, VAL_SIZE)
 from src.labels import add_cancel_timing, add_review_labels
 
@@ -18,9 +22,17 @@ def load_bookings_raw():
     return pd.read_csv(BOOKING_CSV)
 
 
-def add_derived(df):
-    """Cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn và bảng theo đêm."""
+def normalize_categories(df):
+    """Thống nhất mã phân loại: gộp mã bữa ăn cùng nghĩa, ghi rõ quốc gia bị thiếu. Quy tắc cố định, không học."""
     df = df.copy()
+    df["meal"] = df["meal"].replace(MEAL_ALIASES)
+    df[COUNTRY_COL] = df[COUNTRY_COL].astype(object).where(df[COUNTRY_COL].notna(), COUNTRY_MISSING)
+    return df
+
+
+def add_derived(df):
+    """Chuẩn hóa mã + cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn, bảng theo đêm và ứng dụng."""
+    df = normalize_categories(df)
     df["arrival_date"] = pd.to_datetime(
         df["arrival_date_year"].astype(str) + "-" + df["arrival_date_month"].astype(str) + "-"
         + df["arrival_date_day_of_month"].astype(str), format="%Y-%B-%d")
@@ -36,7 +48,7 @@ def add_derived(df):
 
 def odd_mask(df):
     """Bản ghi phi lý (bước 4 mục 3.1)."""
-    return (df["total_guests"] == 0) | (df["adr"] > ADR_MAX)
+    return (df["total_guests"] == 0) | (df["total_guests"] > MAX_GUESTS) | (df["adr"] > ADR_MAX) | (df["adr"] < 0)
 
 
 def clean_bookings(raw, return_log=False):
@@ -51,7 +63,6 @@ def clean_bookings(raw, return_log=False):
     log["odd_removed"] = int(odd.sum())
     df = df[~odd].copy()
     log["final_rows"] = len(df)
-    df["country"] = df["country"].astype(object)
     return (df, log) if return_log else df
 
 
@@ -69,8 +80,13 @@ def three_way_split(index, strat):
 
 def split_bookings(df):
     """Phân tầng theo nhãn gộp (Khong_huy / Som / Vua / Sat_ngay): giữ tỷ lệ hủy cho xac_suat_huy và tỷ lệ 3 lớp
-    cho thoi_diem_huy cùng lúc. xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy dùng chung lần chia này."""
-    return three_way_split(df.index, df["cancel_timing"].fillna("Khong_huy"))
+    cho thoi_diem_huy cùng lúc. xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy dùng chung lần chia này.
+    Các đơn giống hệt nhau ở mọi đặc trưng của mô hình đi cùng một tập: nếu tách ra, mô hình được chấm trên
+    đơn nó đã thấy nguyên văn lúc train. Chia trên đơn đại diện (đầu tiên) của mỗi nhóm rồi áp cho cả nhóm."""
+    group = df.groupby(NUM_FEATURES + CAT_FEATURES + [COUNTRY_COL], dropna=False, sort=False).ngroup()
+    first = ~group.duplicated()
+    split = three_way_split(df.index[first], df.loc[first, "cancel_timing"].fillna("Khong_huy"))
+    return group.map(pd.Series(split.to_numpy(), index=group[first].to_numpy()))
 
 
 # ---------------------------------------------------------------- Bảng review
@@ -78,12 +94,30 @@ def load_reviews_raw():
     return pd.read_csv(REVIEW_CSV)
 
 
+_STEM = r"(?:did|do|does|was|is|were|are|would|could|should|had|has|have|ca|wo)"
+BROKEN_NOT = rf"\b({_STEM})n__ç(?:_é_?)?"       # "didn__ç_é_": dấu nháy cong bị lỗi mã hóa
+GLUED_NOT = rf"\b({_STEM})nt\b"                # "didnt", "cant": người viết bỏ dấu nháy
+TEXT_RULES = [(re.compile(p), r) for p, r in [
+    (r"[\u2019\u2018`\u00b4]", "'"),           # nháy cong -> nháy thẳng (review nhập từ ứng dụng)
+    (r"\x8f\x91ä", "e"),                       # "caf\x8f\x91ä" = café -> cafe
+    (BROKEN_NOT, r"\1 not "),
+    (GLUED_NOT, r"\1 not"),
+    (r"n't\b", " not"),                        # "did n't" (token riêng trong bộ dữ liệu) và "didn't"
+    (r"\bca\s+not\b", "can not"),
+    (r"\bwo\s+not\b", "will not"),
+    (r"__ç(?:_é(?:_|èe|êl|ö|\x96|\x9de?)?)?", " "),   # phần lỗi mã hóa còn lại ('s, 're, 'll, 've, ...)
+    (r"[_\x80-\x9f]", " "),                    # gạch dưới dính vào từ tạo token rác ("hotel_")
+    (r"\s+", " "),
+]]
+
+
 def normalize_text(s):
-    """Chữ thường; 'n't' -> ' not'. Bộ dữ liệu tách 'did n't' thành token riêng 'n't' mà token_pattern
-    mặc định của sklearn (từ >= 2 ký tự chữ/số) bỏ mất -> mất phủ định (xem EDA review mục 4)."""
-    return (s.fillna("").astype(str).str.lower()
-            .str.replace(r"n't\b", " not", regex=True)
-            .str.replace(r"\s+", " ", regex=True).str.strip())
+    """Chữ thường, đưa mọi dạng phủ định về 'not', bỏ ký tự lỗi mã hóa. Tokenizer mặc định của sklearn bỏ mất "n't"
+    và coi "didnt", "didn__ç_é_" là từ lạ -> mất phủ định (xem EDA review mục 4)."""
+    s = s.fillna("").astype(str).str.lower()
+    for pattern, repl in TEXT_RULES:
+        s = s.str.replace(pattern, repl, regex=True)
+    return s.str.strip()
 
 
 def clean_reviews(raw):
@@ -111,16 +145,23 @@ def load_reviews():
     return pd.read_parquet(REVIEWS_CLEAN)
 
 
+def save_table(df, path):
+    """Ghi .parquet (cho code) và .csv cùng tên (để xem; utf-8-sig để Excel hiện đúng ký tự)."""
+    df.to_parquet(path)
+    df.to_csv(path.with_suffix(".csv"), index=False, encoding="utf-8-sig")
+
+
 def main():
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    NIGHTLY_CACHE.unlink(missing_ok=True)      # bảng tạm dựng từ dữ liệu cũ không còn đúng
     b, log = clean_bookings(load_bookings_raw(), return_log=True)
     b["split"] = split_bookings(b)
-    b.to_parquet(BOOKINGS_CLEAN)
+    save_table(b, BOOKINGS_CLEAN)
     print("Bảng đơn:", log, "| chia:", b["split"].value_counts().to_dict())
 
     r = clean_reviews(load_reviews_raw())
     r["split"] = split_reviews(r)
-    r.to_parquet(REVIEWS_CLEAN)
+    save_table(r, REVIEWS_CLEAN)
     print(f"Bảng review: {len(r)} dòng | chia:", r["split"].value_counts().to_dict())
     return b, r
 

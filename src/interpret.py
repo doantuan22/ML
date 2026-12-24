@@ -22,6 +22,9 @@ def feature_names(pipe, task):
     if "tfidf" in pipe.named_steps:
         return np.asarray(pipe.named_steps["tfidf"].get_feature_names_out())
     est = pipe.named_steps["model"]
+    if task == "luat_chu_de":                       # đầu vào là điểm các chủ đề PCA
+        from src.train_pca import theme_names
+        return np.asarray(theme_names(est.n_features_in_))
     return np.asarray(getattr(est, "feature_names_in_", [f"x{i}" for i in range(est.n_features_in_)]))
 
 
@@ -60,7 +63,7 @@ def describe(task, algo, model, n=15):
                 + f"\n\n**Luật cây (độ sâu {est.get_depth()}, {est.get_n_leaves()} lá)**\n```\n"
                 + export_text(est, feature_names=list(names), decimals=3).strip() + "\n```")
 
-    if algo in ("linear_regression", "ridge", "lasso"):
+    if algo in ("ridge", "lasso"):
         s = pd.Series(est.coef_, index=names)
         head = f"Số hệ số khác 0: {int((s.abs() > 1e-12).sum()):,} / {len(s):,}\n\n"
         if text_task:
@@ -68,18 +71,6 @@ def describe(task, algo, model, n=15):
             return head + "**Từ/cụm kéo điểm lên và xuống mạnh nhất**\n" + md_table(_top_bottom(nz, n).rename("he_so"),
                                                                                "{:.3f}")
         return head + "**Hệ số (biến đã chuẩn hóa)**\n" + md_table(s.rename("he_so").rename_axis("dac_trung"), "{:.3f}")
-
-    if algo == "bernoulli_nb":
-        i1, i0 = list(est.classes_).index(1), list(est.classes_).index(0)
-        s = pd.Series(est.feature_log_prob_[i1] - est.feature_log_prob_[i0], index=names)
-        return ("**log P(từ | khẩn) − log P(từ | không khẩn): lớn nhất và nhỏ nhất**\n"
-                + md_table(_top_bottom(s, n).rename("chenh_log_prob"), "{:.3f}"))
-
-    if algo == "multinomial_nb":
-        lp = pd.DataFrame(est.feature_log_prob_, index=est.classes_, columns=names)
-        lines = [f"- {c}: " + ", ".join((lp.loc[c] - lp.drop(index=c).mean()).sort_values(ascending=False)
-                                        .head(n).index) for c in est.classes_]
-        return "**Từ đặc trưng của từng lớp**\n" + "\n".join(lines)
 
     if algo == "pca":
         from src.train_pca import theme_names

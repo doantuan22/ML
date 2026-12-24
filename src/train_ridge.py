@@ -1,4 +1,4 @@
-"""Huấn luyện Ridge Regression (MSE + điều chuẩn L2) trên tập train (du_bao_phong dự báo theo đêm; đối chứng so_sao).
+"""Huấn luyện Ridge Regression (MSE + điều chuẩn L2) trên tập train (du_bao_phong dự báo theo đêm).
 Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 4 (Linear Regression) + buổi 6 (Ridge thay bước 3-4):
 
     Bước 1: khởi tạo w = 0 (n phần tử), b = 0

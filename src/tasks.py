@@ -9,30 +9,32 @@ from sklearn.pipeline import Pipeline
 from src import config
 from src.config import HORIZONS, DU_BAO_PHONG_TEST_START, DU_BAO_PHONG_VAL_START, SENTIMENT_CLASSES, TIMING_CLASSES
 
+# "algos": mốc dummy và mô hình tốt nhất đã chọn cho bài. Các mô hình thua đã bỏ khỏi danh sách sau khi so sánh trên
+# validation (docs/ly_do_chon_mo_hinh.md).
 TASKS = {
     "xac_suat_huy": {"name": "Xác suất hủy", "kind": "binary", "metric": "f1", "label": "is_canceled",
-           "algos": ["dummy", "logistic", "decision_tree"]},
+           "algos": ["dummy", "decision_tree"]},
     "thoi_diem_huy": {"name": "Thời điểm hủy (đơn đã hủy)", "kind": "multiclass", "metric": "f1_macro",
-           "label": "cancel_timing", "classes": TIMING_CLASSES, "algos": ["dummy", "softmax", "decision_tree"]},
+           "label": "cancel_timing", "classes": TIMING_CLASSES, "algos": ["dummy", "decision_tree"]},
     "luat_rui_ro_huy": {"name": "Cây luật nhóm rủi ro", "kind": "binary", "metric": "f1", "label": "is_canceled",
            "algos": ["decision_tree"]},
     **{f"du_bao_phong_k{k}": {"name": f"Dự báo phòng có khách, mốc {k} ngày", "kind": "regression", "metric": "mae",
                     "label": "occupied_rooms", "k": k,
-                    "algos": ["dummy", "linear_regression", "ridge", "lasso"]} for k in HORIZONS},
+                    "algos": ["dummy", "ridge"]} for k in HORIZONS},
     "review_khan": {"name": "Cờ cần phản hồi gấp", "kind": "binary", "metric": "pr_auc", "label": "urgent",
-           "algos": ["dummy", "bernoulli_nb", "logistic"]},
+           "algos": ["dummy", "logistic"]},
     "cam_xuc": {"name": "Cảm xúc 3 mức", "kind": "multiclass", "metric": "f1_macro", "label": "sentiment",
-           "classes": SENTIMENT_CLASSES, "algos": ["dummy", "multinomial_nb", "softmax"]},
+           "classes": SENTIMENT_CLASSES, "algos": ["dummy", "softmax"]},
     "so_sao": {"name": "Dự đoán số sao", "kind": "regression", "metric": "mae", "label": "Rating",
-           "algos": ["dummy", "linear_regression", "ridge", "lasso"]},
+           "algos": ["dummy", "lasso"]},
     "chu_de_phan_nan": {"name": "Chủ đề phàn nàn (PCA)", "kind": "pca", "metric": "explained_variance", "label": None,
            "algos": ["pca"]},
     "luat_chu_de": {"name": "Luật chủ đề kéo điểm xuống", "kind": "binary", "metric": "f1_macro", "label": "urgent",
-           "algos": ["dummy", "decision_tree", "logistic"]},
+           "algos": ["dummy", "logistic"]},
 }
 BOOKING_TASKS = {"xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy"}
 REVIEW_TASKS = {"review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan", "luat_chu_de"}
-NIGHTLY_CACHE = config.PROCESSED_DIR / "nightly.parquet"
+NIGHTLY_CACHE = config.NIGHTLY_CACHE
 
 
 def higher_is_better(task):
@@ -87,6 +89,7 @@ def nightly():
     night["split"] = time_split(night.night)
     night = night.sort_values(["night", "hotel"]).reset_index(drop=True)
     if not is_smoke():
+        NIGHTLY_CACHE.parent.mkdir(parents=True, exist_ok=True)
         night.to_parquet(NIGHTLY_CACHE)
     return night
 
@@ -149,13 +152,11 @@ def prep_params(task, algo):
     if task == "chu_de_phan_nan":
         return {"max_features": (config.THEME_MAX_FEATURES, [1000, 2000, 3000, 5000], "số từ tối đa của TF-IDF"),
                 "min_df": (config.THEME_MIN_DF, [2, 3, 5, 10], "từ phải xuất hiện trong ít nhất min_df review")}
-    max_features = config.SO_SAO_LINEAR_MAX_FEATURES if algo == "linear_regression" else config.TEXT_MAX_FEATURES
-    out = {"max_features": (max_features, [1000, 2000, 5000, 10000, 20000, None],
+    out = {"max_features": (config.TEXT_MAX_FEATURES, [1000, 2000, 5000, 10000, 20000, None],
                             "số từ/cụm từ tối đa giữ lại (None = tất cả)"),
            "min_df": (config.TEXT_MIN_DF, [1, 2, 3, 5, 10], "từ phải xuất hiện trong ít nhất min_df review"),
-           "ngram_max": (1 if algo.endswith("_nb") else 2, [1, 2, 3], "độ dài cụm từ tối đa (1 = chỉ từ đơn)")}
-    if not algo.endswith("_nb"):
-        out["sublinear_tf"] = (False, None, "dùng 1 + log(tf) thay cho tf trong TF-IDF")
+           "ngram_max": (2, [1, 2, 3], "độ dài cụm từ tối đa (1 = chỉ từ đơn)"),
+           "sublinear_tf": (False, None, "dùng 1 + log(tf) thay cho tf trong TF-IDF")}
     return out
 
 
@@ -172,8 +173,7 @@ def split_params(task, algo, params):
 
 def prep_steps(task, algo, prep=None):
     """Các bước tiền xử lý đặt trước mô hình trong Pipeline, tùy bài và thuật toán."""
-    from src.features import (booking_preprocessor, count_vectorizer, night_preprocessor, theme_vectorizer,
-                              tfidf_vectorizer)
+    from src.features import (booking_preprocessor, night_preprocessor, theme_vectorizer, tfidf_vectorizer)
     prep = {k: v[0] for k, v in prep_params(task, algo).items()} | (prep or {})
     if algo == "dummy" or task == "luat_chu_de":
         return []
@@ -183,8 +183,6 @@ def prep_steps(task, algo, prep=None):
         return [("prep", night_preprocessor(TASKS[task]["k"]))]
     if task == "chu_de_phan_nan":
         return theme_vectorizer(**prep)
-    if algo.endswith("_nb"):
-        return [("vec", count_vectorizer(binary=algo == "bernoulli_nb", **prep))]
     return [("vec", tfidf_vectorizer(**prep))]
 
 

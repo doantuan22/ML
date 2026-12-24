@@ -141,7 +141,7 @@ def make_figures():
     save(fig, "thoi_diem_huy_calibration")
 
     for task in ("luat_rui_ro_huy", "luat_chu_de"):
-        if runs.has_final(task, MAIN_ALGO[task]):
+        if MAIN_ALGO[task] == "decision_tree" and runs.has_final(task, MAIN_ALGO[task]):
             pipe = interpret.unwrap(runs.load_final(task, MAIN_ALGO[task]))
             names = list(interpret.feature_names(pipe, task))
             labels = ["Không hủy", "Hủy"] if task == "luat_rui_ro_huy" else ["Không khẩn", "Khẩn"]

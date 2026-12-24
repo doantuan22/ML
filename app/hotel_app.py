@@ -51,8 +51,14 @@ class Models:
         self.urgent_threshold = final_meta("review_khan")["threshold"]
         self.theme_names = theme_names(self.review["chu_de_phan_nan"].named_steps["model"].n_components_)
         luat_chu_de = final("luat_chu_de")
-        self.theme_importance = dict(zip(feature_names(luat_chu_de, "luat_chu_de"),
-                                         luat_chu_de.named_steps["model"].feature_importances_))
+        est = luat_chu_de.named_steps["model"]
+        if hasattr(est, "coef_"):      # Logistic: hệ số × độ lệch chuẩn của điểm chủ đề; hệ số âm = không làm tăng P(khẩn) -> 0
+            sd = np.sqrt(self.review["chu_de_phan_nan"].named_steps["model"].explained_variance_)
+            influence = np.maximum(est.coef_[0] * sd, 0)
+            influence = influence / (influence.sum() or 1)
+        else:                          # Decision Tree: độ quan trọng đặc trưng
+            influence = est.feature_importances_
+        self.theme_importance = dict(zip(feature_names(luat_chu_de, "luat_chu_de"), influence))
 
     def score(self, df):
         return score_bookings(df, self.booking, self.thresholds, self.leaf_actions)
@@ -138,7 +144,9 @@ class BookingTab(ttk.Frame):
         if self.scored is None:
             return
         try:
-            today = pd.Timestamp(self.today_var.get())
+            today = pd.Timestamp(self.today_var.get().strip())
+            if pd.isna(today):                     # ô trống -> NaT
+                raise ValueError
         except ValueError:
             messagebox.showerror("Ngày sai", "Nhập ngày dạng YYYY-MM-DD")
             return
@@ -337,6 +345,12 @@ class OneReviewTab(ttk.Frame):
         if not raw:
             return
         m, t = self.models.review, normalize_text(pd.Series([raw]))
+        if m["cam_xuc"].named_steps["vec"].transform(t).nnz == 0:    # không từ nào có trong từ điển -> dự đoán vô nghĩa
+            for label in self.out.values():
+                label.config(text="-")
+            self.probs.config(text="Không nhận ra từ nào trong review này (mô hình chỉ học tiếng Anh), nên không dự đoán.")
+            self.tree.delete(*self.tree.get_children())
+            return
         p6 = pd.Series(m["cam_xuc"].predict_proba(t)[0], index=m["cam_xuc"].classes_)
         self.out["Cảm xúc"].config(text=p6.idxmax())
         self.out["P(khẩn)"].config(text=f"{m['review_khan'].predict_proba(t)[0, 1]:.1%}")
@@ -358,9 +372,21 @@ class ResultsTab(ttk.Frame):
         docs, self.fig_dir = report_paths()
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True)
+        nb.add(self._models_tab(nb), text="Mô hình đang dùng")
         for name, title in [("results_summary.md", "Kết quả tập test"), ("validation_summary.md", "Validation")]:
             nb.add(self._text_tab(nb, docs / name), text=title)
         nb.add(self._figure_tab(nb), text="Biểu đồ tập test")
+
+    def _models_tab(self, nb):
+        frame, tree = make_tree(nb, height=14)
+        rows = []
+        for t, a in MAIN_ALGO.items():
+            meta, metric = final_meta(t), tasks.TASKS[t]["metric"]
+            rows.append({"phan": tasks.TASKS[t]["name"], "mo_hinh": a, "chi_so": metric,
+                         "validation": (meta.get("val") or {}).get(metric, float("nan")), "run": meta["source_run"]})
+        fill_tree(tree, pd.DataFrame(rows), {"validation": "{:.4f}"},
+                  {"phan": 260, "mo_hinh": 120, "chi_so": 140, "validation": 90, "run": 280})
+        return frame
 
     def _text_tab(self, nb, path):
         frame = ttk.Frame(nb)
@@ -405,7 +431,8 @@ class ResultsTab(ttk.Frame):
 class HotelApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Hỗ trợ vận hành khách sạn" + (f"  [smoke: {config.MODEL_DIR}]" if tasks.is_smoke() else ""))
+        demo = "" if (runs.final_dir() / "test_done.json").exists() else "  [mô hình demo, chưa qua tập test]"
+        self.title("Hỗ trợ vận hành khách sạn" + demo + (f"  [smoke: {config.MODEL_DIR}]" if tasks.is_smoke() else ""))
         self.geometry("1450x900")
         self.ok = False
         missing = [f"{t}__{a}" for t, a in MAIN_ALGO.items() if not runs.has_final(t, a)]

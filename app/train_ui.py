@@ -52,11 +52,8 @@ SKIP_GAP = {"n", "threshold", "positive_rate", "predicted_positive_rate", "n_com
 CORE_PARAMS = {
     "logistic": ["learning_rate", "epochs"],
     "softmax": ["learning_rate", "epochs"],
-    "linear_regression": ["learning_rate", "epochs"],
     "ridge": ["learning_rate", "epochs", "alpha"],
     "lasso": ["learning_rate", "epochs", "alpha"],
-    "bernoulli_nb": ["alpha", "fit_prior"],
-    "multinomial_nb": ["alpha", "fit_prior"],
     "decision_tree": ["criterion", "max_depth", "min_samples_split", "min_samples_leaf"],
     "pca": ["n_components"],
     "dummy": ["strategy", "quantile"],
@@ -106,7 +103,6 @@ RULES = {
     "min_samples_leaf": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "min_impurity_decrease": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
     "max_features": (_max_features_ok, "None, 'sqrt', 'log2', số nguyên >= 1 hoặc tỷ lệ trong (0, 1]"),
-    "binarize": (lambda v: v is None or _is_num(v), "số hoặc None"),
     "n_components": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "quantile": (lambda v: _is_num(v) and 0 <= v <= 1, "số trong [0, 1]"),
     "min_df": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
@@ -191,10 +187,8 @@ def overview(task, meta):
                 f"  {'loss_train'.ljust(w)}  epoch đầu {fit['loss_train_first']:.4f} -> epoch cuối {fit['loss_train_last']:.4f}"
                 + (f"   (loss holdout tốt nhất {fit['loss_holdout_best']:.4f})" if "loss_holdout_best" in fit else ""),
                 f"  {'lr_last'.ljust(w)}  {fit['lr_last']:g}"]
-    elif meta["algo"] in ("bernoulli_nb", "multinomial_nb", "decision_tree", "pca", "dummy"):
-        how = {"bernoulli_nb": "đếm tần suất một lần (không lặp, không có epoch)",
-               "multinomial_nb": "đếm tần suất một lần (không lặp, không có epoch)",
-               "decision_tree": "dựng cây tham lam theo Gain, dừng theo điều kiện dừng (không có epoch)",
+    elif meta["algo"] in ("decision_tree", "pca", "dummy"):
+        how = {"decision_tree": "dựng cây tham lam theo Gain, dừng theo điều kiện dừng (không có epoch)",
                "pca": "tính trực tiếp trị riêng / vector riêng của ma trận hiệp phương sai (không có epoch)",
                "dummy": "chỉ thống kê nhãn trên train (không học từ đặc trưng)"}[meta["algo"]]
         out.append(f"  {'cách học'.ljust(w)}  {how}")
@@ -394,7 +388,7 @@ class TrainApp(tk.Tk):
         fig.clear()
         h = (meta or {}).get("history")
         if not h:
-            fig.text(0.5, 0.5, "Run này không train theo epoch (Naive Bayes, Decision Tree, PCA, Dummy)"
+            fig.text(0.5, 0.5, "Run này không train theo epoch (Decision Tree, PCA, Dummy)"
                      if meta else "Chọn một run", ha="center", va="center")
             self.loss_canvas.draw_idle()
             return

@@ -1,4 +1,4 @@
-"""Huấn luyện Softmax Regression trên tập train (thoi_diem_huy thời điểm hủy; đối chứng cam_xuc).
+"""Huấn luyện Softmax Regression trên tập train (cam_xuc cảm xúc 3 mức).
 Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 8 (m mẫu, n đặc trưng, K lớp, η là learning rate):
 
     Bước 1: khởi tạo ma trận trọng số W (n × K) = 0, bias b (K) = 0; nhãn mã hóa one-hot Y (m × K)

@@ -12,17 +12,23 @@ from src.config import (CAPACITY_QUANTILE, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_
                         USE_CHANGEABLE)
 
 
+def _group_end(p_sorted):
+    """True ở phần tử cuối của mỗi nhóm xác suất bằng nhau. Cây cho mọi mẫu cùng lá một xác suất, nên ngưỡng chỉ được
+    đặt ở cuối nhóm; đặt giữa nhóm thì cả nhóm vẫn lọt vào và mục tiêu không còn đúng."""
+    return np.r_[p_sorted[1:] != p_sorted[:-1], True]
+
+
 def threshold_for_precision(y, p, target):
     order = np.argsort(-p)
     prec = np.cumsum(np.asarray(y)[order]) / np.arange(1, len(y) + 1)
-    ok = np.flatnonzero(prec >= target)
+    ok = np.flatnonzero((prec >= target) & _group_end(p[order]))
     return float(p[order][ok.max()]) if len(ok) else None
 
 
 def threshold_low_rate(y, p, max_rate):
     order = np.argsort(p)
     rate = np.cumsum(np.asarray(y)[order]) / np.arange(1, len(y) + 1)
-    ok = np.flatnonzero(rate <= max_rate)
+    ok = np.flatnonzero((rate <= max_rate) & _group_end(p[order]))
     return float(p[order][ok.max()]) if len(ok) else None
 
 
@@ -105,7 +111,7 @@ def best_runs(task):
     metric, best = tasks.TASKS[task]["metric"], {}
     sign = 1 if tasks.higher_is_better(task) else -1
     for m in runs.list_runs(task):
-        if "val" not in m:
+        if "val" not in m or m["algo"] not in tasks.TASKS[task]["algos"]:     # bỏ run của thuật toán đã loại
             continue
         name = m["algo"]
         if m["params"].get("changeable", USE_CHANGEABLE) != USE_CHANGEABLE:

@@ -2,12 +2,12 @@
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin, TransformerMixin, clone
 from sklearn.compose import ColumnTransformer
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-from src.config import (CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, IQR_COLS,
+from src.config import (CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING, IQR_COLS,
                         IQR_K, NUM_FEATURES, TEXT_MAX_FEATURES, TEXT_MIN_DF, THEME_MAX_FEATURES,
                         THEME_MIN_DF)
 
@@ -45,7 +45,7 @@ def booking_preprocessor(linear=True, changeable=False, country_max_categories=C
     clip_cols = [c for c in IQR_COLS if c in num]
     other_num = [c for c in num if c not in clip_cols]
     country_pipe = Pipeline([
-        ("impute", SimpleImputer(strategy="most_frequent")),
+        ("impute", SimpleImputer(strategy="constant", fill_value=COUNTRY_MISSING)),
         ("onehot", OneHotEncoder(max_categories=country_max_categories, handle_unknown="infrequent_if_exist")),
     ])
     if linear:
@@ -99,12 +99,8 @@ class RatioBaseline(BaseEstimator, RegressorMixin):
 
 
 # ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao, chu_de_phan_nan)
-def count_vectorizer(binary=False, max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=1):
-    # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
-    return CountVectorizer(binary=binary, min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max))
-
-
 def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=2, sublinear_tf=False):
+    # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
     return TfidfVectorizer(min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max),
                            sublinear_tf=sublinear_tf)
 

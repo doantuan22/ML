@@ -8,7 +8,8 @@ import pandas as pd
 # ---------------------------------------------------------------- Đường dẫn
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
-PROCESSED_DIR = ROOT / "data" / "processed"
+PROCESSED_DIR = ROOT / "data" / "processed"   # chỉ chứa 2 bảng sạch (mỗi bảng .parquet cho code, .csv để xem)
+NIGHTLY_CACHE = ROOT / "data" / "cache" / "nightly.parquet"   # bảng tạm theo đêm, tính lại được
 # Cho phép đổi thư mục mô hình bằng biến môi trường (chạy thử --smoke ghi ra thư mục tạm, không đụng models/).
 MODEL_DIR = Path(os.environ.get("HOTEL_ML_MODEL_DIR", ROOT / "models"))
 REPORT_DIR = ROOT / "reports"
@@ -44,6 +45,9 @@ SENTIMENT_CLASSES = ["Tieu_cuc", "Trung_lap", "Tich_cuc"]
 
 # ---------------------------------------------------------------- Làm sạch (mục 3.1)
 ADR_MAX = 1000                 # adr > 1000 là phi lý
+MAX_GUESTS = 5                 # 1 đơn = 1 phòng: EDA cho thấy số khách nhảy từ 5 lên 6-55 (gõ nhầm hoặc đơn giữ chỗ giá 0)
+MEAL_ALIASES = {"Undefined": "SC"}   # tài liệu bộ dữ liệu: Undefined/SC đều là "không kèm bữa ăn"
+COUNTRY_MISSING = "Unknown"    # không điền PRT: đơn thiếu country hủy ít hơn hẳn đơn PRT (xem EDA mục 1.2)
 LEAK_COLS = ["reservation_status", "reservation_status_date", "assigned_room_type"]
 DROP_AFTER_LABEL = LEAK_COLS + ["agent", "company"]
 
@@ -101,7 +105,6 @@ CAPACITY_QUANTILE = 0.99
 # ---------------------------------------------------------------- Văn bản (mục 3.2)
 TEXT_MAX_FEATURES = 10000
 TEXT_MIN_DF = 2
-SO_SAO_LINEAR_MAX_FEATURES = 2000
 THEME_MAX_FEATURES = 2000
 THEME_MIN_DF = 5
 N_THEMES = 8                   # chọn bằng tay trong 6..10 sau khi xem bảng phương sai và từ khóa
@@ -114,14 +117,14 @@ THEME_SIGN: dict[int, int] = {}  # đổi dấu thành phần để đầu dươ
 # ---------------------------------------------------------------- Mô hình chính của từng bài
 # Ứng dụng và đánh giá cả chuỗi dùng mô hình đã chốt có tên này (models/final/<bài>__<tên>.pkl).
 MAIN_ALGO = {
-    "xac_suat_huy": "logistic", "thoi_diem_huy": "softmax", "luat_rui_ro_huy": "decision_tree",
+    "xac_suat_huy": "decision_tree", "thoi_diem_huy": "decision_tree", "luat_rui_ro_huy": "decision_tree",
     "du_bao_phong_k7": "ridge", "du_bao_phong_k14": "ridge", "du_bao_phong_k30": "ridge",
-    "review_khan": "bernoulli_nb", "cam_xuc": "multinomial_nb", "so_sao": "lasso", "chu_de_phan_nan": "pca",
-    "luat_chu_de": "decision_tree",
+    "review_khan": "logistic", "cam_xuc": "softmax", "so_sao": "lasso", "chu_de_phan_nan": "pca",
+    "luat_chu_de": "logistic",
 }
 
 # ---------------------------------------------------------------- Lưới siêu tham số (mục 4.1)
-# logistic, softmax, linear_regression, ridge, lasso train bằng mini-batch gradient descent (viết trong từng src/train_*.py): lưới gồm learning rate
+# logistic, softmax, ridge, lasso train bằng mini-batch gradient descent (viết trong từng src/train_*.py): lưới gồm learning rate
 _LOGIT = {"learning_rate": [0.001, 0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3], "class_weight": [None, "balanced"]}
 GRIDS = {
     "dummy": {},
@@ -129,19 +132,13 @@ GRIDS = {
     "softmax": _LOGIT,
     "decision_tree": {"criterion": ["gini", "entropy"], "max_depth": [3, 4, 5, 6, 8],
                       "min_samples_leaf": [20, 50, 200], "class_weight": [None, "balanced"]},
-    "linear_regression": {"learning_rate": [0.001, 0.01, 0.1]},
     "ridge": {"learning_rate": [0.001, 0.01], "alpha": [1e-4, 1e-3, 1e-2, 1e-1]},
     "lasso": {"learning_rate": [0.001, 0.01], "alpha": [1e-5, 1e-4, 1e-3, 1e-2]},
-    "bernoulli_nb": {"alpha": [0.1, 0.5, 1.0, 2.0]},
-    "multinomial_nb": {"alpha": [0.1, 0.5, 1.0, 2.0], "fit_prior": [True, False]},
     "pca": {"n_components": [6, 7, 8, 9, 10]},
 }
 GRID_OVERRIDES = {
-    ("ridge", "so_sao"): {"learning_rate": [0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3]},
     ("lasso", "so_sao"): {"learning_rate": [0.01, 0.1], "alpha": [1e-6, 1e-5, 1e-4]},
     ("decision_tree", "luat_rui_ro_huy"): {"max_depth": [3, 4], "min_samples_leaf": [200]},
-    ("decision_tree", "luat_chu_de"): {"criterion": ["gini", "entropy"], "max_depth": [3, 4],
-                              "min_samples_leaf": [20, 50, 200], "class_weight": ["balanced"]},
 }
 
 

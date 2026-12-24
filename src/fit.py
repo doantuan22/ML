@@ -40,8 +40,6 @@ def fit_info(model):
     if hasattr(est, "get_depth"):
         info |= {"depth": int(est.get_depth()), "n_leaves": int(est.get_n_leaves()),
                  "node_count": int(est.node_count_)}
-    if hasattr(est, "class_count_"):
-        info["class_count"] = {str(c): int(n) for c, n in zip(est.classes_, est.class_count_)}
     if hasattr(est, "explained_variance_ratio_"):
         ratio = est.explained_variance_ratio_
         info |= {"n_components": int(est.n_components_), "explained_variance_ratio_total": float(ratio.sum()),

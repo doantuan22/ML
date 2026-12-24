@@ -1,4 +1,4 @@
-"""Huấn luyện Decision Tree trên tập train (luat_rui_ro_huy cây luật, luat_chu_de luật chủ đề; đối chứng xac_suat_huy, thoi_diem_huy).
+"""Huấn luyện Decision Tree trên tập train (xac_suat_huy xác suất hủy, thoi_diem_huy thời điểm hủy, luat_rui_ro_huy cây luật).
 Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 12. Với luat_rui_ro_huy, lưu kèm bảng lá -> hành động tính trên train.
 
 Độ hỗn loạn của tập S (p_c: tỷ lệ mẫu có nhãn c trong S, C: số lớp):

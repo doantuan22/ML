@@ -60,8 +60,7 @@ def test_dedup_before_split(raw, bookings):
 
 
 # 3. Mọi biến đổi học thống kê nằm trong Pipeline (fit trên train, áp dụng nguyên vẹn cho val/test)
-TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "linear_regression", "ridge", "lasso",
-                 "bernoulli_nb", "multinomial_nb", "pca"]
+TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "ridge", "lasso", "pca"]
 
 
 def test_models_are_pipelines():
@@ -155,6 +154,34 @@ def test_review_split_and_negation(reviews):
     pt = reviews.groupby("split").Rating.value_counts(normalize=True).unstack()
     assert (pt.loc["train"] - pt.loc["test"]).abs().max() < 0.01
     assert (pt.loc["train"] - pt.loc["val"]).abs().max() < 0.01
+
+
+# Các quy tắc làm sạch chốt sau EDA (docs/tien_xu_ly.md)
+def test_identical_bookings_stay_in_one_split(bookings):
+    feats = sum(booking_columns(False), [])
+    assert bookings.groupby(feats, dropna=False).split.nunique().max() == 1
+
+
+def test_cleaning_rules(bookings):
+    assert bookings.total_guests.between(1, config.MAX_GUESTS).all() and bookings.adr.between(0, config.ADR_MAX).all()
+    assert "Undefined" not in set(bookings.meal) and bookings.country.notna().all()
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("did n't like", "did not like"), ("didn't like", "did not like"), ("didn\u2019t like", "did not like"),
+    ("didnt like", "did not like"), ("Didn__Ç_é_ like", "did not like"), ("ca n't go", "can not go"),
+    ("wont go", "will not go"), ("hotel__Ç_é_ staff", "hotel staff"), ("i want front cantina", "i want front cantina")])
+def test_normalize_text_keeps_negation(text, expected):
+    from src.clean import normalize_text
+    assert normalize_text(pd.Series([text])).iloc[0] == expected
+
+
+def test_csv_written_next_to_parquet(tmp_path):
+    from src.clean import save_table
+    df = pd.DataFrame({"Review": ['phòng "đẹp", sạch\nốt', "ok"], "Rating": [5, 3]})
+    save_table(df, tmp_path / "t.parquet")
+    pd.testing.assert_frame_equal(pd.read_csv(tmp_path / "t.csv", encoding="utf-8-sig"), df, check_dtype=False)
+    pd.testing.assert_frame_equal(pd.read_parquet(tmp_path / "t.parquet"), df)
 
 
 # 9. Mỗi file một vai trò: train chỉ đọc tập train, validate/finalize chỉ đọc validation, test chỉ đọc test
