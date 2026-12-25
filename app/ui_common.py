@@ -55,23 +55,27 @@ def cell(v, f=None):
     if f is not None:
         return f(v) if callable(f) else f.format(v)
     if isinstance(v, pd.Timestamp):
-        return str(v.date())
+        return v.strftime("%d/%m/%Y")
     if isinstance(v, float):
         return f"{v:.3f}"
     return str(v)
 
 
-def fill_tree(tree, df, formats=None, widths=None):
-    """Hiện DataFrame trong Treeview; formats, widths: dict theo tên cột."""
-    formats, widths = formats or {}, widths or {}
+def fill_tree(tree, df, columns):
+    """Hiện DataFrame trong Treeview. columns: {tên cột: (tiêu đề, độ rộng, định dạng)}, theo thứ tự hiển thị.
+    Cột số canh phải; cột cuối giãn theo chiều rộng bảng."""
     tree.delete(*tree.get_children())
-    cols = list(df.columns)
+    cols = list(columns)
     tree["columns"] = cols
+    numeric = {c for c in cols if pd.api.types.is_numeric_dtype(df[c])}
+    pad = {c: "  " if c in numeric else "" for c in cols}      # chừa khoảng giữa cột số và cột chữ kế bên
     for c in cols:
-        tree.heading(c, text=c)
-        tree.column(c, width=widths.get(c, 100), anchor="w", stretch=False)
-    for i, row in enumerate(df.itertuples(index=False)):
-        tree.insert("", "end", iid=str(i), values=[cell(v, formats.get(c)) for c, v in zip(cols, row)])
+        title, width, _ = columns[c]
+        anchor = "e" if c in numeric else "w"
+        tree.heading(c, text=title + pad[c], anchor=anchor)
+        tree.column(c, width=width, minwidth=40, anchor=anchor, stretch=c == cols[-1])
+    for i, row in enumerate(df[cols].itertuples(index=False)):
+        tree.insert("", "end", iid=str(i), values=[cell(v, columns[c][2]) + pad[c] for c, v in zip(cols, row)])
 
 
 class Tooltip:

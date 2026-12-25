@@ -4,10 +4,12 @@ import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from tkinter import font as tkfont
 
 import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.dates import DateFormatter, DayLocator
 from matplotlib.figure import Figure
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -17,11 +19,30 @@ from ui_common import enable_dpi, fill_tree, make_tree, plain  # noqa: E402
 
 from src import config, runs, tasks  # noqa: E402
 from src.clean import normalize_text  # noqa: E402
-from src.config import HORIZONS, MAIN_ALGO, MONTHS, ROOT, SENTIMENT_CLASSES, TIMING_CLASSES  # noqa: E402
+from src.config import (EARLY_DAYS, HORIZONS, LATE_DAYS, MAIN_ALGO, MONTHS, ROOT,  # noqa: E402
+                        SENTIMENT_CLASSES)
 from src.revenue import forecast_upcoming, score_bookings  # noqa: E402
 
 DEMO = ROOT / "data" / "demo"
 PCT, MONEY = "{:.1%}", "{:,.0f}"
+DATE = "%d/%m/%Y"
+GREY = "#555"
+BOLD = ("Segoe UI", 10, "bold")
+TEXT_BORDER = {"relief": "flat", "highlightthickness": 1, "highlightbackground": "#b5b5b5", "highlightcolor": "#7a7a7a"}
+
+# ---------------------------------------------------------------- Tên hiển thị của các mã trong dữ liệu
+DEPOSIT = {"No Deposit": "Không đặt cọc", "Non Refund": "Cọc không hoàn lại", "Refundable": "Cọc hoàn lại"}
+SEGMENT = {"Online TA": "Đại lý trực tuyến", "Offline TA/TO": "Đại lý truyền thống", "Direct": "Khách đặt trực tiếp",
+           "Groups": "Khách đoàn", "Corporate": "Doanh nghiệp", "Complementary": "Miễn phí", "Aviation": "Hàng không"}
+CHANNEL = {"TA/TO": "Đại lý / hãng lữ hành", "Direct": "Trực tiếp", "Corporate": "Doanh nghiệp", "GDS": "Hệ thống GDS"}
+CUSTOMER = {"Transient": "Khách lẻ", "Transient-Party": "Khách lẻ đi cùng nhóm", "Contract": "Theo hợp đồng",
+            "Group": "Khách đoàn"}
+MEAL = {"BB": "Bữa sáng", "HB": "Hai bữa", "FB": "Ba bữa", "SC": "Không kèm bữa ăn"}
+SENTIMENT = {"Tieu_cuc": "Tiêu cực", "Trung_lap": "Trung lập", "Tich_cuc": "Tích cực"}
+ALGO = {"decision_tree": "Cây quyết định", "ridge": "Hồi quy Ridge", "lasso": "Hồi quy Lasso",
+        "logistic": "Hồi quy Logistic", "softmax": "Hồi quy Softmax", "pca": "PCA"}
+METRIC = {"f1": "F1", "f1_macro": "F1 trung bình các lớp", "mae": "Sai số tuyệt đối trung bình (MAE)",
+          "pr_auc": "PR-AUC", "explained_variance": "Tỷ lệ phương sai giữ lại"}
 
 
 def final(task):
@@ -50,6 +71,7 @@ class Models:
         self.review = {t: final(t) for t in ["review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan"]}
         self.urgent_threshold = final_meta("review_khan")["threshold"]
         self.theme_names = theme_names(self.review["chu_de_phan_nan"].named_steps["model"].n_components_)
+        self.theme_words = self._theme_words()
         luat_chu_de = final("luat_chu_de")
         est = luat_chu_de.named_steps["model"]
         if hasattr(est, "coef_"):      # Logistic: hệ số × độ lệch chuẩn của điểm chủ đề; hệ số âm = không làm tăng P(khẩn) -> 0
@@ -60,228 +82,337 @@ class Models:
             influence = est.feature_importances_
         self.theme_importance = dict(zip(feature_names(luat_chu_de, "luat_chu_de"), influence))
 
+    def _theme_words(self, n=6):
+        """Các từ có trọng số lớn nhất ở đầu dương của mỗi chủ đề."""
+        steps = self.review["chu_de_phan_nan"].named_steps
+        words = steps["tfidf"].get_feature_names_out()
+        comps = steps["model"].components_ * steps["sign"].s_[:, None]
+        return {name: ", ".join(words[c.argsort()[::-1][:n]]) for name, c in zip(self.theme_names, comps)}
+
     def score(self, df):
         return score_bookings(df, self.booking, self.thresholds, self.leaf_actions)
 
 
 def metric_row(parent, labels):
-    row = ttk.Frame(parent, padding=(0, 6))
+    """Hàng chỉ số: nhãn nhỏ ở trên, giá trị ở dưới."""
+    row = ttk.Frame(parent, padding=(0, 8))
     row.pack(fill="x")
     out = {}
     for name in labels:
-        box = ttk.Frame(row, padding=(0, 0, 28, 0))
+        box = ttk.Frame(row, padding=(0, 0, 36, 0))
         box.pack(side="left")
-        ttk.Label(box, text=name, foreground="#555").pack(anchor="w")
-        out[name] = ttk.Label(box, text="-", font=("Segoe UI", 15, "bold"))
+        ttk.Label(box, text=name, foreground=GREY).pack(anchor="w")
+        out[name] = ttk.Label(box, text="–", font=("Segoe UI", 14, "bold"))
         out[name].pack(anchor="w")
     return out
 
 
-class BookingTab(ttk.Frame):
-    SHOW = ["hotel", "arrival_date", "total_nights", "adr", "deposit_type", "market_segment", "p_cancel", "p_late",
-            "value", "money_at_risk", "risk", "action"]
+def section(parent, text):
+    ttk.Label(parent, text=text, font=BOLD).pack(anchor="w", pady=(6, 4))
 
-    def __init__(self, master, models):
-        super().__init__(master, padding=8)
-        self.models, self.scored, self.future, self.path = models, None, None, None
+
+def note(parent, text="", **pack):
+    label = ttk.Label(parent, text=text, foreground=GREY, justify="left")
+    label.pack(anchor="w", fill="x", **pack)
+    label.bind("<Configure>", lambda e: label.config(wraplength=max(e.width - 8, 200)))
+    return label
+
+
+def set_text(widget, content):
+    widget.config(state="normal")
+    widget.delete("1.0", "end")
+    widget.insert("1.0", content)
+    widget.config(state="disabled")
+
+
+class Page(ttk.Frame):
+    """Khung chung của mỗi màn hình: tiêu đề, dòng mô tả, nội dung."""
+    TITLE = DESC = ""
+
+    def __init__(self, master, app):
+        super().__init__(master, padding=(16, 12))
+        self.app, self.models = app, app.models
+        ttk.Label(self, text=self.TITLE, font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        note(self, self.DESC, pady=(0, 10))
+
+
+class BookingPage(Page):
+    TITLE = "Đơn sắp đến"
+    DESC = "Các đơn đặt phòng chưa nhận phòng, đơn có số tiền nguy cơ mất lớn nhất xếp trước. Tiền tính bằng EUR."
+    COLUMNS = {
+        "hotel": ("Khách sạn", 85, None), "arrival_date": ("Ngày đến", 80, None), "total_nights": ("Số đêm", 60, None),
+        "adr": ("Giá/đêm", 70, MONEY), "deposit_type": ("Đặt cọc", 120, None),
+        "market_segment": ("Nguồn khách", 125, None), "value": ("Giá trị đơn", 85, MONEY),
+        "p_cancel": ("Khả năng hủy", 95, PCT), "p_late": ("Hủy sát ngày", 90, PCT),
+        "money_at_risk": ("Nguy cơ mất", 90, MONEY), "risk": ("Mức rủi ro", 75, None),
+        "action": ("Việc nên làm", 275, None)}
+
+    def __init__(self, master, app, forecast_page):
+        super().__init__(master, app)
+        self.forecast_page, self.scored, self.table, self.path = forecast_page, None, None, None
         bar = ttk.Frame(self)
         bar.pack(fill="x")
-        ttk.Button(bar, text="Mở CSV đơn sắp đến...", command=self.open_csv).pack(side="left")
-        self.file_label = ttk.Label(bar, foreground="#555")
-        self.file_label.pack(side="left", padx=8)
-        ttk.Button(bar, text="Lưu bảng đơn (CSV)...", command=self.save_csv).pack(side="right")
-        ttk.Button(bar, text="Cập nhật", command=self.update_view).pack(side="right", padx=6)
+        ttk.Button(bar, text="Mở danh sách đơn...", command=self.open_csv).pack(side="left")
+        self.save_button = ttk.Button(bar, text="Xuất ra CSV...", command=self.save_csv, state="disabled")
+        self.save_button.pack(side="left", padx=6)
+        ttk.Button(bar, text="Áp dụng", command=self.update_view).pack(side="right")
         self.today_var = tk.StringVar()
-        ttk.Entry(bar, textvariable=self.today_var, width=12).pack(side="right")
-        ttk.Label(bar, text="Hôm nay (YYYY-MM-DD)").pack(side="right", padx=4)
-        self.summary = ttk.Label(self, font=("Segoe UI", 10, "bold"), padding=(0, 6))
-        self.summary.pack(fill="x")
-
-        pane = ttk.PanedWindow(self, orient="vertical")
-        pane.pack(fill="both", expand=True)
-        frame, self.tree = make_tree(pane, height=12)
-        pane.add(frame, weight=3)
-        lower = ttk.Frame(pane)
-        ttk.Label(lower, text="30 đêm tới", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(6, 2))
-        inner = ttk.PanedWindow(lower, orient="horizontal")
-        inner.pack(fill="both", expand=True)
-        frame, self.night_tree = make_tree(inner, height=10)
-        inner.add(frame, weight=1)
-        self.fig = Figure(figsize=(6, 3.6), dpi=90)
-        self.canvas = FigureCanvasTkAgg(self.fig, master=inner)
-        inner.add(self.canvas.get_tk_widget(), weight=1)
-        ttk.Label(lower, foreground="#555", wraplength=1300, justify="left",
-                  text="hold_0 = số đơn đang giữ hôm nay; k = mô hình du_bao_phong dùng cho đêm đó; có thể nhận thêm = "
-                       "max(0, ⌊C − dự báo − MAE⌋). Đêm cách hôm nay < 7 ngày dùng mô hình k = 7 (xấp xỉ).").pack(
-            anchor="w", pady=(4, 0))
-        pane.add(lower, weight=2)
+        entry = ttk.Entry(bar, textvariable=self.today_var, width=12)
+        entry.pack(side="right", padx=6)
+        entry.bind("<Return>", lambda e: self.update_view())
+        ttk.Label(bar, text="Tính từ ngày (ngày/tháng/năm):").pack(side="right")
+        self.out = metric_row(self, ["Số đơn", "Đơn rủi ro cao", "Tổng giá trị đơn", "Tổng tiền nguy cơ mất"])
+        self.file_label = note(self, "Chưa có dữ liệu. Bấm “Mở danh sách đơn...” để bắt đầu.", side="bottom", pady=(6, 0))
+        frame, self.tree = make_tree(self, height=12)
+        frame.pack(fill="both", expand=True)
         if (DEMO / "upcoming_bookings.csv").exists():
             self.load(DEMO / "upcoming_bookings.csv")
 
     def open_csv(self):
-        path = filedialog.askopenfilename(title="CSV đơn sắp đến (cùng cột với hotel_bookings.csv)",
-                                          filetypes=[("CSV", "*.csv")])
+        path = filedialog.askopenfilename(title="Chọn danh sách đơn sắp đến", filetypes=[("Tệp CSV", "*.csv")])
         if path:
             self.load(Path(path))
 
     def load(self, path):
         try:
-            self.scored = self.models.score(pd.read_csv(path))
+            scored = self.models.score(pd.read_csv(path))
         except Exception as e:
-            messagebox.showerror("Không đọc được file", f"{type(e).__name__}: {e}")
+            messagebox.showerror("Không mở được danh sách đơn",
+                                 f"Tệp “{path.name}” không đúng định dạng. Tệp CSV cần có đủ các cột như dữ liệu "
+                                 f"đặt phòng hotel_bookings.csv.\n\nChi tiết: {type(e).__name__}: {e}")
             return
-        self.path = path
+        self.scored, self.path = scored, path
         demo_today = DEMO / "demo_today.txt"
         if path == DEMO / "upcoming_bookings.csv" and demo_today.exists():
-            today = demo_today.read_text().strip()
+            today = pd.Timestamp(demo_today.read_text().strip())
         else:
-            today = str((self.scored.arrival_date.min() - pd.Timedelta(days=1)).date())
-        self.file_label.config(text=f"Đang dùng: {path}")
-        self.today_var.set(today)
+            today = scored.arrival_date.min() - pd.Timedelta(days=1)
+        self.today_var.set(today.strftime(DATE))
         self.update_view()
 
     def update_view(self):
         if self.scored is None:
             return
         try:
-            today = pd.Timestamp(self.today_var.get().strip())
+            today = pd.to_datetime(self.today_var.get().strip(), format=DATE)
             if pd.isna(today):                     # ô trống -> NaT
                 raise ValueError
         except ValueError:
-            messagebox.showerror("Ngày sai", "Nhập ngày dạng YYYY-MM-DD")
+            messagebox.showerror("Ngày không hợp lệ", "Nhập ngày theo dạng ngày/tháng/năm, ví dụ 31/07/2017.")
             return
-        self.future = self.scored[self.scored.arrival_date > today]
-        self.summary.config(text=f"{len(self.future):,} đơn chưa đến, xếp theo tiền có thể mất (giảm dần). "
-                                 f"Tổng tiền có thể mất: {self.future.money_at_risk.sum():,.0f} EUR")
-        fill_tree(self.tree, self.future[self.SHOW],
-                  {"p_cancel": PCT, "p_late": PCT, "value": MONEY, "money_at_risk": MONEY, "adr": "{:.0f}"},
-                  {"hotel": 100, "arrival_date": 95, "total_nights": 80, "adr": 60, "deposit_type": 95,
-                   "market_segment": 110, "p_cancel": 70, "p_late": 70, "value": 70, "money_at_risk": 95,
-                   "risk": 85, "action": 300})
-        f = forecast_upcoming(self.scored, today, self.models.du_bao_phong, self.models.du_bao_phong_meta)
-        cols = ["hotel", "night", "h", "k", "hold_0", "exp_cancel", "forecast", "capacity", "free_rooms", "mae",
-                "can_accept"]
-        fill_tree(self.night_tree, f[cols], {"forecast": "{:.0f}", "free_rooms": "{:.0f}", "exp_cancel": "{:.1f}",
-                                             "mae": "{:.1f}", "hold_0": "{:.0f}", "capacity": "{:.0f}"},
-                  {"hotel": 95, "night": 90, "h": 40, "k": 40, "hold_0": 60, "exp_cancel": 75, "forecast": 65,
-                   "capacity": 65, "free_rooms": 75, "mae": 50, "can_accept": 85})
+        future = self.scored[self.scored.arrival_date > today]
+        self.table = future[list(self.COLUMNS)].assign(
+            deposit_type=future.deposit_type.replace(DEPOSIT), market_segment=future.market_segment.replace(SEGMENT))
+        self.out["Số đơn"].config(text=f"{len(future):,}")
+        self.out["Đơn rủi ro cao"].config(text=f"{int((future.risk == 'Cao').sum()):,}")
+        self.out["Tổng giá trị đơn"].config(text=f"{future.value.sum():,.0f} EUR")
+        self.out["Tổng tiền nguy cơ mất"].config(text=f"{future.money_at_risk.sum():,.0f} EUR")
+        self.file_label.config(text=f"Tệp dữ liệu: {self.path}")
+        self.save_button.config(state="normal")
+        fill_tree(self.tree, self.table, self.COLUMNS)
+        self.forecast_page.show(self.scored, today)
+
+    def save_csv(self):
+        path = filedialog.asksaveasfilename(title="Xuất danh sách đơn", defaultextension=".csv",
+                                            initialfile="don_sap_den.csv", filetypes=[("Tệp CSV", "*.csv")])
+        if not path:
+            return
+        out = self.table.rename(columns={c: title + (" (EUR)" if fmt == MONEY else "")
+                                         for c, (title, _, fmt) in self.COLUMNS.items()})
+        try:
+            out.to_csv(path, index=False, encoding="utf-8-sig")      # có BOM để Excel hiện đúng tiếng Việt
+        except OSError as e:
+            messagebox.showerror("Không lưu được tệp", f"Hãy đóng tệp nếu đang mở ở chương trình khác.\n\nChi tiết: {e}")
+            return
+        messagebox.showinfo("Đã xuất danh sách", f"Đã lưu {len(out):,} đơn vào:\n{path}")
+
+
+class ForecastPage(Page):
+    TITLE = "Dự báo phòng"
+    DESC = "Số phòng có khách dự kiến trong 30 đêm tới và số đơn còn có thể nhận thêm."
+    COLUMNS = {
+        "hotel": ("Khách sạn", 85, None), "night": ("Đêm", 80, None), "hold_0": ("Đang giữ", 70, "{:.0f}"),
+        "exp_cancel": ("Dự kiến hủy", 85, "{:.0f}"), "forecast": ("Dự báo", 65, "{:.0f}"),
+        "capacity": ("Sức chứa", 70, "{:.0f}"), "free_rooms": ("Còn trống", 75, "{:.0f}"),
+        "mae": ("Sai số (±)", 75, "{:.0f}"), "can_accept": ("Nhận thêm được", 110, None)}
+
+    def __init__(self, master, app):
+        super().__init__(master, app)
+        self.source = ttk.Label(self, font=BOLD, text="Chưa có dữ liệu. Hãy mở danh sách đơn ở mục “Đơn sắp đến”.")
+        self.source.pack(anchor="w", pady=(0, 6))
+        note(self, "Đang giữ: số đơn hiện có cho đêm đó. Dự báo: số phòng có khách. Còn trống = sức chứa − dự báo; số âm nghĩa là dự báo vượt sức "
+                   "chứa. Nhận thêm được = còn trống trừ đi sai số dự báo, để tránh nhận quá số phòng. "
+                   "Dự báo cho 6 đêm đầu tiên là gần đúng.", side="bottom", pady=(6, 0))
+        pane = ttk.PanedWindow(self, orient="horizontal")
+        pane.pack(fill="both", expand=True)
+        frame, self.tree = make_tree(pane, height=10)
+        pane.add(frame, weight=3)
+        self.fig = Figure(figsize=(4.6, 4), dpi=90)
+        self.canvas = FigureCanvasTkAgg(self.fig, master=pane)
+        pane.add(self.canvas.get_tk_widget(), weight=2)
+
+    def show(self, scored, today):
+        f = forecast_upcoming(scored, today, self.models.du_bao_phong, self.models.du_bao_phong_meta)
+        self.source.config(text=f"Từ {f.night.min():{DATE}} đến {f.night.max():{DATE}}")
+        fill_tree(self.tree, f, self.COLUMNS)
         self.fig.clear()
         groups = list(f.groupby("hotel"))
         for i, (h, g) in enumerate(groups):
             ax = self.fig.add_subplot(len(groups), 1, i + 1)
-            ax.plot(g.night, g.hold_0, label="đang giữ")
-            ax.plot(g.night, g.forecast, label="dự báo")
-            ax.plot(g.night, g.capacity, "k--", lw=0.8, label="sức chứa C")
-            ax.set_title(h, fontsize=9)
-            ax.tick_params(labelsize=7)
-            ax.legend(fontsize=7, loc="lower right")
-        self.fig.autofmt_xdate()
-        self.fig.tight_layout()
+            ax.plot(g.night, g.hold_0, label="Đang giữ")
+            ax.plot(g.night, g.forecast, label="Dự báo có khách")
+            ax.plot(g.night, g.capacity, "k--", lw=0.8, label="Sức chứa")
+            ax.set_title(h, fontsize=9, loc="left")
+            ax.set_ylabel("Số phòng", fontsize=8)
+            ax.xaxis.set_major_locator(DayLocator(interval=5))
+            ax.xaxis.set_major_formatter(DateFormatter("%d/%m"))
+            ax.tick_params(labelsize=8)
+        if groups:
+            self.fig.legend(*ax.get_legend_handles_labels(), fontsize=8, loc="lower center", ncol=3, frameon=False)
+        self.fig.tight_layout(rect=(0, 0.06, 1, 1))
         self.canvas.draw_idle()
 
-    def save_csv(self):
-        if self.future is None:
-            return
-        path = filedialog.asksaveasfilename(defaultextension=".csv", initialfile="bang_dieu_phoi.csv",
-                                            filetypes=[("CSV", "*.csv")])
-        if path:
-            self.future[self.SHOW].to_csv(path, index=False)
 
-
-class OneBookingTab(ttk.Frame):
-    FIELDS = [
-        ("hotel", "Khách sạn", ["City Hotel", "Resort Hotel"], "City Hotel"),
-        ("lead_time", "lead_time (ngày)", int, 60),
-        ("adr", "adr (EUR/đêm)", float, 100.0),
-        ("arrival_date_month", "Tháng đến", MONTHS, "August"),
-        ("stays_in_weekend_nights", "Đêm cuối tuần", int, 1),
-        ("stays_in_week_nights", "Đêm trong tuần", int, 2),
-        ("adults", "Người lớn", int, 2),
-        ("children", "Trẻ em", int, 0),
-        ("deposit_type", "Đặt cọc", ["No Deposit", "Non Refund", "Refundable"], "No Deposit"),
-        ("market_segment", "market_segment", ["Online TA", "Offline TA/TO", "Direct", "Groups", "Corporate",
-                                              "Complementary", "Aviation"], "Online TA"),
-        ("distribution_channel", "distribution_channel", ["TA/TO", "Direct", "Corporate", "GDS"], "TA/TO"),
-        ("customer_type", "customer_type", ["Transient", "Transient-Party", "Contract", "Group"], "Transient"),
-        ("country", "country (mã ISO 3)", str, "PRT"),
-        ("total_of_special_requests", "Yêu cầu đặc biệt", int, 0),
-        ("meal", "Bữa ăn", ["BB", "HB", "FB", "SC", "Undefined"], "BB"),
-        ("reserved_room_type", "Loại phòng đặt", list("ABCDEFGHL"), "A"),
-        ("company", "Đặt qua công ty", ["Không", "Có"], "Không"),
-        ("previous_cancellations", "Số lần hủy trước", int, 0),
+class OneBookingPage(Page):
+    TITLE = "Kiểm tra một đơn"
+    DESC = "Nhập thông tin đơn đặt phòng để ước tính khả năng khách hủy và việc nên làm."
+    # (cột dữ liệu, nhãn, kiểu, mặc định); kiểu là dict {mã: tên hiển thị} thì hiện ô chọn
+    GROUPS = [
+        ("Kỳ lưu trú", [
+            ("hotel", "Khách sạn", {h: h for h in ["City Hotel", "Resort Hotel"]}, "City Hotel"),
+            ("arrival_date_month", "Tháng đến", {m: f"Tháng {i}" for i, m in enumerate(MONTHS, 1)}, "August"),
+            ("stays_in_week_nights", "Số đêm trong tuần", int, 2),
+            ("stays_in_weekend_nights", "Số đêm cuối tuần", int, 1),
+            ("reserved_room_type", "Loại phòng", {c: c for c in "ABCDEFGHL"}, "A"),
+            ("meal", "Bữa ăn", MEAL, "BB")]),
+        ("Khách", [
+            ("adults", "Người lớn", int, 2),
+            ("children", "Trẻ em", int, 0),
+            ("country", "Quốc gia (mã 3 chữ cái)", str, "PRT"),
+            ("customer_type", "Loại khách", CUSTOMER, "Transient"),
+            ("previous_cancellations", "Số lần từng hủy", int, 0),
+            ("total_of_special_requests", "Số yêu cầu đặc biệt", int, 0)]),
+        ("Đặt phòng", [
+            ("lead_time", "Đặt trước (ngày)", int, 60),
+            ("adr", "Giá mỗi đêm (EUR)", float, 100),
+            ("deposit_type", "Đặt cọc", DEPOSIT, "No Deposit"),
+            ("market_segment", "Nguồn khách", SEGMENT, "Online TA"),
+            ("distribution_channel", "Kênh đặt", CHANNEL, "TA/TO"),
+            ("company", "Đặt qua công ty", {"": "Không", "1": "Có"}, "")]),
     ]
     FIXED = {"babies": 0, "previous_bookings_not_canceled": 0, "is_repeated_guest": 0, "booking_changes": 0,
              "days_in_waiting_list": 0, "required_car_parking_spaces": 0, "agent": 9.0, "arrival_date_year": 2017,
              "arrival_date_day_of_month": 15}
 
-    def __init__(self, master, models):
-        super().__init__(master, padding=12)
-        self.models, self.vars = models, {}
-        form = ttk.LabelFrame(self, text="Thông tin đơn", padding=10)
-        form.pack(fill="x")
-        for i, (key, label, kind, default) in enumerate(self.FIELDS):
-            r, c = i // 4, (i % 4) * 2
-            ttk.Label(form, text=label).grid(row=r, column=c, sticky="e", padx=(12, 4), pady=3)
-            var = tk.StringVar(value=str(default))
-            if isinstance(kind, list):
-                ttk.Combobox(form, textvariable=var, values=kind, state="readonly", width=16).grid(row=r, column=c + 1,
-                                                                                                   sticky="w")
-            else:
-                ttk.Entry(form, textvariable=var, width=18).grid(row=r, column=c + 1, sticky="w")
-            self.vars[key] = (var, kind)
-        ttk.Button(self, text="Dự đoán", command=self.predict).pack(anchor="w", pady=10)
-        self.out = metric_row(self, ["P(hủy)", "P(hủy sát ngày)", "Tiền có thể mất", "Mức rủi ro"])
-        self.timing = ttk.Label(self, foreground="#555")
-        self.timing.pack(anchor="w")
-        self.action = ttk.Label(self, font=("Segoe UI", 11, "bold"), padding=(0, 8))
-        self.action.pack(anchor="w")
+    def __init__(self, master, app):
+        super().__init__(master, app)
+        self.vars = {}
+        form = ttk.Frame(self)
+        form.pack(anchor="w")
+        for g, (title, fields) in enumerate(self.GROUPS):
+            box = ttk.LabelFrame(form, text=title, padding=(12, 8))
+            box.grid(row=0, column=g, sticky="nsew", padx=(0, 12))
+            for r, (key, label, kind, default) in enumerate(fields):
+                ttk.Label(box, text=label).grid(row=r, column=0, sticky="w", padx=(0, 10), pady=4)
+                var = tk.StringVar(value=kind[default] if isinstance(kind, dict) else str(default))
+                if isinstance(kind, dict):
+                    w = ttk.Combobox(box, textvariable=var, values=list(kind.values()), state="readonly", width=20)
+                else:
+                    w = ttk.Entry(box, textvariable=var, width=23)
+                    w.bind("<Return>", lambda e: self.predict())
+                w.grid(row=r, column=1, sticky="ew")
+                self.vars[key] = (var, kind, label)
+        ttk.Button(self, text="Kiểm tra", command=self.predict).pack(anchor="w", pady=12)
+        result = ttk.LabelFrame(self, text="Kết quả", padding=(12, 6))
+        result.pack(fill="x")
+        self.out = metric_row(result, ["Mức rủi ro", "Khả năng hủy", "Hủy sát ngày", "Tiền nguy cơ mất"])
+        self.action = ttk.Label(result, font=BOLD)
+        self.action.pack(anchor="w", pady=(0, 6))
+        self.timing = note(result)
         self.predict()
+
+    def read_form(self):
+        one = {}
+        for key, (var, kind, label) in self.vars.items():
+            text = var.get().strip()
+            if isinstance(kind, dict):
+                one[key] = next(code for code, name in kind.items() if name == text)
+            elif kind is str:
+                one[key] = text.upper()
+            else:
+                try:
+                    one[key] = kind(text.replace(",", ".") if kind is float else text)
+                except ValueError:
+                    raise ValueError(f"“{label}” phải là {'số nguyên' if kind is int else 'số'}.") from None
+                if not 0 <= one[key] < float("inf"):
+                    raise ValueError(f"“{label}” phải là số không âm.")
+        one["company"] = 1.0 if one["company"] else np.nan
+        return one
 
     def predict(self):
         try:
-            one = {k: (kind(v.get()) if kind in (int, float) else v.get()) for k, (v, kind) in self.vars.items()}
+            one = self.read_form()
         except ValueError as e:
-            messagebox.showerror("Giá trị sai", str(e))
+            messagebox.showerror("Thông tin chưa hợp lệ", str(e))
             return
-        one["company"] = 1.0 if one["company"] == "Có" else np.nan
         r = self.models.score(pd.DataFrame([{**one, **self.FIXED}])).iloc[0]
-        self.out["P(hủy)"].config(text=f"{r.p_cancel:.1%}")
-        self.out["P(hủy sát ngày)"].config(text=f"{r.p_late:.1%}")
-        self.out["Tiền có thể mất"].config(text=f"{r.money_at_risk:,.0f} EUR")
         self.out["Mức rủi ro"].config(text=r.risk)
-        self.timing.config(text="Nếu hủy: " + ", ".join(f"{c} {r[f'p_{c}_given_cancel']:.1%}" for c in TIMING_CLASSES))
-        self.action.config(text=f"Hành động gợi ý (luat_rui_ro_huy): {r.action}")
+        self.out["Khả năng hủy"].config(text=f"{r.p_cancel:.1%}")
+        self.out["Hủy sát ngày"].config(text=f"{r.p_late:.1%}")
+        self.out["Tiền nguy cơ mất"].config(text=f"{r.money_at_risk:,.0f} EUR")
+        self.action.config(text=f"Việc nên làm: {r.action}")
+        self.timing.config(text=f"Nếu khách hủy, thời điểm hủy có thể là: trước hơn {EARLY_DAYS} ngày "
+                                f"({r.p_Som_given_cancel:.1%}); trước {LATE_DAYS + 1}–{EARLY_DAYS} ngày "
+                                f"({r.p_Vua_given_cancel:.1%}); trong vòng {LATE_DAYS} ngày hoặc không đến "
+                                f"({r.p_Sat_ngay_given_cancel:.1%}).")
 
 
-class ReviewTab(ttk.Frame):
-    def __init__(self, master, models):
-        super().__init__(master, padding=8)
-        self.models, self.urgent = models, None
+class ReviewPage(Page):
+    TITLE = "Tổng hợp đánh giá"
+    DESC = "Phân loại đánh giá của khách, lọc ra những đánh giá cần phản hồi gấp và các chủ đề bị phàn nàn."
+    URGENT = {"p_khan": ("Mức khẩn", 75, PCT), "sao": ("Số sao ước tính", 105, "{:.1f}"),
+              "cam_xuc": ("Cảm xúc", 80, None), "Review": ("Nội dung", 700, None)}
+    THEMES = {"chu_de": ("Chủ đề", 90, None), "so_review": ("Số đánh giá", 85, "{:.0f}"),
+              "anh_huong": ("Mức ảnh hưởng", 100, "{:.0%}"), "tu_khoa": ("Từ khóa chính", 320, None)}
+
+    def __init__(self, master, app):
+        super().__init__(master, app)
+        self.urgent = None
         bar = ttk.Frame(self)
         bar.pack(fill="x")
-        ttk.Button(bar, text="Mở CSV lô review (cột Review)...", command=self.open_csv).pack(side="left")
-        self.file_label = ttk.Label(bar, foreground="#555")
-        self.file_label.pack(side="left", padx=8)
-        self.out = metric_row(self, SENTIMENT_CLASSES + ["Cần phản hồi gấp"])
-        self.caption = ttk.Label(self, font=("Segoe UI", 10, "bold"))
-        self.caption.pack(anchor="w", pady=(4, 2))
+        ttk.Button(bar, text="Mở tệp đánh giá...", command=self.open_csv).pack(side="left")
+        ttk.Label(bar, text="Tệp CSV có cột “Review”, nội dung tiếng Anh", foreground=GREY).pack(side="left", padx=8)
+        self.out = metric_row(self, ["Số đánh giá", *SENTIMENT.values(), "Cần phản hồi gấp"])
+        self.file_label = note(self, "Chưa có dữ liệu. Bấm “Mở tệp đánh giá...” để bắt đầu.", side="bottom", pady=(6, 0))
         pane = ttk.PanedWindow(self, orient="vertical")
         pane.pack(fill="both", expand=True)
-        frame, self.urgent_tree = make_tree(pane, height=12)
-        self.urgent_tree.bind("<Double-1>", self.show_review)
-        pane.add(frame, weight=3)
-        lower = ttk.Frame(pane)
-        ttk.Label(lower, font=("Segoe UI", 10, "bold"),
-                  text="Chủ đề phàn nàn (review Tiêu cực, chủ đề có điểm PCA lớn nhất; "
-                       "xếp theo số review × mức ảnh hưởng luat_chu_de)").pack(anchor="w", pady=(6, 2))
-        frame, self.theme_tree = make_tree(lower, height=8)
+        upper = ttk.Frame(pane)
+        section(upper, "Đánh giá cần phản hồi gấp")
+        frame, self.urgent_tree = make_tree(upper, height=9)
         frame.pack(fill="both", expand=True)
+        self.urgent_tree.bind("<<TreeviewSelect>>", self.show_review)
+        pane.add(upper, weight=3)
+        lower = ttk.PanedWindow(pane, orient="horizontal")
         pane.add(lower, weight=2)
+        detail = ttk.Frame(lower, padding=(0, 0, 8, 0))
+        section(detail, "Nội dung đánh giá đang chọn")
+        self.detail = tk.Text(detail, height=8, width=50, wrap="word", font=("Segoe UI", 9), state="disabled",
+                              **TEXT_BORDER, padx=6, pady=4)
+        ys = ttk.Scrollbar(detail, orient="vertical", command=self.detail.yview)
+        self.detail.configure(yscrollcommand=ys.set)
+        ys.pack(side="right", fill="y")
+        self.detail.pack(fill="both", expand=True)
+        lower.add(detail, weight=1)
+        themes = ttk.Frame(lower)
+        section(themes, "Chủ đề phàn nàn (nên xử lý trước xếp trên)")
+        frame, self.theme_tree = make_tree(themes, height=8)
+        frame.pack(fill="both", expand=True)
+        lower.add(themes, weight=1)
         if (DEMO / "reviews_batch.csv").exists():
             self.load(DEMO / "reviews_batch.csv")
 
     def open_csv(self):
-        path = filedialog.askopenfilename(title="CSV lô review", filetypes=[("CSV", "*.csv")])
+        path = filedialog.askopenfilename(title="Chọn tệp đánh giá", filetypes=[("Tệp CSV", "*.csv")])
         if path:
             self.load(Path(path))
 
@@ -290,134 +421,157 @@ class ReviewTab(ttk.Frame):
             rv = pd.read_csv(path)
             text = normalize_text(rv["Review"])
         except Exception as e:
-            messagebox.showerror("Không đọc được file", f"{type(e).__name__}: {e}")
+            messagebox.showerror("Không mở được tệp đánh giá",
+                                 f"Tệp “{path.name}” không đúng định dạng. Tệp CSV cần có cột “Review” chứa nội dung "
+                                 f"đánh giá.\n\nChi tiết: {type(e).__name__}: {e}")
             return
         m = self.models
         p_urg = m.review["review_khan"].predict_proba(text)[:, 1]
-        sent = m.review["cam_xuc"].predict(text)
-        rv = rv.assign(p_khan=p_urg, khan=p_urg >= m.urgent_threshold, cam_xuc=sent,
-                       sao_uoc_tinh=m.review["so_sao"].predict(text))
-        self.file_label.config(text=f"Đang dùng: {path} ({len(rv)} review)")
-        share = pd.Series(sent).value_counts(normalize=True).reindex(SENTIMENT_CLASSES).fillna(0)
-        for k in SENTIMENT_CLASSES:
-            self.out[k].config(text=f"{share[k]:.1%}")
-        self.out["Cần phản hồi gấp"].config(text=f"{int(rv.khan.sum())} / {len(rv)}")
-        self.caption.config(text=f"Danh sách cần phản hồi gấp (P(khẩn) ≥ {m.urgent_threshold:.3g}, ngưỡng cho "
-                                 "recall ≥ 90% trên validation). Nhấp đúp để xem cả review.")
-        self.urgent = rv[rv.khan].sort_values("p_khan", ascending=False)[["Review", "p_khan", "sao_uoc_tinh", "cam_xuc"]]
-        fill_tree(self.urgent_tree, self.urgent, {"p_khan": PCT, "sao_uoc_tinh": "{:.2f}"},
-                  {"Review": 900, "p_khan": 70, "sao_uoc_tinh": 90, "cam_xuc": 90})
-        neg = text[np.asarray(sent) == "Tieu_cuc"]
-        if len(neg):
-            z = m.review["chu_de_phan_nan"].transform(neg)
-            top = pd.Series(np.asarray(m.theme_names)[z.argmax(1)]).value_counts()
-            themes = pd.DataFrame({"so_review": top, "muc_anh_huong_luat_chu_de": pd.Series(m.theme_importance)}).fillna(0)
-            themes["diem_uu_tien"] = themes.so_review * themes.muc_anh_huong_luat_chu_de
-            themes = themes.sort_values("diem_uu_tien", ascending=False).rename_axis("chu_de").reset_index()
-            fill_tree(self.theme_tree, themes, {"so_review": "{:.0f}"},
-                      {"chu_de": 200, "so_review": 90, "muc_anh_huong_luat_chu_de": 130, "diem_uu_tien": 110})
+        sent = np.asarray(m.review["cam_xuc"].predict(text))
+        rv = rv.assign(p_khan=p_urg, cam_xuc=pd.Series(sent, index=rv.index).map(SENTIMENT),
+                       sao=m.review["so_sao"].predict(text))
+        self.urgent = rv[p_urg >= m.urgent_threshold].sort_values("p_khan", ascending=False)
+        self.file_label.config(text=f"Tệp dữ liệu: {path}")
+        self.out["Số đánh giá"].config(text=f"{len(rv):,}")
+        for code in SENTIMENT_CLASSES:
+            self.out[SENTIMENT[code]].config(text=f"{(sent == code).mean():.1%}")
+        self.out["Cần phản hồi gấp"].config(text=f"{len(self.urgent):,}")
+        fill_tree(self.urgent_tree, self.urgent, self.URGENT)
+        set_text(self.detail, "")
+        if len(self.urgent):
+            self.urgent_tree.selection_set("0")
+        self.show_themes(text[sent == "Tieu_cuc"])
+
+    def show_themes(self, negative):
+        """Mỗi đánh giá tiêu cực thuộc chủ đề có điểm PCA lớn nhất; xếp theo số đánh giá × mức ảnh hưởng (luat_chu_de)."""
+        self.theme_tree.delete(*self.theme_tree.get_children())
+        if not len(negative):
+            return
+        m = self.models
+        z = m.review["chu_de_phan_nan"].transform(negative)
+        count = pd.Series(np.asarray(m.theme_names)[z.argmax(1)]).value_counts()
+        t = pd.DataFrame({"so_review": count, "anh_huong": pd.Series(m.theme_importance)}).fillna(0)
+        t = t.assign(uu_tien=t.so_review * t.anh_huong, tu_khoa=t.index.map(m.theme_words),
+                     chu_de=t.index.str.replace(r"^PC(\d+)$", r"Chủ đề \1", regex=True))   # chưa đặt tên ở config.THEME_NAMES
+        fill_tree(self.theme_tree, t.sort_values(["uu_tien", "so_review"], ascending=False), self.THEMES)
 
     def show_review(self, event):
         sel = self.urgent_tree.selection()
-        if sel and self.urgent is not None:
-            messagebox.showinfo("Review", self.urgent.iloc[int(sel[0])].Review)
+        if sel:
+            set_text(self.detail, self.urgent.iloc[int(sel[0])].Review)
 
 
-class OneReviewTab(ttk.Frame):
-    def __init__(self, master, models):
-        super().__init__(master, padding=12)
-        self.models = models
-        ttk.Label(self, text="Một review (tiếng Anh)").pack(anchor="w")
-        self.text = tk.Text(self, height=6, wrap="word", font=("Segoe UI", 10))
+class OneReviewPage(Page):
+    TITLE = "Kiểm tra một đánh giá"
+    DESC = "Nhập nội dung một đánh giá bằng tiếng Anh để xem cảm xúc, mức khẩn và số sao ước tính."
+    COLUMNS = {"tu": ("Từ khóa", 220, None), "dong_gop": ("Ảnh hưởng (sao)", 120, "{:+.2f}"),
+               "chieu": ("Tác động", 160, None)}
+
+    def __init__(self, master, app):
+        super().__init__(master, app)
+        self.text = tk.Text(self, height=6, wrap="word", font=("Segoe UI", 10), **TEXT_BORDER,
+                            padx=6, pady=4)
         self.text.insert("1.0", "the room was dirty and the staff was rude, we did n't sleep because of the noise")
         self.text.pack(fill="x")
-        ttk.Button(self, text="Phân tích", command=self.analyze).pack(anchor="w", pady=8)
-        self.out = metric_row(self, ["Cảm xúc", "P(khẩn)", "Số sao ước tính"])
-        self.probs = ttk.Label(self, foreground="#555")
-        self.probs.pack(anchor="w")
-        ttk.Label(self, text="Từ đóng góp mạnh nhất vào số sao (Lasso: hệ số × TF-IDF)").pack(anchor="w", pady=(10, 2))
-        frame, self.tree = make_tree(self, height=10)
+        ttk.Button(self, text="Phân tích", command=self.analyze).pack(anchor="w", pady=10)
+        self.result = ttk.LabelFrame(self, text="Kết quả", padding=(12, 6))
+        self.result.pack(fill="both", expand=True)
+        self.out = metric_row(self.result, ["Cảm xúc", "Mức khẩn", "Số sao ước tính"])
+        self.probs = note(self.result)
+        section(self.result, "Từ khóa ảnh hưởng nhiều nhất đến số sao")
+        frame, self.tree = make_tree(self.result, height=10)
         frame.pack(fill="both", expand=True)
         self.analyze()
 
     def analyze(self):
         raw = self.text.get("1.0", "end").strip()
         if not raw:
+            messagebox.showinfo("Chưa có nội dung", "Hãy nhập nội dung đánh giá trước khi phân tích.")
             return
         m, t = self.models.review, normalize_text(pd.Series([raw]))
         if m["cam_xuc"].named_steps["vec"].transform(t).nnz == 0:    # không từ nào có trong từ điển -> dự đoán vô nghĩa
             for label in self.out.values():
-                label.config(text="-")
-            self.probs.config(text="Không nhận ra từ nào trong review này (mô hình chỉ học tiếng Anh), nên không dự đoán.")
+                label.config(text="–")
+            self.probs.config(text="Không phân tích được: phần mềm không nhận ra từ nào. Nội dung cần viết bằng tiếng Anh.")
             self.tree.delete(*self.tree.get_children())
             return
         p6 = pd.Series(m["cam_xuc"].predict_proba(t)[0], index=m["cam_xuc"].classes_)
-        self.out["Cảm xúc"].config(text=p6.idxmax())
-        self.out["P(khẩn)"].config(text=f"{m['review_khan'].predict_proba(t)[0, 1]:.1%}")
-        self.out["Số sao ước tính"].config(text=f"{m['so_sao'].predict(t)[0]:.2f}")
-        self.probs.config(text="Xác suất cảm xúc: " + ", ".join(f"{c} {p6[c]:.1%}" for c in SENTIMENT_CLASSES))
+        self.out["Cảm xúc"].config(text=SENTIMENT[p6.idxmax()])
+        self.out["Mức khẩn"].config(text=f"{m['review_khan'].predict_proba(t)[0, 1]:.1%}")
+        self.out["Số sao ước tính"].config(text=f"{m['so_sao'].predict(t)[0]:.1f} / 5")
+        self.probs.config(text="Khả năng từng loại cảm xúc: "
+                               + ", ".join(f"{SENTIMENT[c].lower()} {p6[c]:.1%}" for c in SENTIMENT_CLASSES))
         las = m["so_sao"]
         x = las.named_steps["vec"].transform(t).toarray()[0]
-        contrib = pd.Series(x * las.named_steps["model"].estimator_.coef_,
+        contrib = pd.Series(x * las.named_steps["model"].estimator_.coef_,     # hệ số Lasso × TF-IDF
                             index=las.named_steps["vec"].get_feature_names_out())
-        contrib = contrib[contrib != 0].sort_values()
-        top = pd.concat([contrib.head(5), contrib.tail(5)]).drop_duplicates()
-        fill_tree(self.tree, top.rename("dong_gop").rename_axis("tu").reset_index(), {"dong_gop": "{:+.3f}"},
-                  {"tu": 200, "dong_gop": 100})
+        contrib = contrib[contrib != 0]
+        top = contrib[contrib.abs().sort_values(ascending=False).index[:10]].sort_values()
+        table = top.rename("dong_gop").rename_axis("tu").reset_index()
+        table["chieu"] = np.where(table.dong_gop < 0, "Kéo số sao xuống", "Đẩy số sao lên")
+        fill_tree(self.tree, table, self.COLUMNS)
 
 
-class ResultsTab(ttk.Frame):
-    def __init__(self, master):
-        super().__init__(master, padding=8)
+class ModelPage(Page):
+    TITLE = "Thông tin mô hình"
+    DESC = "Các mô hình dự đoán phần mềm đang dùng và kết quả đánh giá của chúng."
+    COLUMNS = {"phan": ("Chức năng", 270, None), "mo_hinh": ("Thuật toán", 140, None),
+               "chi_so": ("Chỉ số đánh giá", 230, None), "validation": ("Kết quả kiểm định", 120, "{:.4f}"),
+               "run": ("Mã phiên bản", 280, None)}
+
+    def __init__(self, master, app):
+        super().__init__(master, app)
         docs, self.fig_dir = report_paths()
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True)
         nb.add(self._models_tab(nb), text="Mô hình đang dùng")
-        for name, title in [("results_summary.md", "Kết quả tập test"), ("validation_summary.md", "Validation")]:
-            nb.add(self._text_tab(nb, docs / name), text=title)
-        nb.add(self._figure_tab(nb), text="Biểu đồ tập test")
+        nb.add(self._text_tab(nb, docs / "validation_summary.md"), text="Kết quả kiểm định (validation)")
+        nb.add(self._text_tab(nb, docs / "results_summary.md"), text="Kết quả kiểm tra cuối (test)")
+        nb.add(self._figure_tab(nb), text="Biểu đồ kiểm tra cuối")
 
     def _models_tab(self, nb):
         frame, tree = make_tree(nb, height=14)
         rows = []
         for t, a in MAIN_ALGO.items():
             meta, metric = final_meta(t), tasks.TASKS[t]["metric"]
-            rows.append({"phan": tasks.TASKS[t]["name"], "mo_hinh": a, "chi_so": metric,
+            rows.append({"phan": tasks.TASKS[t]["name"], "mo_hinh": ALGO.get(a, a), "chi_so": METRIC.get(metric, metric),
                          "validation": (meta.get("val") or {}).get(metric, float("nan")), "run": meta["source_run"]})
-        fill_tree(tree, pd.DataFrame(rows), {"validation": "{:.4f}"},
-                  {"phan": 260, "mo_hinh": 120, "chi_so": 140, "validation": 90, "run": 280})
+        fill_tree(tree, pd.DataFrame(rows), self.COLUMNS)
         return frame
 
     def _text_tab(self, nb, path):
         frame = ttk.Frame(nb)
-        text = tk.Text(frame, font=("Consolas", 9), wrap="none")
+        if not path.exists():
+            ttk.Label(frame, text="Chưa có kết quả đánh giá.", foreground=GREY).pack(expand=True)
+            return frame
+        text = tk.Text(frame, font=("Consolas", 9), wrap="none", padx=8, pady=6)
         ys = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
         xs = ttk.Scrollbar(frame, orient="horizontal", command=text.xview)
         text.configure(yscrollcommand=ys.set, xscrollcommand=xs.set)
         ys.pack(side="right", fill="y")
         xs.pack(side="bottom", fill="x")
         text.pack(fill="both", expand=True)
-        text.insert("1.0", plain(path.read_text(encoding="utf-8")) if path.exists()
-                    else f"Chưa có {path.name}.")
+        set_text(text, plain(path.read_text(encoding="utf-8")))
         return frame
 
     def _figure_tab(self, nb):
         frame = ttk.Frame(nb)
         self.figs = sorted(self.fig_dir.glob("test_*.png"))
-        lb = tk.Listbox(frame, width=32, exportselection=False)
+        if not self.figs:
+            ttk.Label(frame, text="Chưa có biểu đồ.", foreground=GREY).pack(expand=True)
+            return frame
+        lb = tk.Listbox(frame, width=40, exportselection=False)
         for fp in self.figs:
-            lb.insert("end", fp.name)
+            lb.insert("end", fp.stem.removeprefix("test_"))
         lb.pack(side="left", fill="y")
-        lb.bind("<<ListboxSelect>>", lambda e: self.show(lb.curselection()))
-        self.image_label = ttk.Label(frame, text="Chưa có biểu đồ (chạy python -m src.test)." if not self.figs else "",
-                                     anchor="center")
+        lb.bind("<<ListboxSelect>>", lambda e: self.show_figure(lb.curselection()))
+        self.image_label = ttk.Label(frame, anchor="center")
         self.image_label.pack(side="left", fill="both", expand=True)
-        if self.figs:
-            lb.selection_set(0)
-            self.after(200, lambda: self.show((0,)))
+        lb.selection_set(0)
+        self.image_label.bind("<Map>", lambda e: self.after_idle(self.show_figure, lb.curselection()))
         return frame
 
-    def show(self, sel):
+    def show_figure(self, sel):
         if not sel:
             return
         from PIL import Image, ImageTk
@@ -431,26 +585,58 @@ class ResultsTab(ttk.Frame):
 class HotelApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        demo = "" if (runs.final_dir() / "test_done.json").exists() else "  [mô hình demo, chưa qua tập test]"
-        self.title("Hỗ trợ vận hành khách sạn" + demo + (f"  [smoke: {config.MODEL_DIR}]" if tasks.is_smoke() else ""))
-        self.geometry("1450x900")
+        self.title("Hỗ trợ vận hành khách sạn" + (" - Chế độ chạy thử" if tasks.is_smoke() else ""))
         self.ok = False
-        missing = [f"{t}__{a}" for t, a in MAIN_ALGO.items() if not runs.has_final(t, a)]
+        missing = [t for t, a in MAIN_ALGO.items() if not runs.has_final(t, a)]
         if missing:
             self.withdraw()
-            messagebox.showerror("Chưa có mô hình", "Chưa chốt mô hình chính: " + ", ".join(missing)
-                                 + ".\nHãy train, validate và chốt bằng: python app/train_ui.py")
+            messagebox.showerror("Chưa có mô hình dự đoán",
+                                 "Phần mềm chưa dùng được vì còn thiếu mô hình cho các chức năng:\n\n"
+                                 + "\n".join(f"  •  {tasks.TASKS[t]['name']}" for t in missing)
+                                 + "\n\nHãy huấn luyện và chốt các mô hình này trong giao diện huấn luyện "
+                                   "(python app/train_ui.py), rồi mở lại phần mềm.")
             self.destroy()
             return
-        models = Models()
-        nb = ttk.Notebook(self)
-        nb.pack(fill="both", expand=True)
-        nb.add(BookingTab(nb, models), text="1. Điều phối đơn")
-        nb.add(OneBookingTab(nb, models), text="Thử một đơn")
-        nb.add(ReviewTab(nb, models), text="2. Chất lượng dịch vụ")
-        nb.add(OneReviewTab(nb, models), text="Thử một review")
-        nb.add(ResultsTab(nb), text="3. Kết quả mô hình")
+        self.geometry("1480x840")
+        self.minsize(1200, 700)
+        style = ttk.Style(self)
+        style.configure("Treeview", rowheight=tkfont.nametofont("TkDefaultFont").metrics("linespace") + 8)
+        self.models = Models()
+
+        if not (runs.final_dir() / "test_done.json").exists():
+            ttk.Label(self, padding=(12, 4), foreground=GREY,
+                      text="Các mô hình chưa qua bước kiểm tra cuối, kết quả chỉ nên dùng để tham khảo.").pack(
+                side="bottom", fill="x")
+            ttk.Separator(self).pack(side="bottom", fill="x")
+        self.nav = tk.Frame(self, background="#e6e6e6", width=200)
+        self.nav.pack(side="left", fill="y")
+        self.nav.pack_propagate(False)
+        content = ttk.Frame(self)
+        content.pack(side="left", fill="both", expand=True)
+        content.rowconfigure(0, weight=1)
+        content.columnconfigure(0, weight=1)
+
+        forecast = ForecastPage(content, self)
+        menu = [("Đặt phòng", [BookingPage(content, self, forecast), forecast, OneBookingPage(content, self)]),
+                ("Đánh giá của khách", [ReviewPage(content, self), OneReviewPage(content, self)]),
+                ("Hệ thống", [ModelPage(content, self)])]
+        self.pages, self.current = [], tk.IntVar(value=0)
+        for group, pages in menu:
+            tk.Label(self.nav, text=group, background="#e6e6e6", foreground=GREY, anchor="w", padx=14).pack(
+                fill="x", pady=(14, 2))
+            for page in pages:
+                page.grid(row=0, column=0, sticky="nsew")
+                tk.Radiobutton(self.nav, text=page.TITLE, variable=self.current, value=len(self.pages),
+                               command=self.show_page, indicatoron=False, anchor="w", padx=22, pady=6, borderwidth=0,
+                               relief="flat", offrelief="flat", background="#e6e6e6", activebackground="#d6d6d6",
+                               selectcolor="#ffffff", font=("Segoe UI", 10)).pack(fill="x")
+                self.pages.append(page)
+        self.show_page()
         self.ok = True
+
+    def show_page(self):
+        for i, page in enumerate(self.pages):        # ẩn hẳn trang khác để phím Tab không nhảy sang
+            page.grid() if i == self.current.get() else page.grid_remove()
 
 
 def main():
