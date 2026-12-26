@@ -1,14 +1,14 @@
-# 3.3. Minh họa hoạt động của mô hình
+## 3.3. Minh họa hoạt động của mô hình
 
 Mục này minh họa từng bước cơ chế tính toán thủ công (chạy tay) của 7 thuật toán cốt lõi và toàn bộ hai luồng suy diễn của hệ thống trên dữ liệu thật của dự án (trừ mục 3.3.5 dùng 4 đánh giá ngắn tự đặt để đủ gọn cho phép tính tay). Mọi công thức, thứ tự bước và quy tắc hậu xử lý bám sát mã nguồn trong `src/train_*.py`, `src/features.py`, `src/actions.py`, `src/revenue.py` và cấu hình mô hình đã chốt trong `models/final/`. Các con số trong văn bản được trình bày làm tròn đến 4 chữ số thập phân (riêng tiền tệ làm tròn 2 chữ số, xác suất trong một số công thức giữ thêm chữ số để khớp phép tính trung gian); nếu phép tính lại từ số đã làm tròn gây lệch nhẹ ở chữ số cuối sẽ được ghi chú rõ.
 
 ---
 
-## 3.3.1. Cây quyết định (Decision Tree) trên 8 đơn đặt phòng thật
+### 3.3.1. Cây quyết định (Decision Tree) trên 8 đơn đặt phòng thật
 
 Ví dụ này minh họa thuật toán xây dựng cây phân loại nhị phân (`src/train_decision_tree.py`) trên một tập con nhỏ trích từ dữ liệu thật trước khi áp dụng cho bài toán `luat_rui_ro_huy` trên toàn bộ tập huấn luyện.
 
-### Dữ liệu vào
+#### Dữ liệu vào
 
 Lấy 8 đơn đặt phòng thật từ tập huấn luyện (`train`), giữ 3 đặc trưng số đầu vào gồm số ngày đặt trước (`lead_time`), số yêu cầu đặc biệt (`total_of_special_requests`), tổng số đêm lưu trú (`total_nights`) và nhãn mục tiêu `is_canceled` (`1`: hủy, `0`: không hủy). Để minh họa cây phân chia trọn vẹn đến nút thuần khiết trên 8 mẫu, cây minh họa dùng `criterion = "gini"`, `min_samples_leaf = 1`, `max_features = None`.
 
@@ -23,7 +23,7 @@ Lấy 8 đơn đặt phòng thật từ tập huấn luyện (`train`), giữ 3 
 | 6 | 110187 | 172 | 2 | 2 | 0 |
 | 7 | 2597 | 0 | 0 | 2 | 0 |
 
-### Bước 1: Tính độ hỗn loạn Gini tại nút gốc
+#### Bước 1: Tính độ hỗn loạn Gini tại nút gốc
 
 Tập gốc $S$ có $m = 8$ mẫu gồm 4 đơn lớp `0` (không hủy) và 4 đơn lớp `1` (hủy), tức phân bố lớp $[4,\, 4]$. Công thức độ hỗn loạn Gini:
 
@@ -33,7 +33,7 @@ Thay số vào nút gốc:
 
 $$\text{Gini}(S) = 1 - \left(\frac{4}{8}\right)^2 - \left(\frac{4}{8}\right)^2 = 1 - 0,2500 - 0,2500 = 0,5000$$
 
-### Bước 2: Thử 13 ngưỡng ứng viên và tính Gini Gain
+#### Bước 2: Thử 13 ngưỡng ứng viên và tính Gini Gain
 
 Thuật toán sắp xếp giá trị của từng đặc trưng theo thứ tự tăng dần và đặt ngưỡng cắt $t$ tại điểm giữa hai giá trị kề nhau có giá trị khác nhau (sao cho mỗi nhánh có ít nhất `min_samples_leaf = 1` mẫu):
 
@@ -73,7 +73,7 @@ Bảng kết quả trung gian đầy đủ cho toàn bộ 13 ngưỡng tại nú
 | `total_nights` | $\le 3,5$ | `[3, 3]` | 0,5000 | `[1, 1]` | 0,5000 | 0,0000 |
 | `total_nights` | $\le 5,5$ | `[3, 4]` | 0,4898 | `[1, 0]` | 0,0000 | 0,0714 |
 
-### Bước 3: Tách tiếp nhánh trái và hình thành cây cuối
+#### Bước 3: Tách tiếp nhánh trái và hình thành cây cuối
 
 - Ngưỡng có Gini Gain lớn nhất ở nút gốc là `lead_time <= 106,5` ($GG = 0,3000$).
 - **Nhánh phải** (`lead_time > 106,5`) có phân bố $[3,\, 0]$ và $\text{Gini} = 0,0000$ (thuần khiết) nên dừng ngay thành **lá lớp `0`** (`n = 3, p = 1,000`).
@@ -101,16 +101,16 @@ flowchart TD
 
 ---
 
-## 3.3.2. Random Forest 3 cây trên cùng 8 đơn đặt phòng
+### 3.3.2. Random Forest 3 cây trên cùng 8 đơn đặt phòng
 
 Ví dụ này minh họa thuật toán Random Forest (`src/train_random_forest.py`) bằng một **rừng thu nhỏ gồm 3 cây** (`n_estimators = 3`, `max_features = "sqrt"`, `min_samples_leaf = 1`, `voting = "hard"`, `random_state = 42`) trên chính 8 đơn của mục 3.3.1. Mô hình thật đã chốt cho `xac_suat_huy` và `thoi_diem_huy` dùng **100 cây**, `max_features = 0,33` và `min_samples_leaf = 5`.
 
-### Dữ liệu vào và tham số chọn đặc trưng
+#### Dữ liệu vào và tham số chọn đặc trưng
 
 - Đầu vào: cùng bảng 8 đơn ở mục 3.3.1, đánh số dòng từ `0` đến `7`, có $d = 3$ đặc trưng.
 - Số đặc trưng xét ngẫu nhiên ở mỗi nút: với `max_features = "sqrt"`, thuật toán lấy $m = \max(1,\, \lfloor \sqrt{3} \rfloor) = 1$ đặc trưng ở mỗi lần chia nút.
 
-### Bước 1 và Bước 2: Lấy mẫu bootstrap và xây dựng 3 cây độc lập
+#### Bước 1 và Bước 2: Lấy mẫu bootstrap và xây dựng 3 cây độc lập
 
 Mỗi cây lấy ngẫu nhiên có hoàn lại $M = 8$ chỉ số dòng từ tập `{0, 1, 2, 3, 4, 5, 6, 7}` rồi dựng một `DecisionTree` với `m = 1`:
 
@@ -147,7 +147,7 @@ flowchart LR
     X --> T3 --> V
 ```
 
-### Bước 3: Dự đoán đơn mới và giải thích đầu ra
+#### Bước 3: Dự đoán đơn mới và giải thích đầu ra
 
 Xét đơn đặt phòng mới có `lead_time = 90`, `total_of_special_requests = 0`, `total_nights = 3`:
 
@@ -165,11 +165,11 @@ Vì $0,6667 > 0,3333$, rừng dự đoán đơn mới sẽ **hủy** (lớp `1`)
 
 ---
 
-## 3.3.3. Một đơn đặt phòng thật của tập validation qua toàn bộ Chức năng 1
+### 3.3.3. Một đơn đặt phòng thật của tập validation qua toàn bộ Chức năng 1
 
 Ví dụ này lần theo toàn bộ chuỗi xử lý của Chức năng 1 (3 mô hình đã chốt: `xac_suat_huy`, `thoi_diem_huy`, `luat_rui_ro_huy` và tầng tính tiền `src/revenue.py`) trên một đơn thật thuộc tập `val`.
 
-### Dữ liệu vào
+#### Dữ liệu vào
 
 Đơn có chỉ số dòng gốc `3307` trong bảng dữ liệu đã làm sạch (`split = val`):
 
@@ -179,7 +179,7 @@ Ví dụ này lần theo toàn bộ chuỗi xử lý của Chức năng 1 (3 mô
   - Qua bộ tiền xử lý `xac_suat_huy` (**94** đặc trưng, có bật `them_dai_ly` và `them_lich`), vector đầu vào có đúng **19** giá trị khác 0 (`lead_time = 66`, `adr = 64`, `total_nights = 2`, `total_guests = 2`, `has_agent = 1`, `arrival_dow = 5`, `booking_dow = 2`, `arrival_date_week_number = 49`, `stays_in_weekend_nights = 1`, cùng các cờ one-hot bằng `1`: `country_PRT`, `deposit_type_No Deposit`, `market_segment_Groups`, `distribution_channel_TA/TO`, `customer_type_Transient-Party`, `hotel_Resort Hotel`, `arrival_date_month_December`, `meal_FB`, `reserved_room_type_A`, `agent_id_infrequent_sklearn` do đại lý `155` không thuộc 20 đại lý phổ biến nhất trên tập train).
   - Qua bộ tiền xử lý `thoi_diem_huy` và `luat_rui_ro_huy` (**69** đặc trưng, không dùng `them_dai_ly` và `them_lich`), vector bỏ 5 cột lịch/đại lý trên và giữ các cột còn lại.
 
-### Bước 1: Dự đoán xác suất hủy, hiệu chỉnh Platt và phân mức rủi ro (`xac_suat_huy`)
+#### Bước 1: Dự đoán xác suất hủy, hiệu chỉnh Platt và phân mức rủi ro (`xac_suat_huy`)
 
 1. **Bỏ phiếu thô từ Random Forest (100 cây):** trong 100 cây, có `82` cây bỏ phiếu lớp `1` (Hủy) và `18` cây bỏ phiếu lớp `0`:
    $$f = \frac{82}{100} = 0,8200$$
@@ -192,7 +192,7 @@ Ví dụ này lần theo toàn bộ chuỗi xử lý của Chức năng 1 (3 mô
    *(Ghi chú: tính với $\text{logit}(f)$ làm tròn 4 chữ số `1,5163` cũng cho kết quả `0,6668`).*
 3. **So sánh ngưỡng rủi ro:** ngưỡng `Thấp` $\le 0,3536$ (tương ứng $\le 51/100$ phiếu) và ngưỡng `Cao` $\ge 0,6538$ (tương ứng $\ge 81/100$ phiếu). Vì $0,6668 \ge 0,6538$ (và $82 \ge 81$ phiếu), đơn được xếp vào mức rủi ro **Cao**.
 
-### Bước 2: Dự đoán thời điểm hủy (`thoi_diem_huy`) và tính tiền (`src/revenue.py`)
+#### Bước 2: Dự đoán thời điểm hủy (`thoi_diem_huy`) và tính tiền (`src/revenue.py`)
 
 - **Thời điểm hủy (Random Forest 100 cây, `voting = "soft"`, không cân bằng lớp):** trung bình phân bố xác suất ở lá qua 100 cây cho:
   $$P(\text{Sớm} \mid \text{hủy}) = 0,1194, \quad P(\text{Vừa} \mid \text{hủy}) = 0,3192, \quad P(\text{Sát ngày} \mid \text{hủy}) = 0,5614$$
@@ -205,7 +205,7 @@ Ví dụ này lần theo toàn bộ chuỗi xử lý của Chức năng 1 (3 mô
     $$P(\text{hủy}) \times P(\text{Sát ngày} \mid \text{hủy}) \times \text{giá trị} = 0,666832 \times 0,561368 \times 128,0 = 47,9153 \approx 47,92\text{ EUR}$$
   *(Ghi chú: nếu thay thẳng hai số làm tròn 4 chữ số `0,6668` và `0,5614`, ta được $(1 - 0,6668)\times 128 = 42,6496$ và $0,6668 \times 0,5614 \times 128 = 47,9157$, làm tròn 2 chữ số đều giữ nguyên `42,65` và `47,92` EUR).*
 
-### Bước 3: Đi qua cây luật nhóm rủi ro (`luat_rui_ro_huy`) tới lá 23
+#### Bước 3: Đi qua cây luật nhóm rủi ro (`luat_rui_ro_huy`) tới lá 23
 
 Đơn đi từ gốc của cây quyết định độ sâu 4 (16 lá) trên 69 đặc trưng:
 
@@ -231,7 +231,7 @@ flowchart TD
 
 Trên tập train, **Lá 23** chứa `n = 5.240` đơn (`class: 0, p = 0,600` tức 60% không hủy và **tỷ lệ hủy `cancel_rate = 0,40`**), tỷ lệ hủy sát ngày `0,1065`, tỷ lệ nhóm/đoàn `0,3876`, tỷ lệ không đặt cọc `0,9975`, trung vị `lead_time = 77,0`. Đối chiếu bảng quy tắc `LEAF_ACTION_RULES` trong `src/config.py`: các điều kiện `cancel_rate >= 0,80` đều không thỏa, điều kiện tiếp theo `cancel_rate > 0,10` thỏa (`0,40 > 0,10`), do đó lá 23 có mức rủi ro **Trung bình** và đề xuất hành động **"Gửi email / SMS nhắc xác nhận"**.
 
-### Bảng tổng hợp kết quả và giải thích vì sao hai mô hình cho mức khác nhau
+#### Bảng tổng hợp kết quả và giải thích vì sao hai mô hình cho mức khác nhau
 
 | Thành phần | Giá trị đầu ra | Đối chiếu thực tế / quy tắc |
 |---|---|---|
@@ -246,11 +246,11 @@ Trên tập train, **Lá 23** chứa `n = 5.240` đơn (`class: 0, p = 0,600` t�
 
 ---
 
-## 3.3.4. Hồi quy Ridge: 3 epoch Gradient Descent và dự báo 1 đêm thật
+### 3.3.4. Hồi quy Ridge: 3 epoch Gradient Descent và dự báo 1 đêm thật
 
 Mục này gồm hai phần: (1) chạy tay 3 epoch Gradient Descent của `RidgeRegressionGD` (`src/train_ridge.py`) trên 4 đêm thật; (2) áp dụng mô hình `du_bao_phong_k7` đã chốt cho một đêm thật trong tập validation (`City Hotel`, ngày `15/10/2016`).
 
-### Phần A: 3 epoch Gradient Descent trên 4 đêm thật (1 biến `otb_7`)
+#### Phần A: 3 epoch Gradient Descent trên 4 đêm thật (1 biến `otb_7`)
 
 **Dữ liệu vào và chuẩn hóa:** lấy 4 đêm thật ở các chỉ số `21, 221, 421, 621` từ tập huấn luyện, với đầu vào $x = \text{otb\_7}$ và nhãn $y = \text{occupied\_rooms}$, chạy toàn batch ($m = 4$) với $\eta = 0,01$, `momentum = 0,9`, $\alpha = 0,03$.
 
@@ -304,7 +304,7 @@ Ví dụ dòng đầu: $x_{z,1} = (114 - 117,75)/45,372762 = -0,082649$; $y_{z,1
 
 Quy đổi hệ số về đơn vị gốc sau 3 epoch: $\text{coef} = w \cdot s_y = 0,055074 \times 48,005208 = 2,6438$, $\text{intercept} = b \cdot s_y + \bar{y} = 0 + 116,00 = 116,00$. Giải phương trình $\frac{\partial J}{\partial w} = 0$ cho nghiệm hội tụ lý thuyết trên thang chuẩn hóa là $w^* = \frac{\frac{1}{4}\sum x_{z,i}y_{z,i}}{\frac{1}{4}\sum x_{z,i}^2 + \alpha} = \frac{0,990414}{1 + 0,03} = 0,961567 \approx 0,9616$; như vậy sau 3 epoch đầu, trọng số đã di chuyển đúng hướng dương về phía nghiệm tối ưu nhưng cần thêm nhiều epoch mới hội tụ (mô hình `du_bao_phong_k7` thật chạy 93 epoch).
 
-### Phần B: Đêm thật `City Hotel`, 15/10/2016 qua mô hình `du_bao_phong_k7`
+#### Phần B: Đêm thật `City Hotel`, 15/10/2016 qua mô hình `du_bao_phong_k7`
 
 **Dữ liệu vào:** đêm chỉ số `895` thuộc tập `val` (`hotel = City Hotel`, `night = 2016-10-15`, `day_of_week = Saturday`, `is_weekend = 1`, `month = October`, `year = 2016`), số phòng có khách thực tế `occupied_rooms = 222`. Các biến đầu vào ở mốc $k = 7$ ngày trước đó: `otb_7 = 217`, `otb_14 = 215`, `otb_21 = 219`, `exp_cancel_7 = 24,881817`.
 
@@ -337,11 +337,11 @@ Mô hình `du_bao_phong_k7` có 27 cột đầu vào (6 biến số được chu
 
 ---
 
-## 3.3.5. Xử lý văn bản: TF-IDF, Logistic (2 epoch), Softmax (1 epoch) và Lasso (1 epoch)
+### 3.3.5. Xử lý văn bản: TF-IDF, Logistic (2 epoch), Softmax (1 epoch) và Lasso (1 epoch)
 
 Ví dụ này dùng **4 đánh giá ngắn tự đặt** (chỉ phục vụ minh họa phép tính tay, không thuộc dữ liệu 20.491 review thật) để trình bày trọn vẹn cách biểu diễn TF-IDF và cơ chế cập nhật trọng số của ba mô hình phân loại/hồi quy văn bản.
 
-### Dữ liệu vào (4 đánh giá tự đặt và 1 đánh giá mới)
+#### Dữ liệu vào (4 đánh giá tự đặt và 1 đánh giá mới)
 
 | Chỉ số | Nội dung văn bản | `Rating` | Nhãn `urgent` ($y_{\text{log}}$) | Nhãn `sentiment` |
 |---:|---|---:|---:|---|
@@ -352,7 +352,7 @@ Ví dụ này dùng **4 đánh giá ngắn tự đặt** (chỉ phục vụ minh
 
 Văn bản mới cần dự đoán thử sau khi cập nhật: `"dirty dirty room"`.
 
-### Bước 1: Tính tay ma trận TF-IDF
+#### Bước 1: Tính tay ma trận TF-IDF
 
 Từ vựng gồm $n = 5$ từ đơn xếp theo thứ tự bảng chữ cái: `['dirty', 'great', 'ok', 'room', 'staff']`. Theo cài đặt mặc định của `TfidfVectorizer` trong scikit-learn (`smooth_idf = True`, `norm = 'l2'`), trọng số nghịch đảo tần suất văn bản trên $m = 4$ tài liệu là:
 
@@ -372,7 +372,7 @@ Ma trận TF-IDF $X$ ($4 \times 5$) thu được:
 
 $$X = \begin{bmatrix} 0,7071 & 0 & 0 & 0,7071 & 0 \\ 0 & 0,7853 & 0 & 0 & 0,6191 \\ 0,7071 & 0 & 0 & 0 & 0,7071 \\ 0 & 0 & 0,7853 & 0,6191 & 0 \end{bmatrix}$$
 
-### Bước 2: Logistic Regression 2 epoch (`momentum = 0`, $\alpha = 0$, $\eta = 0,5$)
+#### Bước 2: Logistic Regression 2 epoch (`momentum = 0`, $\alpha = 0$, $\eta = 0,5$)
 
 Nhãn mục tiêu $y = [1,\, 0,\, 1,\, 0]^\top$, khởi tạo $w^{(0)} = [0,\, 0,\, 0,\, 0,\, 0]^\top$, $b^{(0)} = 0$.
 
@@ -405,7 +405,7 @@ Nhãn mục tiêu $y = [1,\, 0,\, 1,\, 0]^\top$, khởi tạo $w^{(0)} = [0,\, 0
   $$p_{\text{mới}} = \frac{1}{1 + e^{-0,1581}} = 0,5394$$
   *(Ghi chú: tính với $b^{(2)} = -0,0020$ làm tròn 4 chữ số cho $z_{\text{mới}} = 0,1580$, vẫn cho $p_{\text{mới}} = 0,5394$).* Từ `dirty` có trọng số dương lớn nhất (`+0,1738`) nên đánh giá lặp lại `dirty` hai lần được đẩy lên xác suất khẩn `0,5394 > 0,5`.
 
-### Bước 3: Softmax Regression 1 epoch (`momentum = 0`, $\alpha = 0$, $\eta = 0,5$)
+#### Bước 3: Softmax Regression 1 epoch (`momentum = 0`, $\alpha = 0$, $\eta = 0,5$)
 
 Mã hóa one-hot 3 lớp `[Tiêu cực (cột 0), Trung lập (cột 1), Tích cực (cột 2)]`:
 
@@ -432,7 +432,7 @@ Và $b^{(1)} = -0,5\,db = [0,0833;\; -0,0417;\; -0,0417]$.
   $$p_{\text{mới}} = \frac{[e^{0,2036},\; e^{-0,0845},\; e^{-0,1191}]}{e^{0,2036} + e^{-0,0845} + e^{-0,1191}} = [0,4042;\; 0,3031;\; 0,2927]$$
   Xác suất cao nhất thuộc về lớp **Tiêu cực** (`0,4042`), phù hợp với nội dung chứa `dirty` lặp lại hai lần.
 
-### Bước 4: Lasso Regression 1 epoch với ngưỡng mềm (`soft-threshold`)
+#### Bước 4: Lasso Regression 1 epoch với ngưỡng mềm (`soft-threshold`)
 
 Sử dụng nhãn số sao $y = [2,\, 5,\, 1,\, 3]^\top$, tham số $\alpha = 0,03$, $\eta = 0,5$, `momentum = 0`.
 
@@ -461,11 +461,11 @@ Sử dụng nhãn số sao $y = [2,\, 5,\, 1,\, 3]^\top$, tham số $\alpha = 0,
 
 ---
 
-## 3.3.6. Phân tích thành phần chính (PCA) 2 chiều trên dữ liệu TF-IDF thật
+### 3.3.6. Phân tích thành phần chính (PCA) 2 chiều trên dữ liệu TF-IDF thật
 
 Ví dụ này minh họa đầy đủ 4 bước của thuật toán `PrincipalComponents` (`src/train_pca.py`) trong không gian 2 chiều để giải phương trình đặc trưng bằng tay.
 
-### Dữ liệu vào
+#### Dữ liệu vào
 
 Trích giá trị TF-IDF thật (bộ đặc trưng của `chu_de_phan_nan`) trên 2 từ `dirty` ($x_1$) và `room` ($x_2$) của 4 đánh giá 1–2 sao đầu tiên trong tập huấn luyện có chứa cả hai từ (chỉ số review `45, 88, 99, 176`):
 
@@ -476,7 +476,7 @@ Trích giá trị TF-IDF thật (bộ đặc trưng của `chu_de_phan_nan`) tr�
 | 3 | 99 | 0,0802 | 0,1303 |
 | 4 | 176 | 0,0678 | 0,2205 |
 
-### Bước 1: Tính trung bình cột và ma trận độ lệch
+#### Bước 1: Tính trung bình cột và ma trận độ lệch
 
 Vector trung bình từng cột $\mu = \frac{1}{4}\sum_{i=1}^4 x_i$:
 $$\mu_1 = \frac{0,0502 + 0,0670 + 0,0802 + 0,0678}{4} = 0,0663, \qquad \mu_2 = \frac{0,0816 + 0,2723 + 0,1303 + 0,2205}{4} = 0,1762$$
@@ -485,7 +485,7 @@ Ma trận độ lệch $\bar{X} = X - \mu$:
 
 $$\bar{X} = \begin{bmatrix} -0,0161 & -0,0946 \\ 0,0007 & 0,0961 \\ 0,0139 & -0,0458 \\ 0,0015 & 0,0443 \end{bmatrix}$$
 
-### Bước 2: Ma trận hiệp phương sai $C$
+#### Bước 2: Ma trận hiệp phương sai $C$
 
 Theo công thức $C = \frac{1}{m - 1}\bar{X}^\top \bar{X} = \frac{1}{3}\bar{X}^\top \bar{X}$:
 
@@ -493,7 +493,7 @@ $$C = \begin{bmatrix} 0,00015155 & 0,00034035 \\ 0,00034035 & 0,00741438 \end{bm
 
 *(Ghi chú: các giá trị $\bar{X}$ và $C$ ở trên được tính từ số thực chính xác trước khi làm tròn 4 chữ số của $X$; nếu tính trực tiếp từ bảng $X$ đã làm tròn 4 chữ số thì $\bar{X}_{32} = -0,0459$ và $C_{11} = 0,00015172$, $C_{12} = 0,00033959$, $C_{22} = 0,00741789$, sai lệch khoảng $3\times 10^{-6}$).*
 
-### Bước 3: Giải phương trình đặc trưng tìm trị riêng và vector riêng
+#### Bước 3: Giải phương trình đặc trưng tìm trị riêng và vector riêng
 
 Phương trình đặc trưng $\det(C - \lambda I) = 0$:
 
@@ -518,7 +518,7 @@ Ma trận thành phần chính $W$ ($2 \times 2$, mỗi hàng là một vector r
 
 $$W = \begin{bmatrix} 0,0467 & 0,9989 \\ 0,9989 & -0,0467 \end{bmatrix}$$
 
-### Bước 4: Chiếu dữ liệu sang không gian thành phần chính $Z = \bar{X} W^\top$
+#### Bước 4: Chiếu dữ liệu sang không gian thành phần chính $Z = \bar{X} W^\top$
 
 Ví dụ cho dòng đầu tiên (review 45):
 $$z_{11} = (-0,0161)(0,0467) + (-0,0946)(0,9989) = -0,00075 - 0,09450 = -0,0952$$
@@ -537,11 +537,11 @@ $$z_{12} = (-0,0161)(0,9989) + (-0,0946)(-0,0467) = -0,01608 + 0,00442 = -0,0117
 
 ---
 
-## 3.3.7. Một đánh giá thật của tập validation qua toàn bộ Chức năng 2
+### 3.3.7. Một đánh giá thật của tập validation qua toàn bộ Chức năng 2
 
 Ví dụ này theo dõi một đánh giá thật thuộc tập `val` đi qua toàn bộ 5 mô hình đã chốt của Chức năng 2: `review_khan`, `cam_xuc`, `so_sao`, `chu_de_phan_nan` và `luat_chu_de`.
 
-### Dữ liệu vào và bước làm sạch văn bản (`normalize_text`)
+#### Dữ liệu vào và bước làm sạch văn bản (`normalize_text`)
 
 - **Dữ liệu gốc:** review dòng `1783` trong tập `val`, nhãn thật **`Rating = 1`** $\Rightarrow$ `urgent = 1` (cần phản hồi gấp), `sentiment = Tieu_cuc`.
 - **Nội dung gốc:** `"not worth budget stayed hotel 4 boys week summer, parking aweful, n't mind keeping shoes time hotel, dirty bad town,"`
@@ -562,7 +562,7 @@ flowchart LR
     R --> M10 --> M11
 ```
 
-### Bài 7: Cờ cần phản hồi gấp (`review_khan` — Logistic Regression)
+#### Bài 7: Cờ cần phản hồi gấp (`review_khan` — Logistic Regression)
 
 Sau `TfidfVectorizer` (10.000 đặc trưng unigram + bigram, `sublinear_tf = True`), văn bản này có **20** đặc trưng khác 0. Bảng dưới liệt kê 12 đặc trưng có đóng góp $|w_j x_j|$ lớn nhất:
 
@@ -587,7 +587,7 @@ $$p = \sigma(1,848825) = \frac{1}{1 + e^{-1,848825}} = 0,863989 \approx 0,8640$$
 
 Vì $p = 0,8640 > 0,5211$ (ngưỡng chọn trên validation), mô hình gắn cờ **Khẩn** (`urgent = 1`), khớp nhãn thật (`Rating = 1`). Các từ khóa tiêu cực `dirty`, `not`, `bad`, `not worth` đóng góp tổng cộng `+2,7315`, áp đảo phần còn lại.
 
-### Bài 8: Phân loại cảm xúc 3 mức (`cam_xuc` — Softmax Regression)
+#### Bài 8: Phân loại cảm xúc 3 mức (`cam_xuc` — Softmax Regression)
 
 Tương tự qua `TfidfVectorizer` (10.000 đặc trưng) rồi nhân ma trận trọng số $W$ và cộng bias $b = [0,1448;\; 0,1293;\; -0,2741]$ theo thứ tự lớp `[Tích cực, Tiêu cực, Trung lập]`:
 $$z = [-0,9163;\; 1,1331;\; -0,2168]$$
@@ -602,7 +602,7 @@ $$p = \left[\frac{0,1288}{1,3881},\; \frac{1,0000}{1,3881},\; \frac{0,2593}{1,38
 
 Lớp có xác suất cao nhất là **Tiêu cực** (`0,7204`), khớp hoàn toàn với nhãn thật.
 
-### Bài 9: Dự đoán số sao (`so_sao` — Lasso Regression + cắt `[1, 5]`)
+#### Bài 9: Dự đoán số sao (`so_sao` — Lasso Regression + cắt `[1, 5]`)
 
 Bộ đặc trưng `TextFeatures` ghép 10.000 cột TF-IDF (`sublinear_tf = False`) với 4 chỉ số nhóm `them_khen_che` tính từ từ điển Hu & Liu trên 20 từ của review (`worth` thuộc từ điển khen; `aweful`, `dirty`, `bad` thuộc từ điển chê):
 - `ty_le_khen` $= 1/20 = 0,05$, chia chuẩn `0,3500` $\Rightarrow x = 0,1429$.
@@ -633,7 +633,7 @@ Tổng 12 tích đầu là `-1,2265`, cộng 12 đặc trưng còn lại (`+0,10
 $$\hat{y} = -1,116948 + 2,719483 = 1,602535$$
 Cắt về khoảng hợp lệ `[1, 5]` qua `ClipRegressor` vẫn là `1,6025` $\approx \mathbf{1,60}$ sao (sát với `Rating = 1` thực tế).
 
-### Bài 10 và Bài 11: Chủ đề phàn nàn (`chu_de_phan_nan`) và Luật chủ đề (`luat_chu_de`)
+#### Bài 10 và Bài 11: Chủ đề phàn nàn (`chu_de_phan_nan`) và Luật chủ đề (`luat_chu_de`)
 
 1. **Biểu diễn TF-IDF cho PCA (`theme_vectorizer`):** bỏ các từ dừng tiếng Anh (như `not`), giữ tối đa 1.000 từ (`min_df = 5`), thu được 11 từ khác 0 trong từ điển của mô hình:
    `bad` (`0,2263`), `budget` (`0,4298`), `dirty` (`0,2806`), `hotel` (`0,2268`), `mind` (`0,3652`), `parking` (`0,3364`), `stayed` (`0,1777`), `time` (`0,1891`), `town` (`0,3908`), `week` (`0,2833`), `worth` (`0,2951`).

@@ -1,4 +1,4 @@
-# CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ MÔ HÌNH LIÊN QUAN
+# CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ MÔ HÌNH LIÊN QUAN
 
 ## 2.1. Kiến thức nền tảng
 
