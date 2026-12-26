@@ -120,7 +120,7 @@ Mỗi cây lấy ngẫu nhiên có hoàn lại $M = 8$ chỉ số dòng từ t�
 | Cây 2 | `[0, 3, 1, 0, 5, 4, 3, 0]` | 5 dòng (`0, 1, 3, 4, 5`) | $5/8 = 0,625$ |
 | Cây 3 | `[5, 0, 6, 5, 0, 0, 1, 2]` | 5 dòng (`0, 1, 2, 5, 6`) | $5/8 = 0,625$ |
 
-Do lấy mẫu có hoàn lại (trung bình $\approx 63,2\%$ dòng xuất hiện trong mỗi mẫu) và mỗi nút chỉ xét ngẫu nhiên $m = 1$ đặc trưng, ba cây thu được có cấu trúc luật khác nhau hẳn:
+Do lấy mẫu có hoàn lại (ở cả ba cây chỉ có $5/8$ số dòng xuất hiện trong mẫu) và mỗi nút chỉ xét ngẫu nhiên $m = 1$ đặc trưng, ba cây thu được có cấu trúc luật khác nhau hẳn:
 
 - **Luật Cây 1** (3 lá):
   - Nếu `lead_time <= 16,500` $\rightarrow$ lớp `0` (`n = 3, p = 1,000`).
@@ -241,7 +241,7 @@ Trên tập train, **Lá 23** chứa `n = 5.240` đơn (`class: 0, p = 0,600` t�
 | `luat_rui_ro_huy` (Lá 23) | Tỷ lệ hủy `0,40` $\rightarrow$ **Trung bình**; *"Gửi email / SMS nhắc xác nhận"* | Khác mức `Cao` của `xac_suat_huy` |
 
 **Vì sao `xac_suat_huy` xếp mức Cao còn `luat_rui_ro_huy` xếp mức Trung bình?** Hai mô hình được huấn luyện độc lập cho hai mục đích khác nhau (và trong `src/revenue.py`, mức rủi ro hiển thị lấy từ `xac_suat_huy`, còn hành động lấy từ lá của `luat_rui_ro_huy`):
-1. `xac_suat_huy` là rừng 100 cây không giới hạn độ sâu trên **94** đặc trưng (bao gồm `agent_id` và lịch đặt/đến), đánh giá chi tiết tổ hợp đặc trưng của đơn 3307 (đặt tháng 12, nhóm `Groups`, `Transient-Party`, `meal = FB`, `adr = 64`, đại lý ít gặp) nên 82/100 cây bỏ phiếu hủy (`P = 0,6668 >= 0,6538`, mức **Cao**).
+1. `xac_suat_huy` là rừng 100 cây không giới hạn độ sâu trên **94** đặc trưng (bao gồm `agent_id` và lịch đặt/đến), đánh giá chi tiết tổ hợp đặc trưng của đơn 3307 (đến tháng 12, nhóm `Groups`, `Transient-Party`, `meal = FB`, `adr = 64`, đại lý ít gặp) nên 82/100 cây bỏ phiếu hủy (`P = 0,6668 >= 0,6538`, mức **Cao**).
 2. `luat_rui_ro_huy` là một cây duy nhất bị ràng buộc `max_depth = 4` và `min_samples_leaf = 200` trên **69** đặc trưng để giữ được đúng 16 luật ngắn gọn cho nhân viên đọc. Nhánh đi tới Lá 23 chỉ kiểm tra 4 điều kiện tổng quát (`lead_time > 14,5`, không qua `Online TA`, khách `PRT`, không đặt cọc không hoàn lại), gộp chung `5.240` đơn đa dạng về nguồn khách, mùa và giá phòng nên tỷ lệ hủy bình quân của cả cụm chỉ là `0,40` (nằm trong khoảng `(0,10; 0,80)` tương ứng mức **Trung bình**).
 
 ---
@@ -322,7 +322,7 @@ Mô hình `du_bao_phong_k7` có 27 cột đầu vào (6 biến số được chu
 | `day_of_week_Saturday` | 1,0000 | — | — | 1,0000 | 1,6758 | 1,6758 |
 | `month_October` | 1,0000 | — | — | 1,0000 | 3,4598 | 3,4598 |
 
-*(Ghi chú: với `is_weekend`, tính bằng $\mu_{\text{train}} = 0,285006$ và $\sigma_{\text{train}} = 0,451417$ cho $z = 1,583888$, lệch `0,000002` so với giá trị chưa làm tròn `1,583886` nên làm tròn 4 chữ số vẫn cùng là `1,5839`; tổng $\sum z_j w_j$ từ các tích chưa làm tròn là `67,6734`).*
+*(Ghi chú: với `is_weekend`, tính bằng $\mu_{\text{train}} = 0,285006$ và $\sigma_{\text{train}} = 0,451417$ cho $z = 1,583888$, lệch `0,000002` so với giá trị chưa làm tròn `1,583886` nên làm tròn 4 chữ số vẫn cùng là `1,5839`; tổng $\sum z_j w_j$ từ các tích chưa làm tròn là `67,6734`; cộng `67,6734` với `153,1427` đã làm tròn ra `220,8161`, còn số chưa làm tròn cho `220,8160`).*
 
 **Tính dự báo và số đơn nhận thêm (`src/revenue.py`):**
 - Cộng tổng đóng góp với hệ số chặn $b = 153,1427$ (`153,142670`):
@@ -333,7 +333,7 @@ Mô hình `du_bao_phong_k7` có 27 cột đầu vào (6 biến số được chu
   - Trừ biên an toàn MAE: $4,1840 - 7,5915 = -3,4075 < 0$.
   - Số đơn có thể nhận thêm: $\max(0,\, \lfloor 4,1840 - 7,5915 \rfloor) = \max(0,\, -4) = 0\text{ đơn}$.
 
-**Giải thích đầu ra:** Đêm 15/10/2016 là thứ Bảy giữa tháng 10 (mùa cao điểm hội nghị/du lịch), `otb_7 = 217` đã vượt xa trung bình `143,24` phòng (`z = +1,2674`), riêng 3 đặc trưng `otb_7`, `otb_14`, `otb_21` đã đóng góp `+63,51` phòng vào dự báo `220,82`. Dù còn trống lý thuyết `4,18` phòng dưới sức chứa `225`, mức trống này nhỏ hơn sai số trung bình `7,59` phòng của mô hình nên hệ thống khuyến nghị **nhận thêm `0` đơn** để tránh rủi ro quá tải phòng.
+**Giải thích đầu ra:** Đêm 15/10/2016 là thứ Bảy giữa tháng 10, `otb_7 = 217` đã vượt xa trung bình `143,24` phòng (`z = +1,2674`), riêng 3 đặc trưng `otb_7`, `otb_14`, `otb_21` đã đóng góp `+63,51` phòng vào dự báo `220,82`. Dù còn trống lý thuyết `4,18` phòng dưới sức chứa `225`, mức trống này nhỏ hơn sai số trung bình `7,59` phòng của mô hình nên hệ thống khuyến nghị **nhận thêm `0` đơn** để tránh rủi ro quá tải phòng.
 
 ---
 
@@ -457,7 +457,7 @@ Sử dụng nhãn số sao $y = [2,\, 5,\, 1,\, 3]^\top$, tham số $\alpha = 0,
    - Hệ số ở thang gốc: $\text{coef} = w_{\text{sau}} \cdot s_y$, $\text{intercept} = b \cdot s_y + \bar{y} = 0 + 2,75 = 2,75$.
    - Dự đoán văn bản mới:
      $$\hat{y}_{\text{mới}} = \big(x_{\text{mới}} \cdot w_{\text{sau}}\big) \cdot s_y + 2,75 = \big(0,8944(-0,1344) + 0,4472(-0,0167)\big) \times 1,479020 + 2,75 = -0,1889 + 2,75 = 2,5611\text{ sao}$$
-   *(Ghi chú: nếu tính với $s_y = 1,4790$ làm tròn 4 chữ số, kết quả là `2,5612` sao, lệch `0,0001`).* Do từ `staff` xuất hiện đều ở cả review tốt lẫn review xấu, tín hiệu ròng của nó yếu hơn ngưỡng $\eta\alpha = 0,015$ nên bị `soft-threshold` triệt tiêu về đúng `0`, trong khi `dirty` kéo điểm từ trung bình `2,75` xuống còn `2,5611` sao.
+   *(Ghi chú: kết quả `2,5611` tính từ các hệ số chưa làm tròn; nếu thay các số đã làm tròn 4 chữ số in ở trên thì ra `2,5612`, lệch `0,0001`).* Do từ `staff` xuất hiện đều ở cả review tốt lẫn review xấu, tín hiệu ròng của nó yếu hơn ngưỡng $\eta\alpha = 0,015$ nên bị `soft-threshold` triệt tiêu về đúng `0`, trong khi `dirty` kéo điểm từ trung bình `2,75` xuống còn `2,5611` sao.
 
 ---
 
@@ -531,7 +531,7 @@ $$z_{12} = (-0,0161)(0,9989) + (-0,0946)(-0,0467) = -0,01608 + 0,00442 = -0,0117
 | 99 | `( 0,0139; -0,0458)` | -0,0451 | 0,0160 |
 | 176 | `( 0,0015;  0,0443)` | 0,0443 | -0,0006 |
 
-*(Ghi chú: nếu thay $\bar{X}$ và $W$ làm tròn 4 chữ số vào phép nhân ở dòng 88 và 99 thì $z_{21} = 0,0961$ và $z_{31} = -0,0452$, lệch `0,0001` so với số chính xác).*
+*(Ghi chú: tọa độ trong bảng tính từ số chưa làm tròn; nhân lại bằng $\bar{X}$ và $W$ làm tròn 4 chữ số có thể lệch ở chữ số cuối).*
 
 **Giải thích đầu ra:** Trong 4 đánh giá này, TF-IDF của `room` biến thiên mạnh hơn rất nhiều so với `dirty` (phương sai `0,007414` so với `0,000152`). Vì vậy trục chính thứ nhất $PC1 = [0,0467;\; 0,9989]$ bám gần như sát hướng của từ `room` và giữ tới **98,21%** tổng phương sai của hai cột, còn $PC2$ nắm phần biến thiên còn lại (`1,79%`) chủ yếu theo hướng `dirty`.
 
@@ -610,6 +610,8 @@ Bộ đặc trưng `TextFeatures` ghép 10.000 cột TF-IDF (`sublinear_tf = Fal
 - `lan_lon_khen_che` $= \min(1, 3)/20 = 0,05$, chia chuẩn `0,1041` $\Rightarrow x = 0,4805$.
 - `can_bang_khen_che` $= (1 - 3)/(1 + 3) = -0,5000$, chia chuẩn `1,0000` $\Rightarrow x = -0,5000$.
 
+*(Ghi chú: các số chia chuẩn ở trên đã làm tròn 4 chữ số, còn $x$ tính từ số chưa làm tròn; chia lại bằng số in ra có thể lệch ở chữ số thứ tư).*
+
 Tổng cộng có **24** đặc trưng khác 0. Bảng 12 đặc trưng có $|w_j x_j|$ lớn nhất:
 
 | Đặc trưng | Giá trị $x$ | Hệ số $w$ | Tích ($w \times x$) |
@@ -652,9 +654,9 @@ Cắt về khoảng hợp lệ `[1, 5]` qua `ClipRegressor` vẫn là `1,6025` $
    - Cộng 8 tích $w_j z_j$ trên:
      $$\sum_{j=1}^8 w_j z_j = 0,0373 - 1,0153 + 0,3630 + 0,3887 - 0,1441 + 0,4558 + 0,2552 + 0,1217 = 0,4623$$
    - Cộng hệ số chặn $b = 0,8036$ (`0,803631`):
-     $$z = 0,4623 + 0,803631 = 1,265929 \approx 1,2659 \implies p = \frac{1}{1 + e^{-1,265929}} = 0,780045 \approx 0,7800$$
+     $$z = 0,462298 + 0,803631 = 1,265929 \approx 1,2659 \implies p = \frac{1}{1 + e^{-1,265929}} = 0,780045 \approx 0,7800$$
    *(Ghi chú: nếu nhân trực tiếp cột điểm PCA làm tròn 4 chữ số với hệ số làm tròn 3 chữ số trong bảng, tổng tích bằng `0,4626`, cộng $b = 0,8036$ cho $z = 1,2662$ và $p = 0,7801$, lệch `0,0001` ở bước làm tròn).*
 
-4. **Giải thích đầu ra và ghi nhận trung thực về PC5:**
+4. **Giải thích đầu ra và lưu ý về PC5:**
    - Khi phân nhóm chủ đề phàn nàn trong ứng dụng (`ReviewPage.show_themes`), mỗi đánh giá tiêu cực được gán vào chủ đề có điểm PCA lớn nhất: ở đây **PC5** lớn nhất (`+0,0964`) nên đánh giá 1783 được xếp vào **Chủ đề 5 (PC5)** (đầu dương của PC5 tập trung vào cảm nhận chung về khách sạn/địa điểm/đêm nghỉ như `hotel, place, nice, night, stay`).
-   - Tuy nhiên, mức ảnh hưởng của từng chủ đề trong ứng dụng được tính từ `luat_chu_de` bằng $\max(w_j\sqrt{\lambda_j},\, 0)$ rồi chuẩn hóa tổng bằng `1`. Vì hệ số của `PC5` trong `luat_chu_de` mang dấu âm (`-1,496`, không đẩy xác suất khẩn tăng lên so với các chủ đề phàn nàn trực tiếp về vệ sinh, thái độ hay phòng bẩn như `PC6` và `PC2`), **PC5 có mức ảnh hưởng bằng `0`** (chỉ 4 chủ đề `PC6: 0,431`, `PC2: 0,387`, `PC7: 0,111`, `PC8: 0,071` có mức ảnh hưởng dương). Dù vậy, tổng hợp cả 8 thành phần (đặc biệt nhờ `PC2` âm, `PC4` âm và `PC6`, `PC7`, `PC8` dương cộng với $b = 0,8036$) vẫn cho `luat_chu_de` dự đoán xác suất khẩn $p = 0,7800$.
+   - Tuy nhiên, mức ảnh hưởng của từng chủ đề trong ứng dụng được tính từ `luat_chu_de` bằng $\max(w_j\sqrt{\lambda_j},\, 0)$ rồi chuẩn hóa tổng bằng `1`. Vì hệ số của `PC5` trong `luat_chu_de` mang dấu âm (`-1,496`, không đẩy xác suất khẩn tăng lên so với các chủ đề phàn nàn trực tiếp về vệ sinh, thái độ hay phòng bẩn như `PC6` và `PC2`), **PC5 có mức ảnh hưởng bằng `0`** (chỉ 4 chủ đề `PC6: 0,431`, `PC2: 0,387`, `PC7: 0,111`, `PC8: 0,071` có mức ảnh hưởng dương). Mức ảnh hưởng này là con số chung của mô hình, khác với đóng góp $w_j \times z_j$ của riêng review 1783: ở đây `PC2` đóng góp $-1,0153$ và `PC5` đóng góp $-0,1441$ nên kéo xác suất khẩn xuống, còn sáu thành phần kia đóng góp dương. Tổng tám tích ($0,4623$) cộng hệ số chặn $b = 0,8036$ cho `luat_chu_de` dự đoán xác suất khẩn $p = 0,7800$.
