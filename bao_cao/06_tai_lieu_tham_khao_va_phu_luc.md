@@ -240,8 +240,6 @@ python -m src.finalize --best [--task <bài>]
 | `chu_de_phan_nan` | `pca` |
 | `luat_chu_de` | `dummy`, `logistic` |
 
-Lưu ý: `src/train_logistic.py` không có tham số `--C` (`DEFAULTS` chỉ gồm `learning_rate`, `lr_schedule`, `power_t`, `epochs`, `batch_size`, `momentum`, `early_stopping`, `validation_fraction`, `n_iter_no_change`, `tol`, `fit_intercept`, `shuffle`, `random_state`, `alpha`, `l1_ratio`, `class_weight`) và `logistic` không dùng cho `xac_suat_huy`; lệnh sẽ báo lỗi lựa chọn `--task` nếu gọi `train_logistic` với `xac_suat_huy`.
-
 Ví dụ dòng lệnh cho cấu hình đã chốt (tham số đúng theo `docs/train_12262026.md` và `models/final/*.json`):
 
 ```bash
@@ -249,6 +247,7 @@ python -m src.train_random_forest --task xac_suat_huy --n_estimators 100 --max_f
 python -m src.train_random_forest --task thoi_diem_huy --n_estimators 100 --max_features 0.33 --min_samples_leaf 5 --voting soft --class_weight None
 python -m src.train_decision_tree --task luat_rui_ro_huy --max_depth 4 --min_samples_leaf 200
 python -m src.train_ridge --task du_bao_phong_k7 --learning_rate 0.01 --epochs 1000 --tol 1e-05 --alpha 0.03
+python -m src.train_ridge --task du_bao_phong_k14 --learning_rate 0.01 --epochs 1000 --tol 1e-05 --alpha 0.03
 python -m src.train_ridge --task du_bao_phong_k30 --learning_rate 0.01 --epochs 1000 --tol 1e-05 --alpha 0.1
 python -m src.train_logistic --task review_khan --max_features 10000 --min_df 2 --ngram_max 2 --sublinear_tf True --learning_rate 0.5 --lr_schedule adaptive --tol 0.0001 --class_weight balanced
 python -m src.train_softmax --task cam_xuc --max_features 10000 --min_df 2 --ngram_max 2 --sublinear_tf True --learning_rate 0.5 --lr_schedule adaptive --tol 0.0001 --alpha 0.0003 --class_weight balanced
@@ -592,7 +591,7 @@ Hệ số chặn (intercept) là 0,8036.
 
 ![Hình E.2. 3 lớp thời điểm hủy (train)](../reports/figures/booking_cancel_timing.png)
 
-*Hình E.2.* Số đơn theo 3 lớp `cancel_timing` trong train (`Som`, `Vua`, `Sat_ngay`); định nghĩa lớp: `Sat_ngay` là gap ≤ 7 ngày hoặc No-Show, `Vua` là gap 8–30 ngày, `Som` là gap > 30 ngày. Trên toàn bộ phần đơn đã hủy của bảng sạch (23.993 đơn): `Som` 12.832 đơn (53,5%), `Vua` 6.417 đơn (26,8%), `Sat_ngay` 4.744 đơn (19,8%).
+*Hình E.2.* Số đơn theo 3 lớp `cancel_timing` trong train (`Som`, `Vua`, `Sat_ngay`); định nghĩa lớp: `Sat_ngay` là gap ≤ 7 ngày hoặc No-Show, `Vua` là gap 8–30 ngày, `Som` là gap > 30 ngày. Trên toàn bộ phần đơn đã hủy của bảng sạch (23.993 đơn): `Som` 12.832 đơn (53,5%), `Vua` 6.417 đơn (26,7%), `Sat_ngay` 4.744 đơn (19,8%).
 
 ![Hình E.3. Tỷ lệ hủy theo deposit_type, market_segment, lead_bin, arrival_date_month (train)](../reports/figures/booking_cancel_rates.png)
 
