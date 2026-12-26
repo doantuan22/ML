@@ -174,7 +174,7 @@ Bốn mô hình `RidgeRegressionGD`, `LassoRegressionGD`, `LogisticRegressionGD`
   - `constant`: Giữ nguyên $\eta$ không đổi qua các epoch (dùng ở `du_bao_phong_k7/k14/k30`).
   - `invscaling`: Giảm dần theo chỉ số epoch $t = 0, 1, \dots$: $\eta_t = \frac{\eta_0}{(t + 1)^{\text{power\_t}}}$ (mặc định $\text{power\_t} = 0,5$).
   - `adaptive`: Giữ nguyên $\eta$ khi hàm theo dõi còn cải thiện; khi có `n_iter_no_change` epoch liên tiếp không cải thiện quá `tol` và $\eta / 5 > 10^{-6}$, hệ thống **chia $\eta$ cho 5** ($\eta \leftarrow \eta / 5$), đặt lại bộ đếm `no_improve = 0` và tiếp tục huấn luyện (dùng ở `review_khan`, `cam_xuc`, `so_sao`, `luat_chu_de`).
-- **Điều kiện dừng:** Sau mỗi epoch, mô hình kiểm tra đại lượng theo dõi (`objective` trên train khi `early_stopping=False`, hoặc loss trên phần holdout tách từ train khi `early_stopping=True`; tất cả 11 mô hình chốt đều đặt `early_stopping=False`). Một epoch được xem là tiến bộ nếu $\text{monitor} < \text{best} - \text{tol}$. Thuật toán dừng khi:
+- **Điều kiện dừng:** Sau mỗi epoch, mô hình kiểm tra đại lượng theo dõi (`objective` trên train khi `early_stopping=False`, hoặc loss trên phần holdout tách từ train khi `early_stopping=True`; mọi mô hình gradient descent đã chốt đều đặt `early_stopping=False`). Một epoch được xem là tiến bộ nếu $\text{monitor} < \text{best} - \text{tol}$. Thuật toán dừng khi:
   1. Không cải thiện trong `n_iter_no_change` epoch liên tiếp (và không còn giảm được $\eta$ theo `adaptive`) $\to$ kết luận hội tụ (`converged_ = True`).
   2. Giá trị hàm mục tiêu không hữu hạn hoặc vượt $10^{12}$ $\to$ phân kỳ (`diverged_ = True`), phục hồi tham số của epoch tốt nhất trước đó.
   3. Đạt số `epochs` tối đa.

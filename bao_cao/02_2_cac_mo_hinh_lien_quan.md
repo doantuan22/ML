@@ -259,7 +259,7 @@ flowchart LR
 #### c) Ưu điểm và hạn chế
 
 - **Ưu điểm:** Không cần nhãn để khám phá các chiều đồng xuất hiện của từ vựng; tạo ra các thành phần chính trực giao nhau (loại bỏ tương quan giữa các chiều đầu vào khi đưa sang `luat_chu_de`); tìm nghiệm giải tích chính xác bằng đại số tuyến tính.
-- **Hạn chế:** Phải chuyển ma trận TF-IDF thưa thành ma trận đặc kích thước $n \times n$ khi tính ma trận hiệp phương sai nên bị giới hạn số từ (chọn $1.000$ từ); trên dữ liệu văn bản nhiều chiều và thưa, $k$ thành phần đầu chỉ giữ được tỷ lệ nhỏ tổng phương sai; các trục thành phần là tổ hợp tuyến tính hai đầu dương/âm nên có thể pha trộn nhiều ý và cần con người đọc từ khóa để diễn giải.
+- **Hạn chế:** Phải chuyển ma trận TF-IDF thưa thành ma trận đặc $m \times n$ và tính ma trận hiệp phương sai $n \times n$ nên bị giới hạn số từ (chọn $1.000$ từ); trên dữ liệu văn bản nhiều chiều và thưa, $k$ thành phần đầu chỉ giữ được tỷ lệ nhỏ tổng phương sai; các trục thành phần là tổ hợp tuyến tính hai đầu dương/âm nên có thể pha trộn nhiều ý và cần con người đọc từ khóa để diễn giải.
 
 #### d) Khả năng áp dụng vào bài toán
 

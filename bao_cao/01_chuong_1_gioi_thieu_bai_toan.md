@@ -157,7 +157,7 @@ Mục tiêu kỹ thuật của dự án được xác định cụ thể theo đ
 
 ## 1.6. Điều kiện và giới hạn
 
-Để bảo đảm tính trung thực khoa học và phản ánh đúng khả năng áp dụng thực tế, dự án đặt ra các điều kiện ràng buộc và giới hạn rõ ràng ngay từ đầu:
+Để kết quả phản ánh đúng khả năng áp dụng thực tế, dự án đặt ra các điều kiện ràng buộc và giới hạn rõ ràng ngay từ đầu:
 
 - **Điều kiện chống rò rỉ dữ liệu và loại bỏ cột sau thời điểm dự đoán:**
   - Ba cột `reservation_status`, `reservation_status_date`, `assigned_room_type` (`LEAK_COLS`) chứa thông tin phát sinh sau khi đơn đặt phòng đã hoàn tất/nhận phòng hoặc đã hủy nên bị xóa khỏi bảng đơn sạch (chỉ dùng `reservation_status` và `reservation_status_date` để gán nhãn `cancel_timing` cho đơn lịch sử và xác định tình trạng giữ phòng tại thời điểm $d - k$ trong bảng theo đêm). Hai cột `agent` và `company` cũng bị xóa sau khi đã trích xuất `has_agent`, `has_company`, `agent_id`.
