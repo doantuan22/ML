@@ -19,6 +19,7 @@ from ui_common import enable_dpi, fill_tree, make_tree, plain  # noqa: E402
 
 from src import config, runs, tasks  # noqa: E402
 from src.clean import normalize_text  # noqa: E402
+from src.clean import week_number  # noqa: E402
 from src.config import (EARLY_DAYS, HORIZONS, LATE_DAYS, MAIN_ALGO, MONTHS, ROOT,  # noqa: E402
                         SENTIMENT_CLASSES)
 from src.revenue import forecast_upcoming, score_bookings  # noqa: E402
@@ -39,8 +40,12 @@ CUSTOMER = {"Transient": "Khách lẻ", "Transient-Party": "Khách lẻ đi cùn
             "Group": "Khách đoàn"}
 MEAL = {"BB": "Bữa sáng", "HB": "Hai bữa", "FB": "Ba bữa", "SC": "Không kèm bữa ăn"}
 SENTIMENT = {"Tieu_cuc": "Tiêu cực", "Trung_lap": "Trung lập", "Tich_cuc": "Tích cực"}
-ALGO = {"decision_tree": "Cây quyết định", "ridge": "Hồi quy Ridge", "lasso": "Hồi quy Lasso",
+ALGO = {"decision_tree": "Cây quyết định", "random_forest": "Rừng ngẫu nhiên",
+        "ridge": "Hồi quy Ridge", "lasso": "Hồi quy Lasso",
         "logistic": "Hồi quy Logistic", "softmax": "Hồi quy Softmax", "pca": "PCA"}
+TEXT_STATS = {"ty_le_khen": "[Tỷ lệ từ khen]", "ty_le_che": "[Tỷ lệ từ chê]", "lan_lon_khen_che": "[Vừa khen vừa chê]",
+              "can_bang_khen_che": "[Cân bằng khen - chê]", "ty_le_phu_dinh": "[Tỷ lệ từ phủ định]",
+              "ty_le_phu_dinh_tu_khen": "[Phủ định từ khen]", "log_so_tu": "[Độ dài đánh giá]"}
 METRIC = {"f1": "F1", "f1_macro": "F1 trung bình các lớp", "mae": "Sai số tuyệt đối trung bình (MAE)",
           "pr_auc": "PR-AUC", "explained_variance": "Tỷ lệ phương sai giữ lại"}
 
@@ -280,7 +285,9 @@ class OneBookingPage(Page):
     GROUPS = [
         ("Kỳ lưu trú", [
             ("hotel", "Khách sạn", {h: h for h in ["City Hotel", "Resort Hotel"]}, "City Hotel"),
+            ("arrival_date_day_of_month", "Ngày đến", int, 15),
             ("arrival_date_month", "Tháng đến", {m: f"Tháng {i}" for i, m in enumerate(MONTHS, 1)}, "August"),
+            ("arrival_date_year", "Năm đến", int, 2017),
             ("stays_in_week_nights", "Số đêm trong tuần", int, 2),
             ("stays_in_weekend_nights", "Số đêm cuối tuần", int, 1),
             ("reserved_room_type", "Loại phòng", {c: c for c in "ABCDEFGHL"}, "A"),
@@ -298,11 +305,11 @@ class OneBookingPage(Page):
             ("deposit_type", "Đặt cọc", DEPOSIT, "No Deposit"),
             ("market_segment", "Nguồn khách", SEGMENT, "Online TA"),
             ("distribution_channel", "Kênh đặt", CHANNEL, "TA/TO"),
+            ("agent", "Mã đại lý (trống = không có)", str, "9"),
             ("company", "Đặt qua công ty", {"": "Không", "1": "Có"}, "")]),
     ]
     FIXED = {"babies": 0, "previous_bookings_not_canceled": 0, "is_repeated_guest": 0, "booking_changes": 0,
-             "days_in_waiting_list": 0, "required_car_parking_spaces": 0, "agent": 9.0, "arrival_date_year": 2017,
-             "arrival_date_day_of_month": 15}
+             "days_in_waiting_list": 0, "required_car_parking_spaces": 0}
 
     def __init__(self, master, app):
         super().__init__(master, app)
@@ -347,6 +354,15 @@ class OneBookingPage(Page):
                 if not 0 <= one[key] < float("inf"):
                     raise ValueError(f"“{label}” phải là số không âm.")
         one["company"] = 1.0 if one["company"] else np.nan
+        if one["agent"] and not one["agent"].isdigit():
+            raise ValueError("“Mã đại lý” phải là số nguyên, hoặc để trống nếu khách không đặt qua đại lý.")
+        one["agent"] = float(one["agent"]) if one["agent"] else np.nan
+        try:
+            arrival = pd.Timestamp(one["arrival_date_year"], MONTHS.index(one["arrival_date_month"]) + 1,
+                                   one["arrival_date_day_of_month"])
+        except ValueError:
+            raise ValueError("Ngày đến không tồn tại, hãy kiểm tra lại ngày, tháng, năm.") from None
+        one["arrival_date_week_number"] = week_number(arrival)
         return one
 
     def predict(self):
@@ -478,7 +494,7 @@ class OneReviewPage(Page):
         self.result.pack(fill="both", expand=True)
         self.out = metric_row(self.result, ["Cảm xúc", "Mức khẩn", "Số sao ước tính"])
         self.probs = note(self.result)
-        section(self.result, "Từ khóa ảnh hưởng nhiều nhất đến số sao")
+        section(self.result, "Từ khóa và đặc điểm ảnh hưởng nhiều nhất đến số sao")
         frame, self.tree = make_tree(self.result, height=10)
         frame.pack(fill="both", expand=True)
         self.analyze()
@@ -489,7 +505,8 @@ class OneReviewPage(Page):
             messagebox.showinfo("Chưa có nội dung", "Hãy nhập nội dung đánh giá trước khi phân tích.")
             return
         m, t = self.models.review, normalize_text(pd.Series([raw]))
-        if m["cam_xuc"].named_steps["vec"].transform(t).nnz == 0:    # không từ nào có trong từ điển -> dự đoán vô nghĩa
+        vec = m["cam_xuc"].named_steps["vec"]
+        if getattr(vec, "tfidf_", vec).transform(t).nnz == 0:    # không từ nào có trong từ điển -> dự đoán vô nghĩa
             for label in self.out.values():
                 label.config(text="–")
             self.probs.config(text="Không phân tích được: phần mềm không nhận ra từ nào. Nội dung cần viết bằng tiếng Anh.")
@@ -504,7 +521,7 @@ class OneReviewPage(Page):
         las = m["so_sao"]
         x = las.named_steps["vec"].transform(t).toarray()[0]
         contrib = pd.Series(x * las.named_steps["model"].estimator_.coef_,     # hệ số Lasso × TF-IDF
-                            index=las.named_steps["vec"].get_feature_names_out())
+                            index=las.named_steps["vec"].get_feature_names_out()).rename(TEXT_STATS)
         contrib = contrib[contrib != 0]
         top = contrib[contrib.abs().sort_values(ascending=False).index[:10]].sort_values()
         table = top.rename("dong_gop").rename_axis("tu").reset_index()

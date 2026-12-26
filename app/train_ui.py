@@ -55,18 +55,20 @@ CORE_PARAMS = {
     "ridge": ["learning_rate", "epochs", "alpha"],
     "lasso": ["learning_rate", "epochs", "alpha"],
     "decision_tree": ["criterion", "max_depth", "min_samples_split", "min_samples_leaf"],
+    "random_forest": ["n_estimators", "max_features", "criterion", "max_depth", "min_samples_leaf"],
     "pca": ["n_components"],
     "dummy": ["strategy", "quantile"],
 }
 # Tham số chỉ có tác dụng khi tham số khác ở một giá trị nhất định: tên -> (tham số điều khiển, điều kiện, giải thích)
 DEPENDS = {
+    "agent_max_categories": ("them_dai_ly", lambda v: v is True, "chỉ dùng khi bật them_dai_ly"),
     "power_t": ("lr_schedule", lambda v: v == "invscaling", "chỉ dùng khi lr_schedule = invscaling"),
     "validation_fraction": ("early_stopping", lambda v: v is True, "chỉ dùng khi early_stopping bật"),
     "l1_ratio": ("alpha", lambda v: isinstance(v, (int, float)) and v > 0, "chỉ dùng khi alpha > 0"),
     "quantile": ("strategy", lambda v: v == "quantile", "chỉ dùng khi strategy = quantile"),
 }
 # Tham số chỉ nhận đúng các giá trị trong danh sách (ô chọn không cho gõ tự do)
-ENUM_PARAMS = {"lr_schedule", "criterion", "class_weight", "strategy"}
+ENUM_PARAMS = {"lr_schedule", "criterion", "class_weight", "strategy", "voting"}
 # strategy của mô hình mốc phụ thuộc loại bài
 DUMMY_STRATEGIES = {"binary": ["auto", "prior", "most_frequent", "stratified", "uniform"],
                     "multiclass": ["auto", "prior", "most_frequent", "stratified", "uniform"],
@@ -103,10 +105,12 @@ RULES = {
     "min_samples_leaf": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "min_impurity_decrease": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
     "max_features": (_max_features_ok, "None, 'sqrt', 'log2', số nguyên >= 1 hoặc tỷ lệ trong (0, 1]"),
+    "n_estimators": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "n_components": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "quantile": (lambda v: _is_num(v) and 0 <= v <= 1, "số trong [0, 1]"),
     "min_df": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "ngram_max": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
+    "agent_max_categories": (lambda v: _is_int(v) and v >= 2, "số nguyên >= 2"),
     "country_max_categories": (lambda v: _is_int(v) and v >= 2, "số nguyên >= 2"),
     "iqr_k": (lambda v: _is_num(v) and v > 0, "số > 0"),
 }
@@ -187,8 +191,9 @@ def overview(task, meta):
                 f"  {'loss_train'.ljust(w)}  epoch đầu {fit['loss_train_first']:.4f} -> epoch cuối {fit['loss_train_last']:.4f}"
                 + (f"   (loss holdout tốt nhất {fit['loss_holdout_best']:.4f})" if "loss_holdout_best" in fit else ""),
                 f"  {'lr_last'.ljust(w)}  {fit['lr_last']:g}"]
-    elif meta["algo"] in ("decision_tree", "pca", "dummy"):
+    elif meta["algo"] in ("decision_tree", "random_forest", "pca", "dummy"):
         how = {"decision_tree": "dựng cây tham lam theo Gain, dừng theo điều kiện dừng (không có epoch)",
+               "random_forest": "dựng nhiều cây độc lập trên các mẫu bootstrap rồi bỏ phiếu (không có epoch)",
                "pca": "tính trực tiếp trị riêng / vector riêng của ma trận hiệp phương sai (không có epoch)",
                "dummy": "chỉ thống kê nhãn trên train (không học từ đặc trưng)"}[meta["algo"]]
         out.append(f"  {'cách học'.ljust(w)}  {how}")
@@ -388,7 +393,7 @@ class TrainApp(tk.Tk):
         fig.clear()
         h = (meta or {}).get("history")
         if not h:
-            fig.text(0.5, 0.5, "Run này không train theo epoch (Decision Tree, PCA, Dummy)"
+            fig.text(0.5, 0.5, "Run này không train theo epoch (Decision Tree, Random Forest, PCA, Dummy)"
                      if meta else "Chọn một run", ha="center", va="center")
             self.loss_canvas.draw_idle()
             return

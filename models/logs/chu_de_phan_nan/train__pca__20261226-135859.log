@@ -1,0 +1,235 @@
+==============================================================================================================
+NHẬT KÝ TRAIN + VALIDATION  |  bài chu_de_phan_nan  |  thuật toán pca  |  1 bộ tham số
+==============================================================================================================
+  bắt đầu  : 2026-12-26 13:58:59
+  file log : D:\ML\models\logs\chu_de_phan_nan\train__pca__20261226-135859.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ TRAIN  |  bài chu_de_phan_nan (Chủ đề phàn nàn (PCA))  |  thuật toán pca  |  run pca_20261226-135859-161168
+##############################################################################################################
+  bắt đầu : 2026-12-26 13:58:59
+
+==============================================================================================================
+1. THÔNG TIN LẦN CHẠY
+==============================================================================================================
+  bài          : chu_de_phan_nan - Chủ đề phàn nàn (PCA)
+  loại bài     : pca
+  nhãn         : None
+  chỉ số chính : explained_variance (càng cao càng tốt)
+  thuật toán   : pca (src/train_pca.py)
+  run_id       : pca_20261226-135859-161168
+  phụ thuộc    : không
+
+==============================================================================================================
+2. THAM SỐ (* = khác mặc định)
+==============================================================================================================
+  [tiền xử lý] max_features * : 1,000
+  [tiền xử lý] min_df         : 5
+  n_components                : 8
+  whiten                      : False
+
+==============================================================================================================
+3. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)
+    X: 2,250 văn bản (độ dài tb 826 ký tự)
+    y: không có nhãn (học không giám sát)
+    (xong sau 0.007s)
+[+    0.007s] [Bước 2] Dựng mô hình: tfidf (TfidfVectorizer) -> dense (FunctionTransformer) -> model (PrincipalComponents) -> sign (ColumnSigner)
+[+    0.007s] [Bước 3] Tiền xử lý 'tfidf': TfidfVectorizer - fit trên train rồi biến đổi
+    đầu vào: 2,250 văn bản (độ dài tb 826 ký tự)
+    đầu ra : ma trận thưa 2,250 × 1,000, 131,437 phần tử khác 0 (mật độ 5.8416%)  (0.156s)
+    từ điển: 1,000 từ/cụm từ
+    tên đặc trưng (1000): 00, 10, 100, 11, 12, 14, 15, 1st, 20, 2007, 24, 25, 2nd, 30, 3rd, 40, 45, 50, able, absolutely, ac, acceptable, access, activities, actually, add, additional, adequate, adults, advance ...
+    (xong sau 0.159s)
+[+    0.166s] [Bước 4] Tiền xử lý 'dense': FunctionTransformer - fit trên train rồi biến đổi
+    đầu vào: ma trận thưa 2,250 × 1,000, 131,437 phần tử khác 0 (mật độ 5.8416%)
+    đầu ra : ma trận đặc 2,250 × 1,000  (0.003s)
+    tên đặc trưng (1000): 00, 10, 100, 11, 12, 14, 15, 1st, 20, 2007, 24, 25, 2nd, 30, 3rd, 40, 45, 50, able, absolutely, ac, acceptable, access, activities, actually, add, additional, adequate, adults, advance ...
+    (xong sau 0.003s)
+[+    0.169s] [Bước 5] Huấn luyện mô hình PrincipalComponents (bước 'model' của Pipeline)
+    đầu vào: ma trận đặc 2,250 × 1,000
+    [+    0.356s] • Dữ liệu: X có 2,250 mẫu × 1,000 đặc trưng (TF-IDF); giữ k = 8 thành phần
+    [+    0.357s] • Bước 1: trung bình từng cột μ_j = (1/m) Σ_i x_ij -> mảng (1000,): min=0.001677, max=0.0899, tb=0.006558, ‖·‖₂=0.2907; trừ μ: X_lệch có trung bình cột lớn nhất |2.00e-16| (≈ 0)
+        10 đặc trưng có trung bình lớn nhất: hotel (#421) (0.0899), room (#744) (0.0831), did (#250) (0.0431), stay (#844) (0.0414), rooms (#745) (0.0395), staff (#831) (0.0372), night (#589) (0.0348), service (#772) (0.0345), good (#376) (0.0345), just (#460) (0.0313)
+    [+    0.361s] • Bước 2: ma trận hiệp phương sai C = X_lệchᵀ·X_lệch / (m - 1) = X_lệchᵀ·X_lệch / 2249: kích thước 1000 × 1000, đối xứng (max |C - Cᵀ| = 0.0e+00), vết (tổng phương sai) = 0.915889
+        đường chéo (phương sai từng đặc trưng): mảng (1000,): min=0.0001999, max=0.006035, tb=0.0009159, ‖·‖₂=0.03483
+    [+    0.362s] • Bước 3: trị riêng / vector riêng của C (np.linalg.eigh). Tổng trị riêng = 0.915889 (= vết của C). 1,000 trị riêng > 0
+      thành phần | trị riêng λ | tỷ lệ λ/Σλ |  tích lũy | ‖C·v - λ·v‖ (kiểm tra)
+      -----------+-------------+------------+-----------+-----------------------
+               1 |   0.0168077 |  0.0183513 | 0.0183513 |            1.34388e-17
+               2 |  0.00952983 |   0.010405 | 0.0287563 |            8.61261e-18
+               3 |   0.0082427 | 0.00899967 |  0.037756 |            7.21694e-18
+               4 |  0.00680068 | 0.00742522 | 0.0451812 |            5.44257e-18
+               5 |  0.00578447 |  0.0063157 | 0.0514969 |            4.79156e-18
+               6 |   0.0055456 | 0.00605489 | 0.0575518 |            5.48816e-18
+               7 |  0.00506399 | 0.00552904 | 0.0630808 |            4.07991e-18
+               8 |  0.00487869 | 0.00532673 | 0.0684075 |            4.48553e-18
+        10 trị riêng tiếp theo (bị bỏ): 0.004726, 0.004535, 0.004373, 0.004243, 0.004133, 0.004067, 0.004024, 0.003964, 0.003845, 0.003791
+        PC1 - đầu dương: resort (+0.410), beach (+0.283), food (+0.281), pool (+0.132), people (+0.112), water (+0.109), day (+0.109), vacation (+0.108)
+              đầu âm   : hotel (-0.291), room (-0.170), location (-0.112), small (-0.087), stay (-0.083), bathroom (-0.063), street (-0.060), bed (-0.059)
+        PC2 - đầu dương: room (+0.444), told (+0.217), did (+0.195), desk (+0.185), check (+0.165), said (+0.147), asked (+0.140), day (+0.137)
+              đầu âm   : star (-0.118), location (-0.100), rooms (-0.096), food (-0.090), place (-0.080), dirty (-0.077), terrible (-0.071), beach (-0.069)
+        PC3 - đầu dương: room (+0.350), small (+0.205), bathroom (+0.195), bed (+0.188), good (+0.178), shower (+0.159), location (+0.135), floor (+0.133)
+              đầu âm   : hotel (-0.198), service (-0.151), manager (-0.135), card (-0.134), reservation (-0.126), credit (-0.119), customer (-0.104), stay (-0.089)
+        PC4 - đầu dương: hotel (+0.547), star (+0.279), service (+0.180), staff (+0.169), good (+0.154), breakfast (+0.141), location (+0.127), restaurant (+0.100)
+              đầu âm   : place (-0.273), dirty (-0.142), stay (-0.076), parking (-0.075), inn (-0.070), dump (-0.066), bed (-0.060), night (-0.059)
+        PC5 - đầu dương: hotel (+0.346), place (+0.246), like (+0.154), just (+0.149), nice (+0.146), did (+0.146), really (+0.131), night (+0.127)
+              đầu âm   : room (-0.294), service (-0.249), resort (-0.230), smoking (-0.145), poor (-0.128), star (-0.116), non (-0.101), staff (-0.079)
+        PC6 - đầu dương: star (+0.363), hotel (+0.330), room (+0.162), resort (+0.135), dirty (+0.126), bed (+0.122), worst (+0.110), cana (+0.094)
+              đầu âm   : location (-0.223), breakfast (-0.202), great (-0.169), good (-0.150), parking (-0.143), service (-0.129), rooms (-0.112), check (-0.110)
+        PC7 - đầu dương: service (+0.378), place (+0.263), bad (+0.158), dirty (+0.140), star (+0.135), breakfast (+0.116), terrible (+0.106), restaurant (+0.101)
+              đầu âm   : rooms (-0.351), resort (-0.266), air (-0.153), booked (-0.122), conditioning (-0.110), noisy (-0.106), smoking (-0.103), booking (-0.081)
+        PC8 - đầu dương: beach (+0.223), parking (+0.179), resort (+0.179), pool (+0.176), service (+0.165), noise (+0.159), san (+0.155), hotel (+0.142)
+              đầu âm   : breakfast (-0.188), location (-0.164), good (-0.162), card (-0.144), reception (-0.137), staff (-0.129), got (-0.117), credit (-0.107)
+    [+    0.365s] • Bước 4: chiếu Z = (X - μ)·Wᵀ -> 2,250 × 8; phương sai từng cột của Z = 0.01681, 0.00953, 0.008243, 0.006801, 0.005784, 0.005546, 0.005064, 0.004879 (= các trị riêng)
+    đầu ra : ma trận đặc 2,250 × 8  (0.205s)
+    (xong sau 0.205s)
+[+    0.374s] [Bước 6] Bước cuối 'sign': ColumnSigner trên ma trận đặc 2,250 × 8
+    (xong sau 0.000s)
+[+    0.374s] [Bước 7] Chấm chỉ số trên chính tập train
+    (xong sau 0.175s)
+
+==============================================================================================================
+4. KẾT QUẢ HUẤN LUYỆN
+==============================================================================================================
+  thời gian fit                  : 0.367s
+  số mẫu train                   : 2,250
+  vocab_size                     : 1,000
+  n_features                     : 1,000
+  n_components                   : 8
+  explained_variance_ratio_total : 0.0684075
+  explained_variance_ratio       : [0.0184, 0.0104, 0.009, 0.0074, 0.0063, 0.0061, 0.0055, 0.0053]
+
+==============================================================================================================
+5. CHỈ SỐ TRÊN TẬP TRAIN
+==============================================================================================================
+  explained_variance : 0.0684075
+  reconstruction_mse : 0.000852856
+  n_components       : 8
+  n                  : 2,250
+
+==============================================================================================================
+6. DIỄN GIẢI MÔ HÌNH
+==============================================================================================================
+Tổng tỷ lệ phương sai (train): 0.0684
+
+| thanh_phan | ty_le_phuong_sai | dau_duong (+) | dau_am (-) |
+|---|---|---|---|
+| PC1 | 0.0184 | resort, beach, food, pool, people, water, day, vacation, cana, beautiful | hotel, room, location, small, stay, bathroom, street, bed, noise, floor |
+| PC2 | 0.0104 | room, told, did, desk, check, said, asked, day, called, went | star, location, rooms, food, place, dirty, terrible, beach, resort, great |
+| PC3 | 0.0090 | room, small, bathroom, bed, good, shower, location, floor, clean, like | hotel, service, manager, card, reservation, credit, customer, stay, told, charged |
+| PC4 | 0.0074 | hotel, star, service, staff, good, breakfast, location, restaurant, pool, food | place, dirty, stay, parking, inn, dump, bed, night, card, credit |
+| PC5 | 0.0063 | hotel, place, like, just, nice, did, really, night, stay, people | room, service, resort, smoking, poor, star, non, staff, food, breakfast |
+| PC6 | 0.0061 | star, hotel, room, resort, dirty, bed, worst, cana, punta, like | location, breakfast, great, good, parking, service, rooms, check, nice, street |
+| PC7 | 0.0055 | service, place, bad, dirty, star, breakfast, terrible, restaurant, food, worst | rooms, resort, air, booked, conditioning, noisy, smoking, booking, location, noise |
+| PC8 | 0.0053 | beach, parking, resort, pool, service, noise, san, hotel, juan, street | breakfast, location, good, card, reception, staff, got, credit, did, just |
+
+==============================================================================================================
+7. CẢNH BÁO
+==============================================================================================================
+không có
+
+==============================================================================================================
+8. LƯU KẾT QUẢ
+==============================================================================================================
+  mô hình       : D:\ML\models\runs\chu_de_phan_nan\pca_20261226-135859-161168.pkl
+  thông tin run : D:\ML\models\runs\chu_de_phan_nan\pca_20261226-135859-161168.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 0.566s
+
+
+##############################################################################################################
+PHẦN 2  |  NHẬT KÝ VALIDATION  |  bài chu_de_phan_nan (Chủ đề phàn nàn (PCA))  |  run pca_20261226-135859-161168
+##############################################################################################################
+  bắt đầu : 2026-12-26 13:58:59
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : chu_de_phan_nan - Chủ đề phàn nàn (PCA)
+  thuật toán   : pca
+  run_id       : pca_20261226-135859-161168
+  train lúc    : 2026-12-26 13:58:59
+  log train    : D:\ML\models\logs\chu_de_phan_nan\train__pca__20261226-135859.log
+  chỉ số chính : explained_variance
+Tham số của run:
+  max_features : 1,000
+  min_df       : 5
+  n_components : 8
+  whiten       : False
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: 482 văn bản (độ dài tb 830 ký tự)
+    y: không có nhãn (học không giám sát)
+    (xong sau 0.003s)
+[+    0.003s] [Bước 2] Nạp mô hình đã train
+    D:\ML\models\runs\chu_de_phan_nan\pca_20261226-135859-161168.pkl: tfidf (TfidfVectorizer) -> dense (FunctionTransformer) -> model (PrincipalComponents) -> sign (ColumnSigner)
+    (xong sau 0.010s)
+[+    0.014s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    sau 'tfidf': ma trận thưa 482 × 1,000, 28,224 phần tử khác 0 (mật độ 5.8556%)
+    sau 'dense': ma trận đặc 482 × 1,000
+    sau 'model': ma trận đặc 482 × 8
+    (xong sau 0.029s)
+[+    0.043s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu |     PC1 |     PC2 |     PC3 |     PC4 |     PC5 |     PC6 |     PC7 |     PC8
+      ----+---------+---------+---------+---------+---------+---------+---------+--------
+        0 | -0.0754 | -0.1715 |   0.087 | -0.0395 | -0.0329 | -0.1355 | -0.0475 | -0.0754
+        1 | -0.1141 | -0.1288 | -0.0036 |  0.0736 |  0.0411 | -0.0758 |  0.0107 |  0.0284
+        2 | -0.1161 |  0.1006 |  0.0085 |  0.0109 |  0.0758 |  -0.029 | -0.0084 |  0.0517
+        3 | -0.1294 |   0.075 |   0.139 | -0.0545 |   0.036 |  0.0762 | -0.0232 |  0.0504
+        4 | -0.1232 | -0.1026 |  0.0184 | -0.0356 |  0.0232 |  -0.019 |  0.0037 |  0.0469
+        5 | -0.1179 |  0.0662 |  0.0527 |  0.0383 | -0.0241 | -0.0527 |  0.0532 |  0.0734
+        6 | -0.0287 | -0.0616 |  0.0141 |  0.0116 | -0.0138 | -0.0872 |  0.0367 | -0.0193
+        7 | -0.0955 | -0.0465 |  0.0405 | -0.0467 | -0.0183 | -0.0415 | -0.1144 |  0.0679
+        8 | -0.0423 | -0.0267 | -0.1312 |  0.0257 |  0.0373 |  0.0022 | -0.0108 | -0.0062
+        9 | -0.0774 | -0.0647 |  0.0454 |  0.0088 |  0.0621 | -0.0693 | -0.0801 | -0.0727
+       10 | -0.0532 |  0.0551 | -0.2354 |  0.0804 |  0.0878 |  -0.002 |  -0.028 | -0.0075
+       11 |  -0.137 | -0.0014 |  0.1708 | -0.0397 |  0.0537 |   0.061 | -0.0152 |  0.0261
+       12 | -0.0777 |  0.0891 |  0.0804 | -0.0235 |  -0.037 |  0.0571 |  0.1006 |  0.0428
+       13 | -0.0929 |  0.0281 |  0.0622 | -0.0397 | -0.0639 | -0.0581 | -0.0756 |  0.0386
+       14 | -0.0637 | -0.0209 |  0.0003 |  -0.034 | -0.1324 |  0.0365 |  0.0403 | -0.0183
+    (xong sau 0.002s)
+[+    0.045s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.039s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  explained_variance : 0.0619313
+  reconstruction_mse : 0.000856499
+  n_components       : 8
+  n                  : 482
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                chỉ số |      train | validation | chênh (train - val)
+  ---------------------+------------+------------+--------------------
+  explained_variance ★ |   0.068408 |   0.061931 |           0.0064762
+    reconstruction_mse | 0.00085286 |  0.0008565 |         -3.6436e-06
+          n_components |          8 |          8 |                   0
+Nhận xét: chênh lệch chỉ số chính = 0.0065 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    0.084s] [Bước 6] Ghi điểm validation vào D:\ML\models\runs\chu_de_phan_nan\pca_20261226-135859-161168.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 2: thành công, thời gian 0.084s
+
+==============================================================================================================
+MỤC LỤC: 2 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần | dòng | kết quả |  giây |                                                                                                            nội dung
+  -----+------+---------+-------+--------------------------------------------------------------------------------------------------------------------
+     1 |   12 |      ok | 0.566 | NHẬT KÝ TRAIN  |  bài chu_de_phan_nan (Chủ đề phàn nàn (PCA))  |  thuật toán pca  |  run pca_20261226-135859-161168
+     2 |  148 |      ok | 0.084 |               NHẬT KÝ VALIDATION  |  bài chu_de_phan_nan (Chủ đề phàn nàn (PCA))  |  run pca_20261226-135859-161168
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-26 13:58:59, tổng thời gian 0.658s

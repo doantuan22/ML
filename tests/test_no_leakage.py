@@ -60,7 +60,7 @@ def test_dedup_before_split(raw, bookings):
 
 
 # 3. Mọi biến đổi học thống kê nằm trong Pipeline (fit trên train, áp dụng nguyên vẹn cho val/test)
-TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "ridge", "lasso", "pca"]
+TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "random_forest", "ridge", "lasso", "pca"]
 
 
 def test_models_are_pipelines():
@@ -182,6 +182,48 @@ def test_csv_written_next_to_parquet(tmp_path):
     save_table(df, tmp_path / "t.parquet")
     pd.testing.assert_frame_equal(pd.read_csv(tmp_path / "t.csv", encoding="utf-8-sig"), df, check_dtype=False)
     pd.testing.assert_frame_equal(pd.read_parquet(tmp_path / "t.parquet"), df)
+
+
+# Đặc trưng thêm (docs/tien_xu_ly.md mục 2.3)
+def test_extra_features_match_raw(raw, bookings):
+    r = raw.loc[bookings.index]
+    extra = set(sum(config.EXTRA_GROUPS.values(), []))
+    assert not extra & set(config.LEAK_COLS + ["is_canceled", "cancel_timing", "cancel_gap"] + config.CHANGEABLE_FEATURES)
+    assert bookings[sorted(extra)].notna().all().all()
+    assert (bookings.agent_id.eq(config.AGENT_NONE) == r.agent.isna()).all()
+    has = r.agent.notna()
+    assert (bookings.agent_id[has].astype(int) == r.agent[has]).all()
+    assert np.allclose(bookings.total_price, r.adr * (r.stays_in_weekend_nights + r.stays_in_week_nights), atol=0.006)
+    assert bookings.previous_cancel_rate.between(0, 1).all()
+
+
+def test_week_number_follows_dataset(raw, bookings):
+    from src.clean import week_number
+    d = bookings.drop_duplicates("arrival_date")
+    assert [week_number(t) for t in d.arrival_date] == d.arrival_date_week_number.tolist()
+
+
+def test_extra_groups_do_not_change_split_key():
+    assert not set(sum(config.EXTRA_GROUPS.values(), [])) & set(sum(booking_columns(True), []))
+
+
+def test_tree_has_no_empty_node():
+    from src.train_decision_tree import DecisionTree
+    a, b = 421.2, np.nextafter(421.2, 1e9)          # hai số thực liền kề: điểm giữa bị làm tròn
+    t = DecisionTree().fit(np.array([[a]] * 5 + [[b]] * 5), np.array([0] * 5 + [1] * 5))
+    assert (t.value_.sum(axis=1) > 0).all()
+
+
+def test_review_stats_and_scaling_from_train_only():
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    from src.features import TextFeatures, review_stats
+    s = review_stats("the room was not very clean and staff rude")          # 9 từ: khen clean, chê rude, phủ định not
+    assert np.isclose(s["ty_le_khen"], 1 / 9) and np.isclose(s["ty_le_che"], 1 / 9) and s["can_bang_khen_che"] == 0
+    assert np.isclose(s["ty_le_phu_dinh_tu_khen"], 1 / 9) and set(s) == set(sum(config.TEXT_EXTRA_GROUPS.values(), []))
+    f = TextFeatures(TfidfVectorizer(), ["ty_le_khen"]).fit(["good room bad", "clean nice room"])
+    scale = f.scale_.copy()
+    assert f.transform(["good good good", "???"]).toarray()[:, -1].tolist() == [1.0, 0.0] and (f.scale_ == scale).all()
 
 
 # 9. Mỗi file một vai trò: train chỉ đọc tập train, validate/finalize chỉ đọc validation, test chỉ đọc test

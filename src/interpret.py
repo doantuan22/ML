@@ -63,6 +63,12 @@ def describe(task, algo, model, n=15):
                 + f"\n\n**Luật cây (độ sâu {est.get_depth()}, {est.get_n_leaves()} lá)**\n```\n"
                 + export_text(est, feature_names=list(names), decimals=3).strip() + "\n```")
 
+    if algo == "random_forest":
+        imp = pd.Series(est.feature_importances_, index=names).sort_values(ascending=False).head(2 * n)
+        return (f"Rừng {len(est.trees_)} cây, sâu nhất {est.get_depth()}, tổng {est.get_n_leaves():,} lá. Không in luật vì "
+                f"dự đoán là phiếu bầu của mọi cây.\n\n**{len(imp)} đặc trưng quan trọng nhất (trung bình các cây)**\n"
+                + md_table(imp.rename("importance"), "{:.3f}"))
+
     if algo in ("ridge", "lasso"):
         s = pd.Series(est.coef_, index=names)
         head = f"Số hệ số khác 0: {int((s.abs() > 1e-12).sum()):,} / {len(s):,}\n\n"

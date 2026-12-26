@@ -13,9 +13,9 @@ from src.config import HORIZONS, DU_BAO_PHONG_TEST_START, DU_BAO_PHONG_VAL_START
 # validation (docs/ly_do_chon_mo_hinh.md).
 TASKS = {
     "xac_suat_huy": {"name": "Xác suất hủy", "kind": "binary", "metric": "f1", "label": "is_canceled",
-           "algos": ["dummy", "decision_tree"]},
+           "algos": ["dummy", "random_forest"]},
     "thoi_diem_huy": {"name": "Thời điểm hủy (đơn đã hủy)", "kind": "multiclass", "metric": "f1_macro",
-           "label": "cancel_timing", "classes": TIMING_CLASSES, "algos": ["dummy", "decision_tree"]},
+           "label": "cancel_timing", "classes": TIMING_CLASSES, "algos": ["dummy", "random_forest"]},
     "luat_rui_ro_huy": {"name": "Cây luật nhóm rủi ro", "kind": "binary", "metric": "f1", "label": "is_canceled",
            "algos": ["decision_tree"]},
     **{f"du_bao_phong_k{k}": {"name": f"Dự báo phòng có khách, mốc {k} ngày", "kind": "regression", "metric": "mae",
@@ -32,6 +32,7 @@ TASKS = {
     "luat_chu_de": {"name": "Luật chủ đề kéo điểm xuống", "kind": "binary", "metric": "f1_macro", "label": "urgent",
            "algos": ["dummy", "logistic"]},
 }
+TREE_ALGOS = {"decision_tree", "random_forest"}     # không cần cắt ngoại lệ, chuẩn hóa
 BOOKING_TASKS = {"xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy"}
 REVIEW_TASKS = {"review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan", "luat_chu_de"}
 NIGHTLY_CACHE = config.NIGHTLY_CACHE
@@ -146,7 +147,11 @@ def prep_params(task, algo):
                               + " (cột ghi ở trạng thái cuối của đơn, chỉ để làm mốc)"),
                "country_max_categories": (config.COUNTRY_MAX_CATEGORIES, [6, 11, 16, 21, 31],
                                           "số nhóm country giữ khi one-hot (còn lại gộp thành 'khác')")}
-        if algo != "decision_tree":
+        on = config.EXTRA_DEFAULTS.get(task, [])
+        out |= {g: (g in on, None, h) for g, h in config.EXTRA_HELP.items()}
+        out["agent_max_categories"] = (config.AGENT_MAX_CATEGORIES, [11, 21, 31, 51],
+                                       "số nhóm đại lý giữ khi one-hot (chỉ dùng khi bật them_dai_ly)")
+        if algo not in TREE_ALGOS:
             out["iqr_k"] = (config.IQR_K, [1.5, 2.0, 3.0], "hệ số k của ngưỡng cắt IQR: Q1 - k·IQR, Q3 + k·IQR")
         return out
     if task == "chu_de_phan_nan":
@@ -157,6 +162,9 @@ def prep_params(task, algo):
            "min_df": (config.TEXT_MIN_DF, [1, 2, 3, 5, 10], "từ phải xuất hiện trong ít nhất min_df review"),
            "ngram_max": (2, [1, 2, 3], "độ dài cụm từ tối đa (1 = chỉ từ đơn)"),
            "sublinear_tf": (False, None, "dùng 1 + log(tf) thay cho tf trong TF-IDF")}
+    if task in config.TEXT_EXTRA_TASKS:
+        on = config.EXTRA_DEFAULTS.get(task, [])
+        out |= {g: (g in on, None, h) for g, h in config.TEXT_EXTRA_HELP.items()}
     return out
 
 
@@ -173,17 +181,20 @@ def split_params(task, algo, params):
 
 def prep_steps(task, algo, prep=None):
     """Các bước tiền xử lý đặt trước mô hình trong Pipeline, tùy bài và thuật toán."""
-    from src.features import (booking_preprocessor, night_preprocessor, theme_vectorizer, tfidf_vectorizer)
+    from src.features import (TextFeatures, booking_preprocessor, night_preprocessor, theme_vectorizer,
+                              tfidf_vectorizer)
     prep = {k: v[0] for k, v in prep_params(task, algo).items()} | (prep or {})
     if algo == "dummy" or task == "luat_chu_de":
         return []
     if task in BOOKING_TASKS:
-        return [("prep", booking_preprocessor(linear=algo != "decision_tree", **prep))]
+        return [("prep", booking_preprocessor(linear=algo not in TREE_ALGOS, **prep))]
     if task.startswith("du_bao_phong"):
         return [("prep", night_preprocessor(TASKS[task]["k"]))]
     if task == "chu_de_phan_nan":
         return theme_vectorizer(**prep)
-    return [("vec", tfidf_vectorizer(**prep))]
+    columns = [c for g, cols in config.TEXT_EXTRA_GROUPS.items() if prep.pop(g, False) for c in cols]
+    vec = tfidf_vectorizer(**prep)
+    return [("vec", TextFeatures(vec, columns) if columns else vec)]
 
 
 def pipeline(task, algo, estimator, prep=None):

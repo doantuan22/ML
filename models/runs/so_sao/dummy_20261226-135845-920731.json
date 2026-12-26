@@ -1,0 +1,40 @@
+{
+  "run_id": "dummy_20261226-135845-920731",
+  "task": "so_sao",
+  "algo": "dummy",
+  "params": {
+    "strategy": "median",
+    "quantile": 0.5
+  },
+  "created": "2026-12-26 13:58:45",
+  "train_seconds": 0.01957390000097803,
+  "n_train": 14343,
+  "fit": {},
+  "train": {
+    "mae": 0.9315345464686606,
+    "rmse": 1.2340031270190743,
+    "r2": -0.0015000979647330492,
+    "median_ae": 1.0,
+    "max_error": 3.0,
+    "bias": 0.04775848846127031,
+    "n": 14343
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\so_sao\\train__dummy__20261226-135845~2.log",
+    "validation": "D:\\ML\\models\\logs\\so_sao\\train__dummy__20261226-135845~2.log"
+  },
+  "depends_on": null,
+  "val": {
+    "mae": 0.9313597918022121,
+    "rmse": 1.2337426858807374,
+    "r2": -0.0015046334899007086,
+    "median_ae": 1.0,
+    "max_error": 3.0,
+    "bias": 0.04782042940793754,
+    "n": 3074
+  },
+  "validated": "2026-12-26 13:58:45"
+}

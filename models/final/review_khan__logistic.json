@@ -1,0 +1,59 @@
+{
+  "source_run": "logistic_20261226-135904-756015",
+  "algo": "logistic",
+  "params": {
+    "max_features": 10000,
+    "min_df": 2,
+    "ngram_max": 2,
+    "sublinear_tf": true,
+    "learning_rate": 0.5,
+    "lr_schedule": "adaptive",
+    "power_t": 0.5,
+    "epochs": 200,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 0.0001,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 0.0001,
+    "l1_ratio": 0.0,
+    "class_weight": "balanced"
+  },
+  "val": {
+    "f1": 0.7956204379562044,
+    "f1_macro": 0.8756407811317047,
+    "precision": 0.7100977198697068,
+    "recall": 0.9045643153526971,
+    "specificity": 0.9313271604938271,
+    "accuracy": 0.9271307742355237,
+    "balanced_accuracy": 0.9179457379232621,
+    "roc_auc": 0.9755375621125966,
+    "pr_auc": 0.8902085692062459,
+    "brier": 0.06297530784860415,
+    "log_loss": 0.23379476116605555,
+    "positive_rate": 0.1567989590110605,
+    "predicted_positive_rate": 0.19973975276512687,
+    "n": 3074,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        2414,
+        178
+      ],
+      [
+        46,
+        436
+      ]
+    ]
+  },
+  "threshold": 0.5211283243718229,
+  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261226-135915.log"
+}

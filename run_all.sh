@@ -21,15 +21,15 @@ grid() {  # grid <bài> <thuật toán>...: train cả lưới của từng thu�
   local task=$1; shift
   for algo in "$@"; do
     $PY -m src.train_$algo --task "$task" --grid
-    [ "$algo" = logistic ] || [ "$algo" = softmax ] || [ "$algo" = decision_tree ] || continue
+    [ "$algo" = logistic ] || [ "$algo" = softmax ] || [ "$algo" = decision_tree ] || [ "$algo" = random_forest ] || continue
     case $task in xac_suat_huy|thoi_diem_huy) $PY -m src.train_$algo --task "$task" --grid --changeable True ;; esac
   done
   $PY -m src.validate --task "$task"
   $PY -m src.finalize --best --task "$task"
 }
 
-grid xac_suat_huy dummy decision_tree      # xac_suat_huy chốt trước du_bao_phong (exp_cancel_k dùng P(hủy) của xac_suat_huy)
-grid thoi_diem_huy dummy decision_tree
+grid xac_suat_huy dummy random_forest      # xac_suat_huy chốt trước du_bao_phong (exp_cancel_k dùng P(hủy) của xac_suat_huy)
+grid thoi_diem_huy dummy random_forest
 grid luat_rui_ro_huy decision_tree
 for k in 7 14 30; do grid du_bao_phong_k$k dummy ridge; done
 grid review_khan dummy logistic

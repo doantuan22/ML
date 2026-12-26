@@ -1,0 +1,36 @@
+{
+  "source_run": "ridge_20261226-140510-656763",
+  "algo": "ridge",
+  "params": {
+    "learning_rate": 0.01,
+    "lr_schedule": "constant",
+    "power_t": 0.5,
+    "epochs": 1000,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 1e-05,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 0.03
+  },
+  "val": {
+    "mae": 7.591453137317411,
+    "rmse": 9.951511560076476,
+    "r2": 0.9550193056590571,
+    "median_ae": 6.0401958481814475,
+    "max_error": 42.68287298481111,
+    "bias": -2.710729609610843,
+    "n": 362
+  },
+  "capacity": {
+    "City Hotel": 225.0,
+    "Resort Hotel": 184.0
+  },
+  "mae": 7.591453137317411,
+  "mae_source": "val",
+  "log": "D:\\ML\\models\\logs\\du_bao_phong_k7\\finalize__ridge__20261226-140511.log"
+}

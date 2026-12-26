@@ -1,5 +1,10 @@
 """Biến đổi học thống kê từ dữ liệu (roadmap mục 3.2). Tất cả nằm trong Pipeline, chỉ fit trên train."""
+import re
+from functools import lru_cache
+from pathlib import Path
+
 import numpy as np
+import scipy.sparse as sp
 from sklearn.base import BaseEstimator, RegressorMixin, TransformerMixin, clone
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -7,7 +12,8 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-from src.config import (CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING, IQR_COLS,
+from src.config import (AGENT_COL, AGENT_MAX_CATEGORIES, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING,
+                        EXTRA_GROUPS, IQR_COLS,
                         IQR_K, NUM_FEATURES, TEXT_MAX_FEATURES, TEXT_MIN_DF, THEME_MAX_FEATURES,
                         THEME_MIN_DF)
 
@@ -39,9 +45,15 @@ def booking_columns(changeable=False):
     return num, CAT_FEATURES, [COUNTRY_COL]
 
 
-def booking_preprocessor(linear=True, changeable=False, country_max_categories=COUNTRY_MAX_CATEGORIES, iqr_k=IQR_K):
-    """linear=True: IQRClipper + StandardScaler cho Logistic/Softmax. linear=False: cho Decision Tree (không chuẩn hóa)."""
+def booking_preprocessor(linear=True, changeable=False, country_max_categories=COUNTRY_MAX_CATEGORIES, iqr_k=IQR_K,
+                         agent_max_categories=AGENT_MAX_CATEGORIES, **extra):
+    """linear=True: IQRClipper + StandardScaler cho Logistic/Softmax. linear=False: cho cây / rừng (không chuẩn hóa).
+    extra: bật/tắt từng nhóm đặc trưng thêm, ví dụ them_dai_ly=True (config.EXTRA_GROUPS)."""
     num, cat, country = booking_columns(changeable)
+    added = [c for g, cols in EXTRA_GROUPS.items() if extra.pop(g, False) for c in cols]
+    if extra:
+        raise TypeError(f"Tham số tiền xử lý không có: {sorted(extra)}")
+    num = num + [c for c in added if c != AGENT_COL]
     clip_cols = [c for c in IQR_COLS if c in num]
     other_num = [c for c in num if c not in clip_cols]
     country_pipe = Pipeline([
@@ -56,13 +68,14 @@ def booking_preprocessor(linear=True, changeable=False, country_max_categories=C
     return ColumnTransformer(num_parts + [
         ("country", country_pipe, country),
         ("cat", OneHotEncoder(handle_unknown="ignore"), cat),
-    ], verbose_feature_names_out=False)
+    ] + ([("agent", OneHotEncoder(max_categories=agent_max_categories, handle_unknown="infrequent_if_exist"),
+           [AGENT_COL])] if AGENT_COL in added else []), verbose_feature_names_out=False)
 
 
 def booking_X(df, changeable=False):
     num, cat, country = booking_columns(changeable)
-    X = df[num + cat + country].copy()
-    for c in cat + country:
+    X = df[num + cat + country + sum(EXTRA_GROUPS.values(), [])].copy()    # nhóm nào dùng do Pipeline chọn
+    for c in cat + country + [AGENT_COL]:
         X[c] = X[c].astype(object)
     X[COUNTRY_COL] = X[COUNTRY_COL].where(X[COUNTRY_COL].notna(), np.nan)
     return X
@@ -103,6 +116,59 @@ def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_m
     # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
     return TfidfVectorizer(min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max),
                            sublinear_tf=sublinear_tf)
+
+
+NEGATIONS = {"not", "no", "never"}
+
+
+@lru_cache(maxsize=None)
+def opinion_words(kind):
+    """Từ điển cảm xúc Hu & Liu (KDD 2004), kind = 'positive' / 'negative'. Cố định, không học từ dữ liệu của dự án."""
+    text = (Path(__file__).parent / "lexicon" / f"{kind}.txt").read_text(encoding="utf-8")
+    return frozenset(w.strip() for w in text.splitlines() if w.strip() and not w.startswith(";"))
+
+
+def review_stats(text):
+    """Các con số của một review, chỉ tính từ chính review đó. Tỷ lệ = số lần / tổng số từ."""
+    words = re.findall(r"\b\w+\b", str(text).lower())
+    n = max(len(words), 1)
+    good, bad = opinion_words("positive"), opinion_words("negative")
+    pos, neg = sum(w in good for w in words), sum(w in bad for w in words)
+    not_good = sum(w in NEGATIONS and any(x in good for x in words[i + 1:i + 3]) for i, w in enumerate(words))
+    return {"ty_le_khen": pos / n, "ty_le_che": neg / n,
+            "lan_lon_khen_che": min(pos, neg) / n,                       # cao khi review vừa khen vừa chê
+            "can_bang_khen_che": (pos - neg) / max(pos + neg, 1),        # 1 = toàn khen, -1 = toàn chê
+            "ty_le_phu_dinh": sum(w in NEGATIONS for w in words) / n, "ty_le_phu_dinh_tu_khen": not_good / n,
+            "log_so_tu": float(np.log1p(len(words)))}
+
+
+class TextFeatures(TransformerMixin, BaseEstimator):
+    """TF-IDF ghép thêm các con số của review_stats. Mỗi con số chia cho phân vị 99% của |giá trị| trên train rồi cắt
+    về [-1, 1] để cùng thang với TF-IDF (nếu không, cột lớn sẽ lấn át và gradient descent khó hội tụ)."""
+
+    def __init__(self, tfidf=None, columns=()):
+        self.tfidf = tfidf
+        self.columns = columns
+
+    def _stats(self, X):
+        rows = [review_stats(t) for t in X]
+        return np.array([[r[c] for c in self.columns] for r in rows], dtype=float).reshape(len(rows), -1)
+
+    def fit(self, X, y=None):
+        self.tfidf_ = clone(self.tfidf).fit(X)
+        q = np.percentile(np.abs(self._stats(X)), 99, axis=0)
+        self.scale_ = np.where(q > 0, q, 1.0)
+        return self
+
+    def transform(self, X):
+        return sp.hstack([self.tfidf_.transform(X), np.clip(self._stats(X) / self.scale_, -1, 1)], format="csr")
+
+    @property
+    def vocabulary_(self):
+        return self.tfidf_.vocabulary_
+
+    def get_feature_names_out(self, input_features=None):
+        return np.r_[self.tfidf_.get_feature_names_out(), np.asarray(self.columns, dtype=object)]
 
 
 def _to_dense(X):

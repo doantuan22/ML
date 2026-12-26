@@ -1,0 +1,216 @@
+==============================================================================================================
+NHẬT KÝ TRAIN + VALIDATION  |  bài thoi_diem_huy  |  thuật toán dummy  |  1 bộ tham số
+==============================================================================================================
+  bắt đầu  : 2026-12-26 14:03:45
+  file log : D:\ML\models\logs\thoi_diem_huy\train__dummy__20261226-140345.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ TRAIN  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  thuật toán dummy  |  run dummy_20261226-140346-010007
+##############################################################################################################
+  bắt đầu : 2026-12-26 14:03:46
+
+==============================================================================================================
+1. THÔNG TIN LẦN CHẠY
+==============================================================================================================
+  bài          : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  loại bài     : multiclass
+  nhãn         : cancel_timing
+  chỉ số chính : f1_macro (càng cao càng tốt)
+  thuật toán   : dummy (src/train_dummy.py)
+  run_id       : dummy_20261226-140346-010007
+  phụ thuộc    : không
+
+==============================================================================================================
+2. THAM SỐ (* = khác mặc định)
+==============================================================================================================
+  strategy : auto
+  quantile : 0.5
+
+==============================================================================================================
+3. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)
+    X: bảng 16,792 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    y: Sat_ngay: 3,314 (19.74%), Som: 8,985 (53.51%), Vua: 4,493 (26.76%)
+    (xong sau 0.106s)
+[+    0.106s] [Bước 2] Dựng mô hình: model (BaselineClassifier)
+[+    0.107s] [Bước 3] Huấn luyện mô hình BaselineClassifier trên bảng 16,792 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    [+    0.112s] • Thống kê nhãn trên train (16,792 mẫu): Sat_ngay: 3,314 (0.1974), Som: 8,985 (0.5351), Vua: 4,493 (0.2676)
+    [+    0.112s] • strategy = prior: mọi mẫu nhận xác suất = tỷ lệ lớp trên, nhãn = lớp nhiều nhất
+    (xong sau 0.005s)
+[+    0.112s] [Bước 4] Chấm chỉ số trên chính tập train
+    (xong sau 0.123s)
+
+==============================================================================================================
+4. KẾT QUẢ HUẤN LUYỆN
+==============================================================================================================
+  thời gian fit : 0.006s
+  số mẫu train  : 16,792
+
+==============================================================================================================
+5. CHỈ SỐ TRÊN TẬP TRAIN
+==============================================================================================================
+  f1_macro           : 0.232378
+  f1_weighted        : 0.373019
+  precision_macro    : 0.178359
+  recall_macro       : 0.333333
+  accuracy           : 0.535076
+  balanced_accuracy  : 0.333333
+  log_loss           : 1.00762
+  n                  : 16,792
+  f1_Som             : 0.697133
+  precision_Som      : 0.535076
+  recall_Som         : 1
+  f1_Vua             : 0
+  precision_Vua      : 0
+  recall_Vua         : 0
+  f1_Sat_ngay        : 0
+  precision_Sat_ngay : 0
+  recall_Sat_ngay    : 0
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som | Vua | Sat_ngay
+  ------------+-------+-----+---------
+          Som | 8,985 |   0 |        0
+          Vua | 4,493 |   0 |        0
+     Sat_ngay | 3,314 |   0 |        0
+
+==============================================================================================================
+6. DIỄN GIẢI MÔ HÌNH
+==============================================================================================================
+(không có diễn giải cho thuật toán này)
+
+==============================================================================================================
+7. CẢNH BÁO
+==============================================================================================================
+không có
+
+==============================================================================================================
+8. LƯU KẾT QUẢ
+==============================================================================================================
+  mô hình       : D:\ML\models\runs\thoi_diem_huy\dummy_20261226-140346-010007.pkl
+  thông tin run : D:\ML\models\runs\thoi_diem_huy\dummy_20261226-140346-010007.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 0.238s
+
+
+##############################################################################################################
+PHẦN 2  |  NHẬT KÝ VALIDATION  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  run dummy_20261226-140346-010007
+##############################################################################################################
+  bắt đầu : 2026-12-26 14:03:46
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  thuật toán   : dummy
+  run_id       : dummy_20261226-140346-010007
+  train lúc    : 2026-12-26 14:03:46
+  log train    : D:\ML\models\logs\thoi_diem_huy\train__dummy__20261226-140345.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  strategy : auto
+  quantile : 0.5
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 3,600 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    y: Sat_ngay: 716 (19.89%), Som: 1,923 (53.42%), Vua: 961 (26.69%)
+    (xong sau 0.012s)
+[+    0.012s] [Bước 2] Nạp mô hình đã train
+    D:\ML\models\runs\thoi_diem_huy\dummy_20261226-140346-010007.pkl: model (BaselineClassifier)
+    (xong sau 0.002s)
+[+    0.014s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    0.014s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu |     thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả | P(Sat_ngay) | P(Som) | P(Vua)
+      ----+----------+---------------------------------+---------+-------------+--------+-------
+        0 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+        1 |      Vua |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+        2 | Sat_ngay |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+        3 |      Vua |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+        4 | Sat_ngay |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+        5 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+        6 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+        7 | Sat_ngay |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+        8 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+        9 |      Vua |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+       10 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+       11 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+       12 | Sat_ngay |                             Som |     SAI |      0.1974 | 0.5351 | 0.2676
+       13 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+       14 |      Som |                             Som |    đúng |      0.1974 | 0.5351 | 0.2676
+    (xong sau 0.000s)
+[+    0.014s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.028s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1_macro           : 0.23212
+  f1_weighted        : 0.371973
+  precision_macro    : 0.178056
+  recall_macro       : 0.333333
+  accuracy           : 0.534167
+  balanced_accuracy  : 0.333333
+  log_loss           : 1.00872
+  n                  : 3,600
+  f1_Som             : 0.696361
+  precision_Som      : 0.534167
+  recall_Som         : 1
+  f1_Vua             : 0
+  precision_Vua      : 0
+  recall_Vua         : 0
+  f1_Sat_ngay        : 0
+  precision_Sat_ngay : 0
+  recall_Sat_ngay    : 0
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som | Vua | Sat_ngay
+  ------------+-------+-----+---------
+          Som | 1,923 |   0 |        0
+          Vua |   961 |   0 |        0
+     Sat_ngay |   716 |   0 |        0
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+              chỉ số |   train | validation | chênh (train - val)
+  -------------------+---------+------------+--------------------
+          f1_macro ★ | 0.23238 |    0.23212 |          0.00025748
+         f1_weighted | 0.37302 |    0.37197 |           0.0010467
+     precision_macro | 0.17836 |    0.17806 |          0.00030319
+        recall_macro | 0.33333 |    0.33333 |                   0
+            accuracy | 0.53508 |    0.53417 |          0.00090956
+   balanced_accuracy | 0.33333 |    0.33333 |                   0
+            log_loss |  1.0076 |     1.0087 |           -0.001097
+              f1_Som | 0.69713 |    0.69636 |          0.00077243
+       precision_Som | 0.53508 |    0.53417 |          0.00090956
+          recall_Som |       1 |          1 |                   0
+              f1_Vua |       0 |          0 |                   0
+       precision_Vua |       0 |          0 |                   0
+          recall_Vua |       0 |          0 |                   0
+         f1_Sat_ngay |       0 |          0 |                   0
+  precision_Sat_ngay |       0 |          0 |                   0
+     recall_Sat_ngay |       0 |          0 |                   0
+Nhận xét: chênh lệch chỉ số chính = 0.0003 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    0.043s] [Bước 6] Ghi điểm validation vào D:\ML\models\runs\thoi_diem_huy\dummy_20261226-140346-010007.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 2: thành công, thời gian 0.043s
+
+==============================================================================================================
+MỤC LỤC: 2 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần | dòng | kết quả |  giây |                                                                                                                   nội dung
+  -----+------+---------+-------+---------------------------------------------------------------------------------------------------------------------------
+     1 |   12 |      ok | 0.238 | NHẬT KÝ TRAIN  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  thuật toán dummy  |  run dummy_20261226-140346-010007
+     2 |  102 |      ok | 0.043 |                 NHẬT KÝ VALIDATION  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  run dummy_20261226-140346-010007
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-26 14:03:46, tổng thời gian 0.310s

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.config import (ADR_MAX, BOOKING_CSV, CAT_FEATURES, COUNTRY_COL, COUNTRY_MISSING, DROP_AFTER_LABEL,
+from src.config import (ADR_MAX, AGENT_COL, AGENT_NONE, BOOKING_CSV, CAT_FEATURES, COUNTRY_COL, COUNTRY_MISSING, DROP_AFTER_LABEL,
                         MAX_GUESTS, MEAL_ALIASES, NIGHTLY_CACHE, NUM_FEATURES, PROCESSED_DIR, RANDOM_STATE,
                         REVIEW_CSV, TEST_SIZE, VAL_SIZE)
 from src.labels import add_cancel_timing, add_review_labels
@@ -30,6 +30,12 @@ def normalize_categories(df):
     return df
 
 
+def week_number(date):
+    """Tuần trong năm theo cách đánh số của bộ dữ liệu: tuần bắt đầu Chủ nhật, tuần 1 chứa ngày 1/1 (khác ISO)."""
+    first = pd.Timestamp(date.year, 1, 1)
+    return (date.day_of_year - 1 + (first.day_of_week + 1) % 7) // 7 + 1
+
+
 def add_derived(df):
     """Chuẩn hóa mã + cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn, bảng theo đêm và ứng dụng."""
     df = normalize_categories(df)
@@ -43,6 +49,16 @@ def add_derived(df):
     df["has_agent"] = df["agent"].notna().astype(int)
     df["has_company"] = df["company"].notna().astype(int)
     df["booking_date"] = df["arrival_date"] - pd.to_timedelta(df["lead_time"], unit="D")
+    # Đặc trưng thêm (config.EXTRA_GROUPS): chỉ tính từ các cột của chính dòng đó, đều biết lúc đặt.
+    df[AGENT_COL] = [AGENT_NONE if pd.isna(a) else str(int(a)) for a in df["agent"]]
+    df["arrival_dow"] = df["arrival_date"].dt.day_of_week          # 0 = thứ Hai ... 6 = Chủ nhật
+    df["booking_dow"] = df["booking_date"].dt.day_of_week
+    # đơn 0 khách bị odd_mask xóa khỏi bảng sạch; clip chỉ để bảng theo đêm (dùng dữ liệu thô) không chia cho 0
+    df["adr_per_guest"] = (df["adr"] / df["total_guests"].clip(lower=1)).round(2)
+    df["total_price"] = (df["adr"] * df["total_nights"]).round(2)   # làm tròn để cùng số tiền không thành 2 số thực
+    df["previous_bookings"] = df["previous_cancellations"] + df["previous_bookings_not_canceled"]
+    # khách chưa đặt lần nào: tỷ lệ = 0, phân biệt với khách chưa từng hủy nhờ previous_bookings = 0
+    df["previous_cancel_rate"] = df["previous_cancellations"] / df["previous_bookings"].clip(lower=1)
     return df
 
 

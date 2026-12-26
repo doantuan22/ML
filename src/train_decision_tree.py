@@ -116,10 +116,14 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
             child_imp = (wl * impurity(left, self.criterion) + wr * impurity(right, self.criterion)) / total
             gain = parent_imp - child_imp                      # IG hoặc GG
             j = int(np.argmax(gain))
+            lo, hi = float(xs[pos[j]]), float(xs[pos[j] + 1])
+            t = (lo + hi) / 2
+            if not lo <= t < hi:                               # hai số quá sát nhau: điểm giữa bị làm tròn thành hi
+                t = lo                                         # -> mọi mẫu sang trái, nhánh phải rỗng
             if candidates is not None:
-                candidates.append((float(gain[j]), int(f), float((xs[pos[j]] + xs[pos[j] + 1]) / 2), len(pos)))
+                candidates.append((float(gain[j]), int(f), t, len(pos)))
             if gain[j] > best[2] + 1e-12:
-                best = (int(f), float((xs[pos[j]] + xs[pos[j] + 1]) / 2), float(gain[j]))
+                best = (int(f), t, float(gain[j]))
         return best
 
     def _new_node(self, counts, n, imp, depth):

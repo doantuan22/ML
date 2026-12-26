@@ -1,0 +1,65 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài luat_rui_ro_huy  |  tên decision_tree  |  run nguồn decision_tree_20261226-135916-287112
+==============================================================================================================
+  bắt đầu  : 2026-12-26 13:59:17
+  file log : D:\ML\models\logs\luat_rui_ro_huy\finalize__decision_tree__20261226-135917.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : luat_rui_ro_huy - Cây luật nhóm rủi ro
+  tên khi chốt   : decision_tree
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : decision_tree_20261226-135916-287112
+  thuật toán     : decision_tree
+  log train      : D:\ML\models\logs\luat_rui_ro_huy\train__decision_tree__20261226-135916.log
+  log validation : D:\ML\models\logs\luat_rui_ro_huy\train__decision_tree__20261226-135916.log
+Tham số:
+  changeable             : False
+  country_max_categories : 11
+  them_dai_ly            : False
+  them_lich              : False
+  them_gia               : False
+  them_lich_su           : False
+  agent_max_categories   : 21
+  criterion              : gini
+  max_depth              : 4
+  min_samples_split      : 2
+  min_samples_leaf       : 200
+  max_features           : None
+  min_impurity_decrease  : 0
+  class_weight           : None
+  random_state           : 42
+Chỉ số validation của run nguồn:
+  f1                      : 0.558456
+  f1_macro                : 0.706683
+  precision               : 0.62887
+  recall                  : 0.502222
+  specificity             : 0.887566
+  accuracy                : 0.781589
+  balanced_accuracy       : 0.694894
+  roc_auc                 : 0.803246
+  pr_auc                  : 0.566996
+  brier                   : 0.150349
+  log_loss                : 0.457165
+  positive_rate           : 0.275019
+  predicted_positive_rate : 0.219633
+  n                       : 13,090
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |     0 |     1
+  ------------+-------+------
+            0 | 8,423 | 1,067
+            1 | 1,792 | 1,808
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.001s] [Bước 1] Lấy bảng lá -> hành động (16 lá) đã tính trên train lúc train
+[+    0.009s] [Bước 2] Lưu mô hình đã chốt: D:\ML\models\final\luat_rui_ro_huy__decision_tree.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-26 13:59:17, tổng thời gian 0.009s

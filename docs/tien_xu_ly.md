@@ -1,6 +1,6 @@
 # Từ EDA đến tiền xử lý: phát hiện, thay đổi và kiểm chứng
 
-Cập nhật 24/12/2026. Bảng số đầy đủ: `docs/eda_summary.md` (sinh tự động). Bản EDA và tiền xử lý trước đó nằm trong `backup/eda_tien_xu_ly_20261224/`.
+Cập nhật 26/12/2026 (thêm mục 2.3 và 2.4). Bảng số đầy đủ: `docs/eda_summary.md` (sinh tự động). Bản EDA và tiền xử lý trước đó nằm trong `backup/eda_tien_xu_ly_20261224/`.
 
 ## 1. Nguyên tắc của EDA
 
@@ -20,7 +20,7 @@ Cập nhật 24/12/2026. Bảng số đầy đủ: `docs/eda_summary.md` (sinh t
 | 452 đơn thiếu `country`: hủy 7,1%, trong khi đơn PRT hủy 35,6% (train) | Điền giá trị phổ biến nhất (PRT) | Nhãn riêng `Unknown` | Điền PRT gán cho các đơn này đặc điểm trái ngược với thực tế |
 | 5.650 đơn (6,5%) giống hệt một đơn khác ở mọi đặc trưng của mô hình | Chia ngẫu nhiên từng đơn: 4,7% đơn test trùng đặc trưng với đơn train | Cả nhóm đi cùng một tập | Mô hình không được chấm trên đơn nó đã thấy nguyên văn khi train |
 
-Giữ nguyên: bỏ trùng trước khi xóa `agent`, `company`; xóa 3 cột lộ đáp án (`reservation_status`, `reservation_status_date`, `assigned_room_type`); thêm 10 cột; giữ đơn giá 0 và đơn 0 đêm vì là tình huống có thật.
+Giữ nguyên: bỏ trùng trước khi xóa `agent`, `company`; xóa 3 cột lộ đáp án (`reservation_status`, `reservation_status_date`, `assigned_room_type`); thêm 10 cột (nay là 17, xem mục 2.3); giữ đơn giá 0 và đơn 0 đêm vì là tình huống có thật.
 
 ### 2.2. Review
 
@@ -34,6 +34,33 @@ Giữ nguyên: bỏ trùng trước khi xóa `agent`, `company`; xóa 3 cột l�
 
 Vì sao quan trọng: review có chữ `not` khẩn 19,6%, review không có chỉ 4,1%. Trước đây 1.178 review train (8,2%) có ít nhất một phủ định mà mô hình không nhận ra.
 
+### 2.3. Đặc trưng thêm cho đơn đặt phòng (26/12/2026)
+
+Bảy cột mới, chỉ tính từ các cột của chính dòng đó và đều dùng thông tin lúc đặt. Mỗi nhóm là một ô bật/tắt trên giao diện train.
+
+| Nhóm | Cột mới | Cách tính | Kết quả trên `xac_suat_huy` (F1 validation, 50 cây) |
+|---|---|---|---|
+| `them_dai_ly` | `agent_id` | Mã đại lý; không qua đại lý ghi `Khong_co`. One-hot 20 đại lý lớn nhất, học trên train | 0,676 → 0,691, **giữ** |
+| `them_lich` | `arrival_dow`, `booking_dow` | Thứ của ngày đến và ngày đặt (0 = thứ Hai). Nhóm này dùng thêm hai cột gốc `arrival_date_week_number`, `stays_in_weekend_nights` | 0,691 → 0,700, **giữ** |
+| `them_gia` | `adr_per_guest`, `total_price` | Giá đêm / số khách; giá đêm × số đêm; làm tròn 2 chữ số | 0,700 → 0,694, bỏ |
+| `them_lich_su` | `previous_bookings`, `previous_cancel_rate` | Số lần đặt trước đây; tỷ lệ đã hủy (0 nếu chưa đặt lần nào) | 0,700 → 0,701, bỏ |
+
+Với `thoi_diem_huy`, không nhóm nào giúp ích nên bài này giữ đặc trưng cũ. Hai nhóm bị bỏ vẫn có cột trong bảng để lặp lại được phép thử, nhưng mặc định tắt.
+
+Kiểm chứng: bảy cột được tính lại độc lập từ file CSV gốc cho cả 87.211 đơn, không dòng nào lệch (hai cột giá so trong mức làm tròn); không có ô trống. 37 cột cũ và cách chia train/validation/test giống hệt trước khi thêm.
+
+### 2.4. Đặc trưng thêm cho review (26/12/2026)
+
+Các con số tính trên cả review, ghép cạnh các cột TF-IDF của hai bài `cam_xuc` và `so_sao`. Chúng được tính trong Pipeline từ cột `Review`, nên bảng review đã làm sạch không có thêm cột. Từ khen và từ chê lấy theo từ điển của Hu và Liu (KDD 2004; 2.006 từ khen, 4.783 từ chê), lưu ở `src/lexicon/`. Từ điển này có sẵn, không chỉnh theo dữ liệu của dự án.
+
+| Nhóm | Đặc trưng | `so_sao` (MAE ↓) | `cam_xuc` (macro-F1 ↑, mốc 0,718) |
+|---|---|---|---|
+| `them_khen_che` | Tỷ lệ từ khen; tỷ lệ từ chê; mức lẫn lộn = số nhỏ hơn trong hai tỷ lệ; cân bằng = (khen − chê) / (khen + chê) | 0,504 → 0,494, **giữ** | 0,699, bỏ |
+| `them_phu_dinh` | Tỷ lệ *not, no, never*; tỷ lệ phủ định đứng trước từ khen trong vòng 2 từ | 0,494 → 0,493, bỏ | 0,710, bỏ |
+| `them_do_dai` | log(1 + số từ) | 0,494 → 0,495, bỏ | 0,719, bỏ |
+
+Mỗi con số được chia cho phân vị 99% trên train rồi cắt về [−1, 1] để cùng thang với TF-IDF. Các con số được tính lại độc lập cho cả 20.491 review, không review nào lệch.
+
 ## 3. Kết quả tiền xử lý
 
 | | Đơn đặt phòng | Review |
@@ -41,7 +68,7 @@ Vì sao quan trọng: review có chữ `not` khẩn 19,6%, review không có ch�
 | Dữ liệu gốc | 119.390 dòng × 32 cột | 20.491 × 2 |
 | Bỏ dòng trùng | −31.994 | 0 |
 | Bỏ bản ghi phi lý | −185 | 0 |
-| **Sau tiền xử lý** | **87.211 × 37** | **20.491 × 5** |
+| **Sau tiền xử lý** | **87.211 × 44** | **20.491 × 5** |
 | Train / validation / test | 61.051 / 13.090 / 13.070 | 14.343 / 3.074 / 3.074 |
 
 Mỗi bảng được ghi hai định dạng trong `data/processed/`: `.parquet` (code đọc) và `.csv` (mở bằng Excel). Nội dung hai định dạng giống nhau; code không đọc lại file CSV nên sửa CSV không làm thay đổi mô hình.

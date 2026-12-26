@@ -58,6 +58,37 @@ NUM_FEATURES = ["lead_time", "adr", "previous_cancellations", "previous_bookings
 CAT_FEATURES = ["deposit_type", "market_segment", "distribution_channel", "customer_type",
                 "hotel", "arrival_date_month", "meal", "reserved_room_type"]
 COUNTRY_COL = "country"
+# Đặc trưng thêm, bật/tắt theo nhóm (ô "them_..." trên giao diện train). Không gộp vào NUM/CAT_FEATURES: hai danh sách
+# đó là khóa chia train/val/test (clean.split_bookings), thêm vào sẽ làm đổi tập test.
+AGENT_COL = "agent_id"
+AGENT_NONE = "Khong_co"        # đơn không qua đại lý
+AGENT_MAX_CATEGORIES = 21      # số nhóm đại lý khi one-hot (đại lý ít đơn trên train gộp thành "khác")
+EXTRA_GROUPS = {
+    "them_dai_ly": [AGENT_COL],
+    "them_lich": ["arrival_dow", "booking_dow", "arrival_date_week_number", "stays_in_weekend_nights"],
+    "them_gia": ["adr_per_guest", "total_price"],
+    "them_lich_su": ["previous_bookings", "previous_cancel_rate"],
+}
+EXTRA_HELP = {
+    "them_dai_ly": "thêm mã đại lý (one-hot các đại lý nhiều đơn nhất trên train)",
+    "them_lich": "thêm thứ của ngày đến, thứ của ngày đặt, tuần trong năm, số đêm cuối tuần",
+    "them_gia": "thêm giá mỗi khách mỗi đêm và tổng tiền đơn",
+    "them_lich_su": "thêm số lần đặt trước đây và tỷ lệ đã hủy trong số đó",
+}
+# Nhóm đặc trưng thêm cho review (cam_xuc, so_sao): vài con số tính trên cả review, ghép cạnh TF-IDF (features.TextFeatures)
+TEXT_EXTRA_TASKS = ("cam_xuc", "so_sao")
+TEXT_EXTRA_GROUPS = {
+    "them_khen_che": ["ty_le_khen", "ty_le_che", "lan_lon_khen_che", "can_bang_khen_che"],
+    "them_phu_dinh": ["ty_le_phu_dinh", "ty_le_phu_dinh_tu_khen"],
+    "them_do_dai": ["log_so_tu"],
+}
+TEXT_EXTRA_HELP = {
+    "them_khen_che": "thêm tỷ lệ từ khen, từ chê, mức lẫn lộn và cân bằng khen - chê (từ điển Hu & Liu)",
+    "them_phu_dinh": "thêm tỷ lệ từ phủ định và tỷ lệ phủ định đứng ngay trước từ khen (not good, not very clean)",
+    "them_do_dai": "thêm độ dài review (log số từ)",
+}
+# Nhóm bật mặc định của từng bài, chọn trên validation (docs/train_12262026.md). Các nhóm còn lại không giúp bài nào.
+EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"], "so_sao": ["them_khen_che"]}
 # Cột ghi ở trạng thái cuối của đơn (chưa biết lúc dự đoán): bản chính bỏ, bản _alt dùng để làm mốc.
 CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list", "required_car_parking_spaces"]
 USE_CHANGEABLE = False
@@ -117,7 +148,7 @@ THEME_SIGN: dict[int, int] = {}  # đổi dấu thành phần để đầu dươ
 # ---------------------------------------------------------------- Mô hình chính của từng bài
 # Ứng dụng và đánh giá cả chuỗi dùng mô hình đã chốt có tên này (models/final/<bài>__<tên>.pkl).
 MAIN_ALGO = {
-    "xac_suat_huy": "decision_tree", "thoi_diem_huy": "decision_tree", "luat_rui_ro_huy": "decision_tree",
+    "xac_suat_huy": "random_forest", "thoi_diem_huy": "random_forest", "luat_rui_ro_huy": "decision_tree",
     "du_bao_phong_k7": "ridge", "du_bao_phong_k14": "ridge", "du_bao_phong_k30": "ridge",
     "review_khan": "logistic", "cam_xuc": "softmax", "so_sao": "lasso", "chu_de_phan_nan": "pca",
     "luat_chu_de": "logistic",
@@ -132,6 +163,8 @@ GRIDS = {
     "softmax": _LOGIT,
     "decision_tree": {"criterion": ["gini", "entropy"], "max_depth": [3, 4, 5, 6, 8],
                       "min_samples_leaf": [20, 50, 200], "class_weight": [None, "balanced"]},
+    "random_forest": {"max_features": ["sqrt", 0.2], "min_samples_leaf": [2, 5, 10],
+                      "class_weight": [None, "balanced"]},
     "ridge": {"learning_rate": [0.001, 0.01], "alpha": [1e-4, 1e-3, 1e-2, 1e-1]},
     "lasso": {"learning_rate": [0.001, 0.01], "alpha": [1e-5, 1e-4, 1e-3, 1e-2]},
     "pca": {"n_components": [6, 7, 8, 9, 10]},

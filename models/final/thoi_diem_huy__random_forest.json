@@ -1,0 +1,65 @@
+{
+  "source_run": "random_forest_20261226-140347-221002",
+  "algo": "random_forest",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "them_dai_ly": false,
+    "them_lich": false,
+    "them_gia": false,
+    "them_lich_su": false,
+    "agent_max_categories": 21,
+    "n_estimators": 100,
+    "max_features": 0.33,
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 5,
+    "min_impurity_decrease": 0.0,
+    "class_weight": null,
+    "voting": "soft",
+    "random_state": 42
+  },
+  "val": {
+    "f1_macro": 0.6922818728685666,
+    "f1_weighted": 0.7361786707460829,
+    "precision_macro": 0.7574245780024899,
+    "recall_macro": 0.666208128762389,
+    "accuracy": 0.7538888888888889,
+    "balanced_accuracy": 0.666208128762389,
+    "log_loss": 0.6097402182024324,
+    "n": 3600,
+    "f1_Som": 0.8474885844748858,
+    "precision_Som": 0.7553927553927554,
+    "recall_Som": 0.9651586063442538,
+    "f1_Vua": 0.5726654298082869,
+    "precision_Vua": 0.7057926829268293,
+    "recall_Vua": 0.481789802289282,
+    "f1_Sat_ngay": 0.656691604322527,
+    "precision_Sat_ngay": 0.811088295687885,
+    "recall_Sat_ngay": 0.5516759776536313,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1856,
+        49,
+        18
+      ],
+      [
+        424,
+        463,
+        74
+      ],
+      [
+        177,
+        144,
+        395
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261226-140405.log"
+}

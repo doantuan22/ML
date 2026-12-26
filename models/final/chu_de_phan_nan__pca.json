@@ -1,0 +1,17 @@
+{
+  "source_run": "pca_20261226-135859-161168",
+  "algo": "pca",
+  "params": {
+    "max_features": 1000,
+    "min_df": 5,
+    "n_components": 8,
+    "whiten": false
+  },
+  "val": {
+    "explained_variance": 0.06193128461016573,
+    "reconstruction_mse": 0.0008564994537555768,
+    "n_components": 8,
+    "n": 482
+  },
+  "log": "D:\\ML\\models\\logs\\chu_de_phan_nan\\finalize__pca__20261226-135900.log"
+}

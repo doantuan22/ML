@@ -1,0 +1,71 @@
+{
+  "source_run": "softmax_20261226-135846-771753",
+  "algo": "softmax",
+  "params": {
+    "max_features": 10000,
+    "min_df": 2,
+    "ngram_max": 2,
+    "sublinear_tf": true,
+    "them_khen_che": false,
+    "them_phu_dinh": false,
+    "them_do_dai": false,
+    "learning_rate": 0.5,
+    "lr_schedule": "adaptive",
+    "power_t": 0.5,
+    "epochs": 200,
+    "batch_size": 256,
+    "momentum": 0.9,
+    "early_stopping": false,
+    "validation_fraction": 0.1,
+    "n_iter_no_change": 5,
+    "tol": 0.0001,
+    "fit_intercept": true,
+    "shuffle": true,
+    "random_state": 42,
+    "alpha": 0.0003,
+    "l1_ratio": 0.0,
+    "class_weight": "balanced"
+  },
+  "val": {
+    "f1_macro": 0.7176651901070507,
+    "f1_weighted": 0.8394394056967629,
+    "precision_macro": 0.696669903904933,
+    "recall_macro": 0.756342719230456,
+    "accuracy": 0.8249837345478205,
+    "balanced_accuracy": 0.756342719230456,
+    "log_loss": 0.560853089109161,
+    "n": 3074,
+    "f1_Tieu_cuc": 0.8035714285714286,
+    "precision_Tieu_cuc": 0.7699619771863118,
+    "recall_Tieu_cuc": 0.8402489626556017,
+    "f1_Trung_lap": 0.4452380952380952,
+    "precision_Trung_lap": 0.365234375,
+    "recall_Trung_lap": 0.5701219512195121,
+    "f1_Tich_cuc": 0.9041860465116279,
+    "precision_Tich_cuc": 0.9548133595284872,
+    "recall_Tich_cuc": 0.8586572438162544,
+    "labels": [
+      "Tieu_cuc",
+      "Trung_lap",
+      "Tich_cuc"
+    ],
+    "confusion": [
+      [
+        405,
+        61,
+        16
+      ],
+      [
+        65,
+        187,
+        76
+      ],
+      [
+        56,
+        264,
+        1944
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\cam_xuc\\finalize__softmax__20261226-135858.log"
+}

@@ -6,8 +6,8 @@ models/*.json
 __pycache__/
 *.pyc
 .pytest_cache/
-# Log chi tiết của từng lần chạy (sinh lại được, có thể lớn)
-models/logs/
 
 # Log trong bản sao lưu: chỉ giữ trên máy
 backup/**/logs/
+# Bản sao lưu đợt tinh chỉnh 26/12/2026 (khoảng 944 MB): chỉ giữ trên máy
+backup/train_20261226/
