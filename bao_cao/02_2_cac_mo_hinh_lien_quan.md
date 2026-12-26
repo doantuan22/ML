@@ -115,7 +115,7 @@ flowchart TD
 
 #### d) Khả năng áp dụng vào bài toán
 
-Ridge Regression phù hợp trực tiếp với nhóm bài toán **dự báo số phòng có khách** (**`du_bao_phong_k7`**, **`du_bao_phong_k14`**, **`du_bao_phong_k30`**), với 27 đặc trưng sau tiền xử lý. Trong dữ liệu theo đêm, các cột số phòng đang giữ tại các mốc thời gian liền kề (`otb_7`, `otb_14`, `otb_21`, `otb_28`, `otb_30`, `otb_37`, `otb_44`) có tương quan Pearson với nhau từ $0,887$ đến $0,998$ (đa cộng tuyến mạnh). Điều chuẩn L2 (`alpha=0,03` cho k7/k14 và `alpha=0,1` cho k30) phân phối trọng số ổn định giữa các mốc OTB, kết hợp với `exp_cancel_k` và đặc trưng lịch (`day_of_week`, `month`, `is_weekend`, `year`).
+Ridge Regression phù hợp trực tiếp với nhóm bài toán **dự báo số phòng có khách** (**`du_bao_phong_k7`**, **`du_bao_phong_k14`**, **`du_bao_phong_k30`**), với 27 đặc trưng sau tiền xử lý. Trong dữ liệu theo đêm, các cột số phòng đang giữ tại các mốc thời gian liền kề (`otb_7`, `otb_14`, `otb_21`, `otb_28`, `otb_30`, `otb_37`, `otb_44`) có tương quan Pearson với nhau từ $0,887$ đến $0,998$; riêng ba cột cùng vào một mô hình có tương quan từng cặp từ $0,946$ đến $0,988$ (`docs/eda_summary.md`, tính trên train và validation khi chưa bỏ các đêm bất thường). Đây là đa cộng tuyến mạnh. Điều chuẩn L2 (`alpha=0,03` cho k7/k14 và `alpha=0,1` cho k30) phân phối trọng số ổn định giữa các mốc OTB, kết hợp với `exp_cancel_k` và đặc trưng lịch (`day_of_week`, `month`, `is_weekend`, `year`).
 
 ---
 
@@ -258,7 +258,7 @@ flowchart LR
 
 #### c) Ưu điểm và hạn chế
 
-- **Ưu điểm:** Không cần nhãn để khám phá các chiều đồng xuất hiện của từ vựng; tạo ra các thành phần chính trực giao nhau (loại bỏ tương quan giữa các chiều đầu vào khi đưa sang `luat_chu_de`); tìm nghiệm giải tích chính xác bằng đại số tuyến tính.
+- **Ưu điểm:** Không cần nhãn để khám phá các chiều đồng xuất hiện của từ vựng; tạo ra các thành phần chính trực giao nhau, có điểm chiếu không tương quan với nhau trên chính tập dùng để học PCA; tìm nghiệm giải tích chính xác bằng đại số tuyến tính.
 - **Hạn chế:** Phải chuyển ma trận TF-IDF thưa thành ma trận đặc $m \times n$ và tính ma trận hiệp phương sai $n \times n$ nên bị giới hạn số từ (chọn $1.000$ từ); trên dữ liệu văn bản nhiều chiều và thưa, $k$ thành phần đầu chỉ giữ được tỷ lệ nhỏ tổng phương sai; các trục thành phần là tổ hợp tuyến tính hai đầu dương/âm nên có thể pha trộn nhiều ý và cần con người đọc từ khóa để diễn giải.
 
 #### d) Khả năng áp dụng vào bài toán

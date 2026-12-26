@@ -44,7 +44,7 @@ Dữ liệu đầu vào chỉ gồm đặc trưng $X$, không sử dụng nhãn 
 
 Hệ thống áp dụng cách chia cứng theo tỷ lệ **70% train / 15% validation / 15% test** (`RANDOM_STATE = 42` trong `src/config.py`, không dùng cross-validation). Cụ thể qua hàm `three_way_split` (`src/clean.py`), tập test ($15\%$) được tách trước, sau đó tập validation ($0,15 / (1 - 0,15)$ phần còn lại) được tách từ phần còn lại:
 
-- **Bảng đơn đặt phòng (`bookings_clean`, 87.211 đơn $\times$ 44 cột):** Chia theo nhóm các đơn giống hệt nhau trên toàn bộ đặc trưng mô hình (`NUM_FEATURES + CAT_FEATURES + [COUNTRY_COL]`) để cả nhóm đi cùng một tập, đồng thời phân tầng (`stratify`) theo nhãn gộp 4 giá trị `Khong_huy / Som / Vua / Sat_ngay` (`split_bookings`). Kết quả: **61.051 train / 13.090 validation / 13.070 test**. Riêng bài `thoi_diem_huy` lọc các đơn đã hủy (`is_canceled == 1`), giữ đúng phân chia tập tương ứng: **16.792 train / 3.600 validation / 3.601 test**.
+- **Bảng đơn đặt phòng (`bookings_clean`, 87.211 đơn $\times$ 44 cột):** Chia theo nhóm các đơn giống hệt nhau trên toàn bộ đặc trưng cơ sở (`NUM_FEATURES + CAT_FEATURES + [COUNTRY_COL]`) để cả nhóm đi cùng một tập, đồng thời phân tầng (`stratify`) theo nhãn gộp 4 giá trị `Khong_huy / Som / Vua / Sat_ngay` (`split_bookings`). Kết quả: **61.051 train / 13.090 validation / 13.070 test**. Riêng bài `thoi_diem_huy` lọc các đơn đã hủy (`is_canceled == 1`), giữ đúng phân chia tập tương ứng: **16.792 train / 3.600 validation / 3.601 test**.
 - **Bảng review (`reviews_clean`, 20.491 dòng $\times$ 5 cột):** Phân tầng theo `Rating` ($1\text{–}5$), cho **14.343 train / 3.074 validation / 3.074 test** (`split_reviews`). Riêng bài `chu_de_phan_nan` lọc các review $1\text{–}2$ sao (`urgent == 1`): **2.250 train / 482 validation / 482 test**.
 - **Bảng theo đêm (`nightly`, 1.537 dòng $\times$ 22 cột):** Dựng từ dữ liệu đơn **chưa bỏ trùng** (vì các dòng giống hệt nhau thường là nhiều phòng thuộc cùng một đoàn khách, cần tính đủ số phòng thực tế) và loại bỏ 21 đêm bất thường của City Hotel giai đoạn 15/7/2015–4/8/2015. Dữ liệu chuỗi thời gian được chia theo thứ tự thời gian (`time_split` trong `src/tasks.py`): **807 dòng train** (đến 31/8/2016), **362 dòng validation** (1/9/2016–28/2/2017) và **368 dòng test** (1/3/2017–31/8/2017).
 
@@ -56,7 +56,7 @@ Hệ thống áp dụng cách chia cứng theo tỷ lệ **70% train / 15% valid
 
 Hệ thống áp dụng nhiều lớp kiểm soát rò rỉ dữ liệu (được kiểm chứng tự động qua **32 kiểm thử đều qua** trong `tests/test_no_leakage.py`):
 1. **Loại bỏ cột lộ đáp án và cột trạng thái cuối:** Xóa `reservation_status`, `reservation_status_date`, `assigned_room_type` (`LEAK_COLS`), cũng như `agent`, `company` sau khi tạo `has_agent`, `has_company`, `agent_id`. Ba cột ghi ở trạng thái cuối của đơn (`booking_changes`, `days_in_waiting_list`, `required_car_parking_spaces`) bị loại khỏi bản chính (`USE_CHANGEABLE = False`).
-2. **Bỏ trùng trước khi chia và giữ nguyên nhóm trùng đặc trưng:** Bỏ 31.994 dòng trùng hoàn toàn trên 32 cột thô trước khi chia; đồng thời giữ 5.650 đơn (2.452 nhóm) trùng đặc trưng vào cùng một tập để tránh đánh giá mô hình trên những đơn nó đã thấy nguyên văn lúc train.
+2. **Bỏ trùng trước khi chia và giữ nguyên nhóm trùng đặc trưng:** Bỏ 31.994 dòng trùng hoàn toàn trên 32 cột thô trước khi chia; đồng thời giữ 5.650 đơn (2.452 nhóm) trùng bộ đặc trưng cơ sở vào cùng một tập để tránh đánh giá mô hình trên những đơn nó đã thấy lúc train.
 3. **Đóng gói toàn bộ biến đổi thống kê trong `Pipeline`:** Mọi tham số thống kê chỉ được ước lượng trên tập train rồi áp dụng nguyên vẹn lên tập validation/test.
 4. **Chia theo thời gian cho dữ liệu chuỗi đêm:** Mọi đêm validation đều đứng sau train và mọi đêm test đều đứng sau validation, không dùng thông tin tương lai.
 5. **Các lưu ý thực tế:** Cột `country` trong bộ dữ liệu gốc có thể được nhân viên cập nhật khi khách nhận phòng; ngoài ra trong bảng theo đêm, biến `exp_cancel_k` của các đơn train được tính bằng mô hình `xac_suat_huy` đã chốt (tức mô hình đã thấy đơn đó lúc train).
@@ -231,5 +231,6 @@ Tất cả các chỉ số đánh giá trong hệ thống được cài đặt t
   Dùng làm chỉ số chính cho `du_bao_phong_k7`, `du_bao_phong_k14`, `du_bao_phong_k30` và `so_sao`.
 
 - **Phương sai giải thích (`explained_variance`):** Tỷ lệ tổng phương sai của ma trận TF-IDF đầu vào $T$ được bảo toàn sau khi chiếu xuống $k$ thành phần chính và khôi phục gần đúng thành $R = ZW + \mu$:
-  $$\text{Explained Variance} = 1 - \frac{\sum_{i,j}(T_{ij} - R_{ij})^2}{\sum_{i,j}(T_{ij} - \bar{T}_j)^2}$$
+  $$\text{Explained Variance} = 1 - \frac{\sum_{i,j}(T_{ij} - R_{ij})^2}{\sum_{i,j}(T_{ij} - \mu_j)^2}$$
+  trong đó $\mu$ là trung bình từng cột TF-IDF đã học trên tập train.
   Dùng làm chỉ số chính cho `chu_de_phan_nan`.
