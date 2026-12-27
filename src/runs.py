@@ -183,9 +183,9 @@ def cli(train_fn, algo, defaults):
     args = vars(p.parse_args())
     task, use_grid = args.pop("task"), args.pop("grid")
     combos = param_grid(config.grid_for(algo, task)) if use_grid else [{}]
-    from src import run_log
-    path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
-    with run_log.session(path, f"NHẬT KÝ TRAIN  |  bài {task}  |  thuật toán {algo}  |  "
+    from src import log_run
+    path = log_run.log_dir(task) / f"train__{algo}__{log_run.stamp()}.log"
+    with log_run.session(path, f"NHẬT KÝ TRAIN  |  bài {task}  |  thuật toán {algo}  |  "
                                + (f"lưới {len(combos)} bộ tham số" if use_grid else "1 bộ tham số")) as log:
         for combo in combos:
             t = time.perf_counter()

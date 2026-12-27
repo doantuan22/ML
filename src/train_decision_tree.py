@@ -24,8 +24,9 @@ import numpy as np
 import scipy.sparse as sp
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from src import fit, run_log, tasks
+from src import fit, tasks
 from src.actions import leaf_table
+from src.log_run.decision_tree import NhatKyCay
 
 ALGO = "decision_tree"
 DEFAULTS = {"criterion": "gini", "max_depth": 5, "min_samples_split": 2, "min_samples_leaf": 50,
@@ -93,9 +94,8 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
             return max(1, int(mf * d))
         return max(1, min(d, int(mf)))
 
-    def _best_split(self, X, Yw, idx, parent_counts, parent_imp, features, candidates=None):
-        """Bước 2-3: với mỗi thuộc tính, thử mọi ngưỡng và trả về (thuộc tính, ngưỡng, gain) tốt nhất.
-        candidates (list): nếu có, thêm (gain, thuộc tính, ngưỡng, số ngưỡng đã thử) tốt nhất của từng thuộc tính."""
+    def _best_split(self, X, Yw, idx, parent_counts, parent_imp, features, nk):
+        """Bước 2-3: với mỗi thuộc tính, thử mọi ngưỡng và trả về (thuộc tính, ngưỡng, gain) tốt nhất."""
         n, leaf = len(idx), self.min_samples_leaf
         total = parent_counts.sum()
         best = (None, None, 0.0)
@@ -120,8 +120,7 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
             t = (lo + hi) / 2
             if not lo <= t < hi:                               # hai số quá sát nhau: điểm giữa bị làm tròn thành hi
                 t = lo                                         # -> mọi mẫu sang trái, nhánh phải rỗng
-            if candidates is not None:
-                candidates.append((float(gain[j]), int(f), t, len(pos)))
+            nk.ung_vien(gain[j], f, t, len(pos))
             if gain[j] > best[2] + 1e-12:
                 best = (int(f), t, float(gain[j]))
         return best
@@ -163,58 +162,23 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         root_counts = Yw.sum(axis=0)
         root = self._new_node(root_counts, m, float(impurity(root_counts, self.criterion)[0]), 0)
         stack = [(root, np.arange(m))]                          # duyệt theo chiều sâu, nhánh trái trước
-        log = run_log.get()
-        if log.active:
-            log.step(f"Dữ liệu: {m:,} mẫu × {d:,} thuộc tính; lớp: " + ", ".join(
-                f"{c} = {int(np.sum(yi == k)):,}" for k, c in enumerate(self.classes_)))
-            log.step(f"Độ đo: {self.criterion} ({'Gini(S) = 1 - Σ p_c²' if self.criterion == 'gini' else 'Entropy(S) = -Σ p_c·log2 p_c'})"
-                     f"; Gain = độ hỗn loạn nút cha - Σ |S_v|/|S|·độ hỗn loạn nút con"
-                     + ("; class_weight = balanced: p_c tính theo tổng trọng số "
-                        + ", ".join(f"{c} -> {m / (K * np.sum(yi == k)):.4f}" for k, c in enumerate(self.classes_))
-                        if self.class_weight == "balanced" else ""))
-            log.step(f"Điều kiện dừng: max_depth = {self.max_depth}, min_samples_split = {self.min_samples_split}, "
-                     f"min_samples_leaf = {self.min_samples_leaf}, min_impurity_decrease = {self.min_impurity_decrease}, "
-                     f"số thuộc tính xét mỗi nút = {k_try}/{d}")
-            log.step("Dựng cây theo chiều sâu (nút trái trước). Mỗi nút: Bước 1 tính độ hỗn loạn, Bước 2 tính Gain tốt "
-                     "nhất của từng thuộc tính (thử mọi ngưỡng), Bước 3 chọn thuộc tính có Gain lớn nhất hoặc dừng thành lá.")
-        names = {}
-
-        def path_of(node):
-            return names.get(node, "gốc")
+        nk = NhatKyCay(self)                                    # chỉ ghi nhật ký, không ảnh hưởng kết quả
+        nk.bat_dau(yi, d, k_try)
 
         while stack:
             node, idx = stack.pop()
             counts, imp, depth, n = self._value[node], self._impurity[node], self._depth[node], len(idx)
-            if log.active:
-                dist = ", ".join(f"{c}: {counts[k]:.6g}" for k, c in enumerate(self.classes_))
-                log.line("")
-                log.step(f"Nút #{node} (độ sâu {depth}, {path_of(node)}): {n:,} mẫu; phân bố lớp [{dist}]; "
-                         f"{self.criterion} = {imp:.6f}")
+            nk.nut(node, n, counts, imp, depth)
             # Bước 3 - điều kiện dừng: nút đã thuần khiết / chạm giới hạn độ sâu / quá ít mẫu
             if imp <= 1e-12 or depth >= max_depth or n < self.min_samples_split or n < 2 * self.min_samples_leaf:
-                if log.active:
-                    reason = ("nút đã thuần khiết" if imp <= 1e-12 else f"đạt max_depth = {self.max_depth}"
-                              if depth >= max_depth else f"{n} < min_samples_split = {self.min_samples_split}"
-                              if n < self.min_samples_split else f"{n} < 2 × min_samples_leaf = {2 * self.min_samples_leaf}")
-                    k = int(np.argmax(counts))
-                    log.line(f"      -> LÁ ({reason}); dự đoán {self.classes_[k]}, xác suất = {counts[k] / counts.sum():.4f}")
+                nk.la_dung()
                 continue
             features = np.arange(d) if k_try == d else rng.choice(d, k_try, replace=False)
-            candidates = [] if log.active else None
-            f, t, gain = self._best_split(X, Yw, idx, counts, imp, features, candidates)
+            f, t, gain = self._best_split(X, Yw, idx, counts, imp, features, nk)
             weighted_gain = counts.sum() / root_total * gain    # gain có tính tỷ trọng của nút trong toàn cây
-            if log.active:
-                candidates.sort(reverse=True)
-                log.line(f"      Bước 2: đã xét {len(features)} thuộc tính, {sum(c[3] for c in candidates):,} ngưỡng; "
-                         f"5 thuộc tính có Gain lớn nhất:")
-                for g, cf, ct, nt in candidates[:5]:
-                    log.line(f"        {log.name(cf):<50} ngưỡng tốt nhất <= {ct:.6g}  Gain = {g:.6f}  ({nt} ngưỡng thử)")
+            nk.buoc_2(len(features))
             if f is None or weighted_gain < self.min_impurity_decrease:
-                if log.active:
-                    k = int(np.argmax(counts))
-                    reason = ("không có cách chia nào làm giảm độ hỗn loạn" if f is None else
-                              f"(n_nút/n)·Gain = {weighted_gain:.6f} < min_impurity_decrease = {self.min_impurity_decrease}")
-                    log.line(f"      -> LÁ ({reason}); dự đoán {self.classes_[k]}, xác suất = {counts[k] / counts.sum():.4f}")
+                nk.la_khong_chia(f, weighted_gain)
                 continue
             importances[f] += weighted_gain
             go_left = X[idx, f] <= t
@@ -225,13 +189,7 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
                                  part))
             self._feature[node], self._threshold[node] = f, t
             self._left[node], self._right[node] = children[0][0], children[1][0]
-            if log.active:
-                fname = log.name(f).split(" (#")[0]
-                names[children[0][0]] = f"{path_of(node)} > {fname} <= {t:.4g}".replace("gốc > ", "")
-                names[children[1][0]] = f"{path_of(node)} > {fname} > {t:.4g}".replace("gốc > ", "")
-                log.line(f"      Bước 3: CHIA theo {log.name(f)} <= {t:.6g}  (Gain = {gain:.6f}, (n_nút/n)·Gain = "
-                         f"{weighted_gain:.6f}) -> nút trái #{children[0][0]}: {len(children[0][1]):,} mẫu, "
-                         f"nút phải #{children[1][0]}: {len(children[1][1]):,} mẫu")
+            nk.chia(f, t, gain, weighted_gain, children)
             stack.append(children[1])
             stack.append(children[0])
 
@@ -248,13 +206,7 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         self.feature_importances_ = importances / importances.sum() if importances.sum() > 0 else importances
         self.node_count_ = len(self.feature_)
         self.n_features_in_ = d
-        if log.active:
-            log.line("")
-            log.step(f"Kết thúc dựng cây: {self.node_count_} nút, {self.get_n_leaves()} lá, độ sâu {self.get_depth()}")
-            log.line("    Độ quan trọng thuộc tính (tổng (n_nút/n)·Gain tại các nút chia theo thuộc tính đó, chuẩn hóa tổng = 1):")
-            for f in np.argsort(self.feature_importances_)[::-1]:
-                if self.feature_importances_[f] > 0:
-                    log.line(f"      {log.name(int(f)):<50} {self.feature_importances_[f]:.4f}")
+        nk.ket_thuc()
         return self
 
     # ------------------------------------------------------------ dự đoán (Bước 4)

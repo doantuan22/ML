@@ -7,7 +7,7 @@ import pandas as pd
 
 import numpy as np
 
-from src import config, metrics, run_log, runs, tasks
+from src import config, metrics, log_run, runs, tasks
 
 
 def log_predictions(log, task, model, X, y, n=15):
@@ -35,7 +35,7 @@ def validate(task, run_id):
     meta = runs.load_meta(task, run_id)
     path = runs.log_path(task, run_id, "validation")
     spec = tasks.TASKS[task]
-    with run_log.start(path, f"NHẬT KÝ VALIDATION  |  bài {task} ({spec['name']})  |  run {run_id}") as log:
+    with log_run.start(path, f"NHẬT KÝ VALIDATION  |  bài {task} ({spec['name']})  |  run {run_id}") as log:
         log.section("1. THÔNG TIN")
         log.kv({"bài": f"{task} - {spec['name']}", "thuật toán": meta["algo"], "run_id": run_id,
                 "train lúc": meta["created"], "log train": (meta.get("logs") or {}).get("train", "không có"),
@@ -45,7 +45,7 @@ def validate(task, run_id):
         log.section("2. CÁC BƯỚC CHẠY")
         with log.block("Đọc tập validation (các dòng có split = 'val'; không dùng khi train)"):
             X, y = tasks.load(task, "val")
-            from src.fit import describe_data, describe_labels
+            from src.log_run.lan_train import describe_data, describe_labels
             log.line(f"X: {describe_data(X)}")
             log.line(f"y: {describe_labels(task, y)}")
         with log.block("Nạp mô hình đã train"):
@@ -116,8 +116,8 @@ def validate_many(task, run_ids, on_done=None):
     """Chấm validation nhiều run; tất cả ghi vào MỘT file log: models/logs/<bài>/validation__<thời điểm>.log."""
     if not run_ids:
         return
-    path = run_log.log_dir(task) / f"validation__{run_log.stamp()}.log"
-    with run_log.session(path, f"NHẬT KÝ VALIDATION  |  bài {task}  |  {len(run_ids)} run"):
+    path = log_run.log_dir(task) / f"validation__{log_run.stamp()}.log"
+    with log_run.session(path, f"NHẬT KÝ VALIDATION  |  bài {task}  |  {len(run_ids)} run"):
         for r in run_ids:
             v = validate(task, r)
             if on_done:

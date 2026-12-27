@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ui_common import Tooltip, enable_dpi, make_tree, plain  # noqa: E402
 
-from src import config, interpret, run_log, runs, tasks, validate  # noqa: E402
+from src import config, interpret, log_run, runs, tasks, validate  # noqa: E402
 from src.finalize import finalize, finalize_best  # noqa: E402
 
 METRIC_HELP = {
@@ -661,8 +661,8 @@ class TrainApp(tk.Tk):
         if params is None:
             return
         def work():
-            path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
-            with run_log.session(path, f"NHẬT KÝ TRAIN{' + VALIDATION' if do_validate else ''}  |  bài {task}  |  "
+            path = log_run.log_dir(task) / f"train__{algo}__{log_run.stamp()}.log"
+            with log_run.session(path, f"NHẬT KÝ TRAIN{' + VALIDATION' if do_validate else ''}  |  bài {task}  |  "
                                        f"thuật toán {algo}  |  1 bộ tham số"):
                 return self.train_one(task, algo, params, do_validate)
 
@@ -676,8 +676,8 @@ class TrainApp(tk.Tk):
         combos = runs.param_grid(grid)
 
         def work():
-            path = run_log.log_dir(task) / f"train__{algo}__{run_log.stamp()}.log"
-            with run_log.session(path, f"NHẬT KÝ TRAIN + VALIDATION  |  bài {task}  |  thuật toán {algo}  |  "
+            path = log_run.log_dir(task) / f"train__{algo}__{log_run.stamp()}.log"
+            with log_run.session(path, f"NHẬT KÝ TRAIN + VALIDATION  |  bài {task}  |  thuật toán {algo}  |  "
                                        f"lưới {len(combos)} bộ tham số"):
                 for i, combo in enumerate(combos):
                     self.say(f"Lưới {i + 1}/{len(combos)}: {combo}")

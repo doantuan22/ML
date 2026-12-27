@@ -9,11 +9,11 @@ Nơi lưu (config.LOG_DIR):
     logs/<bài>/finalize__<tên>__<thời gian>.log      logs/test/test__<thời gian>.log
 
 Cách dùng:
-    with run_log.start(path, "TRAIN ...") as log:    # mở log; lỗi xảy ra trong khối được ghi kèm traceback
+    with log_run.start(path, "TRAIN ...") as log:    # mở log; lỗi xảy ra trong khối được ghi kèm traceback
         log.section("THAM SỐ"); log.kv(params)
         with log.block("Bước 1: ..."):               # bước lớn, các dòng bên trong thụt vào
             log.line("...")
-Trong file train: log = run_log.get(). Khi không có log nào đang mở, get() trả về NullLog (mọi lệnh không làm gì,
+Các file ghi log của từng thuật toán lấy log đang mở bằng get(). Khi không có log nào đang mở, get() trả về NullLog (mọi lệnh không làm gì,
 log.active = False) nên mô hình vẫn dùng bình thường ở ứng dụng mà không tốn thêm thời gian."""
 import contextlib
 import platform
@@ -199,6 +199,16 @@ _session = None
 
 def get():
     return _stack[-1] if _stack else NULL
+
+
+@contextlib.contextmanager
+def tat():
+    """Tạm tắt ghi log trong khối with (ví dụ khi dựng từng cây của rừng)."""
+    _stack.append(NULL)
+    try:
+        yield
+    finally:
+        _stack.pop()
 
 
 def _unique(path):

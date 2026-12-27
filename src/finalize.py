@@ -7,7 +7,7 @@ import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
-from src import run_log, runs, tasks
+from src import log_run, runs, tasks
 from src.config import (CAPACITY_QUANTILE, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_RATE, MAIN_ALGO, URGENT_RECALL,
                         USE_CHANGEABLE)
 
@@ -43,8 +43,8 @@ def finalize(task, run_id, name=None):
     name = name or meta["algo"]
     info = {"source_run": run_id, "algo": meta["algo"], "params": meta["params"], "val": meta.get("val")}
     is_main = name == MAIN_ALGO[task]
-    path = run_log.log_dir(task) / f"finalize__{name}__{run_log.stamp()}.log"
-    with run_log.start(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  tên {name}  |  run nguồn {run_id}") as log:
+    path = log_run.log_dir(task) / f"finalize__{name}__{log_run.stamp()}.log"
+    with log_run.start(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  tên {name}  |  run nguồn {run_id}") as log:
         log.section("1. THÔNG TIN")
         log.kv({"bài": f"{task} - {tasks.TASKS[task]['name']}", "tên khi chốt": name,
                 "vai trò": "mô hình CHÍNH (ứng dụng và test dùng)" if is_main else "mô hình đối chứng",
@@ -126,8 +126,8 @@ def finalize_best(task):
     best = best_runs(task)
     if not best:
         return []
-    path = run_log.log_dir(task) / f"finalize__{run_log.stamp()}.log"
-    with run_log.session(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  {len(best)} mô hình"):
+    path = log_run.log_dir(task) / f"finalize__{log_run.stamp()}.log"
+    with log_run.session(path, f"NHẬT KÝ CHỐT MÔ HÌNH  |  bài {task}  |  {len(best)} mô hình"):
         return [(finalize(task, run_id, name), run_id) for name, run_id in best.items()]
 
 

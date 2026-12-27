@@ -16,7 +16,8 @@ import numpy as np
 from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from src import fit, run_log, tasks
+from src import fit, log_run, tasks
+from src.log_run.random_forest import NhatKyRung
 from src.train_decision_tree import DecisionTree, ve_mang
 
 ALGO = "random_forest"
@@ -45,11 +46,8 @@ def _fit_tree(X, y, params, seed):
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(y), size=len(y))                  # Bước 1: lấy M dòng có hoàn lại
     tree = DecisionTree(**params, random_state=int(rng.integers(2**31)))
-    run_log._stack.append(run_log.NULL)                         # không ghi log từng nút của từng cây (quá lớn)
-    try:
+    with log_run.tat():                                         # không ghi log từng nút của từng cây (quá lớn)
         tree.fit(X[idx], y[idx])                                # Bước 2: mỗi nút chọn ngẫu nhiên m đặc trưng
-    finally:
-        run_log._stack.pop()
     return tree, len(np.unique(idx)) / len(y)
 
 
@@ -75,23 +73,18 @@ class RandomForest(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = X.shape[1]
         params = {k: getattr(self, k) for k in ("max_features", "criterion", "max_depth", "min_samples_split",
                                                 "min_samples_leaf", "min_impurity_decrease", "class_weight")}
-        log = run_log.get()
-        m = DecisionTree(max_features=self.max_features)._n_features_to_try(X.shape[1])
-        log.step(f"Dữ liệu: {X.shape[0]:,} mẫu × {X.shape[1]} đặc trưng; mỗi nút xét ngẫu nhiên m = {m} đặc trưng")
-        log.step(f"Bước 1-2: dựng {self.n_estimators} cây độc lập, mỗi cây trên một mẫu bootstrap {X.shape[0]:,} dòng")
+        nk = NhatKyRung(self)                                   # chỉ ghi nhật ký, không ảnh hưởng kết quả
+        nk.bat_dau(X, DecisionTree(max_features=self.max_features)._n_features_to_try(X.shape[1]))
         seeds = np.random.SeedSequence(self.random_state).spawn(self.n_estimators)
         built = Parallel(n_jobs=min(os.cpu_count() or 1, self.n_estimators), return_as="generator")(
             delayed(_fit_tree)(X, yi, params, s) for s in seeds)
         self.trees_ = []
-        for i, (tree, unique) in enumerate(built):
+        for tree, unique in built:
             self.trees_.append(tree)
-            log.line(f"cây {i + 1:>3}: {unique:.1%} dòng khác nhau, {tree.node_count_:,} nút, "
-                     f"{tree.get_n_leaves():,} lá, sâu {tree.get_depth()}")
+            nk.cay(tree, unique)
         self.feature_importances_ = np.mean([t.feature_importances_ for t in self.trees_], axis=0)
         self.node_count_ = sum(t.node_count_ for t in self.trees_)
-        log.step("Độ quan trọng đặc trưng (trung bình các cây):")
-        for f in np.argsort(self.feature_importances_)[::-1][:20]:
-            log.line(f"  {log.name(int(f)):<50} {self.feature_importances_[f]:.4f}")
+        nk.ket_thuc()
         return self
 
     # ------------------------------------------------------------ dự đoán (Bước 3)

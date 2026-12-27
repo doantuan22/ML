@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.calibration import CalibrationDisplay
 from sklearn.metrics import ConfusionMatrixDisplay, PrecisionRecallDisplay, RocCurveDisplay
 
-from src import config, interpret, metrics, run_log, runs, tasks
+from src import config, interpret, metrics, log_run, runs, tasks
 from src.config import MAIN_ALGO, TIMING_CLASSES
 from src.train_decision_tree import plot_tree
 from src.report_utils import md_table, plt
@@ -27,7 +27,7 @@ def save(fig, name):
     fig.tight_layout()
     fig.savefig(figure_dir() / f"test_{name}.png", dpi=150)
     plt.close(fig)
-    run_log.get().step(f"Lưu hình {figure_dir() / f'test_{name}.png'}")
+    log_run.get().step(f"Lưu hình {figure_dir() / f'test_{name}.png'}")
 
 
 def evaluate_finals():
@@ -36,11 +36,11 @@ def evaluate_finals():
         finals = runs.list_final(task)
         if not finals:
             continue
-        log = run_log.get()
+        log = log_run.get()
         log.section(f"TEST - bài {task} ({tasks.TASKS[task]['name']}), chỉ số chính {tasks.TASKS[task]['metric']}")
         with log.block("Đọc tập test (các dòng có split = 'test'; lần đầu tiên được dùng)"):
             X, y = tasks.load(task, "test")
-            from src.fit import describe_data, describe_labels
+            from src.log_run.lan_train import describe_data, describe_labels
             log.line(f"X: {describe_data(X)}")
             log.line(f"y: {describe_labels(task, y)}")
         results[task] = {}
@@ -277,8 +277,8 @@ def main():
     if missing:
         print("Chưa chốt mô hình chính: " + ", ".join(missing))
         return
-    path = run_log.log_dir("test") / f"test__{run_log.stamp()}.log"
-    with run_log.start(path, "NHẬT KÝ TEST  |  chạy các mô hình đã chốt trên tập test (một lần duy nhất)") as log:
+    path = log_run.log_dir("test") / f"test__{log_run.stamp()}.log"
+    with log_run.start(path, "NHẬT KÝ TEST  |  chạy các mô hình đã chốt trên tập test (một lần duy nhất)") as log:
         log.section("1. CÁC MÔ HÌNH ĐÃ CHỐT")
         log.table([[t, n, "chính" if n == MAIN_ALGO[t] else "đối chứng", runs.load_final_meta(t, n)["source_run"]]
                    for t, n in runs.list_final()], ["bài", "tên", "vai trò", "run nguồn"])

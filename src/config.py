@@ -17,7 +17,7 @@ DOCS_DIR = ROOT / "docs"          # các file markdown cho báo cáo (eda_summar
 FIG_DIR = REPORT_DIR / "figures"
 RUNS_DIR = MODEL_DIR / "runs"
 FINAL_DIR = MODEL_DIR / "final"
-# Log chi tiết của từng lần chạy train / validation / chốt / test (src/run_log.py)
+# Log chi tiết của từng lần chạy train / validation / chốt / test (src/log_run/)
 LOG_DIR = MODEL_DIR / "logs"
 # True: ghi mọi mini-batch của mọi epoch; False: chỉ ghi batch đầu và batch cuối của mỗi epoch (file nhỏ hơn)
 LOG_EVERY_BATCH = True
