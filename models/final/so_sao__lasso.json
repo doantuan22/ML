@@ -1,5 +1,5 @@
 {
-  "source_run": "lasso_20261226-135846-649521",
+  "source_run": "lasso_20261227-141916-268259",
   "algo": "lasso",
   "params": {
     "max_features": 10000,
@@ -22,16 +22,16 @@
     "fit_intercept": true,
     "shuffle": true,
     "random_state": 42,
-    "alpha": 3e-05
+    "alpha": 1e-05
   },
   "val": {
-    "mae": 0.4941550225993275,
-    "rmse": 0.6590763887094601,
-    "r2": 0.7141914032394343,
-    "median_ae": 0.39882215240265584,
-    "max_error": 3.5101859514995954,
-    "bias": -0.011447643592474256,
-    "n": 3074
+    "mae": 0.48439034440592255,
+    "rmse": 0.6360317269150793,
+    "r2": 0.7112735883371797,
+    "median_ae": 0.40727931706348475,
+    "max_error": 3.6708187570846946,
+    "bias": -0.009957763102889466,
+    "n": 22500
   },
-  "log": "D:\\ML\\models\\logs\\so_sao\\finalize__lasso__20261226-135902.log"
+  "log": "D:\\ML\\models\\logs\\so_sao\\finalize__lasso__20261227-142403.log"
 }

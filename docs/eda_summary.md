@@ -412,98 +412,98 @@
 <!-- BEGIN reviews -->
 ## 2. TripAdvisor Hotel Reviews
 ### 1. Kích thước và chất lượng
-- Kích thước: **20,491 dòng × 2 cột** (Review, Rating)
+- Kích thước: **150,000 dòng × 2 cột** (Review, Rating)
 - Giá trị thiếu: 0; review rỗng: 0; review trùng nội dung: 0, trùng sau khi làm sạch: 0
-- Review có ký tự ngoài a-z, 0-9, khoảng trắng, dấu phẩy: 83.0%; phần lớn là dấu chấm, gạch nối, nháy đơn: tokenizer của sklearn tự bỏ.
-- Riêng lỗi mã hóa `__ç…` (dấu nháy cong bị hỏng, ví dụ didn__ç_é_ = didn't): 724 review trước khi làm sạch, còn 0 sau khi làm sạch. Gạch dưới được tokenizer coi là chữ nên lỗi này tạo ra từ rác nếu không xử lý.
-- Chia cứng: train 14,343 / validation 3,074 / test 3,074 (70/15/15, phân tầng theo Rating, random_state=42)
+- Review có ký tự ngoài a-z, 0-9, khoảng trắng, dấu phẩy: 99.7%; phần lớn là dấu chấm, gạch nối, nháy đơn: tokenizer của sklearn tự bỏ.
+- Riêng lỗi mã hóa `__ç…` (dấu nháy cong bị hỏng, ví dụ didn__ç_é_ = didn't): 0 review trước khi làm sạch, còn 0 sau khi làm sạch. Gạch dưới được tokenizer coi là chữ nên lỗi này tạo ra từ rác nếu không xử lý.
+- Chia cứng: train 105,000 / validation 22,500 / test 22,500 (70/15/15, phân tầng theo Rating, random_state=42)
 
 ### 2. Phân bố Rating và nhãn (toàn bộ, chỉ đếm)
 | Rating | so_review | ty_le |
 |---|---|---|
-| 1 | 1421 | 0.0693 |
-| 2 | 1793 | 0.0875 |
-| 3 | 2184 | 0.1066 |
-| 4 | 6039 | 0.2947 |
-| 5 | 9054 | 0.4419 |
-- Rating trung bình 3.952, trung vị 4, độ lệch chuẩn 1.233 (mốc DummyRegressor(mean) cho so_sao có MAE ≈ 0.954 sao).
+| 1 | 9707 | 0.0647 |
+| 2 | 10401 | 0.0693 |
+| 3 | 20229 | 0.1349 |
+| 4 | 48186 | 0.3212 |
+| 5 | 61477 | 0.4098 |
+- Rating trung bình 3.942, trung vị 4, độ lệch chuẩn 1.184 (mốc DummyRegressor(mean) cho so_sao có MAE ≈ 0.904 sao).
 
 **review_khan urgent (Rating ≤ 2)**
 | urgent | so_review | ty_le |
 |---|---|---|
-| 0 | 17277 | 0.8432 |
-| 1 | 3214 | 0.1568 |
+| 0 | 129892 | 0.8659 |
+| 1 | 20108 | 0.1341 |
 
 **cam_xuc sentiment 3 mức**
 | sentiment | so_review | ty_le |
 |---|---|---|
-| Tieu_cuc | 3214 | 0.1568 |
-| Trung_lap | 2184 | 0.1066 |
-| Tich_cuc | 15093 | 0.7366 |
-- Lớp khẩn chiếm 15.7% -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ 0.737 nhưng macro-F1 thấp.
+| Tieu_cuc | 20108 | 0.1341 |
+| Trung_lap | 20229 | 0.1349 |
+| Tich_cuc | 109663 | 0.7311 |
+- Lớp khẩn chiếm 13.4% -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ 0.731 nhưng macro-F1 thấp.
 
 ### 3. Số từ mỗi review theo Rating (train)
 | Rating | count | mean | 50% | 95% | min | max |
 |---|---|---|---|---|---|---|
-| 1 | 995.0 | 113.2 | 83.0 | 279.9 | 12.0 | 781.0 |
-| 2 | 1255.0 | 128.0 | 94.0 | 367.6 | 10.0 | 1203.0 |
-| 3 | 1528.0 | 112.4 | 85.0 | 292.0 | 9.0 | 1931.0 |
-| 4 | 4227.0 | 108.1 | 78.0 | 289.7 | 9.0 | 1458.0 |
-| 5 | 6338.0 | 93.8 | 69.0 | 242.0 | 7.0 | 1769.0 |
-- Tương quan Spearman số từ với Rating: -0.133 (review tiêu cực dài hơn một chút; độ dài không đủ để phân loại).
+| 1 | 6795.0 | 198.9 | 154.0 | 501.0 | 10.0 | 1834.0 |
+| 2 | 7281.0 | 202.5 | 162.0 | 504.0 | 7.0 | 2220.0 |
+| 3 | 14161.0 | 182.2 | 143.0 | 456.0 | 2.0 | 1949.0 |
+| 4 | 33730.0 | 152.3 | 120.0 | 379.0 | 6.0 | 1669.0 |
+| 5 | 43033.0 | 134.8 | 105.0 | 342.0 | 2.0 | 2353.0 |
+- Tương quan Spearman số từ với Rating: -0.192 (review tiêu cực dài hơn một chút; độ dài không đủ để phân loại).
 
 ### 4. Từ phủ định (train)
 
 **Các cách viết phủ định trong dữ liệu gốc**
 | muc | so_lan | so_review |
 |---|---|---|
-| not (đúng chuẩn) | 22278 | 8503 |
-| did n't (tách rời) | 13304 | 5855 |
-| didnt (thiếu dấu nháy) | 1746 | 855 |
-| didn__ç_é_ (lỗi mã hóa) | 1132 | 329 |
+| not (đúng chuẩn) | 100409 | 50276 |
+| did n't (tách rời) | 69273 | 37249 |
+| didnt (thiếu dấu nháy) | 5819 | 3629 |
+| didn__ç_é_ (lỗi mã hóa) | 0 | 0 |
 - Tokenizer mặc định: "i did n't like it" -> ['did', 'like', 'it']: mất hẳn phủ định. "didnt", "didn__ç_é_" thì thành từ lạ, mô hình không biết chúng cùng nghĩa với "not".
-- 1,178 review (8.2%) có ít nhất một phủ định viết dính hoặc lỗi mã hóa.
+- 3,629 review (3.5%) có ít nhất một phủ định viết dính hoặc lỗi mã hóa.
 - Quyết định: khi làm sạch đưa mọi dạng về ' not' (ca n't -> can not, wo n't -> will not; src/clean.py: normalize_text).
 
 **Sau khi làm sạch: từ phủ định và tỷ lệ review khẩn**
 | muc | ty_le_review_co_tu | ty_le_khan_khi_co | ty_le_khan_khi_khong | trong_stop_words_english |
 |---|---|---|---|---|
-| not | 0.745 | 0.196 | 0.041 | True |
-| no | 0.338 | 0.252 | 0.108 | True |
-| never | 0.001 | 0.375 | 0.157 | True |
-| nothing | 0.096 | 0.270 | 0.145 | True |
-| without | 0.001 | 0.200 | 0.157 | True |
+| not | 0.649 | 0.182 | 0.046 | True |
+| no | 0.264 | 0.240 | 0.096 | True |
+| never | 0.107 | 0.308 | 0.113 | True |
+| nothing | 0.066 | 0.243 | 0.126 | True |
+| without | 0.056 | 0.174 | 0.132 | True |
 - Review có từ phủ định khẩn cao hơn rõ rệt, mà các từ này đều nằm trong stop_words='english' -> không dùng danh sách đó cho review_khan, cam_xuc, so_sao.
 
 ### 5. Top từ mỗi nhóm sao (train)
 
 **Từ xuất hiện trong nhiều review nhất (bỏ stop word chỉ để dễ đọc; % = tỷ lệ review chứa từ)**
-- 1 sao: hotel (78%), room (76%), stay (52%), did (50%), staff (41%), night (41%), rooms (37%), just (35%), stayed (34%), like (33%), day (33%), time (32%), service (32%), good (29%), place (29%)
-- 2 sao: room (78%), hotel (78%), did (51%), stay (49%), staff (47%), good (47%), rooms (47%), night (43%), stayed (42%), just (42%), nice (37%), service (37%), time (35%), day (35%), like (35%)
-- 3 sao: hotel (80%), room (77%), good (59%), staff (49%), great (48%), rooms (47%), location (45%), nice (45%), did (45%), stay (44%), clean (42%), stayed (41%), just (41%), night (39%), breakfast (36%)
-- 4 sao: hotel (80%), room (70%), great (61%), staff (58%), good (56%), stay (49%), clean (47%), location (47%), nice (45%), rooms (43%), stayed (42%), breakfast (40%), did (39%), just (38%), night (34%)
-- 5 sao: hotel (81%), room (64%), staff (63%), great (61%), stay (51%), stayed (43%), location (42%), rooms (39%), good (38%), just (37%), breakfast (36%), clean (36%), friendly (33%), service (31%), helpful (31%)
+- 1 sao: hotel (76%), room (75%), stay (52%), did (45%), night (41%), rooms (35%), desk (33%), stayed (32%), like (31%), staff (30%), just (29%), place (27%), bed (27%), told (26%), time (26%)
+- 2 sao: room (79%), hotel (77%), stay (47%), did (45%), rooms (42%), night (41%), staff (37%), stayed (35%), just (33%), desk (33%), location (32%), good (32%), like (30%), time (29%), service (28%)
+- 3 sao: hotel (78%), room (76%), location (47%), stay (44%), good (43%), rooms (43%), staff (43%), did (39%), clean (38%), stayed (37%), nice (36%), night (36%), great (35%), just (33%), breakfast (29%)
+- 4 sao: hotel (76%), room (68%), staff (50%), great (48%), stay (47%), location (47%), clean (43%), good (41%), rooms (40%), nice (39%), stayed (38%), breakfast (31%), did (30%), friendly (29%), comfortable (28%)
+- 5 sao: hotel (74%), room (58%), staff (58%), great (52%), stay (50%), location (40%), stayed (36%), clean (35%), rooms (35%), friendly (31%), service (30%), nice (29%), breakfast (28%), comfortable (27%), good (26%)
 
 **Từ đặc trưng của nhóm so với phần còn lại (log-odds, min_df=20, giữ stop word)**
-- 1-2 sao: unhelpful, filthy, appalling, arrogant, arguing, stunk, demanded, disgusting, refund, lied, blood, unacceptable, dump, mould, peeling, stinky, admitted, infection, responsibility, horrendous
-- 3 sao: neutral, edges, drilling, shouting, alright, cents, pushing, heater, rundown, noisey, banging, focus, renovating, businesses, lacked, useless, its, accustomed, resulted, eur
-- 4-5 sao: hesitation, justice, galleries, plush, impeccably, ribs, bose, definatly, dishwasher, dvds, surpassed, botanical, mod, boulevard, gracias, recommending, exceeded, gem, daniel, madison
+- 1-2 sao: enemy, condemned, pubic, marijuana, filth, disgrace, unsanitary, filthy, dirtiest, disgusted, authorization, liar, incompetence, fraud, vomit, straw, filed, feces, abysmal, audacity
+- 3 sao: woefully, swinging, relayed, towells, soulless, chintzy, burst, slams, uninspired, objective, undesirable, veneer, roar, cheated, nondescript, fluorescent, impractical, underwhelmed, perfunctory, brusque
+- 4-5 sao: pleasently, royalty, reccomended, foodies, unforgettable, susan, sangria, donatello, sable, liz, mandy, unparalleled, delightfully, villita, eden, mermaid, mormon, rival, delicous, gaby
 
-### 6. Từ vựng trên train (14,343 review)
-- Unigram min_df=1: 42,994 từ; min_df=2: **21,294 từ**
-- Unigram + bigram min_df=2: 175,637 cụm
+### 6. Từ vựng trên train (105,000 review)
+- Unigram min_df=1: 76,588 từ; min_df=2: **39,330 từ**
+- Unigram + bigram min_df=2: 629,282 cụm
 - Tỷ lệ lượt từ (token) được phủ bởi N từ phổ biến nhất (unigram, min_df=2):
 | N | ty_le_token_duoc_phu |
 |---|---|
-| 1000 | 0.726 |
-| 2000 | 0.833 |
-| 5000 | 0.933 |
-| 10000 | 0.975 |
-| 20000 | 0.998 |
-- max_features=10,000 giữ 47% từ vựng min_df=2 nhưng phủ 97.5% lượt từ; phần bị bỏ là từ rất hiếm. Với unigram + bigram chỉ giữ 5.7% số cụm (các cụm phổ biến nhất).
+| 1000 | 0.858 |
+| 2000 | 0.919 |
+| 5000 | 0.968 |
+| 10000 | 0.987 |
+| 20000 | 0.996 |
+- max_features=10,000 giữ 25% từ vựng min_df=2 nhưng phủ 98.7% lượt từ; phần bị bỏ là từ rất hiếm. Với unigram + bigram chỉ giữ 1.6% số cụm (các cụm phổ biến nhất).
 
 ### 7. Review 1-2 sao trong train (dữ liệu cho PCA chu_de_phan_nan)
-- Số review 1-2 sao trong train: **2,250** (1 sao: 995, 2 sao: 1,255); validation: 482; test: 482
-- Từ vựng TF-IDF chủ đề (min_df=5, stop_words='english') trên tập này: 4,784 từ -> max_features=2,000; ma trận đặc 2,250 × 2,000 ≈ 36 MB (float64), chạy PCA được trên CPU.
-- Số mẫu / số chiều = 1.12; PCA tối đa 2000 thành phần, ta chỉ giữ 6-10.
+- Số review 1-2 sao trong train: **14,076** (1 sao: 6,795, 2 sao: 7,281); validation: 3,016; test: 3,016
+- Từ vựng TF-IDF chủ đề (min_df=5, stop_words='english') trên tập này: 10,274 từ -> max_features=2,000; ma trận đặc 14,076 × 2,000 ≈ 225 MB (float64), chạy PCA được trên CPU.
+- Số mẫu / số chiều = 7.04; PCA tối đa 2000 thành phần, ta chỉ giữ 6-10.
 <!-- END reviews -->

@@ -1,0 +1,1214 @@
+==============================================================================================================
+NHẬT KÝ TRAIN + VALIDATION  |  bài du_bao_phong_k30  |  thuật toán ridge  |  1 bộ tham số
+==============================================================================================================
+  bắt đầu  : 2026-12-27 13:43:56
+  file log : D:\ML\models\logs\du_bao_phong_k30\train__ridge__20261227-134356~4.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ TRAIN  |  bài du_bao_phong_k30 (Dự báo phòng có khách, mốc 30 ngày)  |  thuật toán ridge  |  run ridge_20261227-134356-690852
+##############################################################################################################
+  bắt đầu : 2026-12-27 13:43:56
+
+==============================================================================================================
+1. THÔNG TIN LẦN CHẠY
+==============================================================================================================
+  bài          : du_bao_phong_k30 - Dự báo phòng có khách, mốc 30 ngày
+  loại bài     : regression
+  nhãn         : occupied_rooms
+  chỉ số chính : mae (càng thấp càng tốt)
+  thuật toán   : ridge (src/train_ridge.py)
+  run_id       : ridge_20261227-134356-690852
+  phụ thuộc    : {task: xac_suat_huy, run: random_forest_20261227-133716-830283}
+
+==============================================================================================================
+2. THAM SỐ (* = khác mặc định)
+==============================================================================================================
+  learning_rate *     : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs *            : 1,000
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol *               : 1e-05
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+
+==============================================================================================================
+3. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)
+    X: bảng 807 dòng × 22 cột: hotel, night, occupied_rooms, otb_7, exp_cancel_7, otb_14, exp_cancel_14, otb_21, exp_cancel_21, otb_28, exp_cancel_28, otb_30, exp_cancel_30, otb_37, exp_cancel_37, otb_44, exp_cancel_44, day_of_week, is_weekend, month, year, split
+    y: hồi quy: min=21, max=226, tb=153.5, độ lệch chuẩn=52.67
+    (xong sau 0.004s)
+[+    0.004s] [Bước 2] Dựng mô hình: prep (ColumnTransformer) -> model (RidgeRegressionGD)
+[+    0.004s] [Bước 3] Tiền xử lý 'prep': ColumnTransformer - fit trên train rồi biến đổi
+    đầu vào: bảng 807 dòng × 22 cột: hotel, night, occupied_rooms, otb_7, exp_cancel_7, otb_14, exp_cancel_14, otb_21, exp_cancel_21, otb_28, exp_cancel_28, otb_30, exp_cancel_30, otb_37, exp_cancel_37, otb_44, exp_cancel_44, day_of_week, is_weekend, month, year, split
+    đầu ra : ma trận đặc 807 × 27  (0.006s)
+    tên đặc trưng (27): otb_30, otb_37, otb_44, exp_cancel_30, is_weekend, year, hotel_City Hotel, hotel_Resort Hotel, day_of_week_Friday, day_of_week_Monday, day_of_week_Saturday, day_of_week_Sunday, day_of_week_Thursday, day_of_week_Tuesday, day_of_week_Wednesday, month_April, month_August, month_December, month_February, month_January, month_July, month_June, month_March, month_May, month_November, month_October, month_September
+    (xong sau 0.006s)
+[+    0.010s] [Bước 4] Huấn luyện mô hình RidgeRegressionGD trên ma trận đặc 807 × 27
+    [+    0.010s] • Chuẩn hóa nhãn: y' = (y - 153.514) / 52.6666 (hệ số sẽ được đổi về đơn vị gốc khi kết thúc)
+    [+    0.010s] • Bước 1: khởi tạo w = 0 (27 phần tử), b = 0; vận tốc momentum vw = 0, vb = 0
+      learning_rate η         : 0.01
+      lr_schedule             : constant
+      epochs tối đa           : 1,000
+      batch_size              : 256
+      số mini-batch mỗi epoch : 4
+      momentum                : 0.9
+      alpha                   : 0.001
+      early_stopping          : False
+      tol                     : 1e-05
+      n_iter_no_change        : 5
+      ghi mọi batch           : True
+    Mỗi epoch: xáo trộn dữ liệu, chạy bước 2-5 trên từng mini-batch; cột của bảng batch:
+      B2 = giá trị dự đoán trung bình của batch (bước 2), B3 = loss của batch TRƯỚC khi cập nhật (bước 3),
+      B4 = độ lớn đạo hàm (bước 4), B5 = độ lớn bước cập nhật trọng số (bước 5), ‖·‖ = chuẩn L2 sau cập nhật.
+    [+    0.010s] • EPOCH 1/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0000 |   0.935823 | 1.556e+00 | -4.68e-02 | 1.556e-02 |    0.0156 | +0.0005
+              2 |    256 |    -0.0004 |   0.969651 | 1.701e+00 | +6.70e-02 | 3.099e-02 |    0.0465 | +0.0002
+              3 |    256 |     0.0015 |   0.884452 | 1.608e+00 | -3.01e-02 | 4.394e-02 |    0.0905 | +0.0003
+              4 |     39 |     0.0030 |   0.750938 | 1.247e+00 | +7.51e-02 | 5.172e-02 |    0.1421 | -0.0004
+        Kết thúc epoch 1: loss_train (MSE) = 0.592778, hàm mục tiêu = 0.296399, ‖w‖ = 0.1421, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.296399 < tốt nhất cũ inf - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 1
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.010s] • EPOCH 2/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0377 |   0.537094 | 1.108e+00 | -6.35e-02 | 5.757e-02 |    0.1997 | -0.0004
+              2 |    256 |    -0.0183 |   0.445208 | 9.412e-01 | -1.08e-02 | 6.119e-02 |    0.2609 | -0.0002
+              3 |    256 |    -0.0350 |   0.415306 | 8.131e-01 | +3.00e-02 | 6.314e-02 |    0.3240 | -0.0004
+              4 |     39 |    -0.0832 |   0.283643 | 8.104e-01 | +1.05e-01 | 6.464e-02 |    0.3886 | -0.0016
+        Kết thúc epoch 2: loss_train (MSE) = 0.227704, hàm mục tiêu = 0.113928, ‖w‖ = 0.3886, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.113928 < tốt nhất cũ 0.296399 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 2
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.011s] • EPOCH 3/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0297 |   0.212921 | 3.388e-01 | +2.18e-02 | 6.148e-02 |    0.4500 | -0.0029
+              2 |    256 |     0.0014 |   0.199663 | 1.569e-01 | -5.94e-03 | 5.585e-02 |    0.5058 | -0.0041
+              3 |    256 |    -0.0631 |   0.242192 | 2.202e-01 | -4.11e-02 | 4.938e-02 |    0.5551 | -0.0047
+              4 |     39 |     0.0708 |   0.137462 | 4.264e-01 | +2.65e-02 | 4.055e-02 |    0.5954 | -0.0055
+        Kết thúc epoch 3: loss_train (MSE) = 0.250844, hàm mục tiêu = 0.125599, ‖w‖ = 0.5954, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.125599 không giảm quá tol so với tốt nhất 0.113928 (epoch 2) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.011s] • EPOCH 4/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0188 |   0.278809 | 4.621e-01 | -3.19e-02 | 3.260e-02 |    0.6276 | -0.0059
+              2 |    256 |    -0.0064 |   0.264194 | 5.696e-01 | -1.11e-02 | 2.450e-02 |    0.6512 | -0.0061
+              3 |    256 |    -0.0274 |   0.297622 | 6.721e-01 | +9.99e-03 | 1.666e-02 |    0.6662 | -0.0065
+              4 |     39 |    -0.0984 |   0.305185 | 7.065e-01 | +2.04e-02 | 1.069e-02 |    0.6729 | -0.0069
+        Kết thúc epoch 4: loss_train (MSE) = 0.326647, hàm mục tiêu = 0.163550, ‖w‖ = 0.6729, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.163550 không giảm quá tol so với tốt nhất 0.113928 (epoch 2) -> 2/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.011s] • EPOCH 5/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0495 |   0.301616 | 7.148e-01 | +1.09e-02 | 9.599e-03 |    0.6724 | -0.0075
+              2 |    256 |    -0.1243 |   0.312693 | 6.600e-01 | -7.10e-02 | 1.238e-02 |    0.6658 | -0.0073
+              3 |    256 |     0.1022 |   0.361764 | 7.619e-01 | +1.09e-02 | 1.776e-02 |    0.6529 | -0.0072
+              4 |     39 |     0.2244 |   0.163816 | 4.605e-01 | +7.74e-02 | 1.985e-02 |    0.6374 | -0.0079
+        Kết thúc epoch 5: loss_train (MSE) = 0.265472, hàm mục tiêu = 0.132939, ‖w‖ = 0.6374, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.132939 không giảm quá tol so với tốt nhất 0.113928 (epoch 2) -> 3/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.012s] • EPOCH 6/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0416 |   0.263441 | 5.171e-01 | -3.22e-02 | 2.274e-02 |    0.6188 | -0.0082
+              2 |    256 |    -0.0718 |   0.236791 | 5.150e-01 | -1.93e-02 | 2.550e-02 |    0.5977 | -0.0083
+              3 |    256 |     0.0618 |   0.205540 | 3.620e-01 | +1.94e-03 | 2.647e-02 |    0.5759 | -0.0084
+              4 |     39 |     0.0368 |   0.315097 | 7.343e-01 | +2.32e-02 | 3.030e-02 |    0.5524 | -0.0087
+        Kết thúc epoch 6: loss_train (MSE) = 0.186597, hàm mục tiêu = 0.093451, ‖w‖ = 0.5524, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.093451 < tốt nhất cũ 0.113928 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 6
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.012s] • EPOCH 7/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0802 |   0.213933 | 2.835e-01 | -3.94e-02 | 3.000e-02 |    0.5299 | -0.0086
+              2 |    256 |     0.0107 |   0.186622 | 1.025e-01 | +4.00e-03 | 2.777e-02 |    0.5100 | -0.0086
+              3 |    256 |     0.0019 |   0.149482 | 7.984e-02 | -2.36e-02 | 2.502e-02 |    0.4930 | -0.0083
+              4 |     39 |     0.1049 |   0.121217 | 1.600e-01 | +4.84e-02 | 2.222e-02 |    0.4794 | -0.0085
+        Kết thúc epoch 7: loss_train (MSE) = 0.177206, hàm mục tiêu = 0.088718, ‖w‖ = 0.4794, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.088718 < tốt nhất cũ 0.093451 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 7
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.012s] • EPOCH 8/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0472 |   0.157109 | 1.481e-01 | +5.59e-03 | 1.904e-02 |    0.4688 | -0.0088
+              2 |    256 |    -0.0767 |   0.179795 | 2.894e-01 | -3.58e-02 | 1.513e-02 |    0.4625 | -0.0087
+              3 |    256 |    -0.0123 |   0.214034 | 2.455e-01 | -1.35e-02 | 1.248e-02 |    0.4594 | -0.0084
+              4 |     39 |    -0.0296 |   0.158169 | 3.415e-01 | -1.74e-02 | 9.606e-03 |    0.4596 | -0.0080
+        Kết thúc epoch 8: loss_train (MSE) = 0.192753, hàm mục tiêu = 0.096482, ‖w‖ = 0.4596, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.096482 không giảm quá tol so với tốt nhất 0.088718 (epoch 7) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.012s] • EPOCH 9/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0712 |   0.209209 | 2.972e-01 | -3.83e-03 | 8.506e-03 |    0.4628 | -0.0076
+              2 |    256 |     0.0413 |   0.162049 | 3.770e-01 | -1.27e-02 | 8.219e-03 |    0.4688 | -0.0071
+              3 |    256 |    -0.0085 |   0.196641 | 3.161e-01 | -2.27e-02 | 9.166e-03 |    0.4770 | -0.0065
+              4 |     39 |    -0.0318 |   0.246794 | 1.962e-01 | -2.59e-02 | 9.398e-03 |    0.4856 | -0.0056
+        Kết thúc epoch 9: loss_train (MSE) = 0.182429, hàm mục tiêu = 0.091332, ‖w‖ = 0.4856, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.091332 không giảm quá tol so với tốt nhất 0.088718 (epoch 7) -> 2/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.013s] • EPOCH 10/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0384 |   0.154833 | 2.691e-01 | +1.80e-02 | 1.055e-02 |    0.4957 | -0.0050
+              2 |    256 |    -0.0091 |   0.190969 | 2.954e-01 | +1.67e-03 | 1.202e-02 |    0.5072 | -0.0045
+              3 |    256 |     0.0235 |   0.186950 | 1.851e-01 | -4.31e-02 | 1.254e-02 |    0.5192 | -0.0036
+              4 |     39 |    -0.0283 |   0.167712 | 2.790e-01 | -3.22e-02 | 1.350e-02 |    0.5322 | -0.0025
+        Kết thúc epoch 10: loss_train (MSE) = 0.163804, hàm mục tiêu = 0.082043, ‖w‖ = 0.5322, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.082043 < tốt nhất cũ 0.088718 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 10
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.013s] • EPOCH 11/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0177 |   0.174491 | 1.404e-01 | +7.86e-03 | 1.340e-02 |    0.5451 | -0.0016
+              2 |    256 |     0.0340 |   0.116227 | 1.043e-01 | -4.62e-04 | 1.292e-02 |    0.5575 | -0.0007
+              3 |    256 |    -0.0194 |   0.178406 | 1.133e-01 | -1.14e-02 | 1.250e-02 |    0.5695 | +0.0002
+              4 |     39 |    -0.0584 |   0.246359 | 2.070e-01 | -5.30e-02 | 1.119e-02 |    0.5800 | +0.0015
+        Kết thúc epoch 11: loss_train (MSE) = 0.157009, hàm mục tiêu = 0.078673, ‖w‖ = 0.5800, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.078673 < tốt nhất cũ 0.082043 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 11
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.013s] • EPOCH 12/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0350 |   0.165693 | 1.479e-01 | -1.61e-02 | 9.345e-03 |    0.5885 | +0.0028
+              2 |    256 |    -0.0355 |   0.169593 | 9.332e-02 | +1.63e-02 | 9.004e-03 |    0.5967 | +0.0039
+              3 |    256 |     0.0206 |   0.136918 | 8.021e-02 | +9.89e-03 | 8.146e-03 |    0.6038 | +0.0047
+              4 |     39 |    -0.0558 |   0.137286 | 1.910e-01 | +1.05e-02 | 7.485e-03 |    0.6098 | +0.0054
+        Kết thúc epoch 12: loss_train (MSE) = 0.157338, hàm mục tiêu = 0.078855, ‖w‖ = 0.6098, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.078855 không giảm quá tol so với tốt nhất 0.078673 (epoch 11) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.013s] • EPOCH 13/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0433 |   0.194101 | 1.561e-01 | -4.17e-02 | 6.842e-03 |    0.6142 | +0.0064
+              2 |    256 |    -0.0362 |   0.122213 | 8.599e-02 | +4.19e-02 | 6.370e-03 |    0.6180 | +0.0069
+              3 |    256 |     0.1489 |   0.148253 | 1.899e-01 | +1.91e-02 | 5.985e-03 |    0.6202 | +0.0071
+              4 |     39 |    -0.2526 |   0.206698 | 2.879e-01 | +7.61e-02 | 6.510e-03 |    0.6230 | +0.0066
+        Kết thúc epoch 13: loss_train (MSE) = 0.155532, hàm mục tiêu = 0.077960, ‖w‖ = 0.6230, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.077960 < tốt nhất cũ 0.078673 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 13
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.014s] • EPOCH 14/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0346 |   0.173313 | 1.461e-01 | -2.67e-02 | 6.563e-03 |    0.6247 | +0.0064
+              2 |    256 |     0.0468 |   0.139929 | 1.449e-01 | +2.91e-02 | 6.839e-03 |    0.6256 | +0.0059
+              3 |    256 |    -0.0126 |   0.146502 | 9.619e-02 | +2.57e-02 | 6.787e-03 |    0.6261 | +0.0052
+              4 |     39 |    -0.2547 |   0.177602 | 2.062e-01 | +1.26e-02 | 7.458e-03 |    0.6261 | +0.0044
+        Kết thúc epoch 14: loss_train (MSE) = 0.150969, hàm mục tiêu = 0.075680, ‖w‖ = 0.6261, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.075680 < tốt nhất cũ 0.077960 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 14
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.014s] • EPOCH 15/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0060 |   0.159574 | 9.201e-02 | -2.17e-02 | 7.456e-03 |    0.6261 | +0.0040
+              2 |    256 |    -0.0125 |   0.154609 | 8.649e-02 | +1.15e-02 | 7.253e-03 |    0.6258 | +0.0034
+              3 |    256 |     0.0117 |   0.135092 | 7.146e-02 | +2.21e-02 | 7.075e-03 |    0.6255 | +0.0027
+              4 |     39 |     0.0673 |   0.148513 | 2.902e-01 | +2.30e-02 | 8.379e-03 |    0.6248 | +0.0019
+        Kết thúc epoch 15: loss_train (MSE) = 0.147596, hàm mục tiêu = 0.073993, ‖w‖ = 0.6248, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.073993 < tốt nhất cũ 0.075680 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 15
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.014s] • EPOCH 16/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0478 |   0.142524 | 1.092e-01 | -1.58e-03 | 8.361e-03 |    0.6241 | +0.0011
+              2 |    256 |    -0.0656 |   0.135638 | 1.274e-01 | +2.55e-02 | 7.247e-03 |    0.6244 | +0.0002
+              3 |    256 |    -0.0004 |   0.172588 | 6.072e-02 | -1.87e-02 | 6.593e-03 |    0.6251 | -0.0005
+              4 |     39 |     0.1148 |   0.095196 | 9.620e-02 | -3.86e-02 | 6.098e-03 |    0.6262 | -0.0007
+        Kết thúc epoch 16: loss_train (MSE) = 0.146707, hàm mục tiêu = 0.073550, ‖w‖ = 0.6262, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.073550 < tốt nhất cũ 0.073993 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 16
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.014s] • EPOCH 17/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0175 |   0.135040 | 1.219e-01 | +1.43e-02 | 5.570e-03 |    0.6282 | -0.0010
+              2 |    256 |    -0.0145 |   0.166121 | 6.761e-02 | -3.25e-03 | 5.253e-03 |    0.6305 | -0.0013
+              3 |    256 |    -0.0544 |   0.143918 | 7.617e-02 | -9.23e-03 | 5.051e-03 |    0.6329 | -0.0014
+              4 |     39 |     0.2632 |   0.108846 | 1.923e-01 | -8.59e-02 | 5.023e-03 |    0.6360 | -0.0007
+        Kết thúc epoch 17: loss_train (MSE) = 0.145395, hàm mục tiêu = 0.072900, ‖w‖ = 0.6360, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.072900 < tốt nhất cũ 0.073550 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 17
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.015s] • EPOCH 18/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0044 |   0.132199 | 7.288e-02 | -1.37e-03 | 4.971e-03 |    0.6390 | +0.0000
+              2 |    256 |     0.0832 |   0.147431 | 6.005e-02 | -1.44e-02 | 4.953e-03 |    0.6421 | +0.0008
+              3 |    256 |    -0.0472 |   0.150561 | 1.203e-01 | -1.03e-02 | 5.056e-03 |    0.6459 | +0.0015
+              4 |     39 |    -0.3085 |   0.173441 | 3.737e-01 | +1.29e-01 | 6.627e-03 |    0.6516 | +0.0009
+        Kết thúc epoch 18: loss_train (MSE) = 0.143075, hàm mục tiêu = 0.071750, ‖w‖ = 0.6516, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.071750 < tốt nhất cũ 0.072900 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 18
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.015s] • EPOCH 19/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0268 |   0.122815 | 7.678e-02 | +2.72e-02 | 6.562e-03 |    0.6571 | +0.0001
+              2 |    256 |     0.0084 |   0.150059 | 7.027e-02 | -6.97e-03 | 6.491e-03 |    0.6627 | -0.0005
+              3 |    256 |     0.0201 |   0.150838 | 7.920e-02 | -2.05e-02 | 5.897e-03 |    0.6677 | -0.0009
+              4 |     39 |    -0.0494 |   0.169923 | 1.426e-01 | -3.67e-02 | 5.869e-03 |    0.6726 | -0.0009
+        Kết thúc epoch 19: loss_train (MSE) = 0.141499, hàm mục tiêu = 0.070976, ‖w‖ = 0.6726, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.070976 < tốt nhất cũ 0.071750 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 19
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.015s] • EPOCH 20/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0444 |   0.140398 | 6.986e-02 | -1.81e-02 | 5.319e-03 |    0.6770 | -0.0007
+              2 |    256 |     0.0032 |   0.162790 | 1.397e-01 | -4.49e-02 | 4.666e-03 |    0.6805 | -0.0000
+              3 |    256 |     0.0061 |   0.126111 | 8.414e-02 | +4.61e-02 | 4.660e-03 |    0.6839 | +0.0001
+              4 |     39 |     0.1711 |   0.105089 | 1.077e-01 | +5.19e-02 | 4.435e-03 |    0.6872 | -0.0004
+        Kết thúc epoch 20: loss_train (MSE) = 0.140883, hàm mục tiêu = 0.070678, ‖w‖ = 0.6872, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.070678 < tốt nhất cũ 0.070976 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 20
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.015s] • EPOCH 21/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.1140 |   0.141285 | 6.781e-02 | -6.95e-04 | 4.332e-03 |    0.6902 | -0.0007
+              2 |    256 |    -0.0579 |   0.127053 | 8.271e-02 | +3.54e-02 | 4.141e-03 |    0.6926 | -0.0014
+              3 |    256 |    -0.0595 |   0.147753 | 1.040e-01 | -4.80e-02 | 4.006e-03 |    0.6946 | -0.0016
+              4 |     39 |    -0.0549 |   0.183112 | 2.568e-01 | +9.87e-03 | 4.504e-03 |    0.6948 | -0.0018
+        Kết thúc epoch 21: loss_train (MSE) = 0.139665, hàm mục tiêu = 0.070074, ‖w‖ = 0.6948, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.070074 < tốt nhất cũ 0.070678 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 21
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.016s] • EPOCH 22/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0270 |   0.150221 | 5.960e-02 | +1.72e-02 | 4.464e-03 |    0.6951 | -0.0022
+              2 |    256 |    -0.0447 |   0.139295 | 7.231e-02 | -1.71e-02 | 4.585e-03 |    0.6954 | -0.0023
+              3 |    256 |     0.0428 |   0.135575 | 1.035e-01 | -3.20e-02 | 4.932e-03 |    0.6952 | -0.0022
+              4 |     39 |     0.0665 |   0.087130 | 1.320e-01 | +8.60e-02 | 4.382e-03 |    0.6955 | -0.0029
+        Kết thúc epoch 22: loss_train (MSE) = 0.137865, hàm mục tiêu = 0.069174, ‖w‖ = 0.6955, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.069174 < tốt nhất cũ 0.070074 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 22
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.016s] • EPOCH 23/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0050 |   0.119151 | 7.942e-02 | +3.04e-03 | 4.543e-03 |    0.6955 | -0.0035
+              2 |    256 |     0.0261 |   0.153851 | 8.914e-02 | -3.19e-02 | 4.683e-03 |    0.6957 | -0.0038
+              3 |    256 |    -0.0247 |   0.139523 | 6.652e-02 | -1.46e-03 | 4.150e-03 |    0.6964 | -0.0040
+              4 |     39 |    -0.1413 |   0.144021 | 1.822e-01 | +3.40e-02 | 3.514e-03 |    0.6979 | -0.0046
+        Kết thúc epoch 23: loss_train (MSE) = 0.136871, hàm mục tiêu = 0.068679, ‖w‖ = 0.6979, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.068679 < tốt nhất cũ 0.069174 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 23
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.016s] • EPOCH 24/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0469 |   0.106562 | 5.844e-02 | -6.15e-04 | 3.532e-03 |    0.6993 | -0.0051
+              2 |    256 |    -0.0909 |   0.153721 | 6.608e-02 | -2.17e-02 | 3.538e-03 |    0.7010 | -0.0053
+              3 |    256 |     0.0278 |   0.153385 | 8.223e-02 | -1.07e-02 | 3.490e-03 |    0.7029 | -0.0054
+              4 |     39 |    -0.1139 |   0.113295 | 1.271e-01 | -4.34e-03 | 3.434e-03 |    0.7052 | -0.0055
+        Kết thúc epoch 24: loss_train (MSE) = 0.135968, hàm mục tiêu = 0.068233, ‖w‖ = 0.7052, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.068233 < tốt nhất cũ 0.068679 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 24
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.016s] • EPOCH 25/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0193 |   0.126722 | 5.160e-02 | -4.89e-04 | 3.351e-03 |    0.7073 | -0.0055
+              2 |    256 |    -0.0716 |   0.148667 | 6.273e-02 | -2.52e-02 | 3.438e-03 |    0.7097 | -0.0053
+              3 |    256 |     0.0547 |   0.128999 | 5.624e-02 | -4.99e-03 | 3.426e-03 |    0.7120 | -0.0050
+              4 |     39 |    -0.2504 |   0.153682 | 1.348e-01 | -3.28e-02 | 3.670e-03 |    0.7144 | -0.0045
+        Kết thúc epoch 25: loss_train (MSE) = 0.135027, hàm mục tiêu = 0.067769, ‖w‖ = 0.7144, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.067769 < tốt nhất cũ 0.068233 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 25
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.017s] • EPOCH 26/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0237 |   0.162886 | 1.163e-01 | -4.69e-02 | 3.752e-03 |    0.7161 | -0.0035
+              2 |    256 |     0.0479 |   0.131734 | 4.578e-02 | -6.52e-03 | 3.549e-03 |    0.7179 | -0.0026
+              3 |    256 |    -0.1234 |   0.121361 | 8.032e-02 | +2.72e-02 | 3.499e-03 |    0.7202 | -0.0020
+              4 |     39 |     0.1781 |   0.060456 | 1.209e-01 | +1.07e-02 | 3.735e-03 |    0.7228 | -0.0016
+        Kết thúc epoch 26: loss_train (MSE) = 0.134106, hàm mục tiêu = 0.067314, ‖w‖ = 0.7228, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.067314 < tốt nhất cũ 0.067769 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 26
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.017s] • EPOCH 27/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0182 |   0.116039 | 4.120e-02 | +2.93e-03 | 3.691e-03 |    0.7252 | -0.0013
+              2 |    256 |     0.0346 |   0.126326 | 4.812e-02 | -7.08e-03 | 3.470e-03 |    0.7275 | -0.0009
+              3 |    256 |    -0.0543 |   0.146329 | 5.471e-02 | +7.36e-03 | 3.358e-03 |    0.7297 | -0.0006
+              4 |     39 |    -0.0694 |   0.219646 | 2.520e-01 | -1.00e-01 | 4.279e-03 |    0.7316 | +0.0006
+        Kết thúc epoch 27: loss_train (MSE) = 0.133330, hàm mục tiêu = 0.066932, ‖w‖ = 0.7316, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.066932 < tốt nhất cũ 0.067314 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 27
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.017s] • EPOCH 28/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.1482 |   0.104837 | 6.359e-02 | -2.48e-02 | 4.243e-03 |    0.7333 | +0.0020
+              2 |    256 |     0.0193 |   0.123362 | 4.826e-02 | +6.69e-03 | 4.179e-03 |    0.7348 | +0.0031
+              3 |    256 |    -0.1612 |   0.171849 | 7.055e-02 | +1.34e-02 | 3.867e-03 |    0.7365 | +0.0040
+              4 |     39 |     0.0013 |   0.130894 | 1.814e-01 | +7.24e-02 | 3.915e-03 |    0.7388 | +0.0041
+        Kết thúc epoch 28: loss_train (MSE) = 0.132482, hàm mục tiêu = 0.066514, ‖w‖ = 0.7388, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.066514 < tốt nhất cũ 0.066932 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 28
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.017s] • EPOCH 29/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0074 |   0.123734 | 4.579e-02 | +1.97e-02 | 3.781e-03 |    0.7410 | +0.0040
+              2 |    256 |    -0.0127 |   0.142143 | 9.346e-02 | -3.23e-02 | 3.713e-03 |    0.7428 | +0.0042
+              3 |    256 |     0.0412 |   0.131783 | 6.683e-02 | +2.45e-02 | 3.613e-03 |    0.7448 | +0.0042
+              4 |     39 |    -0.1187 |   0.128290 | 1.897e-01 | +3.86e-02 | 3.551e-03 |    0.7472 | +0.0038
+        Kết thúc epoch 29: loss_train (MSE) = 0.131732, hàm mục tiêu = 0.066145, ‖w‖ = 0.7472, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.066145 < tốt nhất cũ 0.066514 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 29
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.018s] • EPOCH 30/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0393 |   0.119339 | 6.020e-02 | +3.26e-02 | 3.557e-03 |    0.7495 | +0.0030
+              2 |    256 |     0.0487 |   0.144376 | 4.822e-02 | +2.25e-02 | 3.506e-03 |    0.7518 | +0.0022
+              3 |    256 |     0.0283 |   0.129143 | 6.885e-02 | -1.82e-02 | 3.351e-03 |    0.7539 | +0.0016
+              4 |     39 |    -0.1704 |   0.145463 | 1.896e-01 | -1.65e-01 | 3.444e-03 |    0.7556 | +0.0027
+        Kết thúc epoch 30: loss_train (MSE) = 0.130975, hàm mục tiêu = 0.065773, ‖w‖ = 0.7556, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.065773 < tốt nhất cũ 0.066145 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 30
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.018s] • EPOCH 31/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0105 |   0.120077 | 6.129e-02 | +2.90e-02 | 3.285e-03 |    0.7573 | +0.0034
+              2 |    256 |    -0.0434 |   0.128384 | 5.532e-02 | -9.22e-04 | 3.229e-03 |    0.7590 | +0.0041
+              3 |    256 |     0.0614 |   0.143796 | 1.018e-01 | -3.07e-02 | 3.437e-03 |    0.7603 | +0.0049
+              4 |     39 |    -0.0879 |   0.131818 | 3.503e-01 | +1.16e-01 | 3.848e-03 |    0.7636 | +0.0046
+        Kết thúc epoch 31: loss_train (MSE) = 0.130314, hàm mục tiêu = 0.065448, ‖w‖ = 0.7636, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.065448 < tốt nhất cũ 0.065773 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 31
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.018s] • EPOCH 32/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0101 |   0.132663 | 7.429e-02 | +1.12e-02 | 3.701e-03 |    0.7668 | +0.0042
+              2 |    256 |    -0.0342 |   0.119489 | 6.180e-02 | -2.02e-02 | 3.499e-03 |    0.7697 | +0.0040
+              3 |    256 |     0.0397 |   0.139844 | 8.029e-02 | +2.05e-02 | 3.172e-03 |    0.7722 | +0.0036
+              4 |     39 |     0.0243 |   0.121733 | 2.012e-01 | +5.11e-02 | 3.846e-03 |    0.7755 | +0.0027
+        Kết thúc epoch 32: loss_train (MSE) = 0.129889, hàm mục tiêu = 0.065245, ‖w‖ = 0.7755, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.065245 < tốt nhất cũ 0.065448 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 32
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.018s] • EPOCH 33/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0132 |   0.127056 | 3.717e-02 | +1.83e-02 | 3.713e-03 |    0.7786 | +0.0018
+              2 |    256 |     0.0366 |   0.141001 | 6.108e-02 | -6.37e-03 | 3.383e-03 |    0.7814 | +0.0010
+              3 |    256 |    -0.0316 |   0.119287 | 7.382e-02 | -7.34e-03 | 3.036e-03 |    0.7836 | +0.0004
+              4 |     39 |     0.0951 |   0.146658 | 1.739e-01 | +1.14e-02 | 3.266e-03 |    0.7850 | -0.0003
+        Kết thúc epoch 33: loss_train (MSE) = 0.129467, hàm mục tiêu = 0.065041, ‖w‖ = 0.7850, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.065041 < tốt nhất cũ 0.065245 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 33
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.019s] • EPOCH 34/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0859 |   0.141643 | 6.644e-02 | -1.60e-02 | 3.349e-03 |    0.7861 | -0.0008
+              2 |    256 |    -0.0633 |   0.111373 | 7.310e-02 | +5.34e-02 | 3.194e-03 |    0.7875 | -0.0017
+              3 |    256 |    -0.0594 |   0.140005 | 1.169e-01 | -4.56e-02 | 3.475e-03 |    0.7884 | -0.0021
+              4 |     39 |     0.1849 |   0.092916 | 1.525e-01 | -2.01e-03 | 4.161e-03 |    0.7884 | -0.0024
+        Kết thúc epoch 34: loss_train (MSE) = 0.128384, hàm mục tiêu = 0.064503, ‖w‖ = 0.7884, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.064503 < tốt nhất cũ 0.065041 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 34
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.019s] • EPOCH 35/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0459 |   0.147734 | 3.949e-02 | -1.39e-02 | 3.955e-03 |    0.7886 | -0.0026
+              2 |    256 |    -0.0425 |   0.118730 | 5.512e-02 | +6.39e-03 | 3.644e-03 |    0.7890 | -0.0028
+              3 |    256 |     0.0700 |   0.118362 | 6.441e-02 | -5.40e-03 | 3.666e-03 |    0.7895 | -0.0030
+              4 |     39 |     0.0019 |   0.123126 | 1.908e-01 | -3.41e-02 | 4.702e-03 |    0.7890 | -0.0027
+        Kết thúc epoch 35: loss_train (MSE) = 0.127732, hàm mục tiêu = 0.064177, ‖w‖ = 0.7890, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.064177 < tốt nhất cũ 0.064503 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 35
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.019s] • EPOCH 36/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0476 |   0.124347 | 5.624e-02 | +1.37e-02 | 4.009e-03 |    0.7891 | -0.0027
+              2 |    256 |    -0.0338 |   0.137234 | 4.870e-02 | -5.63e-03 | 3.656e-03 |    0.7895 | -0.0026
+              3 |    256 |    -0.0139 |   0.120353 | 4.459e-02 | -2.77e-02 | 3.530e-03 |    0.7900 | -0.0022
+              4 |     39 |    -0.1130 |   0.133450 | 1.537e-01 | +1.56e-02 | 3.267e-03 |    0.7915 | -0.0020
+        Kết thúc epoch 36: loss_train (MSE) = 0.127634, hàm mục tiêu = 0.064130, ‖w‖ = 0.7915, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.064130 < tốt nhất cũ 0.064177 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 36
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.019s] • EPOCH 37/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0069 |   0.131254 | 7.651e-02 | -2.06e-02 | 3.243e-03 |    0.7935 | -0.0016
+              2 |    256 |    -0.0546 |   0.120826 | 5.425e-02 | +2.62e-02 | 3.110e-03 |    0.7957 | -0.0016
+              3 |    256 |     0.0826 |   0.127925 | 7.130e-02 | -1.68e-02 | 3.013e-03 |    0.7980 | -0.0013
+              4 |     39 |    -0.3115 |   0.144617 | 1.437e-01 | -8.68e-03 | 3.161e-03 |    0.8006 | -0.0010
+        Kết thúc epoch 37: loss_train (MSE) = 0.126905, hàm mục tiêu = 0.063773, ‖w‖ = 0.8006, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.063773 < tốt nhất cũ 0.064130 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 37
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.020s] • EPOCH 38/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0737 |   0.116308 | 7.304e-02 | +6.92e-03 | 3.205e-03 |    0.8034 | -0.0008
+              2 |    256 |    -0.1640 |   0.154299 | 1.000e-01 | -1.39e-02 | 3.586e-03 |    0.8066 | -0.0005
+              3 |    256 |     0.0225 |   0.115028 | 4.890e-02 | -3.15e-03 | 3.370e-03 |    0.8097 | -0.0002
+              4 |     39 |     0.4005 |   0.092239 | 2.254e-01 | +2.18e-02 | 2.964e-03 |    0.8113 | -0.0001
+        Kết thúc epoch 38: loss_train (MSE) = 0.126090, hàm mục tiêu = 0.063374, ‖w‖ = 0.8113, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.063374 < tốt nhất cũ 0.063773 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 38
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.020s] • EPOCH 39/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0033 |   0.111415 | 7.130e-02 | +1.87e-02 | 3.035e-03 |    0.8133 | -0.0003
+              2 |    256 |    -0.0453 |   0.156665 | 6.559e-02 | -4.75e-02 | 3.037e-03 |    0.8152 | +0.0001
+              3 |    256 |     0.0551 |   0.118932 | 6.659e-02 | +1.34e-02 | 2.660e-03 |    0.8171 | +0.0003
+              4 |     39 |    -0.1066 |   0.067776 | 1.640e-01 | +7.99e-02 | 3.244e-03 |    0.8192 | -0.0003
+        Kết thúc epoch 39: loss_train (MSE) = 0.125583, hàm mục tiêu = 0.063127, ‖w‖ = 0.8192, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.063127 < tốt nhất cũ 0.063374 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 39
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.020s] • EPOCH 40/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0340 |   0.121277 | 7.760e-02 | -6.07e-03 | 2.782e-03 |    0.8212 | -0.0008
+              2 |    256 |    -0.0601 |   0.136685 | 7.960e-02 | -1.94e-02 | 3.042e-03 |    0.8236 | -0.0011
+              3 |    256 |     0.0780 |   0.120077 | 4.971e-02 | +1.75e-02 | 2.866e-03 |    0.8257 | -0.0015
+              4 |     39 |     0.0626 |   0.114201 | 9.886e-02 | +9.60e-03 | 2.786e-03 |    0.8274 | -0.0020
+        Kết thúc epoch 40: loss_train (MSE) = 0.125211, hàm mục tiêu = 0.062948, ‖w‖ = 0.8274, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062948 < tốt nhất cũ 0.063127 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 40
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.020s] • EPOCH 41/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0028 |   0.122123 | 5.404e-02 | -1.39e-02 | 2.751e-03 |    0.8290 | -0.0023
+              2 |    256 |     0.0379 |   0.111085 | 5.352e-02 | +5.49e-03 | 2.521e-03 |    0.8303 | -0.0026
+              3 |    256 |    -0.0596 |   0.145537 | 8.199e-02 | +4.23e-04 | 2.380e-03 |    0.8320 | -0.0028
+              4 |     39 |     0.0641 |   0.104529 | 1.144e-01 | -4.34e-02 | 2.451e-03 |    0.8333 | -0.0027
+        Kết thúc epoch 41: loss_train (MSE) = 0.124933, hàm mục tiêu = 0.062814, ‖w‖ = 0.8333, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062814 < tốt nhất cũ 0.062948 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 41
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.021s] • EPOCH 42/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0163 |   0.122704 | 4.139e-02 | +2.18e-02 | 2.460e-03 |    0.8345 | -0.0027
+              2 |    256 |     0.0186 |   0.125747 | 7.635e-02 | -3.55e-02 | 2.511e-03 |    0.8356 | -0.0024
+              3 |    256 |    -0.0159 |   0.131931 | 5.990e-02 | -5.49e-04 | 2.256e-03 |    0.8369 | -0.0021
+              4 |     39 |    -0.0146 |   0.087358 | 1.121e-01 | -1.11e-02 | 2.593e-03 |    0.8384 | -0.0018
+        Kết thúc epoch 42: loss_train (MSE) = 0.124545, hàm mục tiêu = 0.062624, ‖w‖ = 0.8384, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062624 < tốt nhất cũ 0.062814 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 42
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.021s] • EPOCH 43/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0245 |   0.097350 | 6.937e-02 | -1.56e-03 | 2.592e-03 |    0.8395 | -0.0014
+              2 |    256 |    -0.0121 |   0.128970 | 5.339e-02 | -5.18e-03 | 2.475e-03 |    0.8408 | -0.0011
+              3 |    256 |    -0.0326 |   0.130218 | 5.130e-02 | +5.82e-03 | 2.352e-03 |    0.8423 | -0.0008
+              4 |     39 |     0.0716 |   0.234916 | 1.348e-01 | -5.54e-02 | 3.019e-03 |    0.8444 | +0.0000
+        Kết thúc epoch 43: loss_train (MSE) = 0.124123, hàm mục tiêu = 0.062418, ‖w‖ = 0.8444, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062418 < tốt nhất cũ 0.062624 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 43
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.021s] • EPOCH 44/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0376 |   0.123563 | 7.157e-02 | +1.44e-02 | 2.980e-03 |    0.8467 | +0.0006
+              2 |    256 |    -0.0479 |   0.127414 | 7.107e-02 | -1.01e-02 | 2.728e-03 |    0.8488 | +0.0012
+              3 |    256 |     0.0344 |   0.115768 | 5.185e-02 | +1.81e-02 | 2.709e-03 |    0.8508 | +0.0016
+              4 |     39 |    -0.1468 |   0.158289 | 2.567e-01 | -1.36e-01 | 3.797e-03 |    0.8520 | +0.0033
+        Kết thúc epoch 44: loss_train (MSE) = 0.123688, hàm mục tiêu = 0.062207, ‖w‖ = 0.8520, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062207 < tốt nhất cũ 0.062418 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 44
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.021s] • EPOCH 45/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0202 |   0.115744 | 6.363e-02 | -3.08e-03 | 3.534e-03 |    0.8534 | +0.0048
+              2 |    256 |     0.0084 |   0.140469 | 7.032e-02 | +8.78e-03 | 3.412e-03 |    0.8547 | +0.0061
+              3 |    256 |    -0.0347 |   0.111615 | 6.916e-02 | +2.99e-02 | 2.988e-03 |    0.8563 | +0.0070
+              4 |     39 |     0.2081 |   0.144960 | 1.985e-01 | -6.60e-02 | 3.453e-03 |    0.8573 | +0.0084
+        Kết thúc epoch 45: loss_train (MSE) = 0.123587, hàm mục tiêu = 0.062161, ‖w‖ = 0.8573, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062161 < tốt nhất cũ 0.062207 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 45
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.022s] • EPOCH 46/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0526 |   0.104879 | 5.093e-02 | -1.23e-02 | 3.267e-03 |    0.8585 | +0.0099
+              2 |    256 |     0.0212 |   0.123764 | 7.135e-02 | +3.95e-02 | 2.782e-03 |    0.8599 | +0.0108
+              3 |    256 |    -0.0220 |   0.136623 | 6.103e-02 | +2.21e-02 | 2.626e-03 |    0.8615 | +0.0114
+              4 |     39 |     0.0021 |   0.161876 | 1.536e-01 | +1.82e-02 | 2.662e-03 |    0.8631 | +0.0117
+        Kết thúc epoch 46: loss_train (MSE) = 0.123579, hàm mục tiêu = 0.062162, ‖w‖ = 0.8631, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.062162 không giảm quá tol so với tốt nhất 0.062161 (epoch 45) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.022s] • EPOCH 47/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0631 |   0.136691 | 4.762e-02 | -8.47e-03 | 2.690e-03 |    0.8648 | +0.0121
+              2 |    256 |     0.1170 |   0.124484 | 3.873e-02 | +2.30e-02 | 2.594e-03 |    0.8665 | +0.0122
+              3 |    256 |     0.0075 |   0.113053 | 9.659e-02 | +3.64e-02 | 2.409e-03 |    0.8685 | +0.0120
+              4 |     39 |     0.0187 |   0.101432 | 1.375e-01 | +8.69e-02 | 2.797e-03 |    0.8708 | +0.0109
+        Kết thúc epoch 47: loss_train (MSE) = 0.123129, hàm mục tiêu = 0.061944, ‖w‖ = 0.8708, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061944 < tốt nhất cũ 0.062161 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 47
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.022s] • EPOCH 48/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0329 |   0.130527 | 7.659e-02 | +1.07e-02 | 2.951e-03 |    0.8732 | +0.0098
+              2 |    256 |     0.0590 |   0.114683 | 4.757e-02 | +2.04e-02 | 2.963e-03 |    0.8757 | +0.0086
+              3 |    256 |    -0.0263 |   0.131693 | 6.993e-02 | +9.45e-03 | 2.824e-03 |    0.8781 | +0.0074
+              4 |     39 |     0.3439 |   0.070441 | 1.639e-01 | +7.67e-02 | 2.909e-03 |    0.8800 | +0.0056
+        Kết thúc epoch 48: loss_train (MSE) = 0.122405, hàm mục tiêu = 0.061590, ‖w‖ = 0.8800, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061590 < tốt nhất cũ 0.061944 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 48
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.022s] • EPOCH 49/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0800 |   0.119158 | 4.861e-02 | -1.72e-02 | 2.586e-03 |    0.8817 | +0.0041
+              2 |    256 |     0.0077 |   0.114961 | 8.258e-02 | +2.11e-02 | 2.492e-03 |    0.8834 | +0.0026
+              3 |    256 |    -0.0339 |   0.135681 | 6.412e-02 | +1.97e-02 | 2.485e-03 |    0.8852 | +0.0010
+              4 |     39 |    -0.2154 |   0.101683 | 1.631e-01 | -1.73e-02 | 3.148e-03 |    0.8878 | -0.0002
+        Kết thúc epoch 49: loss_train (MSE) = 0.122090, hàm mục tiêu = 0.061439, ‖w‖ = 0.8878, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061439 < tốt nhất cũ 0.061590 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 49
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.023s] • EPOCH 50/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0612 |   0.109361 | 4.091e-02 | -3.34e-03 | 2.855e-03 |    0.8901 | -0.0013
+              2 |    256 |    -0.0383 |   0.120659 | 5.463e-02 | +1.61e-02 | 2.625e-03 |    0.8923 | -0.0024
+              3 |    256 |    -0.0636 |   0.131185 | 3.741e-02 | -1.77e-02 | 2.444e-03 |    0.8945 | -0.0033
+              4 |     39 |     0.2148 |   0.155475 | 1.207e-01 | -1.98e-02 | 2.107e-03 |    0.8960 | -0.0038
+        Kết thúc epoch 50: loss_train (MSE) = 0.122028, hàm mục tiêu = 0.061415, ‖w‖ = 0.8960, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061415 < tốt nhất cũ 0.061439 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 50
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.023s] • EPOCH 51/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0031 |   0.115041 | 6.761e-02 | +6.03e-03 | 2.059e-03 |    0.8975 | -0.0044
+              2 |    256 |     0.0342 |   0.137041 | 6.475e-02 | -2.40e-02 | 1.873e-03 |    0.8987 | -0.0047
+              3 |    256 |    -0.0518 |   0.118345 | 4.541e-02 | +5.07e-03 | 1.862e-03 |    0.8999 | -0.0050
+              4 |     39 |    -0.0201 |   0.093198 | 1.494e-01 | -7.07e-02 | 2.258e-03 |    0.9007 | -0.0045
+        Kết thúc epoch 51: loss_train (MSE) = 0.121771, hàm mục tiêu = 0.061291, ‖w‖ = 0.9007, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061291 < tốt nhất cũ 0.061415 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 51
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.023s] • EPOCH 52/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0174 |   0.125508 | 4.313e-02 | -1.28e-02 | 2.258e-03 |    0.9013 | -0.0040
+              2 |    256 |    -0.0929 |   0.128844 | 5.242e-02 | +6.58e-03 | 2.113e-03 |    0.9020 | -0.0036
+              3 |    256 |     0.0688 |   0.115787 | 4.377e-02 | -1.43e-02 | 2.215e-03 |    0.9027 | -0.0031
+              4 |     39 |     0.1267 |   0.087589 | 1.296e-01 | -1.16e-02 | 2.608e-03 |    0.9030 | -0.0025
+        Kết thúc epoch 52: loss_train (MSE) = 0.121387, hàm mục tiêu = 0.061101, ‖w‖ = 0.9030, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061101 < tốt nhất cũ 0.061291 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 52
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.023s] • EPOCH 53/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0335 |   0.130517 | 4.773e-02 | +6.80e-03 | 2.489e-03 |    0.9035 | -0.0021
+              2 |    256 |    -0.0510 |   0.140110 | 6.211e-02 | -3.58e-02 | 2.532e-03 |    0.9040 | -0.0013
+              3 |    256 |     0.0097 |   0.091767 | 6.721e-02 | +1.84e-02 | 2.057e-03 |    0.9047 | -0.0008
+              4 |     39 |    -0.0198 |   0.132219 | 3.079e-01 | -7.54e-04 | 3.953e-03 |    0.9050 | -0.0003
+        Kết thúc epoch 53: loss_train (MSE) = 0.121204, hàm mục tiêu = 0.061011, ‖w‖ = 0.9050, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061011 < tốt nhất cũ 0.061101 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 53
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.024s] • EPOCH 54/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.1471 |   0.156250 | 4.763e-02 | -2.01e-02 | 3.749e-03 |    0.9056 | +0.0003
+              2 |    256 |     0.0393 |   0.109672 | 4.162e-02 | +1.51e-02 | 3.215e-03 |    0.9064 | +0.0007
+              3 |    256 |     0.0834 |   0.096848 | 6.652e-02 | +1.26e-02 | 2.837e-03 |    0.9073 | +0.0009
+              4 |     39 |     0.1586 |   0.128862 | 1.183e-01 | -5.07e-02 | 2.696e-03 |    0.9086 | +0.0016
+        Kết thúc epoch 54: loss_train (MSE) = 0.121234, hàm mục tiêu = 0.061030, ‖w‖ = 0.9086, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.061030 không giảm quá tol so với tốt nhất 0.061011 (epoch 53) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.024s] • EPOCH 55/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0495 |   0.105522 | 3.880e-02 | -5.06e-03 | 2.642e-03 |    0.9100 | +0.0023
+              2 |    256 |    -0.0144 |   0.110376 | 1.263e-01 | +2.36e-02 | 2.573e-03 |    0.9119 | +0.0027
+              3 |    256 |     0.0797 |   0.155523 | 4.846e-02 | -1.24e-02 | 2.236e-03 |    0.9137 | +0.0032
+              4 |     39 |    -0.0245 |   0.070604 | 1.110e-01 | +3.93e-02 | 2.653e-03 |    0.9156 | +0.0033
+        Kết thúc epoch 55: loss_train (MSE) = 0.120882, hàm mục tiêu = 0.060860, ‖w‖ = 0.9156, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060860 < tốt nhất cũ 0.061011 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 55
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.024s] • EPOCH 56/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0077 |   0.128994 | 9.130e-02 | +1.98e-02 | 2.975e-03 |    0.9178 | +0.0031
+              2 |    256 |    -0.0569 |   0.122368 | 4.104e-02 | +9.43e-03 | 2.889e-03 |    0.9200 | +0.0028
+              3 |    256 |     0.0947 |   0.116763 | 5.457e-02 | -1.29e-02 | 2.532e-03 |    0.9220 | +0.0028
+              4 |     39 |    -0.0872 |   0.085863 | 1.503e-01 | +2.88e-03 | 1.996e-03 |    0.9234 | +0.0026
+        Kết thúc epoch 56: loss_train (MSE) = 0.120492, hàm mục tiêu = 0.060672, ‖w‖ = 0.9234, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060672 < tốt nhất cũ 0.060860 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 56
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.024s] • EPOCH 57/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0667 |   0.140594 | 5.170e-02 | +2.02e-02 | 1.833e-03 |    0.9248 | +0.0023
+              2 |    256 |    -0.0068 |   0.111406 | 9.943e-02 | +2.71e-02 | 2.208e-03 |    0.9265 | +0.0018
+              3 |    256 |    -0.0298 |   0.109764 | 6.387e-02 | -2.92e-02 | 1.927e-03 |    0.9280 | +0.0016
+              4 |     39 |    -0.1177 |   0.119257 | 2.328e-01 | -3.93e-02 | 2.419e-03 |    0.9287 | +0.0018
+        Kết thúc epoch 57: loss_train (MSE) = 0.120261, hàm mục tiêu = 0.060562, ‖w‖ = 0.9287, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060562 < tốt nhất cũ 0.060672 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 57
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.025s] • EPOCH 58/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0252 |   0.113525 | 6.829e-02 | +2.48e-03 | 2.304e-03 |    0.9296 | +0.0020
+              2 |    256 |    -0.0439 |   0.119854 | 3.450e-02 | -3.14e-03 | 2.254e-03 |    0.9305 | +0.0022
+              3 |    256 |     0.0136 |   0.120676 | 4.996e-02 | +3.74e-03 | 2.242e-03 |    0.9314 | +0.0023
+              4 |     39 |     0.1087 |   0.164272 | 1.874e-01 | +5.47e-02 | 1.867e-03 |    0.9326 | +0.0019
+        Kết thúc epoch 58: loss_train (MSE) = 0.120055, hàm mục tiêu = 0.060462, ‖w‖ = 0.9326, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060462 < tốt nhất cũ 0.060562 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 58
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.025s] • EPOCH 59/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0384 |   0.119090 | 1.210e-01 | +7.07e-03 | 2.254e-03 |    0.9342 | +0.0014
+              2 |    256 |     0.0590 |   0.103777 | 4.053e-02 | +9.97e-03 | 2.173e-03 |    0.9359 | +0.0009
+              3 |    256 |    -0.0039 |   0.129511 | 8.670e-02 | +1.53e-03 | 1.803e-03 |    0.9373 | +0.0004
+              4 |     39 |    -0.0574 |   0.174339 | 2.948e-01 | -7.00e-02 | 2.897e-03 |    0.9374 | +0.0007
+        Kết thúc epoch 59: loss_train (MSE) = 0.119873, hàm mục tiêu = 0.060376, ‖w‖ = 0.9374, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060376 < tốt nhất cũ 0.060462 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 59
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.025s] • EPOCH 60/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0115 |   0.117425 | 6.537e-02 | +6.44e-03 | 2.370e-03 |    0.9379 | +0.0009
+              2 |    256 |     0.0143 |   0.123163 | 2.815e-02 | +1.07e-02 | 2.311e-03 |    0.9383 | +0.0009
+              3 |    256 |     0.0025 |   0.118561 | 4.288e-02 | -2.08e-02 | 2.284e-03 |    0.9387 | +0.0012
+              4 |     39 |    -0.0009 |   0.122773 | 2.358e-01 | +5.75e-02 | 2.029e-03 |    0.9401 | +0.0008
+        Kết thúc epoch 60: loss_train (MSE) = 0.119818, hàm mục tiêu = 0.060351, ‖w‖ = 0.9401, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060351 < tốt nhất cũ 0.060376 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 60
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.025s] • EPOCH 61/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0354 |   0.124753 | 4.501e-02 | -2.77e-03 | 2.016e-03 |    0.9415 | +0.0006
+              2 |    256 |     0.0236 |   0.130090 | 3.668e-02 | -7.32e-03 | 2.005e-03 |    0.9429 | +0.0004
+              3 |    256 |     0.0265 |   0.115714 | 3.807e-02 | +5.25e-03 | 1.919e-03 |    0.9444 | +0.0002
+              4 |     39 |    -0.0713 |   0.045051 | 1.430e-01 | +5.68e-02 | 2.625e-03 |    0.9462 | -0.0006
+        Kết thúc epoch 61: loss_train (MSE) = 0.119513, hàm mục tiêu = 0.060204, ‖w‖ = 0.9462, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060204 < tốt nhất cũ 0.060351 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 61
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.026s] • EPOCH 62/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0377 |   0.136369 | 4.893e-02 | -1.11e-02 | 2.412e-03 |    0.9478 | -0.0012
+              2 |    256 |    -0.0572 |   0.095069 | 5.700e-02 | +7.64e-03 | 2.338e-03 |    0.9495 | -0.0018
+              3 |    256 |     0.0203 |   0.124645 | 4.947e-02 | -3.92e-05 | 2.134e-03 |    0.9511 | -0.0023
+              4 |     39 |    -0.0447 |   0.134876 | 8.626e-02 | -1.64e-02 | 1.952e-03 |    0.9524 | -0.0026
+        Kết thúc epoch 62: loss_train (MSE) = 0.119437, hàm mục tiêu = 0.060172, ‖w‖ = 0.9524, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060172 < tốt nhất cũ 0.060204 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 62
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.026s] • EPOCH 63/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0124 |   0.109829 | 3.455e-02 | -3.35e-03 | 1.965e-03 |    0.9539 | -0.0029
+              2 |    256 |     0.0027 |   0.125964 | 6.618e-02 | -3.27e-03 | 2.031e-03 |    0.9553 | -0.0031
+              3 |    256 |     0.0108 |   0.126437 | 9.997e-02 | -1.92e-02 | 1.320e-03 |    0.9563 | -0.0030
+              4 |     39 |    -0.1029 |   0.097322 | 1.448e-01 | +7.38e-02 | 1.517e-03 |    0.9568 | -0.0038
+        Kết thúc epoch 63: loss_train (MSE) = 0.119484, hàm mục tiêu = 0.060200, ‖w‖ = 0.9568, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060200 không giảm quá tol so với tốt nhất 0.060172 (epoch 62) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.026s] • EPOCH 64/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0273 |   0.103028 | 5.477e-02 | +1.28e-03 | 1.534e-03 |    0.9573 | -0.0044
+              2 |    256 |     0.0056 |   0.132797 | 3.762e-02 | -1.05e-03 | 1.551e-03 |    0.9578 | -0.0050
+              3 |    256 |    -0.0949 |   0.123755 | 4.887e-02 | -2.08e-02 | 1.546e-03 |    0.9583 | -0.0053
+              4 |     39 |     0.2542 |   0.111490 | 2.446e-01 | -1.79e-02 | 2.965e-03 |    0.9575 | -0.0054
+        Kết thúc epoch 64: loss_train (MSE) = 0.119223, hàm mục tiêu = 0.060070, ‖w‖ = 0.9575, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060070 < tốt nhất cũ 0.060172 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 64
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.026s] • EPOCH 65/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0298 |   0.107896 | 4.556e-02 | -1.71e-02 | 2.705e-03 |    0.9569 | -0.0054
+              2 |    256 |    -0.0180 |   0.117110 | 4.032e-02 | -4.04e-03 | 2.382e-03 |    0.9565 | -0.0052
+              3 |    256 |    -0.0265 |   0.140863 | 4.827e-02 | -1.37e-02 | 2.311e-03 |    0.9563 | -0.0050
+              4 |     39 |     0.3005 |   0.062662 | 1.331e-01 | +4.16e-02 | 3.193e-03 |    0.9555 | -0.0052
+        Kết thúc epoch 65: loss_train (MSE) = 0.119152, hàm mục tiêu = 0.060032, ‖w‖ = 0.9555, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060032 < tốt nhất cũ 0.060070 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 65
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.027s] • EPOCH 66/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0142 |   0.109919 | 8.483e-02 | +3.34e-02 | 2.408e-03 |    0.9552 | -0.0057
+              2 |    256 |     0.0650 |   0.127538 | 4.975e-02 | -2.55e-02 | 2.420e-03 |    0.9549 | -0.0060
+              3 |    256 |    -0.0751 |   0.110680 | 6.565e-02 | -2.48e-02 | 1.817e-03 |    0.9550 | -0.0059
+              4 |     39 |    -0.2161 |   0.181087 | 1.780e-01 | -7.88e-02 | 2.958e-03 |    0.9548 | -0.0051
+        Kết thúc epoch 66: loss_train (MSE) = 0.119464, hàm mục tiêu = 0.060188, ‖w‖ = 0.9548, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060188 không giảm quá tol so với tốt nhất 0.060032 (epoch 65) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.027s] • EPOCH 67/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0005 |   0.108894 | 5.747e-02 | -1.26e-02 | 2.716e-03 |    0.9548 | -0.0042
+              2 |    256 |    -0.0040 |   0.133868 | 1.024e-01 | -1.53e-02 | 2.067e-03 |    0.9555 | -0.0032
+              3 |    256 |    -0.0104 |   0.122678 | 5.535e-02 | +8.54e-04 | 1.714e-03 |    0.9562 | -0.0024
+              4 |     39 |    -0.0376 |   0.076900 | 1.053e-01 | +4.13e-02 | 1.619e-03 |    0.9569 | -0.0020
+        Kết thúc epoch 67: loss_train (MSE) = 0.119536, hàm mục tiêu = 0.060226, ‖w‖ = 0.9569, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.060226 không giảm quá tol so với tốt nhất 0.060032 (epoch 65) -> 2/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.027s] • EPOCH 68/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0036 |   0.120967 | 5.335e-02 | -1.62e-02 | 1.672e-03 |    0.9578 | -0.0016
+              2 |    256 |    -0.0183 |   0.112309 | 6.796e-02 | +2.04e-02 | 1.885e-03 |    0.9590 | -0.0013
+              3 |    256 |     0.0588 |   0.115759 | 5.204e-02 | -1.94e-02 | 1.848e-03 |    0.9602 | -0.0010
+              4 |     39 |    -0.2892 |   0.180018 | 3.283e-01 | +5.31e-02 | 4.238e-03 |    0.9626 | -0.0011
+        Kết thúc epoch 68: loss_train (MSE) = 0.118890, hàm mục tiêu = 0.059908, ‖w‖ = 0.9626, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059908 < tốt nhất cũ 0.060032 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 68
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.028s] • EPOCH 69/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0760 |   0.119152 | 9.638e-02 | -3.25e-04 | 4.677e-03 |    0.9651 | -0.0013
+              2 |    256 |     0.0790 |   0.113770 | 6.686e-02 | +6.65e-04 | 3.735e-03 |    0.9673 | -0.0014
+              3 |    256 |     0.0231 |   0.112450 | 3.731e-02 | +5.82e-03 | 3.446e-03 |    0.9694 | -0.0016
+              4 |     39 |    -0.2004 |   0.193122 | 1.805e-01 | -6.95e-02 | 3.525e-03 |    0.9719 | -0.0011
+        Kết thúc epoch 69: loss_train (MSE) = 0.118689, hàm mục tiêu = 0.059817, ‖w‖ = 0.9719, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059817 < tốt nhất cũ 0.059908 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 69
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.028s] • EPOCH 70/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0614 |   0.139562 | 5.108e-02 | -2.81e-02 | 3.203e-03 |    0.9742 | -0.0003
+              2 |    256 |     0.0161 |   0.116622 | 8.379e-02 | -1.88e-02 | 2.411e-03 |    0.9760 | +0.0005
+              3 |    256 |    -0.0454 |   0.089403 | 5.011e-02 | +3.48e-02 | 2.142e-03 |    0.9776 | +0.0009
+              4 |     39 |    -0.2082 |   0.192240 | 2.034e-01 | +8.20e-02 | 1.771e-03 |    0.9785 | +0.0005
+        Kết thúc epoch 70: loss_train (MSE) = 0.118945, hàm mục tiêu = 0.059951, ‖w‖ = 0.9785, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059951 không giảm quá tol so với tốt nhất 0.059817 (epoch 69) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.028s] • EPOCH 71/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0373 |   0.102212 | 8.157e-02 | +5.24e-02 | 2.087e-03 |    0.9791 | -0.0004
+              2 |    256 |     0.0084 |   0.143264 | 8.564e-02 | -3.87e-02 | 2.044e-03 |    0.9795 | -0.0008
+              3 |    256 |    -0.0568 |   0.115983 | 5.544e-02 | -2.03e-02 | 2.100e-03 |    0.9797 | -0.0010
+              4 |     39 |     0.0821 |   0.088954 | 1.772e-01 | +5.25e-02 | 1.923e-03 |    0.9807 | -0.0017
+        Kết thúc epoch 71: loss_train (MSE) = 0.118569, hàm mục tiêu = 0.059766, ‖w‖ = 0.9807, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059766 < tốt nhất cũ 0.059817 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 71
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.028s] • EPOCH 72/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0203 |   0.104097 | 7.397e-02 | +1.75e-02 | 2.003e-03 |    0.9814 | -0.0025
+              2 |    256 |    -0.0224 |   0.128260 | 5.579e-02 | -1.05e-02 | 1.923e-03 |    0.9820 | -0.0031
+              3 |    256 |    -0.0164 |   0.117099 | 3.789e-02 | -1.42e-02 | 1.819e-03 |    0.9824 | -0.0035
+              4 |     39 |     0.0523 |   0.159966 | 1.543e-01 | -2.22e-02 | 1.967e-03 |    0.9838 | -0.0037
+        Kết thúc epoch 72: loss_train (MSE) = 0.118362, hàm mục tiêu = 0.059665, ‖w‖ = 0.9838, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059665 < tốt nhất cũ 0.059766 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 72
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.029s] • EPOCH 73/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0019 |   0.102691 | 5.754e-02 | +1.77e-02 | 1.868e-03 |    0.9849 | -0.0040
+              2 |    256 |    -0.0017 |   0.126866 | 6.562e-02 | -2.41e-02 | 1.857e-03 |    0.9862 | -0.0040
+              3 |    256 |    -0.0260 |   0.125781 | 7.973e-02 | -5.08e-03 | 1.718e-03 |    0.9871 | -0.0040
+              4 |     39 |     0.0779 |   0.117111 | 2.038e-01 | -4.18e-02 | 2.617e-03 |    0.9873 | -0.0036
+        Kết thúc epoch 73: loss_train (MSE) = 0.118141, hàm mục tiêu = 0.059558, ‖w‖ = 0.9873, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059558 < tốt nhất cũ 0.059665 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 73
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.029s] • EPOCH 74/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0612 |   0.122932 | 4.795e-02 | -2.87e-02 | 2.318e-03 |    0.9877 | -0.0029
+              2 |    256 |    -0.0417 |   0.098857 | 5.868e-02 | +4.39e-02 | 2.340e-03 |    0.9880 | -0.0028
+              3 |    256 |    -0.0070 |   0.121173 | 5.447e-02 | -2.32e-02 | 2.457e-03 |    0.9882 | -0.0024
+              4 |     39 |    -0.1635 |   0.190669 | 1.118e-01 | -2.86e-02 | 2.337e-03 |    0.9883 | -0.0017
+        Kết thúc epoch 74: loss_train (MSE) = 0.117884, hàm mục tiêu = 0.059430, ‖w‖ = 0.9883, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059430 < tốt nhất cũ 0.059558 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 74
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.029s] • EPOCH 75/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0588 |   0.112266 | 5.467e-02 | +2.00e-02 | 2.063e-03 |    0.9885 | -0.0014
+              2 |    256 |    -0.0308 |   0.114455 | 5.433e-02 | -1.55e-02 | 1.933e-03 |    0.9889 | -0.0009
+              3 |    256 |    -0.0155 |   0.130011 | 3.019e-02 | -4.80e-03 | 1.842e-03 |    0.9893 | -0.0004
+              4 |     39 |    -0.1002 |   0.096880 | 8.428e-02 | -1.59e-02 | 1.745e-03 |    0.9897 | +0.0002
+        Kết thúc epoch 75: loss_train (MSE) = 0.117825, hàm mục tiêu = 0.059402, ‖w‖ = 0.9897, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059402 < tốt nhất cũ 0.059430 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 75
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.029s] • EPOCH 76/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0152 |   0.104968 | 8.474e-02 | +3.27e-02 | 1.521e-03 |    0.9904 | +0.0004
+              2 |    256 |    -0.0293 |   0.142005 | 6.105e-02 | -1.27e-02 | 1.525e-03 |    0.9913 | +0.0007
+              3 |    256 |     0.0290 |   0.106545 | 4.945e-02 | -1.31e-02 | 1.497e-03 |    0.9921 | +0.0011
+              4 |     39 |     0.1459 |   0.117226 | 1.823e-01 | -1.14e-03 | 2.033e-03 |    0.9924 | +0.0015
+        Kết thúc epoch 76: loss_train (MSE) = 0.117750, hàm mục tiêu = 0.059367, ‖w‖ = 0.9924, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059367 < tốt nhất cũ 0.059402 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 76
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.030s] • EPOCH 77/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0185 |   0.101860 | 5.770e-02 | +2.42e-02 | 1.574e-03 |    0.9928 | +0.0016
+              2 |    256 |    -0.0695 |   0.133054 | 6.984e-02 | +1.28e-03 | 1.316e-03 |    0.9936 | +0.0017
+              3 |    256 |     0.0616 |   0.114282 | 4.738e-02 | -2.31e-02 | 1.391e-03 |    0.9943 | +0.0020
+              4 |     39 |     0.0169 |   0.143841 | 1.307e-01 | +7.05e-02 | 1.901e-03 |    0.9950 | +0.0016
+        Kết thúc epoch 77: loss_train (MSE) = 0.117734, hàm mục tiêu = 0.059362, ‖w‖ = 0.9950, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059362 không giảm quá tol so với tốt nhất 0.059367 (epoch 76) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.030s] • EPOCH 78/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0495 |   0.082118 | 5.760e-02 | +2.63e-02 | 1.953e-03 |    0.9959 | +0.0009
+              2 |    256 |    -0.0062 |   0.123181 | 6.833e-02 | -1.96e-02 | 1.889e-03 |    0.9971 | +0.0005
+              3 |    256 |    -0.0678 |   0.146597 | 5.247e-02 | -1.76e-02 | 1.583e-03 |    0.9983 | +0.0004
+              4 |     39 |     0.2249 |   0.127302 | 2.073e-01 | +1.36e-01 | 2.302e-03 |    0.9985 | -0.0011
+        Kết thúc epoch 78: loss_train (MSE) = 0.117639, hàm mục tiêu = 0.059318, ‖w‖ = 0.9985, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059318 < tốt nhất cũ 0.059367 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 78
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.030s] • EPOCH 79/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0234 |   0.112310 | 5.409e-02 | -2.01e-02 | 1.962e-03 |    0.9988 | -0.0023
+              2 |    256 |    -0.0426 |   0.125181 | 7.032e-02 | -1.29e-02 | 1.908e-03 |    0.9992 | -0.0032
+              3 |    256 |    -0.0153 |   0.122570 | 8.499e-02 | +2.13e-02 | 1.621e-03 |    1.0000 | -0.0043
+              4 |     39 |     0.1741 |   0.071216 | 5.191e-02 | +2.42e-02 | 1.683e-03 |    1.0008 | -0.0055
+        Kết thúc epoch 79: loss_train (MSE) = 0.117694, hàm mục tiêu = 0.059348, ‖w‖ = 1.0008, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059348 không giảm quá tol so với tốt nhất 0.059318 (epoch 78) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.030s] • EPOCH 80/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0148 |   0.135268 | 5.729e-02 | -9.15e-03 | 1.792e-03 |    1.0018 | -0.0064
+              2 |    256 |    -0.0238 |   0.114912 | 5.397e-02 | +7.26e-03 | 1.796e-03 |    1.0029 | -0.0074
+              3 |    256 |     0.0306 |   0.105484 | 7.704e-02 | -3.02e-02 | 1.464e-03 |    1.0040 | -0.0079
+              4 |     39 |    -0.1491 |   0.101977 | 1.129e-01 | +9.20e-03 | 1.885e-03 |    1.0052 | -0.0085
+        Kết thúc epoch 80: loss_train (MSE) = 0.117608, hàm mục tiêu = 0.059309, ‖w‖ = 1.0052, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059309 không giảm quá tol so với tốt nhất 0.059318 (epoch 78) -> 2/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.031s] • EPOCH 81/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0272 |   0.087788 | 9.285e-02 | +1.58e-02 | 2.429e-03 |    1.0067 | -0.0092
+              2 |    256 |    -0.0423 |   0.141669 | 5.004e-02 | -4.19e-02 | 2.053e-03 |    1.0081 | -0.0094
+              3 |    256 |    -0.0234 |   0.114383 | 4.747e-02 | -1.58e-02 | 1.687e-03 |    1.0092 | -0.0094
+              4 |     39 |    -0.0393 |   0.179856 | 2.092e-01 | -1.69e-02 | 1.834e-03 |    1.0099 | -0.0093
+        Kết thúc epoch 81: loss_train (MSE) = 0.117503, hàm mục tiêu = 0.059261, ‖w‖ = 1.0099, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059261 < tốt nhất cũ 0.059318 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 81
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.031s] • EPOCH 82/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0896 |   0.091059 | 5.487e-02 | -2.26e-02 | 1.800e-03 |    1.0103 | -0.0089
+              2 |    256 |    -0.0900 |   0.115611 | 5.556e-02 | +2.29e-02 | 1.914e-03 |    1.0108 | -0.0088
+              3 |    256 |    -0.0456 |   0.141244 | 5.451e-02 | -3.20e-02 | 1.494e-03 |    1.0115 | -0.0084
+              4 |     39 |     0.0163 |   0.148551 | 1.470e-01 | -7.72e-02 | 1.765e-03 |    1.0124 | -0.0073
+        Kết thúc epoch 82: loss_train (MSE) = 0.117363, hàm mục tiêu = 0.059194, ‖w‖ = 1.0124, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059194 < tốt nhất cũ 0.059261 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 82
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.031s] • EPOCH 83/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0204 |   0.137363 | 3.571e-02 | +2.15e-03 | 1.480e-03 |    1.0132 | -0.0063
+              2 |    256 |     0.0095 |   0.103352 | 4.311e-02 | -7.95e-03 | 1.577e-03 |    1.0139 | -0.0053
+              3 |    256 |    -0.0263 |   0.112912 | 4.628e-02 | -2.20e-02 | 1.595e-03 |    1.0147 | -0.0042
+              4 |     39 |     0.0602 |   0.105403 | 1.315e-01 | -1.10e-03 | 1.957e-03 |    1.0160 | -0.0032
+        Kết thúc epoch 83: loss_train (MSE) = 0.117184, hàm mục tiêu = 0.059108, ‖w‖ = 1.0160, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059108 < tốt nhất cũ 0.059194 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 83
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.031s] • EPOCH 84/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0146 |   0.118206 | 4.263e-02 | -1.73e-02 | 1.790e-03 |    1.0171 | -0.0021
+              2 |    256 |    -0.0797 |   0.134713 | 3.473e-02 | -8.58e-03 | 1.720e-03 |    1.0182 | -0.0010
+              3 |    256 |     0.0646 |   0.102573 | 2.970e-02 | +1.14e-02 | 1.578e-03 |    1.0192 | -0.0002
+              4 |     39 |    -0.0316 |   0.091877 | 1.400e-01 | +6.00e-02 | 1.609e-03 |    1.0200 | -0.0000
+        Kết thúc epoch 84: loss_train (MSE) = 0.117126, hàm mục tiêu = 0.059083, ‖w‖ = 1.0200, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059083 < tốt nhất cũ 0.059108 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 84
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.032s] • EPOCH 85/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0237 |   0.108588 | 4.206e-02 | +1.64e-02 | 1.514e-03 |    1.0206 | -0.0001
+              2 |    256 |    -0.0068 |   0.130875 | 4.305e-02 | -1.18e-02 | 1.458e-03 |    1.0213 | +0.0000
+              3 |    256 |     0.0440 |   0.114424 | 6.949e-02 | +5.01e-03 | 1.328e-03 |    1.0218 | +0.0001
+              4 |     39 |    -0.0510 |   0.100718 | 1.223e-01 | -2.52e-02 | 1.755e-03 |    1.0226 | +0.0003
+        Kết thúc epoch 85: loss_train (MSE) = 0.117074, hàm mục tiêu = 0.059060, ‖w‖ = 1.0226, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059060 < tốt nhất cũ 0.059083 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 85
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.032s] • EPOCH 86/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0409 |   0.101216 | 6.572e-02 | +3.43e-02 | 1.796e-03 |    1.0233 | +0.0002
+              2 |    256 |     0.1221 |   0.122945 | 1.241e-01 | -1.24e-02 | 1.402e-03 |    1.0237 | +0.0003
+              3 |    256 |    -0.0591 |   0.121904 | 3.164e-02 | -8.64e-03 | 1.378e-03 |    1.0242 | +0.0004
+              4 |     39 |    -0.0956 |   0.152025 | 1.142e-01 | -3.76e-02 | 1.584e-03 |    1.0247 | +0.0009
+        Kết thúc epoch 86: loss_train (MSE) = 0.117043, hàm mục tiêu = 0.059047, ‖w‖ = 1.0247, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059047 < tốt nhất cũ 0.059060 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 86
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.032s] • EPOCH 87/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0604 |   0.129725 | 2.390e-02 | +6.78e-03 | 1.498e-03 |    1.0254 | +0.0013
+              2 |    256 |     0.0125 |   0.110973 | 5.158e-02 | -3.77e-04 | 1.412e-03 |    1.0258 | +0.0016
+              3 |    256 |    -0.0587 |   0.117011 | 4.742e-02 | +6.28e-03 | 1.406e-03 |    1.0261 | +0.0019
+              4 |     39 |    -0.0096 |   0.074077 | 1.178e-01 | +2.09e-04 | 1.463e-03 |    1.0264 | +0.0021
+        Kết thúc epoch 87: loss_train (MSE) = 0.116963, hàm mục tiêu = 0.059008, ‖w‖ = 1.0264, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059008 < tốt nhất cũ 0.059047 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 87
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.032s] • EPOCH 88/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0126 |   0.122481 | 5.528e-02 | -1.92e-02 | 1.648e-03 |    1.0267 | +0.0025
+              2 |    256 |     0.0304 |   0.116121 | 6.163e-02 | -2.19e-03 | 1.829e-03 |    1.0267 | +0.0028
+              3 |    256 |     0.0121 |   0.107477 | 3.313e-02 | +1.74e-02 | 1.709e-03 |    1.0268 | +0.0030
+              4 |     39 |    -0.0694 |   0.150914 | 3.974e-01 | +1.52e-01 | 3.158e-03 |    1.0281 | +0.0016
+        Kết thúc epoch 88: loss_train (MSE) = 0.116842, hàm mục tiêu = 0.058950, ‖w‖ = 1.0281, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.058950 < tốt nhất cũ 0.059008 - tol (1e-05) -> CẢI THIỆN, lưu bộ tham số của epoch 88
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.033s] • EPOCH 89/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |     0.0617 |   0.114774 | 4.340e-02 | +2.35e-02 | 2.833e-03 |    1.0292 | +0.0001
+              2 |    256 |    -0.0763 |   0.111098 | 5.972e-02 | +1.97e-02 | 2.862e-03 |    1.0303 | -0.0014
+              3 |    256 |     0.0122 |   0.122332 | 5.593e-02 | -3.49e-02 | 2.285e-03 |    1.0312 | -0.0024
+              4 |     39 |     0.0552 |   0.134757 | 1.491e-01 | -1.54e-02 | 2.247e-03 |    1.0323 | -0.0032
+        Kết thúc epoch 89: loss_train (MSE) = 0.116872, hàm mục tiêu = 0.058969, ‖w‖ = 1.0323, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.058969 không giảm quá tol so với tốt nhất 0.058950 (epoch 88) -> 1/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.033s] • EPOCH 90/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0033 |   0.107100 | 4.592e-02 | +6.73e-03 | 2.024e-03 |    1.0335 | -0.0039
+              2 |    256 |     0.0112 |   0.110277 | 6.846e-02 | -1.58e-02 | 1.839e-03 |    1.0343 | -0.0045
+              3 |    256 |    -0.0335 |   0.138622 | 3.876e-02 | -2.35e-03 | 1.663e-03 |    1.0352 | -0.0049
+              4 |     39 |     0.0686 |   0.081876 | 1.487e-01 | -2.44e-02 | 2.167e-03 |    1.0352 | -0.0051
+        Kết thúc epoch 90: loss_train (MSE) = 0.116848, hàm mục tiêu = 0.058960, ‖w‖ = 1.0352, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.058960 không giảm quá tol so với tốt nhất 0.058950 (epoch 88) -> 2/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.033s] • EPOCH 91/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0204 |   0.136038 | 5.197e-02 | -2.21e-03 | 1.957e-03 |    1.0352 | -0.0052
+              2 |    256 |    -0.0402 |   0.102482 | 5.694e-02 | -2.15e-04 | 1.689e-03 |    1.0353 | -0.0053
+              3 |    256 |     0.0335 |   0.105005 | 4.153e-02 | -3.00e-02 | 1.565e-03 |    1.0355 | -0.0051
+              4 |     39 |     0.0307 |   0.162578 | 2.530e-01 | +6.58e-02 | 2.999e-03 |    1.0356 | -0.0056
+        Kết thúc epoch 91: loss_train (MSE) = 0.116895, hàm mục tiêu = 0.058984, ‖w‖ = 1.0356, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.058984 không giảm quá tol so với tốt nhất 0.058950 (epoch 88) -> 3/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.033s] • EPOCH 92/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0177 |   0.114294 | 3.806e-02 | +7.55e-03 | 2.615e-03 |    1.0359 | -0.0061
+              2 |    256 |     0.0271 |   0.115110 | 6.549e-02 | -4.32e-02 | 2.076e-03 |    1.0361 | -0.0061
+              3 |    256 |    -0.0416 |   0.116872 | 5.316e-02 | +6.14e-03 | 1.841e-03 |    1.0366 | -0.0062
+              4 |     39 |     0.0394 |   0.148128 | 1.287e-01 | +2.15e-02 | 1.533e-03 |    1.0371 | -0.0065
+        Kết thúc epoch 92: loss_train (MSE) = 0.117135, hàm mục tiêu = 0.059105, ‖w‖ = 1.0371, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059105 không giảm quá tol so với tốt nhất 0.058950 (epoch 88) -> 4/5 epoch liên tiếp không cải thiện
+        Quyết định: chưa đủ điều kiện dừng -> chạy epoch tiếp theo
+    [+    0.033s] • EPOCH 93/1000  (η = 0.01, 4 mini-batch)
+          batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖dw‖ |     B4 db |  B5 ‖Δw‖ |       ‖w‖ |       b
+              1 |    256 |    -0.0631 |   0.122086 | 4.741e-02 | +4.19e-03 | 1.270e-03 |    1.0377 | -0.0068
+              2 |    256 |     0.0323 |   0.113079 | 4.016e-02 | -1.06e-02 | 1.338e-03 |    1.0383 | -0.0069
+              3 |    256 |     0.0366 |   0.111111 | 6.615e-02 | -3.59e-02 | 1.283e-03 |    1.0390 | -0.0067
+              4 |     39 |    -0.2349 |   0.151641 | 3.107e-01 | +8.11e-02 | 3.080e-03 |    1.0407 | -0.0073
+        Kết thúc epoch 93: loss_train (MSE) = 0.117070, hàm mục tiêu = 0.059077, ‖w‖ = 1.0407, số trọng số khác 0 = 27/27
+        Bước 6: hàm mục tiêu = 0.059077 không giảm quá tol so với tốt nhất 0.058950 (epoch 88) -> 5/5 epoch liên tiếp không cải thiện
+        Quyết định: DỪNG - 5 epoch liên tiếp không cải thiện (hội tụ)
+    [+    0.034s] • Kết thúc huấn luyện sau 93 epoch: hội tụ (dừng sớm); dùng bộ (w, b) của epoch cuối 93
+        Đổi hệ số về đơn vị gốc của nhãn: coef = w·52.6666, intercept = b·52.6666 + 153.514 = 153.128
+        15 trọng số có |giá trị| lớn nhất:
+        otb_30 (#0)                                   +33.509097
+        month_December (#17)                          -19.676045
+        month_January (#19)                           -17.781436
+        otb_37 (#1)                                   +15.878829
+        month_November (#24)                          -14.652065
+        month_September (#26)                         +13.064515
+        month_October (#25)                           +12.319356
+        month_March (#22)                             +11.889663
+        hotel_Resort Hotel (#7)                       -6.599464
+        exp_cancel_30 (#3)                            -6.251504
+        hotel_City Hotel (#6)                         +6.214990
+        month_February (#18)                          +5.416524
+        day_of_week_Sunday (#11)                      -4.946292
+        day_of_week_Saturday (#10)                    +4.018600
+        month_August (#16)                            +3.989467
+    (xong sau 0.024s)
+[+    0.034s] [Bước 5] Chấm chỉ số trên chính tập train
+    (xong sau 0.006s)
+
+==============================================================================================================
+4. KẾT QUẢ HUẤN LUYỆN
+==============================================================================================================
+  thời gian fit    : 0.030s
+  số mẫu train     : 807
+  n_features       : 27
+  epochs_run       : 93
+  epochs_max       : 1,000
+  best_epoch       : 88
+  converged        : True
+  diverged         : False
+  loss_train_first : 0.592778
+  loss_train_last  : 0.11707
+  lr_last          : 0.01
+  n_coef           : 27
+  n_coef_nonzero   : 27
+  coef_abs_max     : 33.5091
+  coef_l2_norm     : 54.8105
+
+Bảng loss theo epoch:
+  epoch |   lr | loss_train | objective
+  ------+------+------------+----------
+      1 | 0.01 |   0.592778 |  0.296399
+      2 | 0.01 |   0.227704 |  0.113928
+      3 | 0.01 |   0.250844 |  0.125599
+      4 | 0.01 |   0.326647 |   0.16355
+      5 | 0.01 |   0.265472 |  0.132939
+      6 | 0.01 |   0.186597 |  0.093451
+      7 | 0.01 |   0.177206 | 0.0887179
+      8 | 0.01 |   0.192753 | 0.0964824
+      9 | 0.01 |   0.182429 | 0.0913324
+     10 | 0.01 |   0.163804 | 0.0820434
+     11 | 0.01 |   0.157009 | 0.0786728
+     12 | 0.01 |   0.157338 | 0.0788548
+     13 | 0.01 |   0.155532 |   0.07796
+     14 | 0.01 |   0.150969 | 0.0756803
+     15 | 0.01 |   0.147596 | 0.0739933
+     16 | 0.01 |   0.146707 | 0.0735497
+     17 | 0.01 |   0.145395 | 0.0728998
+     18 | 0.01 |   0.143075 |   0.07175
+     19 | 0.01 |   0.141499 | 0.0709755
+     20 | 0.01 |   0.140883 | 0.0706779
+     21 | 0.01 |   0.139665 | 0.0700741
+     22 | 0.01 |   0.137865 | 0.0691743
+     23 | 0.01 |   0.136871 |  0.068679
+     24 | 0.01 |   0.135968 | 0.0682327
+     25 | 0.01 |   0.135027 | 0.0677686
+     26 | 0.01 |   0.134106 |  0.067314
+     27 | 0.01 |    0.13333 | 0.0669324
+     28 | 0.01 |   0.132482 | 0.0665137
+     29 | 0.01 |   0.131732 | 0.0661453
+     30 | 0.01 |   0.130975 | 0.0657729
+     31 | 0.01 |   0.130314 | 0.0654485
+     32 | 0.01 |   0.129889 | 0.0652453
+     33 | 0.01 |   0.129467 | 0.0650414
+     34 | 0.01 |   0.128384 | 0.0645028
+     35 | 0.01 |   0.127732 | 0.0641772
+     36 | 0.01 |   0.127634 | 0.0641302
+     37 | 0.01 |   0.126905 | 0.0637731
+     38 | 0.01 |    0.12609 | 0.0633741
+     39 | 0.01 |   0.125583 | 0.0631273
+     40 | 0.01 |   0.125211 | 0.0629476
+     41 | 0.01 |   0.124933 | 0.0628138
+     42 | 0.01 |   0.124545 | 0.0626238
+     43 | 0.01 |   0.124123 | 0.0624178
+     44 | 0.01 |   0.123688 |  0.062207
+     45 | 0.01 |   0.123587 | 0.0621608
+     46 | 0.01 |   0.123579 | 0.0621621
+     47 | 0.01 |   0.123129 | 0.0619436
+     48 | 0.01 |   0.122405 | 0.0615895
+     49 | 0.01 |    0.12209 | 0.0614389
+     50 | 0.01 |   0.122028 | 0.0614153
+     51 | 0.01 |   0.121771 | 0.0612909
+     52 | 0.01 |   0.121387 | 0.0611014
+     53 | 0.01 |   0.121204 | 0.0610114
+     54 | 0.01 |   0.121234 | 0.0610297
+     55 | 0.01 |   0.120882 | 0.0608603
+     56 | 0.01 |   0.120492 | 0.0606722
+     57 | 0.01 |   0.120261 | 0.0605615
+     58 | 0.01 |   0.120055 | 0.0604623
+     59 | 0.01 |   0.119873 | 0.0603759
+     60 | 0.01 |   0.119818 | 0.0603511
+     61 | 0.01 |   0.119513 | 0.0602039
+     62 | 0.01 |   0.119437 |  0.060172
+     63 | 0.01 |   0.119484 | 0.0601997
+     64 | 0.01 |   0.119223 | 0.0600697
+     65 | 0.01 |   0.119152 | 0.0600324
+     66 | 0.01 |   0.119464 | 0.0601878
+     67 | 0.01 |   0.119536 | 0.0602258
+     68 | 0.01 |    0.11889 | 0.0599084
+     69 | 0.01 |   0.118689 | 0.0598169
+     70 | 0.01 |   0.118945 |  0.059951
+     71 | 0.01 |   0.118569 | 0.0597656
+     72 | 0.01 |   0.118362 | 0.0596647
+     73 | 0.01 |   0.118141 | 0.0595579
+     74 | 0.01 |   0.117884 | 0.0594304
+     75 | 0.01 |   0.117825 | 0.0594023
+     76 | 0.01 |    0.11775 | 0.0593673
+     77 | 0.01 |   0.117734 | 0.0593622
+     78 | 0.01 |   0.117639 | 0.0593179
+     79 | 0.01 |   0.117694 | 0.0593476
+     80 | 0.01 |   0.117608 | 0.0593093
+     81 | 0.01 |   0.117503 | 0.0592615
+     82 | 0.01 |   0.117363 | 0.0591937
+     83 | 0.01 |   0.117184 |  0.059108
+     84 | 0.01 |   0.117126 | 0.0590831
+     85 | 0.01 |   0.117074 | 0.0590598
+     86 | 0.01 |   0.117043 | 0.0590465
+     87 | 0.01 |   0.116963 | 0.0590083
+     88 | 0.01 |   0.116842 | 0.0589496
+     89 | 0.01 |   0.116872 | 0.0589688
+     90 | 0.01 |   0.116848 |   0.05896
+     91 | 0.01 |   0.116895 | 0.0589838
+     92 | 0.01 |   0.117135 | 0.0591053
+     93 | 0.01 |    0.11707 | 0.0590765
+
+==============================================================================================================
+5. CHỈ SỐ TRÊN TẬP TRAIN
+==============================================================================================================
+  mae       : 13.2317
+  rmse      : 18.0201
+  r2        : 0.88293
+  median_ae : 9.76634
+  max_error : 96.8641
+  bias      : -0.551766
+  n         : 807
+
+==============================================================================================================
+6. DIỄN GIẢI MÔ HÌNH
+==============================================================================================================
+Số hệ số khác 0: 27 / 27
+
+**Hệ số (biến đã chuẩn hóa)**
+| dac_trung | he_so |
+|---|---|
+| otb_30 | 33.509 |
+| otb_37 | 15.879 |
+| otb_44 | -2.957 |
+| exp_cancel_30 | -6.252 |
+| is_weekend | -1.812 |
+| year | 1.452 |
+| hotel_City Hotel | 6.215 |
+| hotel_Resort Hotel | -6.599 |
+| day_of_week_Friday | -1.178 |
+| day_of_week_Monday | -1.870 |
+| day_of_week_Saturday | 4.019 |
+| day_of_week_Sunday | -4.946 |
+| day_of_week_Thursday | -0.200 |
+| day_of_week_Tuesday | 1.746 |
+| day_of_week_Wednesday | 2.046 |
+| month_April | 2.371 |
+| month_August | 3.989 |
+| month_December | -19.676 |
+| month_February | 5.417 |
+| month_January | -17.781 |
+| month_July | 0.625 |
+| month_June | -0.682 |
+| month_March | 11.890 |
+| month_May | 2.732 |
+| month_November | -14.652 |
+| month_October | 12.319 |
+| month_September | 13.065 |
+
+==============================================================================================================
+7. CẢNH BÁO
+==============================================================================================================
+không có
+
+==============================================================================================================
+8. LƯU KẾT QUẢ
+==============================================================================================================
+  mô hình       : D:\ML\models\runs\du_bao_phong_k30\ridge_20261227-134356-690852.pkl
+  thông tin run : D:\ML\models\runs\du_bao_phong_k30\ridge_20261227-134356-690852.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 0.044s
+
+
+##############################################################################################################
+PHẦN 2  |  NHẬT KÝ VALIDATION  |  bài du_bao_phong_k30 (Dự báo phòng có khách, mốc 30 ngày)  |  run ridge_20261227-134356-690852
+##############################################################################################################
+  bắt đầu : 2026-12-27 13:43:56
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : du_bao_phong_k30 - Dự báo phòng có khách, mốc 30 ngày
+  thuật toán   : ridge
+  run_id       : ridge_20261227-134356-690852
+  train lúc    : 2026-12-27 13:43:56
+  log train    : D:\ML\models\logs\du_bao_phong_k30\train__ridge__20261227-134356~4.log
+  chỉ số chính : mae
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 1,000
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 1e-05
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 362 dòng × 22 cột: hotel, night, occupied_rooms, otb_7, exp_cancel_7, otb_14, exp_cancel_14, otb_21, exp_cancel_21, otb_28, exp_cancel_28, otb_30, exp_cancel_30, otb_37, exp_cancel_37, otb_44, exp_cancel_44, day_of_week, is_weekend, month, year, split
+    y: hồi quy: min=49, max=226, tb=155.5, độ lệch chuẩn=46.92
+    (xong sau 0.004s)
+[+    0.004s] [Bước 2] Nạp mô hình đã train
+    D:\ML\models\runs\du_bao_phong_k30\ridge_20261227-134356-690852.pkl: prep (ColumnTransformer) -> model (RidgeRegressionGD)
+    (xong sau 0.009s)
+[+    0.013s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    sau 'prep': ma trận đặc 362 × 27
+    (xong sau 0.004s)
+[+    0.017s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán |  sai số
+      ----+------+---------+--------
+        0 |  225 |  221.87 | -3.1342
+        1 |  183 |  193.75 |  10.745
+        2 |  219 |  227.62 |  8.6196
+        3 |  183 |  198.07 |  15.067
+        4 |  217 |  236.99 |  19.986
+        5 |  183 |  197.77 |  14.769
+        6 |  209 |  226.76 |  17.757
+        7 |  182 |  190.67 |  8.6709
+        8 |  214 |  234.27 |  20.274
+        9 |  180 |  198.14 |  18.137
+       10 |  226 |  240.02 |  14.022
+       11 |  183 |  206.43 |  23.432
+       12 |  225 |  244.96 |  19.958
+       13 |  182 |  205.09 |  23.091
+       14 |  226 |  241.64 |  15.639
+    (xong sau 0.003s)
+[+    0.020s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.004s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  mae       : 16.2079
+  rmse      : 20.1645
+  r2        : 0.815318
+  median_ae : 14.7778
+  max_error : 68.1746
+  bias      : -6.0426
+  n         : 362
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+     chỉ số |    train | validation | chênh (train - val)
+  ----------+----------+------------+--------------------
+      mae ★ |   13.232 |     16.208 |             -2.9762
+       rmse |    18.02 |     20.165 |             -2.1444
+         r2 |  0.88293 |    0.81532 |            0.067612
+  median_ae |   9.7663 |     14.778 |             -5.0115
+  max_error |   96.864 |     68.175 |              28.689
+       bias | -0.55177 |    -6.0426 |              5.4908
+Nhận xét: chênh lệch chỉ số chính = 0.1836 <= ngưỡng 0.2 -> không thấy dấu hiệu overfit
+[+    0.025s] [Bước 6] Ghi điểm validation vào D:\ML\models\runs\du_bao_phong_k30\ridge_20261227-134356-690852.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 2: thành công, thời gian 0.025s
+
+==============================================================================================================
+MỤC LỤC: 2 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần |  dòng | kết quả |  giây |                                                                                                                              nội dung
+  -----+-------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------
+     1 |    12 |      ok | 0.044 | NHẬT KÝ TRAIN  |  bài du_bao_phong_k30 (Dự báo phòng có khách, mốc 30 ngày)  |  thuật toán ridge  |  run ridge_20261227-134356-690852
+     2 | 1,113 |      ok | 0.025 |                 NHẬT KÝ VALIDATION  |  bài du_bao_phong_k30 (Dự báo phòng có khách, mốc 30 ngày)  |  run ridge_20261227-134356-690852
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-27 13:43:56, tổng thời gian 0.077s

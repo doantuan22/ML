@@ -1,0 +1,412 @@
+==============================================================================================================
+NHẬT KÝ TRAIN + VALIDATION  |  bài thoi_diem_huy  |  thuật toán random_forest  |  1 bộ tham số
+==============================================================================================================
+  bắt đầu  : 2026-12-27 13:42:25
+  file log : D:\ML\models\logs\thoi_diem_huy\train__random_forest__20261227-134225.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ TRAIN  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  thuật toán random_forest  |  run random_forest_20261227-134225-186292
+##############################################################################################################
+  bắt đầu : 2026-12-27 13:42:25
+
+==============================================================================================================
+1. THÔNG TIN LẦN CHẠY
+==============================================================================================================
+  bài          : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  loại bài     : multiclass
+  nhãn         : cancel_timing
+  chỉ số chính : f1_macro (càng cao càng tốt)
+  thuật toán   : random_forest (src/train_random_forest.py)
+  run_id       : random_forest_20261227-134225-186292
+  phụ thuộc    : không
+
+==============================================================================================================
+2. THAM SỐ (* = khác mặc định)
+==============================================================================================================
+  [tiền xử lý] changeable             : False
+  [tiền xử lý] country_max_categories : 11
+  [tiền xử lý] them_dai_ly            : False
+  [tiền xử lý] them_lich              : False
+  [tiền xử lý] them_gia               : False
+  [tiền xử lý] them_lich_su           : False
+  [tiền xử lý] agent_max_categories   : 21
+  n_estimators                        : 100
+  max_features *                      : 0.2
+  criterion                           : gini
+  max_depth                           : None
+  min_samples_split                   : 2
+  min_samples_leaf                    : 5
+  min_impurity_decrease               : 0
+  class_weight                        : None
+  voting *                            : soft
+  random_state                        : 42
+
+==============================================================================================================
+3. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)
+    X: bảng 16,792 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    y: Sat_ngay: 3,314 (19.74%), Som: 8,985 (53.51%), Vua: 4,493 (26.76%)
+    (xong sau 0.024s)
+[+    0.024s] [Bước 2] Dựng mô hình: prep (ColumnTransformer) -> model (RandomForest)
+[+    0.024s] [Bước 3] Tiền xử lý 'prep': ColumnTransformer - fit trên train rồi biến đổi
+    đầu vào: bảng 16,792 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    đầu ra : ma trận thưa 16,792 × 69, 243,963 phần tử khác 0 (mật độ 21.0558%)  (0.035s)
+    tên đặc trưng (69): lead_time, adr, total_nights, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_guests, has_children, has_agent, has_company, is_repeated_guest, country_BRA, country_CHE, country_DEU, country_ESP, country_FRA, country_GBR, country_IRL, country_ITA, country_PRT, country_USA, country_infrequent_sklearn, deposit_type_No Deposit, deposit_type_Non Refund, deposit_type_Refundable, market_segment_Aviation, market_segment_Complementary, market_segment_Corporate, market_segment_Direct, market_segment_Groups ...
+    (xong sau 0.036s)
+[+    0.060s] [Bước 4] Huấn luyện mô hình RandomForest trên ma trận thưa 16,792 × 69, 243,963 phần tử khác 0 (mật độ 21.0558%)
+    [+    0.067s] • Dữ liệu: 16,792 mẫu × 69 đặc trưng; mỗi nút xét ngẫu nhiên m = 13 đặc trưng
+    [+    0.067s] • Bước 1-2: dựng 100 cây độc lập, mỗi cây trên một mẫu bootstrap 16,792 dòng
+    cây   1: 63.1% dòng khác nhau, 2,825 nút, 1,413 lá, sâu 34
+    cây   2: 63.5% dòng khác nhau, 3,031 nút, 1,516 lá, sâu 38
+    cây   3: 63.6% dòng khác nhau, 2,993 nút, 1,497 lá, sâu 30
+    cây   4: 62.8% dòng khác nhau, 3,023 nút, 1,512 lá, sâu 37
+    cây   5: 63.0% dòng khác nhau, 3,197 nút, 1,599 lá, sâu 38
+    cây   6: 63.4% dòng khác nhau, 3,093 nút, 1,547 lá, sâu 36
+    cây   7: 63.0% dòng khác nhau, 2,969 nút, 1,485 lá, sâu 34
+    cây   8: 63.3% dòng khác nhau, 2,949 nút, 1,475 lá, sâu 32
+    cây   9: 63.3% dòng khác nhau, 2,861 nút, 1,431 lá, sâu 34
+    cây  10: 63.3% dòng khác nhau, 2,987 nút, 1,494 lá, sâu 33
+    cây  11: 63.4% dòng khác nhau, 3,009 nút, 1,505 lá, sâu 37
+    cây  12: 63.1% dòng khác nhau, 3,051 nút, 1,526 lá, sâu 30
+    cây  13: 63.5% dòng khác nhau, 3,031 nút, 1,516 lá, sâu 32
+    cây  14: 62.8% dòng khác nhau, 3,039 nút, 1,520 lá, sâu 38
+    cây  15: 63.0% dòng khác nhau, 2,831 nút, 1,416 lá, sâu 31
+    cây  16: 63.6% dòng khác nhau, 2,909 nút, 1,455 lá, sâu 31
+    cây  17: 63.4% dòng khác nhau, 2,983 nút, 1,492 lá, sâu 32
+    cây  18: 63.3% dòng khác nhau, 2,961 nút, 1,481 lá, sâu 32
+    cây  19: 63.3% dòng khác nhau, 2,935 nút, 1,468 lá, sâu 33
+    cây  20: 63.2% dòng khác nhau, 2,855 nút, 1,428 lá, sâu 32
+    cây  21: 62.7% dòng khác nhau, 3,155 nút, 1,578 lá, sâu 33
+    cây  22: 63.2% dòng khác nhau, 3,163 nút, 1,582 lá, sâu 34
+    cây  23: 63.3% dòng khác nhau, 2,901 nút, 1,451 lá, sâu 34
+    cây  24: 63.4% dòng khác nhau, 2,947 nút, 1,474 lá, sâu 33
+    cây  25: 63.2% dòng khác nhau, 2,983 nút, 1,492 lá, sâu 32
+    cây  26: 63.0% dòng khác nhau, 3,013 nút, 1,507 lá, sâu 35
+    cây  27: 63.2% dòng khác nhau, 2,827 nút, 1,414 lá, sâu 32
+    cây  28: 62.8% dòng khác nhau, 2,977 nút, 1,489 lá, sâu 34
+    cây  29: 63.3% dòng khác nhau, 2,975 nút, 1,488 lá, sâu 35
+    cây  30: 62.8% dòng khác nhau, 3,143 nút, 1,572 lá, sâu 35
+    cây  31: 63.6% dòng khác nhau, 2,939 nút, 1,470 lá, sâu 35
+    cây  32: 63.0% dòng khác nhau, 2,963 nút, 1,482 lá, sâu 29
+    cây  33: 63.3% dòng khác nhau, 3,021 nút, 1,511 lá, sâu 33
+    cây  34: 62.9% dòng khác nhau, 3,117 nút, 1,559 lá, sâu 40
+    cây  35: 63.0% dòng khác nhau, 2,967 nút, 1,484 lá, sâu 34
+    cây  36: 63.5% dòng khác nhau, 3,173 nút, 1,587 lá, sâu 35
+    cây  37: 63.5% dòng khác nhau, 3,087 nút, 1,544 lá, sâu 35
+    cây  38: 62.8% dòng khác nhau, 2,959 nút, 1,480 lá, sâu 33
+    cây  39: 63.5% dòng khác nhau, 2,945 nút, 1,473 lá, sâu 31
+    cây  40: 63.3% dòng khác nhau, 3,067 nút, 1,534 lá, sâu 39
+    cây  41: 63.1% dòng khác nhau, 2,975 nút, 1,488 lá, sâu 31
+    cây  42: 63.2% dòng khác nhau, 3,065 nút, 1,533 lá, sâu 33
+    cây  43: 63.0% dòng khác nhau, 2,999 nút, 1,500 lá, sâu 32
+    cây  44: 63.5% dòng khác nhau, 2,953 nút, 1,477 lá, sâu 32
+    cây  45: 63.1% dòng khác nhau, 2,867 nút, 1,434 lá, sâu 37
+    cây  46: 63.2% dòng khác nhau, 3,051 nút, 1,526 lá, sâu 33
+    cây  47: 63.1% dòng khác nhau, 2,831 nút, 1,416 lá, sâu 32
+    cây  48: 63.3% dòng khác nhau, 2,965 nút, 1,483 lá, sâu 31
+    cây  49: 63.2% dòng khác nhau, 2,977 nút, 1,489 lá, sâu 35
+    cây  50: 63.3% dòng khác nhau, 3,053 nút, 1,527 lá, sâu 35
+    cây  51: 63.3% dòng khác nhau, 2,941 nút, 1,471 lá, sâu 34
+    cây  52: 63.1% dòng khác nhau, 3,067 nút, 1,534 lá, sâu 33
+    cây  53: 63.2% dòng khác nhau, 2,999 nút, 1,500 lá, sâu 38
+    cây  54: 63.0% dòng khác nhau, 2,973 nút, 1,487 lá, sâu 35
+    cây  55: 63.1% dòng khác nhau, 2,915 nút, 1,458 lá, sâu 34
+    cây  56: 63.1% dòng khác nhau, 3,023 nút, 1,512 lá, sâu 31
+    cây  57: 63.2% dòng khác nhau, 3,059 nút, 1,530 lá, sâu 30
+    cây  58: 63.2% dòng khác nhau, 2,911 nút, 1,456 lá, sâu 33
+    cây  59: 62.9% dòng khác nhau, 2,987 nút, 1,494 lá, sâu 35
+    cây  60: 62.9% dòng khác nhau, 3,059 nút, 1,530 lá, sâu 35
+    cây  61: 62.9% dòng khác nhau, 3,029 nút, 1,515 lá, sâu 33
+    cây  62: 63.1% dòng khác nhau, 3,017 nút, 1,509 lá, sâu 41
+    cây  63: 63.4% dòng khác nhau, 3,081 nút, 1,541 lá, sâu 37
+    cây  64: 63.2% dòng khác nhau, 2,921 nút, 1,461 lá, sâu 35
+    cây  65: 63.0% dòng khác nhau, 3,107 nút, 1,554 lá, sâu 31
+    cây  66: 63.6% dòng khác nhau, 2,985 nút, 1,493 lá, sâu 35
+    cây  67: 63.0% dòng khác nhau, 2,705 nút, 1,353 lá, sâu 33
+    cây  68: 63.5% dòng khác nhau, 2,889 nút, 1,445 lá, sâu 31
+    cây  69: 63.1% dòng khác nhau, 3,033 nút, 1,517 lá, sâu 29
+    cây  70: 63.3% dòng khác nhau, 2,839 nút, 1,420 lá, sâu 37
+    cây  71: 63.6% dòng khác nhau, 2,989 nút, 1,495 lá, sâu 34
+    cây  72: 63.3% dòng khác nhau, 2,837 nút, 1,419 lá, sâu 30
+    cây  73: 62.9% dòng khác nhau, 3,081 nút, 1,541 lá, sâu 33
+    cây  74: 63.3% dòng khác nhau, 2,995 nút, 1,498 lá, sâu 33
+    cây  75: 63.4% dòng khác nhau, 2,933 nút, 1,467 lá, sâu 36
+    cây  76: 62.8% dòng khác nhau, 2,909 nút, 1,455 lá, sâu 35
+    cây  77: 63.7% dòng khác nhau, 3,025 nút, 1,513 lá, sâu 39
+    cây  78: 62.8% dòng khác nhau, 2,997 nút, 1,499 lá, sâu 31
+    cây  79: 63.4% dòng khác nhau, 3,023 nút, 1,512 lá, sâu 36
+    cây  80: 63.0% dòng khác nhau, 2,879 nút, 1,440 lá, sâu 33
+    cây  81: 63.3% dòng khác nhau, 2,967 nút, 1,484 lá, sâu 34
+    cây  82: 63.2% dòng khác nhau, 2,891 nút, 1,446 lá, sâu 29
+    cây  83: 63.1% dòng khác nhau, 3,027 nút, 1,514 lá, sâu 33
+    cây  84: 63.4% dòng khác nhau, 3,015 nút, 1,508 lá, sâu 31
+    cây  85: 63.5% dòng khác nhau, 2,859 nút, 1,430 lá, sâu 31
+    cây  86: 63.3% dòng khác nhau, 2,985 nút, 1,493 lá, sâu 32
+    cây  87: 63.1% dòng khác nhau, 2,945 nút, 1,473 lá, sâu 33
+    cây  88: 63.4% dòng khác nhau, 3,067 nút, 1,534 lá, sâu 31
+    cây  89: 63.2% dòng khác nhau, 2,965 nút, 1,483 lá, sâu 36
+    cây  90: 63.2% dòng khác nhau, 2,989 nút, 1,495 lá, sâu 32
+    cây  91: 63.0% dòng khác nhau, 2,979 nút, 1,490 lá, sâu 29
+    cây  92: 63.3% dòng khác nhau, 2,989 nút, 1,495 lá, sâu 33
+    cây  93: 63.3% dòng khác nhau, 2,971 nút, 1,486 lá, sâu 31
+    cây  94: 62.9% dòng khác nhau, 2,973 nút, 1,487 lá, sâu 34
+    cây  95: 63.0% dòng khác nhau, 2,989 nút, 1,495 lá, sâu 32
+    cây  96: 63.4% dòng khác nhau, 3,001 nút, 1,501 lá, sâu 32
+    cây  97: 62.8% dòng khác nhau, 2,715 nút, 1,358 lá, sâu 28
+    cây  98: 63.7% dòng khác nhau, 3,063 nút, 1,532 lá, sâu 31
+    cây  99: 62.9% dòng khác nhau, 2,939 nút, 1,470 lá, sâu 30
+    cây 100: 63.4% dòng khác nhau, 3,073 nút, 1,537 lá, sâu 34
+    [+    8.519s] • Độ quan trọng đặc trưng (trung bình các cây):
+      lead_time (#0)                                     0.5298
+      adr (#1)                                           0.0812
+      total_nights (#2)                                  0.0627
+      total_of_special_requests (#5)                     0.0238
+      total_guests (#6)                                  0.0189
+      distribution_channel_TA/TO (#36)                   0.0141
+      has_agent (#8)                                     0.0127
+      market_segment_Online TA (#31)                     0.0117
+      country_PRT (#19)                                  0.0114
+      reserved_room_type_A (#60)                         0.0098
+      customer_type_Transient-Party (#41)                0.0088
+      hotel_Resort Hotel (#43)                           0.0083
+      arrival_date_month_July (#49)                      0.0082
+      customer_type_Transient (#40)                      0.0081
+      hotel_City Hotel (#42)                             0.0080
+      reserved_room_type_D (#63)                         0.0076
+      arrival_date_month_August (#45)                    0.0076
+      meal_BB (#56)                                      0.0075
+      country_infrequent_sklearn (#21)                   0.0075
+      arrival_date_month_September (#55)                 0.0071
+    (xong sau 8.460s)
+[+    8.520s] [Bước 5] Chấm chỉ số trên chính tập train
+    (xong sau 0.904s)
+
+==============================================================================================================
+4. KẾT QUẢ HUẤN LUYỆN
+==============================================================================================================
+  thời gian fit : 8.496s
+  số mẫu train  : 16,792
+  n_features    : 69
+  depth         : 41
+  n_leaves      : 149,150
+  node_count    : 298,200
+  n_trees       : 100
+
+==============================================================================================================
+5. CHỈ SỐ TRÊN TẬP TRAIN
+==============================================================================================================
+  f1_macro           : 0.785489
+  f1_weighted        : 0.813738
+  precision_macro    : 0.854632
+  recall_macro       : 0.751352
+  accuracy           : 0.823011
+  balanced_accuracy  : 0.751352
+  log_loss           : 0.434131
+  n                  : 16,792
+  f1_Som             : 0.881152
+  precision_Som      : 0.795605
+  recall_Som         : 0.987312
+  f1_Vua             : 0.727689
+  precision_Vua      : 0.848503
+  recall_Vua         : 0.636991
+  f1_Sat_ngay        : 0.747627
+  precision_Sat_ngay : 0.919788
+  recall_Sat_ngay    : 0.629753
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som |   Vua | Sat_ngay
+  ------------+-------+-------+---------
+          Som | 8,871 |    85 |       29
+          Vua | 1,478 | 2,862 |      153
+     Sat_ngay |   801 |   426 |    2,087
+
+==============================================================================================================
+6. DIỄN GIẢI MÔ HÌNH
+==============================================================================================================
+Rừng 100 cây, sâu nhất 41, tổng 149,150 lá. Không in luật vì dự đoán là phiếu bầu của mọi cây.
+
+**30 đặc trưng quan trọng nhất (trung bình các cây)**
+| muc | importance |
+|---|---|
+| lead_time | 0.530 |
+| adr | 0.081 |
+| total_nights | 0.063 |
+| total_of_special_requests | 0.024 |
+| total_guests | 0.019 |
+| distribution_channel_TA/TO | 0.014 |
+| has_agent | 0.013 |
+| market_segment_Online TA | 0.012 |
+| country_PRT | 0.011 |
+| reserved_room_type_A | 0.010 |
+| customer_type_Transient-Party | 0.009 |
+| hotel_Resort Hotel | 0.008 |
+| arrival_date_month_July | 0.008 |
+| customer_type_Transient | 0.008 |
+| hotel_City Hotel | 0.008 |
+| reserved_room_type_D | 0.008 |
+| arrival_date_month_August | 0.008 |
+| meal_BB | 0.008 |
+| country_infrequent_sklearn | 0.008 |
+| arrival_date_month_September | 0.007 |
+| arrival_date_month_March | 0.007 |
+| deposit_type_Non Refund | 0.007 |
+| arrival_date_month_October | 0.007 |
+| arrival_date_month_February | 0.006 |
+| arrival_date_month_April | 0.006 |
+| arrival_date_month_May | 0.006 |
+| distribution_channel_Direct | 0.006 |
+| arrival_date_month_June | 0.006 |
+| has_company | 0.005 |
+| deposit_type_No Deposit | 0.005 |
+
+==============================================================================================================
+7. CẢNH BÁO
+==============================================================================================================
+không có
+
+==============================================================================================================
+8. LƯU KẾT QUẢ
+==============================================================================================================
+  mô hình       : D:\ML\models\runs\thoi_diem_huy\random_forest_20261227-134225-186292.pkl
+  thông tin run : D:\ML\models\runs\thoi_diem_huy\random_forest_20261227-134225-186292.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 9.497s
+
+
+##############################################################################################################
+PHẦN 2  |  NHẬT KÝ VALIDATION  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  run random_forest_20261227-134225-186292
+##############################################################################################################
+  bắt đầu : 2026-12-27 13:42:34
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  thuật toán   : random_forest
+  run_id       : random_forest_20261227-134225-186292
+  train lúc    : 2026-12-27 13:42:34
+  log train    : D:\ML\models\logs\thoi_diem_huy\train__random_forest__20261227-134225.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  changeable             : False
+  country_max_categories : 11
+  them_dai_ly            : False
+  them_lich              : False
+  them_gia               : False
+  them_lich_su           : False
+  agent_max_categories   : 21
+  n_estimators           : 100
+  max_features           : 0.2
+  criterion              : gini
+  max_depth              : None
+  min_samples_split      : 2
+  min_samples_leaf       : 5
+  min_impurity_decrease  : 0
+  class_weight           : None
+  voting                 : soft
+  random_state           : 42
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 3,600 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    y: Sat_ngay: 716 (19.89%), Som: 1,923 (53.42%), Vua: 961 (26.69%)
+    (xong sau 0.013s)
+[+    0.013s] [Bước 2] Nạp mô hình đã train
+    D:\ML\models\runs\thoi_diem_huy\random_forest_20261227-134225-186292.pkl: prep (ColumnTransformer) -> model (RandomForest)
+    (xong sau 0.059s)
+[+    0.072s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    sau 'prep': ma trận thưa 3,600 × 69, 52,261 phần tử khác 0 (mật độ 21.0390%)
+    (xong sau 0.012s)
+[+    0.084s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu |     thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả | P(Sat_ngay) |  P(Som) | P(Vua)
+      ----+----------+---------------------------------+---------+-------------+---------+-------
+        0 |      Som |                             Som |    đúng |      0.2628 |  0.5477 | 0.1895
+        1 |      Vua |                             Som |     SAI |       0.126 |  0.4956 | 0.3784
+        2 | Sat_ngay |                        Sat_ngay |    đúng |      0.7214 | 0.04205 | 0.2365
+        3 |      Vua |                             Som |     SAI |      0.0455 |   0.583 | 0.3715
+        4 | Sat_ngay |                             Som |     SAI |     0.03756 |  0.5835 |  0.379
+        5 |      Som |                             Som |    đúng |     0.04505 |  0.7803 | 0.1746
+        6 |      Som |                             Som |    đúng |     0.05705 |  0.6107 | 0.3322
+        7 | Sat_ngay |                        Sat_ngay |    đúng |      0.8877 |  0.0197 | 0.0926
+        8 |      Som |                             Som |    đúng |     0.07529 |  0.8102 | 0.1145
+        9 |      Vua |                             Vua |    đúng |      0.0611 | 0.03577 | 0.9031
+       10 |      Som |                             Som |    đúng |     0.05038 |   0.697 | 0.2526
+       11 |      Som |                             Som |    đúng |     0.04826 |  0.4762 | 0.4755
+       12 | Sat_ngay |                             Som |     SAI |     0.04467 |  0.6315 | 0.3238
+       13 |      Som |                             Som |    đúng |     0.03295 |  0.8392 | 0.1279
+       14 |      Som |                             Som |    đúng |     0.04288 |  0.8253 | 0.1318
+    (xong sau 0.031s)
+[+    0.115s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.189s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1_macro           : 0.683339
+  f1_weighted        : 0.728292
+  precision_macro    : 0.750374
+  recall_macro       : 0.65823
+  accuracy           : 0.747778
+  balanced_accuracy  : 0.65823
+  log_loss           : 0.622275
+  n                  : 3,600
+  f1_Som             : 0.843395
+  precision_Som      : 0.748288
+  recall_Som         : 0.966199
+  f1_Vua             : 0.555345
+  precision_Vua      : 0.708065
+  recall_Vua         : 0.456816
+  f1_Sat_ngay        : 0.651278
+  precision_Sat_ngay : 0.794769
+  recall_Sat_ngay    : 0.551676
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som | Vua | Sat_ngay
+  ------------+-------+-----+---------
+          Som | 1,858 |  49 |       16
+          Vua |   436 | 439 |       86
+     Sat_ngay |   189 | 132 |      395
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+              chỉ số |   train | validation | chênh (train - val)
+  -------------------+---------+------------+--------------------
+          f1_macro ★ | 0.78549 |    0.68334 |             0.10215
+         f1_weighted | 0.81374 |    0.72829 |            0.085446
+     precision_macro | 0.85463 |    0.75037 |             0.10426
+        recall_macro | 0.75135 |    0.65823 |            0.093122
+            accuracy | 0.82301 |    0.74778 |            0.075233
+   balanced_accuracy | 0.75135 |    0.65823 |            0.093122
+            log_loss | 0.43413 |    0.62228 |            -0.18814
+              f1_Som | 0.88115 |     0.8434 |            0.037757
+       precision_Som | 0.79561 |    0.74829 |            0.047317
+          recall_Som | 0.98731 |     0.9662 |            0.021114
+              f1_Vua | 0.72769 |    0.55534 |             0.17234
+       precision_Vua |  0.8485 |    0.70806 |             0.14044
+          recall_Vua | 0.63699 |    0.45682 |             0.18018
+         f1_Sat_ngay | 0.74763 |    0.65128 |            0.096349
+  precision_Sat_ngay | 0.91979 |    0.79477 |             0.12502
+     recall_Sat_ngay | 0.62975 |    0.55168 |            0.078077
+Nhận xét: chênh lệch chỉ số chính = 0.1021 > ngưỡng 0.05 -> có dấu hiệu OVERFIT
+[+    0.305s] [Bước 6] Ghi điểm validation vào D:\ML\models\runs\thoi_diem_huy\random_forest_20261227-134225-186292.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 2: thành công, thời gian 0.305s
+
+==============================================================================================================
+MỤC LỤC: 2 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần | dòng | kết quả |  giây |                                                                                                                                   nội dung
+  -----+------+---------+-------+-------------------------------------------------------------------------------------------------------------------------------------------
+     1 |   12 |      ok | 9.497 | NHẬT KÝ TRAIN  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  thuật toán random_forest  |  run random_forest_20261227-134225-186292
+     2 |  282 |      ok | 0.305 |                         NHẬT KÝ VALIDATION  |  bài thoi_diem_huy (Thời điểm hủy (đơn đã hủy))  |  run random_forest_20261227-134225-186292
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-27 13:42:35, tổng thời gian 9.824s

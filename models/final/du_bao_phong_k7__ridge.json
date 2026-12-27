@@ -1,5 +1,5 @@
 {
-  "source_run": "ridge_20261226-140510-656763",
+  "source_run": "ridge_20261227-134354-967554",
   "algo": "ridge",
   "params": {
     "learning_rate": 0.01,
@@ -19,11 +19,11 @@
   },
   "val": {
     "mae": 7.591453137317411,
-    "rmse": 9.951511560076476,
+    "rmse": 9.951511560076478,
     "r2": 0.9550193056590571,
-    "median_ae": 6.0401958481814475,
-    "max_error": 42.68287298481111,
-    "bias": -2.710729609610843,
+    "median_ae": 6.040195848181455,
+    "max_error": 42.68287298481113,
+    "bias": -2.710729609610844,
     "n": 362
   },
   "capacity": {
@@ -32,5 +32,5 @@
   },
   "mae": 7.591453137317411,
   "mae_source": "val",
-  "log": "D:\\ML\\models\\logs\\du_bao_phong_k7\\finalize__ridge__20261226-140511.log"
+  "log": "D:\\ML\\models\\logs\\du_bao_phong_k7\\finalize__ridge__20261227-134355.log"
 }

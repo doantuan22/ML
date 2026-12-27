@@ -1,5 +1,5 @@
 {
-  "source_run": "logistic_20261226-135904-756015",
+  "source_run": "logistic_20261227-135226-301162",
   "algo": "logistic",
   "params": {
     "max_features": 10000,
@@ -19,25 +19,25 @@
     "fit_intercept": true,
     "shuffle": true,
     "random_state": 42,
-    "alpha": 0.0001,
+    "alpha": 1e-05,
     "l1_ratio": 0.0,
-    "class_weight": "balanced"
+    "class_weight": null
   },
   "val": {
-    "f1": 0.7956204379562044,
-    "f1_macro": 0.8756407811317047,
-    "precision": 0.7100977198697068,
-    "recall": 0.9045643153526971,
-    "specificity": 0.9313271604938271,
-    "accuracy": 0.9271307742355237,
-    "balanced_accuracy": 0.9179457379232621,
-    "roc_auc": 0.9755375621125966,
-    "pr_auc": 0.8902085692062459,
-    "brier": 0.06297530784860415,
-    "log_loss": 0.23379476116605555,
-    "positive_rate": 0.1567989590110605,
-    "predicted_positive_rate": 0.19973975276512687,
-    "n": 3074,
+    "f1": 0.7676296429212274,
+    "f1_macro": 0.8673920654812087,
+    "precision": 0.8365271802894017,
+    "recall": 0.7092175066312998,
+    "specificity": 0.978546499692055,
+    "accuracy": 0.9424444444444444,
+    "balanced_accuracy": 0.8438820031616774,
+    "roc_auc": 0.9746464929123645,
+    "pr_auc": 0.8698215098363359,
+    "brier": 0.04141251041016801,
+    "log_loss": 0.13951371368623353,
+    "positive_rate": 0.13404444444444444,
+    "predicted_positive_rate": 0.11364444444444445,
+    "n": 22500,
     "threshold": 0.5,
     "labels": [
       0,
@@ -45,15 +45,15 @@
     ],
     "confusion": [
       [
-        2414,
-        178
+        19066,
+        418
       ],
       [
-        46,
-        436
+        877,
+        2139
       ]
     ]
   },
-  "threshold": 0.5211283243718229,
-  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261226-135915.log"
+  "threshold": 0.20158449721508073,
+  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261227-135447.log"
 }

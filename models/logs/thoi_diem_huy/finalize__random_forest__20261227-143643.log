@@ -1,0 +1,69 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài thoi_diem_huy  |  tên random_forest  |  run nguồn random_forest_20261227-143500-938150
+==============================================================================================================
+  bắt đầu  : 2026-12-27 14:36:43
+  file log : D:\ML\models\logs\thoi_diem_huy\finalize__random_forest__20261227-143643.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  tên khi chốt   : random_forest
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : random_forest_20261227-143500-938150
+  thuật toán     : random_forest
+  log train      : D:\ML\models\logs\thoi_diem_huy\train__random_forest__20261227-143500.log
+  log validation : D:\ML\models\logs\thoi_diem_huy\train__random_forest__20261227-143500.log
+Tham số:
+  changeable             : False
+  country_max_categories : 11
+  them_dai_ly            : False
+  them_lich              : False
+  them_gia               : False
+  them_lich_su           : False
+  agent_max_categories   : 21
+  n_estimators           : 100
+  max_features           : 0.33
+  criterion              : gini
+  max_depth              : 12
+  min_samples_split      : 2
+  min_samples_leaf       : 2
+  min_impurity_decrease  : 0
+  class_weight           : balanced
+  voting                 : soft
+  random_state           : 42
+Chỉ số validation của run nguồn:
+  f1_macro           : 0.698525
+  f1_weighted        : 0.73794
+  precision_macro    : 0.728162
+  recall_macro       : 0.681226
+  accuracy           : 0.746389
+  balanced_accuracy  : 0.681226
+  log_loss           : 0.650686
+  n                  : 3,600
+  f1_Som             : 0.838445
+  precision_Som      : 0.782687
+  recall_Som         : 0.902756
+  f1_Vua             : 0.588367
+  precision_Vua      : 0.636034
+  recall_Vua         : 0.547347
+  f1_Sat_ngay        : 0.668765
+  precision_Sat_ngay : 0.765766
+  recall_Sat_ngay    : 0.593575
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som | Vua | Sat_ngay
+  ------------+-------+-----+---------
+          Som | 1,736 | 152 |       35
+          Vua |   340 | 526 |       95
+     Sat_ngay |   142 | 149 |      425
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.097s] [Bước 1] Lưu mô hình đã chốt: D:\ML\models\final\thoi_diem_huy__random_forest.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-27 14:36:43, tổng thời gian 0.097s

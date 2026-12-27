@@ -1,5 +1,5 @@
 {
-  "source_run": "ridge_20261226-140512-851726",
+  "source_run": "ridge_20261227-134355-701752",
   "algo": "ridge",
   "params": {
     "learning_rate": 0.01,
@@ -32,5 +32,5 @@
   },
   "mae": 9.917120645072192,
   "mae_source": "val",
-  "log": "D:\\ML\\models\\logs\\du_bao_phong_k14\\finalize__ridge__20261226-140513.log"
+  "log": "D:\\ML\\models\\logs\\du_bao_phong_k14\\finalize__ridge__20261227-134356.log"
 }

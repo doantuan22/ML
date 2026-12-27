@@ -1,5 +1,5 @@
 {
-  "source_run": "decision_tree_20261226-135916-287112",
+  "source_run": "decision_tree_20261227-134345-953861",
   "algo": "decision_tree",
   "params": {
     "changeable": false,
@@ -211,5 +211,5 @@
       "action": "Không cần hành động"
     }
   },
-  "log": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\finalize__decision_tree__20261226-135917.log"
+  "log": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\finalize__decision_tree__20261227-134348.log"
 }

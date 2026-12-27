@@ -1,5 +1,5 @@
 {
-  "source_run": "random_forest_20261226-140407-077480",
+  "source_run": "random_forest_20261227-133716-830283",
   "algo": "random_forest",
   "params": {
     "changeable": false,
@@ -56,5 +56,5 @@
     "low": 0.35358583688489725,
     "high": 0.6537590507937371
   },
-  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261226-140500.log"
+  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261227-134201.log"
 }

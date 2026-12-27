@@ -11,3 +11,8 @@ __pycache__/
 backup/**/logs/
 # Bản sao lưu đợt tinh chỉnh 26/12/2026 (khoảng 944 MB): chỉ giữ trên máy
 backup/train_20261226/
+
+# Đợt train 27/12/2026: file lớn chỉ giữ trên máy
+backup/train_20261227/
+dataset_new/
+models/runs/
