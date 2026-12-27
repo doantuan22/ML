@@ -56,7 +56,7 @@ Tất cả nằm trong `src/config.py`. Cột "Nguồn": **RM** = giữ đúng r
 | review_khan ngưỡng khẩn | recall ≥ 0,90 trên validation | RM | Roadmap: cross_val_predict trên train |
 | chu_de_phan_nan số chủ đề (`N_THEMES`) | 8 (tạm) | RM: chọn tay 6-10 | Chốt sau khi xem bảng phương sai và top từ ở lần train đầu; tên chủ đề và đổi dấu điền vào `THEME_NAMES`, `THEME_SIGN` |
 | luat_chu_de lưới | criterion, max_depth ∈ {3, 4}, min_samples_leaf ∈ {20, 50, 200}; class_weight='balanced' cố định | RM | |
-| File demo | Giữ nguyên ngày (8/2017), "hôm nay" = 31/7/2017; gồm cả khách đang ở | **Khác RM** | Roadmap ghi đổi ngày về tương lai gần, nhưng `year` và `month` là đặc trưng của du_bao_phong: dời sang 2027 thì mô hình ngoại suy theo năm. Khách đang ở cần có để đếm đủ phòng của các đêm đầu (thiếu thì đêm 1/8 chỉ đếm được 53 thay vì 209 phòng ở City Hotel) |
+| File demo | 500 đơn mô phỏng, dựng ở mốc 31/8/2017 rồi chỉ dời ngày đến sang 28/12/2026 - 26/1/2027 (khuôn là đơn tập test, đổi ngày đến, xê dịch nhẹ giá và lead_time), "hôm nay" = 27/12/2026; chỉ gồm đơn sắp đến | **Khác RM** | Roadmap ghi đổi ngày về tương lai gần, nhưng `year` và `month` là đặc trưng của du_bao_phong: dời sang 2026-2027 thì mô hình ngoại suy theo năm; người làm đã chọn dời ngày để demo theo thời gian hiện tại, nên số dự báo phòng trên demo chỉ để minh họa. 500 đơn chỉ là một phần khách nên dự báo phòng thấp hơn thực tế; muốn đếm đủ phòng cần toàn bộ đơn và cả khách đang ở (ở file demo cũ, thiếu khách đang ở thì đêm 1/8 chỉ đếm được 53 thay vì 209 phòng ở City Hotel) |
 
 ---
 
