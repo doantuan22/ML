@@ -1,0 +1,105 @@
+{
+  "run_id": "random_forest_20261227-133835-664007",
+  "task": "xac_suat_huy",
+  "algo": "random_forest",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "them_dai_ly": true,
+    "them_lich": true,
+    "them_gia": false,
+    "them_lich_su": false,
+    "agent_max_categories": 21,
+    "n_estimators": 100,
+    "max_features": 0.2,
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 5,
+    "min_impurity_decrease": 0.0,
+    "class_weight": "balanced",
+    "voting": "hard",
+    "random_state": 42
+  },
+  "created": "2026-12-27 13:39:11",
+  "train_seconds": 32.16795170000114,
+  "n_train": 61051,
+  "fit": {
+    "n_features": 94,
+    "depth": 51,
+    "n_leaves": 446868,
+    "node_count": 893636,
+    "n_trees": 100
+  },
+  "train": {
+    "f1": 0.847415611814346,
+    "f1_macro": 0.8893417894190876,
+    "precision": 0.7604600530102233,
+    "recall": 0.9568246784182944,
+    "specificity": 0.8856503761946722,
+    "accuracy": 0.9052267776121603,
+    "balanced_accuracy": 0.9212375273064833,
+    "roc_auc": 0.9767456589256357,
+    "pr_auc": 0.9401928143141005,
+    "brier": 0.07381557550244877,
+    "log_loss": 0.24749648594827975,
+    "positive_rate": 0.27504872975053646,
+    "predicted_positive_rate": 0.346071317423138,
+    "n": 61051,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        39198,
+        5061
+      ],
+      [
+        725,
+        16067
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\xac_suat_huy\\train__random_forest__20261227-133835.log",
+    "validation": "D:\\ML\\models\\logs\\xac_suat_huy\\train__random_forest__20261227-133835.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1": 0.6980828695114409,
+    "f1_macro": 0.7815918630508296,
+    "precision": 0.6292084726867335,
+    "recall": 0.7838888888888889,
+    "specificity": 0.8247629083245521,
+    "accuracy": 0.8135217723453018,
+    "balanced_accuracy": 0.8043258986067205,
+    "roc_auc": 0.8881593197517855,
+    "pr_auc": 0.7425893279671024,
+    "brier": 0.12963811306340717,
+    "log_loss": 0.4157579169979775,
+    "positive_rate": 0.2750190985485103,
+    "predicted_positive_rate": 0.3426279602750191,
+    "n": 13090,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        7827,
+        1663
+      ],
+      [
+        778,
+        2822
+      ]
+    ]
+  },
+  "validated": "2026-12-27 13:39:11"
+}
