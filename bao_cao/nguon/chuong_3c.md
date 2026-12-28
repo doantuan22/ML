@@ -1,8 +1,8 @@
-### Khung huấn luyện chung của bốn thuật toán tuyến tính {#muc-gd-chung}
+#### Khung huấn luyện chung của bốn thuật toán tuyến tính {#muc-gd-chung}
 
 Ridge Regression [5], Lasso Regression [6], Logistic Regression và Softmax Regression [7] đều tính một tổng có trọng số của các đặc trưng. Nhóm tự cài đặt phần học của cả bốn bằng NumPy và dùng scikit-learn cho tiền xử lý, ghép pipeline và tính chỉ số. Vì chung một vòng lặp Mini-batch Gradient Descent, phần này mô tả vòng lặp đó một lần. Các mục sau chỉ nêu điểm riêng của từng mô hình.
 
-#### Vòng lặp huấn luyện
+**Vòng lặp huấn luyện.**
 
 1. **Chuẩn bị nhãn.** Ridge và Lasso chuẩn hóa nhãn bằng trung bình $\mu_y$ và độ lệch chuẩn $\sigma_y$ của tập train. Logistic dùng nhãn 0 và 1. Softmax đổi nhãn thành ba cột chỉ thị, mỗi cột ứng với một lớp.
 2. **Khởi tạo.** Mọi hệ số, hệ số chặn và vận tốc bắt đầu từ 0.
@@ -14,7 +14,7 @@ Ridge Regression [5], Lasso Regression [6], Logistic Regression và Softmax Regr
 
 Nhóm không bật Early stopping trên dữ liệu dành riêng, nên mô hình giữ hệ số của epoch cuối. Với Ridge và Lasso, bước cuối cùng là nhân hệ số với $\sigma_y$ và cộng $\mu_y$ vào hệ số chặn để dự đoán theo đơn vị phòng hoặc sao. Lưu đồ và giả mã của vòng lặp nằm ở @muc-thuat-toan.
 
-#### Điểm khác nhau giữa bốn thuật toán
+**Điểm khác nhau giữa bốn thuật toán.**
 
 @bang-khac-biet-tuyen-tinh ghi những lựa chọn tạo nên sự khác nhau giữa các mô hình. Trong bảng, $\alpha$ là mức phạt và $\eta$ là learning rate ban đầu.
 
@@ -32,9 +32,9 @@ Ridge ở mốc 7 ngày và Lasso giữ nguyên learning rate, nên hai khung n�
 
 ![Hàm mục tiêu theo epoch và các lần giảm learning rate của bốn mô hình tuyến tính](hinh/duong_cong_huan_luyen.png){#hinh-duong-cong rong=16}
 
-### Dự báo số phòng có khách với Ridge Regression {#muc-ridge}
+#### Dự báo số phòng có khách với Ridge Regression {#muc-ridge}
 
-#### Bài toán và dữ liệu vào
+**Bài toán và dữ liệu vào.**
 
 Mỗi mẫu là một khách sạn trong một đêm, và nhãn là số phòng thực tế có khách đêm đó. Nhóm huấn luyện ba mô hình riêng cho ba thời điểm dự báo: trước đêm cần dự báo 7, 14 và 30 ngày. Càng gần ngày đến, số phòng đang giữ càng sát kết quả cuối cùng, nên nhóm để mỗi thời điểm có bộ hệ số riêng.
 
@@ -51,7 +51,7 @@ Bảng: Các cột của bảng theo đêm {#bang-bang-dem-ridge cot=4,1.5,10.5}
 | Chia tập | 1 | Train, validation hoặc test |
 | Tổng | 22 | |
 
-#### Đếm đơn tại một mốc
+**Đếm đơn tại một mốc.**
 
 Khi dự báo đêm $d$ trước $k$ ngày, mô hình chỉ được biết những gì đã xảy ra đến ngày $t=d-k$. Hai đại lượng quan trọng nhất được đếm như sau:
 
@@ -64,7 +64,7 @@ Khi dự báo đêm $d$ trước $k$ ngày, mô hình chỉ được biết nh�
 
 Kết quả của ví dụ là 3 phòng đang giữ và 0,85 lượt hủy dự kiến. Các xác suất trong hình chỉ dùng để minh họa cách cộng, không lấy từ dữ liệu.
 
-#### Tiền xử lý đặc trưng
+**Tiền xử lý đặc trưng.**
 
 Mỗi mô hình dùng 9 cột của bảng theo đêm: số phòng đang giữ ở ba mốc cách nhau một tuần, số hủy dự kiến tại mốc dự báo và năm cột về khách sạn và lịch. Chẳng hạn, mô hình ở mốc 7 ngày dùng số phòng đang giữ tại các mốc 7, 14 và 21 ngày. Ba giá trị liên tiếp cho biết lượng đặt phòng đang tăng nhanh hay chậm. Mô hình ở mốc 14 dùng các mốc 14, 21, 28 và mô hình ở mốc 30 dùng các mốc 30, 37, 44.
 
@@ -79,7 +79,7 @@ Bảng: Từ 9 cột đầu vào thành 27 đặc trưng của mô hình Ridge R
 
 @bang-dac-trung-ridge cho thấy 6 cột số được chuẩn hóa, còn ba cột phân loại tạo thành 21 cột chỉ thị. Nếu không chuẩn hóa, cùng một mức phạt L2 sẽ tác động rất khác nhau lên số phòng, vốn có độ lệch chuẩn khoảng 58 đến 65, và lên cột cuối tuần chỉ nhận 0 hoặc 1.
 
-#### Cấu trúc mô hình và quá trình học
+**Cấu trúc mô hình và quá trình học.**
 
 Mỗi mô hình có 27 hệ số và một hệ số chặn. Gọi $m$ là số mẫu và $\tilde y_i$ là nhãn đã chuẩn hóa. Hàm mục tiêu và gradient là:
 
@@ -91,34 +91,7 @@ $$\nabla_{\mathbf{w}} J=\frac{1}{m}\sum_{i=1}^{m} e_i x_i+\alpha \mathbf{w}, \qq
 
 Hai mô hình ở mốc 7 và 14 ngày cùng dừng ở epoch 93, còn mô hình ở mốc 30 ngày dừng ở epoch 43. Từ epoch đầu đến epoch cuối, hàm mục tiêu giảm từ 0,2632 xuống 0,0310 ở mốc 7, từ 0,2703 xuống 0,0449 ở mốc 14 và từ 0,2976 xuống 0,0913 ở mốc 30. Dự báo càng xa thì giá trị cuối càng cao. Một phần chênh lệch ở mốc 30 đến từ mức phạt lớn hơn.
 
-#### Lựa chọn siêu tham số
-
-Nhóm thử 6 cấu hình cho mỗi mốc 7 và 14 ngày, 5 cấu hình cho mốc 30 ngày, và chọn theo MAE validation. Mỗi dòng của @bang-cau-hinh-ridge chỉ đổi một tham số so với cấu hình được chọn. Mô hình dummy luôn dự đoán trung bình của tập train và có MAE validation 40,4178 phòng ở cả ba mốc.
-
-Bảng: MAE của các cấu hình Ridge Regression đã thử, tính bằng phòng {#bang-cau-hinh-ridge cot=2,7,3.5,3.5}
-| Mốc | Cấu hình | MAE train | MAE validation |
-|---|---|---:|---:|
-| 7 ngày | Được chọn: $\alpha=0{,}03$, learning rate 0,01 | 8,1548 | **7,5915** |
-| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 7,4712 | 8,1302 |
-| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 7,4782 | 8,0862 |
-| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 7,8860 | 8,2871 |
-| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}1$ | 9,0126 | 7,8941 |
-| 7 ngày | Learning rate 0,001 | 8,4961 | 7,7520 |
-| 14 ngày | Được chọn: $\alpha=0{,}03$, learning rate 0,01 | 10,1756 | **9,9171** |
-| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 9,6998 | 11,0918 |
-| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 9,7071 | 11,0312 |
-| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 9,9399 | 10,8071 |
-| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}1$ | 10,9326 | 10,1948 |
-| 14 ngày | Learning rate 0,001 | 10,4628 | 9,9758 |
-| 30 ngày | Được chọn: $\alpha=0{,}1$, learning rate 0,01 | 14,3954 | **14,3926** |
-| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 13,2229 | 16,2651 |
-| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 13,2317 | 16,2079 |
-| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 13,3349 | 15,7276 |
-| 30 ngày | Learning rate 0,001 | 14,6615 | 14,6762 |
-
-Khi mức phạt gần bằng 0, MAE train thấp nhất nhưng MAE validation tăng ở cả ba mốc. Ở mốc 30 ngày, giảm $\alpha$ từ 0,1 xuống 0,0001 làm MAE train giảm 1,17 phòng và MAE validation tăng 1,87 phòng. Đây là dấu hiệu overfitting, và Regularization L2 giúp hạn chế nó. Tuy nhiên, phạt mạnh hơn không phải lúc nào cũng tốt: ở mốc 7 và 14 ngày, $\alpha=0{,}1$ cho kết quả kém hơn $\alpha=0{,}03$.
-
-#### Mô hình thu được
+**Mô hình thu được.**
 
 @bang-he-so-ridge ghi toàn bộ hệ số của ba mô hình. Với sáu dòng đầu, hệ số là số phòng dự báo thay đổi khi đặc trưng tăng một độ lệch chuẩn và các đặc trưng khác giữ nguyên. Với các dòng còn lại, hệ số là phần đóng góp khi mẫu thuộc mức đó.
 
@@ -164,7 +137,7 @@ Các cột số phòng đang giữ ở ba mốc liên quan chặt với nhau, n�
 
 ![Hệ số của ba mô hình Ridge Regression theo nhóm đặc trưng](hinh/he_so_ridge.png){#hinh-he-so-ridge rong=16}
 
-#### Hậu xử lý và cách dùng kết quả
+**Hậu xử lý và cách dùng kết quả.**
 
 Dự báo số phòng có khách chưa trả lời ngay câu hỏi còn nhận thêm được bao nhiêu đơn. Nhóm cần thêm hai đại lượng:
 
@@ -186,19 +159,19 @@ Theo @bang-tom-tat-ridge, biên an toàn lớn hơn MAE nhiều vì nó phải b
 
 **Khác biệt giữa huấn luyện và vận hành.** Khi huấn luyện, nhóm biết ngày hủy của từng đơn nên dựng lại được số phòng đang giữ ở mọi mốc. Khi vận hành, tệp tải lên chỉ có các đơn còn hiệu lực ở ngày xét. Ứng dụng đếm số phòng đang giữ hôm nay, cách đây 7 ngày và cách đây 14 ngày theo ngày đặt, rồi đưa vào ba đặc trưng tương ứng. Các đơn đã hủy trong hai tuần gần nhất không còn trong tệp, nên hai giá trị sau có thể thấp hơn thực tế.
 
-### Nhận diện đánh giá khẩn với Logistic Regression {#muc-logistic}
+#### Nhận diện đánh giá khẩn với Logistic Regression {#muc-logistic}
 
-#### Bài toán và dữ liệu vào
+**Bài toán và dữ liệu vào.**
 
 Một đánh giá được coi là khẩn khi khách chấm 1 hoặc 2 sao. Mô hình chỉ đọc nội dung nhận xét và trả về xác suất khẩn. Tập train có 105.000 đánh giá, trong đó 13,41% là khẩn. Tập validation có 22.500 đánh giá với 3.016 đánh giá khẩn (13,40%). Do lớp khẩn chiếm tỷ lệ nhỏ, nhóm dùng PR-AUC để so sánh các cấu hình.
 
-#### Tiền xử lý đặc trưng
+**Tiền xử lý đặc trưng.**
 
 Trước hết, nhóm chuyển văn bản về chữ thường, sửa dấu nháy và lỗi mã hóa, bỏ ký tự rác và gộp khoảng trắng. Những cách viết phủ định như “didn't” hay “didnt” được đưa về dạng có từ “not”. Bước này quan trọng vì “not” và “no” là tín hiệu mạnh của lời chê. Cũng vì lý do đó, nhóm không loại các từ dừng.
 
 Tiếp theo, TF-IDF tạo 10.000 đặc trưng từ các từ đơn và cụm hai từ có mặt trong ít nhất 2 đánh giá của tập train. Nhóm dùng dạng logarit của tần suất, nên một từ lặp lại mười lần không nặng gấp mười lần một từ xuất hiện một lần. Mỗi đánh giá sau đó được chuẩn hóa về độ dài 1. Trong từ vựng, hệ số IDF thấp nhất là 1,0327 và cao nhất là 7,4497.
 
-#### Cấu trúc mô hình và quá trình học
+**Cấu trúc mô hình và quá trình học.**
 
 Mô hình có 10.000 hệ số và một hệ số chặn. Điểm tuyến tính $z_i=\mathbf{w}^\top x_i+b$ đi qua hàm Sigmoid để thành xác suất khẩn $p_i$. Với cấu hình được chọn, mọi đánh giá có trọng số như nhau và chỉ dùng L2:
 
@@ -210,27 +183,7 @@ $$\nabla_{\mathbf{w}} J=\frac{1}{m}\sum_{i=1}^{m}(p_i-y_i)x_i+\alpha\mathbf{w}, 
 
 Learning rate bắt đầu ở 0,5 rồi được chia cho 5 tám lần. Các giá trị mới có hiệu lực từ epoch 62, 69, 74, 79, 84, 89, 94 và 99. Mô hình dừng ở epoch 103 vì lần giảm tiếp theo sẽ đưa learning rate xuống dưới $10^{-6}$. Hàm mục tiêu trên tập train giảm từ 0,2386 xuống 0,1469.
 
-#### Lựa chọn siêu tham số
-
-Nhóm chạy 9 lần với 7 cấu hình khác nhau. Hai cấu hình được chạy lặp và cho cùng kết quả. @bang-cau-hinh-logistic so sánh ba yếu tố: cân bằng lớp, mức phạt và learning rate.
-
-Bảng: PR-AUC của các cấu hình Logistic Regression đã thử {#bang-cau-hinh-logistic cot=3,3,3.5,3,3.5}
-| Cân bằng lớp | $\alpha$ | Learning rate | Tập train | Tập validation |
-|---|---:|---:|---:|---:|
-| Không | 0,00001 | 0,5 | 0,9033 | **0,8698** |
-| Có | 0,00001 | 0,5 | 0,9018 | 0,8674 |
-| Có | 0,0001 | 0,5 | 0,8604 | 0,8478 |
-| Có | 0,0001 | 0,1 | 0,8582 | 0,8465 |
-| Có | 0,0001 | 0,01 | 0,8484 | 0,8393 |
-| Có | 0,0001 | 0,001 | 0,7615 | 0,7589 |
-| Có | 0,001 | 0,5 | 0,7874 | 0,7834 |
-| Mô hình dummy | — | — | — | 0,1340 |
-
-Khi cân bằng lớp và learning rate bằng 0,5, tăng $\alpha$ từ 0,00001 lên 0,001 làm PR-AUC validation giảm từ 0,8674 xuống 0,7834. PR-AUC train cũng giảm theo. Mức phạt lớn khiến mô hình underfitting: hệ số bị kéo về gần 0 đến mức không còn phân biệt tốt các từ. Learning rate 0,001 cho kết quả thấp nhất.
-
-Ở cùng mức phạt và learning rate, không cân bằng lớp cho PR-AUC cao hơn một chút, 0,8698 so với 0,8674. Nhóm chọn cấu hình này. Việc thiếu cân bằng giữa hai lớp được xử lý ở bước chọn ngưỡng.
-
-#### Mô hình thu được
+**Mô hình thu được.**
 
 Cả 10.000 hệ số đều khác 0 vì L2 chỉ thu nhỏ hệ số. Hệ số chặn là −1,9304. @bang-tu-khoa-logistic ghi các từ có hệ số lớn nhất về hai phía. Hệ số dương đẩy đánh giá về lớp khẩn, hệ số âm đẩy về lớp không khẩn.
 
@@ -259,7 +212,7 @@ Bảng: Mười lăm từ hoặc cụm từ có hệ số lớn nhất về mỗ
 
 ![Các từ có hệ số lớn nhất của mô hình đánh giá khẩn](hinh/tu_khoa_logistic.png){#hinh-tu-khoa rong=16}
 
-#### Hậu xử lý và cách dùng kết quả
+**Hậu xử lý và cách dùng kết quả.**
 
 Với nhân viên chăm sóc khách hàng, bỏ sót một đánh giá khẩn tệ hơn đọc thừa một đánh giá bình thường. Do đó, nhóm không dùng ngưỡng 0,5 mà chọn ngưỡng sao cho recall trên validation đạt ít nhất 0,90. Nhóm xếp xác suất của 3.016 đánh giá khẩn từ cao xuống thấp và lấy giá trị ở vị trí thứ 2.715, tức 90% số đánh giá khẩn sau khi làm tròn lên. Đây là ngưỡng cao nhất còn giữ được mức recall đã đặt.
 
@@ -267,19 +220,19 @@ Ngưỡng thu được là 0,2016. Trên tập validation, recall là 0,9002, pr
 
 ![Luồng xử lý của mô hình đánh giá khẩn](hinh/logistic_khan.png){#hinh-logistic rong=16}
 
-### Phân loại cảm xúc với Softmax Regression {#muc-softmax}
+#### Phân loại cảm xúc với Softmax Regression {#muc-softmax}
 
-#### Bài toán và dữ liệu vào
+**Bài toán và dữ liệu vào.**
 
 Mô hình xếp mỗi đánh giá vào một trong ba lớp dựa trên nội dung nhận xét. Nhãn được suy từ số sao: Tiêu cực khi khách chấm 1 hoặc 2 sao, Trung lập khi chấm 3 sao và Tích cực khi chấm 4 hoặc 5 sao. Trong 105.000 đánh giá train, lớp Tích cực chiếm 73,11%, Tiêu cực 13,41% và Trung lập 13,49%. Tỷ lệ trên validation gần như giống hệt.
 
 Một mô hình luôn trả lời Tích cực đã đúng 73,11% số trường hợp nhưng không giúp ích gì cho khách sạn. Vì thế, nhóm chọn cấu hình theo macro-F1, trong đó ba lớp có vai trò ngang nhau.
 
-#### Tiền xử lý đặc trưng
+**Tiền xử lý đặc trưng.**
 
 Văn bản được làm sạch và biến đổi thành 10.000 đặc trưng TF-IDF giống như ở @muc-logistic. Cách tính tần suất, chuẩn hóa và số từ vựng đều không đổi.
 
-#### Cấu trúc mô hình và quá trình học
+**Cấu trúc mô hình và quá trình học.**
 
 Logistic Regression chỉ cần một bộ hệ số cho hai lớp. Softmax Regression có một bộ hệ số riêng cho từng lớp, nên mô hình có 30.000 hệ số và 3 hệ số chặn. Với mỗi đánh giá, mô hình tính ba điểm rồi dùng hàm softmax để đổi thành ba xác suất có tổng bằng 1. Gọi $s_i$ là trọng số của mẫu $i$ và $p_{i,y_i}$ là xác suất mô hình gán cho lớp đúng, hàm mục tiêu là:
 
@@ -289,26 +242,7 @@ Khác với mô hình đánh giá khẩn, cấu hình được chọn có cân b
 
 Learning rate bắt đầu ở 0,5 và cũng giảm tám lần, với giá trị mới có hiệu lực từ epoch 42, 54, 60, 65, 70, 75, 80 và 85. Mô hình dừng ở epoch 89. Hàm mục tiêu trên tập train giảm từ 0,6436 xuống 0,4541.
 
-#### Lựa chọn siêu tham số
-
-@bang-cau-hinh-softmax ghi 8 cấu hình đã thử. Ngoài mức phạt và learning rate, nhóm kiểm tra tác động của việc cân bằng lớp ở dòng thứ hai.
-
-Bảng: Macro-F1 của các cấu hình Softmax Regression đã thử {#bang-cau-hinh-softmax cot=3,3,3.5,3,3.5}
-| Cân bằng lớp | $\alpha$ | Learning rate | Tập train | Tập validation |
-|---|---:|---:|---:|---:|
-| Có | 0,00001 | 0,5 | 0,8001 | **0,7325** |
-| Không | 0,00001 | 0,5 | 0,7915 | 0,7280 |
-| Có | 0,0001 | 0,5 | 0,7520 | 0,7252 |
-| Có | 0,0003 | 0,5 | 0,7251 | 0,7120 |
-| Có | 0,0003 | 0,1 | 0,7234 | 0,7104 |
-| Có | 0,0003 | 0,01 | 0,7196 | 0,7084 |
-| Có | 0,0003 | 0,001 | 0,6781 | 0,6746 |
-| Có | 0,001 | 0,5 | 0,6953 | 0,6882 |
-| Mô hình dummy | — | — | — | 0,2816 |
-
-Cân bằng lớp nâng macro-F1 validation từ 0,7280 lên 0,7325. Mức phạt nhỏ nhất cho điểm validation cao nhất, nhưng cũng có khoảng cách lớn nhất giữa hai tập: 0,8001 trên train so với 0,7325 trên validation. Với $\alpha=0{,}0001$, khoảng cách này thu hẹp còn 0,0268, đổi lại điểm validation giảm 0,0073. Nhóm chọn theo điểm validation và ghi nhận mức overfitting này ở @muc-thao-luan.
-
-#### Mô hình thu được
+**Mô hình thu được.**
 
 Hai bảng sau cho biết mỗi lớp dựa vào những từ nào. Cả 30.000 hệ số đều khác 0. Hệ số chặn của lớp Tích cực là 0,2861, của lớp Tiêu cực là −0,2330 và của lớp Trung lập là −0,0532.
 
@@ -346,7 +280,7 @@ Lớp Trung lập khác hẳn. Ngoài “average”, các từ dẫn đầu là 
 
 Khi so sánh, cần đặt hệ số của cùng một từ ở cả ba lớp cạnh nhau. Nếu cộng cùng một số vào cả ba điểm, ba xác suất không đổi, nên một hệ số đứng riêng không cho biết từ đó nghiêng về lớp nào.
 
-#### Hậu xử lý và cách dùng kết quả
+**Hậu xử lý và cách dùng kết quả.**
 
 Nhãn dự đoán là lớp có xác suất lớn nhất. Nhóm không đặt ngưỡng riêng và không hiệu chỉnh xác suất cho mô hình này. Khi kiểm tra một đánh giá, nhân viên thấy cả ba xác suất. Với một lô đánh giá, ứng dụng tổng hợp tỷ lệ của từng lớp.
 
@@ -354,13 +288,13 @@ Nhãn dự đoán là lớp có xác suất lớn nhất. Nhóm không đặt ng
 
 ![Luồng xử lý của mô hình cảm xúc](hinh/softmax_cam_xuc.png){#hinh-softmax rong=16}
 
-### Dự đoán số sao với Lasso Regression {#muc-lasso}
+#### Dự đoán số sao với Lasso Regression {#muc-lasso}
 
-#### Bài toán và dữ liệu vào
+**Bài toán và dữ liệu vào.**
 
 Khách có thể viết nhận xét mà không chấm sao. Mô hình này ước tính số sao từ nội dung, giúp khách sạn đặt các nhận xét đó lên cùng thang với những nhận xét có sẵn điểm. Tập train và validation giống hai mô hình văn bản trước. Trên tập train, số sao có trung bình 3,9421 và độ lệch chuẩn 1,1837. Nhóm dùng MAE vì đơn vị của nó là sao, dễ diễn giải.
 
-#### Tiền xử lý đặc trưng
+**Tiền xử lý đặc trưng.**
 
 Ngoài 10.000 đặc trưng TF-IDF, mô hình còn dùng 4 đặc trưng tính từ hai từ điển cảm xúc [3] [4]. Từ điển khen có 2.006 từ và từ điển chê có 4.783 từ. Đây là các danh sách có sẵn, không học từ dữ liệu của dự án. TF-IDF ở đây dùng số lần xuất hiện trực tiếp thay vì dạng logarit như hai mô hình trước.
 
@@ -374,7 +308,7 @@ Bảng: Bốn đặc trưng từ điển của mô hình số sao {#bang-dac-tru
 | Mức lẫn lộn khen và chê | $\min(u,v)/n$ | 0,0571 | 0,2281 |
 | Cân bằng khen và chê | $(u-v)/\max(u+v,1)$ | 1,0000 | 0,8142 |
 
-#### Cấu trúc mô hình và quá trình học
+**Cấu trúc mô hình và quá trình học.**
 
 Mô hình có 10.004 hệ số và một hệ số chặn. Hàm mục tiêu giữ phần bình phương sai số như Ridge nhưng thay L2 bằng L1:
 
@@ -386,35 +320,7 @@ $$\tau=\eta\alpha=0{,}1\times10^{-6}=10^{-7}$$
 
 Mô hình dừng ở epoch 37. Hàm mục tiêu giảm từ 0,2075 ở epoch đầu xuống 0,1373 ở epoch 32 và 0,1364 ở epoch cuối. Trong 5 epoch sau cùng, hàm mục tiêu có lúc tăng lúc giảm. Mức thấp nhất trong đoạn này chỉ thấp hơn epoch 32 khoảng 0,0009, chưa vượt ngưỡng dừng 0,001, nên quá trình học dừng lại.
 
-#### Lựa chọn siêu tham số
-
-Nhóm thử hai nhóm cấu hình, khác nhau ở lịch learning rate và ngưỡng dừng. Năm cấu hình dùng lịch thích ứng với ngưỡng dừng 0,0001. Các cấu hình còn lại dùng lịch cố định với ngưỡng dừng 0,001. @bang-cau-hinh-lasso ghi sáu lần chạy được lưu đầy đủ, dòng đầu là cấu hình được chọn.
-
-Bảng: MAE của các cấu hình Lasso Regression được lưu đầy đủ, tính bằng sao {#bang-cau-hinh-lasso cot=3,2.6,2.8,2.8,2.2,2.6}
-| Lịch learning rate | Ngưỡng dừng | Learning rate | $\alpha$ | Tập train | Tập validation |
-|---|---:|---:|---:|---:|---:|
-| Cố định | 0,001 | 0,1 | 0,000001 | 0,4579 | **0,4805** |
-| Thích ứng | 0,0001 | 0,1 | 0,000001 | 0,4533 | 0,4851 |
-| Thích ứng | 0,0001 | 0,1 | 0,00001 | 0,4600 | 0,4844 |
-| Thích ứng | 0,0001 | 0,1 | 0,00003 | 0,4768 | 0,4906 |
-| Thích ứng | 0,0001 | 0,01 | 0,00003 | 0,4892 | 0,4989 |
-| Thích ứng | 0,0001 | 0,1 | 0,0001 | 0,4959 | 0,5032 |
-| Mô hình dummy | — | — | — | — | 0,9043 |
-
-Trong ngày 28/12, nhóm còn thử năm cấu hình khác cùng lịch cố định và ngưỡng dừng 0,001. Điểm của chúng chỉ còn trong nhật ký, không có tệp kết quả riêng, nên được tách ra ở @bang-cau-hinh-lasso-log.
-
-Bảng: MAE của năm cấu hình Lasso Regression chỉ còn trong nhật ký, tính bằng sao {#bang-cau-hinh-lasso-log cot=4,4,4,4}
-| Learning rate | $\alpha$ | Tập train | Tập validation |
-|---:|---:|---:|---:|
-| 0,1 | 0,00001 | 0,4744 | 0,4931 |
-| 0,1 | 0,0001 | 0,4972 | 0,5040 |
-| 0,01 | 0,000001 | 0,4960 | 0,5037 |
-| 0,01 | 0,00001 | 0,5001 | 0,5079 |
-| 0,01 | 0,0001 | 0,5391 | 0,5420 |
-
-Cấu hình được chọn có MAE validation thấp nhất trong cả 11 cấu hình. Ở cùng learning rate và mức phạt, lịch thích ứng khớp train tốt hơn (0,4533 so với 0,4579) nhưng kém hơn trên validation (0,4851 so với 0,4805). Hai cấu hình này khác nhau cả ở lịch lẫn ngưỡng dừng, nên nhóm không thể tách riêng tác động của từng yếu tố.
-
-#### Mô hình thu được
+**Mô hình thu được.**
 
 Người ta thường chọn Lasso để loại bớt đặc trưng, nhưng ở đây điều đó không xảy ra: cả 10.004 hệ số đều khác 0. Mức kéo $10^{-7}$ mỗi lần cập nhật rất nhỏ so với các hệ số, nên không hệ số nào dừng ở đúng 0. Vì vậy, báo cáo không coi mô hình này là một bộ chọn từ khóa.
 
@@ -441,12 +347,23 @@ Bảng: Mười lăm từ hoặc cụm từ có hệ số lớn nhất về mỗ
 
 Cột bên phải có vài từ thoạt nhìn ngược nghĩa, như “problem”, “negative” hay “be disappointed”. Cần đọc chúng cùng các đặc trưng đi kèm. Chẳng hạn, cụm “not disappointed” kích hoạt cả từ “not” với hệ số −2,3307 lẫn cụm hai từ với hệ số 2,0255. Phần dương của cụm bù lại phần âm của từ đơn. Vì vậy, không nên dùng riêng một dòng trong bảng để kết luận về cảm xúc của khách.
 
-#### Hậu xử lý và cách dùng kết quả
+**Hậu xử lý và cách dùng kết quả.**
 
-Tổng tuyến tính có thể vượt ra ngoài thang điểm, nên nhóm cắt kết quả về khoảng từ 1 đến 5. Đầu ra vẫn là số thực, không làm tròn thành sao nguyên. Trên validation, mô hình đạt MAE 0,4805 sao, RMSE 0,6359 và R² 0,7114.
+Tổng tuyến tính có thể vượt ra ngoài thang điểm, nên nhóm cắt kết quả về khoảng từ 1 đến 5. Đầu ra vẫn là số thực, không làm tròn thành sao nguyên.
 
 @hinh-lasso cho thấy hai nhánh đặc trưng ghép lại trước khi vào mô hình. Khi nhân viên kiểm tra một đánh giá, ứng dụng hiển thị số sao ước tính cùng các đặc trưng có đóng góp lớn nhất, tính bằng hệ số nhân giá trị đặc trưng. Nhờ vậy, nhân viên biết từ nào đã kéo điểm lên hoặc xuống.
 
 ![Luồng xử lý của mô hình số sao với hai nhánh đặc trưng](hinh/lasso_so_sao.png){#hinh-lasso rong=16}
 
 Kết quả chi tiết trên validation và so sánh giữa các mô hình được trình bày ở @muc-ket-qua.
+
+### Bước 12: Ngăn rò rỉ thông tin
+
+Rò rỉ xảy ra khi mô hình học được thông tin mà lúc dự đoán thật sẽ không có. Nhóm chặn bốn đường rò rỉ:
+
+- **Từ kết quả của đơn:** các cột trạng thái cuối bị bỏ trước khi chia tập. Số lần sửa đơn, số ngày chờ và số chỗ đỗ xe cũng không được dùng vì có thể thay đổi sau khi đặt.
+- **Từ đơn trùng:** các đơn giống hệt nhau luôn nằm trong cùng một tập.
+- **Từ thống kê của tập validation:** mọi phép biến đổi chỉ học trên train. Làm sạch và tạo nhãn chạy trước khi chia tập vì chỉ dùng quy tắc cố định, không ước lượng gì từ dữ liệu.
+- **Từ tương lai:** bảng theo đêm được chia theo thời gian, và tại mỗi mốc chỉ đếm những đơn đã đặt tính đến mốc đó.
+
+Còn một đường chưa chặn được hoàn toàn. Xác suất hủy dùng trong bảng theo đêm đến từ mô hình học trên các đơn chia ngẫu nhiên, trong đó 14.441 đơn train có ngày đến rơi vào giai đoạn validation của bảng theo đêm.

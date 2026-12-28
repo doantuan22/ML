@@ -1,4 +1,4 @@
-# Mô hình triển khai
+# Mô hình triển khai / đề xuất
 
 Chương này trình bày cách nhóm triển khai chín mô hình cho bảy bài toán. @muc-kien-truc cho biết các thành phần của hệ thống nối với nhau ra sao, @muc-cac-buoc đi qua từng bước từ dữ liệu thô đến mô hình đưa vào ứng dụng. Phần chính của chương nằm ở @muc-trien-khai, nơi từng mô hình được trình bày từ đặc trưng, cấu trúc, quá trình học đến cách dùng kết quả. @muc-minh-hoa tính tay trên các trường hợp cụ thể và @muc-thuat-toan ghi lại các thuật toán dưới dạng lưu đồ và giả mã.
 
@@ -54,21 +54,27 @@ Bảng: Đầu ra và cách sử dụng của chín mô hình {#bang-dau-ra-mo-h
 
 ## Các bước triển khai {#muc-cac-buoc}
 
-Nhóm thực hiện mười bước, chia thành ba giai đoạn: chuẩn bị dữ liệu, huấn luyện và chọn cấu hình, chốt mô hình. Bảng đơn đặt phòng và bảng đánh giá được xử lý song song. Bảng theo đêm được dựng sau vì cần xác suất hủy.
+Nhóm thực hiện mười hai bước, chia thành ba giai đoạn: chuẩn bị dữ liệu, huấn luyện và chọn cấu hình, chốt mô hình; tiếp theo là bước triển khai chi tiết từng mô hình và bước rà soát rò rỉ thông tin. Bảng đơn đặt phòng và bảng đánh giá được xử lý song song. Bảng theo đêm được dựng sau vì cần xác suất hủy.
 
-### Chuẩn bị dữ liệu
+### Bước 1: Làm sạch đơn đặt phòng
 
-**Bước 1. Làm sạch đơn đặt phòng.** Nhóm bỏ các dòng trùng nhau trên đủ 32 cột gốc, sau đó tạo 14 cột dẫn xuất như ngày đến, ngày đặt, tổng số đêm, tổng số khách và lịch sử hủy. Nhãn thời điểm hủy được tính từ khoảng cách giữa ngày hủy và ngày đến. Chỉ khi đã có nhãn, nhóm mới bỏ năm cột: trạng thái cuối, ngày cập nhật trạng thái, loại phòng được giao, mã đại lý và mã công ty. Ba cột đầu tiết lộ kết quả của đơn, hai cột sau đã được thay bằng cột dẫn xuất. Cuối cùng, nhóm loại các đơn có số khách hoặc giá phòng phi lý.
+Nhóm bỏ các dòng trùng nhau trên đủ 32 cột gốc, sau đó tạo 14 cột dẫn xuất như ngày đến, ngày đặt, tổng số đêm, tổng số khách và lịch sử hủy. Nhãn thời điểm hủy được tính từ khoảng cách giữa ngày hủy và ngày đến. Chỉ khi đã có nhãn, nhóm mới bỏ năm cột: trạng thái cuối, ngày cập nhật trạng thái, loại phòng được giao, mã đại lý và mã công ty. Ba cột đầu tiết lộ kết quả của đơn, hai cột sau đã được thay bằng cột dẫn xuất. Cuối cùng, nhóm loại các đơn có số khách hoặc giá phòng phi lý.
 
-**Bước 2. Chia tập đơn đặt phòng.** Hai đơn giống hệt nhau nằm ở hai tập khác nhau sẽ khiến mô hình được chấm trên đơn nó đã học. Để tránh điều này, nhóm gom các đơn có cùng giá trị ở 20 cột cơ bản thành một nhóm và giữ cả nhóm trong một tập. Các nhóm được chia theo tỷ lệ mục tiêu 70/15/15, phân tầng theo nhãn thời điểm hủy, trong đó đơn không hủy là một tầng riêng.
+### Bước 2: Chia tập đơn đặt phòng
 
-**Bước 3. Làm sạch đánh giá.** Nhóm chuyển văn bản về chữ thường, sửa dấu nháy và lỗi mã hóa, đưa các cách viết phủ định về từ “not”, bỏ ký tự rác và gộp khoảng trắng. Số sao được đổi thành nhãn khẩn và nhãn cảm xúc theo quy tắc cố định.
+Hai đơn giống hệt nhau nằm ở hai tập khác nhau sẽ khiến mô hình được chấm trên đơn nó đã học. Để tránh điều này, nhóm gom các đơn có cùng giá trị ở 20 cột cơ bản thành một nhóm và giữ cả nhóm trong một tập. Các nhóm được chia theo tỷ lệ mục tiêu 70/15/15, phân tầng theo nhãn thời điểm hủy, trong đó đơn không hủy là một tầng riêng.
 
-**Bước 4. Chia tập đánh giá.** Nhóm dùng cùng tỷ lệ 70/15/15, phân tầng theo số sao. Ba mô hình văn bản dùng chung một lần chia. Tỷ lệ đánh giá khẩn là 13,41% trên train và 13,40% trên validation.
+### Bước 3: Làm sạch đánh giá
 
-**Bước 5. Dựng bảng theo đêm.** Mô hình xác suất hủy đã chốt tính xác suất cho từng đơn trong dữ liệu gốc. Nhóm tách mỗi đơn thành từng đêm lưu trú rồi gộp theo khách sạn và đêm. Với hai khách sạn và 779 đêm, bảng có 1.558 dòng; sau khi loại 21 đêm bất thường của City Hotel còn 1.537 dòng. Nhóm chia bảng này theo thời gian thay vì ngẫu nhiên, để validation luôn nằm sau train như khi dự báo thật. Quy tắc đếm đơn tại từng mốc được trình bày ở @muc-ridge.
+Nhóm chuyển văn bản về chữ thường, sửa dấu nháy và lỗi mã hóa, đưa các cách viết phủ định về từ “not”, bỏ ký tự rác và gộp khoảng trắng. Số sao được đổi thành nhãn khẩn và nhãn cảm xúc theo quy tắc cố định.
 
-### Huấn luyện và chọn cấu hình
+### Bước 4: Chia tập đánh giá
+
+Nhóm dùng cùng tỷ lệ 70/15/15, phân tầng theo số sao. Ba mô hình văn bản dùng chung một lần chia. Tỷ lệ đánh giá khẩn là 13,41% trên train và 13,40% trên validation.
+
+### Bước 5: Dựng bảng theo đêm
+
+Mô hình xác suất hủy đã chốt tính xác suất cho từng đơn trong dữ liệu gốc. Nhóm tách mỗi đơn thành từng đêm lưu trú rồi gộp theo khách sạn và đêm. Với hai khách sạn và 779 đêm, bảng có 1.558 dòng; sau khi loại 21 đêm bất thường của City Hotel còn 1.537 dòng. Nhóm chia bảng này theo thời gian thay vì ngẫu nhiên, để validation luôn nằm sau train như khi dự báo thật. Quy tắc đếm đơn tại từng mốc được trình bày ở @muc-ridge.
 
 @hinh-vong-doi tóm tắt vòng lặp mà mọi mô hình đều đi qua, từ lúc huấn luyện một cấu hình đến lúc đưa mô hình vào ứng dụng.
 
@@ -76,17 +82,25 @@ Nhóm thực hiện mười bước, chia thành ba giai đoạn: chuẩn bị d
 
 Hàng trên của hình là vòng lặp thử cấu hình. Hàng dưới chỉ chạy một lần cho mỗi mô hình, sau khi đã chọn xong. Tập test không tham gia vào bước nào trong hình.
 
-**Bước 6. Biến đổi đặc trưng.** Phép biến đổi và mô hình nằm chung trong một pipeline. Danh mục One-hot Encoding, trung bình và độ lệch chuẩn, từ vựng và trọng số IDF đều được học trên tập train. Validation chỉ được biến đổi theo các giá trị đã học. Pipeline được lưu nguyên vẹn, nên đơn mới trong ứng dụng cũng đi qua đúng các phép biến đổi đó.
+### Bước 6: Biến đổi đặc trưng
 
-**Bước 7. Huấn luyện.** Mỗi tổ hợp siêu tham số được huấn luyện thành một lần chạy và lưu lại cùng tham số, điểm train và lịch sử hàm mục tiêu. Nhóm đã chạy 58 lần với 55 cấu hình khác nhau, thêm 8 lần chạy mô hình dummy để làm mốc so sánh. Riêng cây luật rủi ro không có mô hình dummy.
+Phép biến đổi và mô hình nằm chung trong một pipeline. Danh mục One-hot Encoding, trung bình và độ lệch chuẩn, từ vựng và trọng số IDF đều được học trên tập train. Validation chỉ được biến đổi theo các giá trị đã học. Pipeline được lưu nguyên vẹn, nên đơn mới trong ứng dụng cũng đi qua đúng các phép biến đổi đó.
 
-**Bước 8. Chấm trên validation.** Nhóm nạp từng mô hình đã huấn luyện và tính chỉ số trên toàn bộ tập validation, trước mọi bước hậu xử lý. Nếu điểm train tốt hơn điểm validation quá 0,05, hoặc quá 20% với MAE, nhật ký ghi cảnh báo overfitting để nhóm xem lại cấu hình.
+### Bước 7: Huấn luyện
 
-**Bước 9. Chọn cấu hình.** Với mỗi mô hình, nhóm lấy lần chạy có chỉ số chính tốt nhất trên validation: F1 cho xác suất hủy và cây luật, macro-F1 cho thời điểm hủy và cảm xúc, PR-AUC cho đánh giá khẩn, MAE cho số phòng và số sao. Kết quả là cấu hình tốt nhất trong các cấu hình đã thử, chưa phải tốt nhất trong mọi cấu hình có thể.
+Mỗi tổ hợp siêu tham số được huấn luyện thành một lần chạy và lưu lại cùng tham số, điểm train và lịch sử hàm mục tiêu. Nhóm đã chạy 58 lần với 55 cấu hình khác nhau, thêm 8 lần chạy mô hình dummy để làm mốc so sánh. Riêng cây luật rủi ro không có mô hình dummy.
 
-### Hậu xử lý và lưu mô hình
+### Bước 8: Chấm trên validation
 
-**Bước 10. Hậu xử lý và lưu mô hình.** Nhóm không huấn luyện lại ở bước này. Tùy từng mô hình, nhóm gắn thêm phần hậu xử lý rồi lưu thành mô hình cuối:
+Nhóm nạp từng mô hình đã huấn luyện và tính chỉ số trên toàn bộ tập validation, trước mọi bước hậu xử lý. Nếu điểm train tốt hơn điểm validation quá 0,05, hoặc quá 20% với MAE, nhật ký ghi cảnh báo overfitting để nhóm xem lại cấu hình.
+
+### Bước 9: Chọn cấu hình
+
+Với mỗi mô hình, nhóm lấy lần chạy có chỉ số chính tốt nhất trên validation: F1 cho xác suất hủy và cây luật, macro-F1 cho thời điểm hủy và cảm xúc, PR-AUC cho đánh giá khẩn, MAE cho số phòng và số sao. Kết quả là cấu hình tốt nhất trong các cấu hình đã thử, chưa phải tốt nhất trong mọi cấu hình có thể.
+
+### Bước 10: Hậu xử lý và lưu mô hình
+
+Nhóm không huấn luyện lại ở bước này. Tùy từng mô hình, nhóm gắn thêm phần hậu xử lý rồi lưu thành mô hình cuối:
 
 - **Xác suất hủy:** học Sigmoid Calibration và chọn hai ngưỡng rủi ro.
 - **Thời điểm hủy:** học Sigmoid Calibration cho ba lớp. Nhãn vẫn lấy theo xác suất thô, chỉ phép tính tiền dùng xác suất đã hiệu chỉnh.
@@ -109,14 +123,3 @@ Bảng: Tập dữ liệu dùng để tính các giá trị của hệ thống {
 | Biên an toàn, phân vị 90% phần dự báo thiếu | validation | 18,78; 23,67 và 35,94 phòng ở mốc 7, 14 và 30 ngày |
 
 Cùng một tập validation được dùng để chọn cấu hình, học hiệu chỉnh, chọn ngưỡng và tính biên. Các con số đo lại trên chính tập này sau hậu xử lý vì thế nghiêng về phía lạc quan. Chẳng hạn, recall của đánh giá khẩn đạt mức 90% vì ngưỡng đã được chọn để đạt mức đó. Hạn chế này được bàn thêm ở @muc-thao-luan.
-
-### Ngăn rò rỉ thông tin
-
-Rò rỉ xảy ra khi mô hình học được thông tin mà lúc dự đoán thật sẽ không có. Nhóm chặn bốn đường rò rỉ:
-
-- **Từ kết quả của đơn:** các cột trạng thái cuối bị bỏ trước khi chia tập. Số lần sửa đơn, số ngày chờ và số chỗ đỗ xe cũng không được dùng vì có thể thay đổi sau khi đặt.
-- **Từ đơn trùng:** các đơn giống hệt nhau luôn nằm trong cùng một tập.
-- **Từ thống kê của tập validation:** mọi phép biến đổi chỉ học trên train. Làm sạch và tạo nhãn chạy trước khi chia tập vì chỉ dùng quy tắc cố định, không ước lượng gì từ dữ liệu.
-- **Từ tương lai:** bảng theo đêm được chia theo thời gian, và tại mỗi mốc chỉ đếm những đơn đã đặt tính đến mốc đó.
-
-Còn một đường chưa chặn được hoàn toàn. Xác suất hủy dùng trong bảng theo đêm đến từ mô hình học trên các đơn chia ngẫu nhiên, trong đó 14.441 đơn train có ngày đến rơi vào giai đoạn validation của bảng theo đêm.

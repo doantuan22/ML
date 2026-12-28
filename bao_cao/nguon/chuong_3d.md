@@ -1,8 +1,10 @@
-## Minh họa hoạt động của các mô hình {#muc-minh-hoa}
+## Minh họa hoạt động của mô hình {#muc-minh-hoa}
 
-Nhóm chủ đích chọn ba trường hợp từ tập validation để minh họa những tình huống các mô hình đưa ra kết quả khác nhau hoặc dự đoán sai. Hai trường hợp đầu cùng khách sạn và ngày đến, nhưng đơn đã hủy có còn được tính vào dự báo đêm hay không lại phụ thuộc vào ngày hủy. Trường hợp cuối là một nhận xét vừa khen vừa chê. Ba ví dụ này không đại diện cho chất lượng chung của mô hình. Mục 4.4 trình bày kết quả trên toàn tập validation.
+Nhóm chủ đích chọn ba trường hợp từ tập validation để minh họa những tình huống các mô hình đưa ra kết quả khác nhau hoặc dự đoán sai. Hai trường hợp đầu cùng khách sạn và ngày đến, nhưng đơn đã hủy có còn được tính vào dự báo đêm hay không lại phụ thuộc vào ngày hủy. Trường hợp cuối là một nhận xét vừa khen vừa chê. Ba ví dụ này không đại diện cho chất lượng chung của mô hình. @muc-ket-qua trình bày kết quả trên toàn tập validation.
 
 Sau khi lọc lấy tập validation của từng bảng, nhóm đánh số dòng từ 0. Trong các ví dụ dưới đây, nhóm tính tổng trước khi làm tròn. Khi cộng lại các số hạng đã in, kết quả có thể lệch vài đơn vị ở chữ số thập phân cuối.
+
+Ba ví dụ đi qua cả chín mô hình: trường hợp đơn đặt phòng dùng cây luật rủi ro và hai mô hình Random Forest; trường hợp đêm lưu trú dùng ba mô hình ở các mốc 7, 14 và 30 ngày; trường hợp nhận xét dùng Logistic Regression, Softmax Regression và Lasso Regression.
 
 ### Từ một đơn đặt phòng đến số tiền có thể mất
 
