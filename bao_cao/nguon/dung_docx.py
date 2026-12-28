@@ -160,6 +160,8 @@ class TableBlock:
     rows: list[list[str]]
     file: Path
     line: int
+    header_line: int = 0
+    row_lines: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -251,7 +253,8 @@ def _split_pipe_row(line_text: str, file: Path, line: int) -> list[str]:
     while i < end:
         ch = s[i]
         if ch == "\\" and i + 1 < end and s[i + 1] in ("|", "$", "`"):
-            cur.append(s[i + 1] if s[i + 1] == "|" else ch + s[i + 1])
+            # trong $...$ giữ nguyên \| (ký hiệu chuẩn), ngoài toán thì \| là dấu | thường
+            cur.append(s[i + 1] if s[i + 1] == "|" and not in_math else ch + s[i + 1])
             i += 2
             continue
         if ch == "`" and not in_math:
@@ -426,6 +429,7 @@ def parse_markdown_blocks(
                 raise BuildError(sl.file, sl.line, "Thiếu bảng Markdown sau dòng 'Bảng:'")
 
             headers = _split_pipe_row(lines[j].text, lines[j].file, lines[j].line)
+            header_line = lines[j].line
             j += 1
             if j >= n or not lines[j].text.strip().startswith("|"):
                 raise BuildError(sl.file, sl.line, "Thiếu dòng phân cách tiêu đề bảng (|---|---|)")
@@ -441,6 +445,7 @@ def parse_markdown_blocks(
                 )
             j += 1
             rows: list[list[str]] = []
+            row_lines: list[int] = []
             while j < n and lines[j].text.strip().startswith("|"):
                 row_cells = _split_pipe_row(lines[j].text, lines[j].file, lines[j].line)
                 if len(row_cells) != len(headers):
@@ -450,6 +455,7 @@ def parse_markdown_blocks(
                         f"Dòng bảng có {len(row_cells)} cột, mong đợi {len(headers)}",
                     )
                 rows.append(row_cells)
+                row_lines.append(lines[j].line)
                 j += 1
 
             blocks.append(
@@ -462,6 +468,8 @@ def parse_markdown_blocks(
                     rows=rows,
                     file=sl.file,
                     line=sl.line,
+                    header_line=header_line,
+                    row_lines=row_lines,
                 )
             )
             i = j
@@ -551,6 +559,8 @@ def parse_markdown_blocks(
                 continue
 
         # 8. Đoạn văn thông thường (gom các dòng liên tiếp không phải block đặc biệt)
+        if re.match(r"^#{5,}", stripped):
+            raise BuildError(sl.file, sl.line, "Chỉ hỗ trợ tiêu đề từ # đến ####")
         para_parts: list[str] = [stripped]
         start_file, start_line = sl.file, sl.line
         i += 1
@@ -688,20 +698,43 @@ class MathConverter:
         """Giữ khoảng trắng nhỏ và in đứng tên toán tử min, max, lim khi sang Word."""
         ns = "{http://www.w3.org/1998/Math/MathML}"
         for mo in list(root.iter(f"{ns}mo")):
-            if mo.text in ("min", "max", "lim"):
+            ten = mo.text or ""
+            if ten == "\u2016" or (len(ten) > 1 and ten.isalpha()):
+                # dấu chuẩn ‖ để dạng mo sẽ bị XSL nuốt mất phần bên trong; tên hàm phải in đứng
+                mo.attrib.clear()
                 mo.tag = f"{ns}mi"
                 mo.set("mathvariant", "normal")
+            if ten in ("min", "max", "lim"):
                 cha = mo.getparent()
                 if cha is not None and cha.tag == f"{ns}msub" and cha[0] is mo:
                     cha.tag = f"{ns}munder"
         for sp in list(root.iter(f"{ns}mspace")):
+            m = re.match(r"(-?[0-9.]+)em$", sp.get("width", ""))
+            rong = float(m.group(1)) if m else 0.167
+            if rong <= 0:                       # \! : khoảng âm, Word không có -> bỏ
+                sp.getparent().remove(sp)
+                continue
             sp.tag = f"{ns}mtext"
             sp.attrib.clear()
-            sp.text = "\u2009"
+            sp.text = "\u2003" * round(rong) if rong >= 0.75 else "\u2009"
+
+        # "ln p", "max p": chèn khoảng mỏng giữa tên hàm và đối số không có ngoặc
+        for ham in list(root.iter(f"{ns}mi")):
+            if len(ham.text or "") < 2 or not ham.text.isalpha():
+                continue
+            nut = ham
+            cha = nut.getparent()
+            if cha is not None and cha.tag in (f"{ns}munder", f"{ns}msub") and cha[0] is nut:
+                nut = cha
+            ke = nut.getnext()
+            if ke is not None and ke.tag in (f"{ns}mi", f"{ns}mn", f"{ns}msub", f"{ns}msup", f"{ns}msubsup", f"{ns}mfrac", f"{ns}mover"):
+                kh = etree.Element(f"{ns}mtext")
+                kh.text = "\u2009"
+                nut.addnext(kh)
 
     def to_omml(self, latex: str, display: bool, font_half_pt: int, file: Path, line: int) -> etree._Element:
         try:
-            mml = latex2mathml.converter.convert(latex, display="block" if display else "inline")
+            mml = latex2mathml.converter.convert(re.sub(r"\\arg(?![A-Za-z])", r"\\operatorname{arg}\\,", latex), display="block" if display else "inline")
             mml_tree = etree.fromstring(mml.encode("utf-8"))
             self._chinh_mathml(mml_tree)
             omml_doc = self._xslt(mml_tree)
@@ -711,6 +744,9 @@ class MathConverter:
 
         if root is None:
             raise BuildError(file, line, f"Kết quả OMML rỗng cho công thức: {latex}")
+        la = next((m for t in root.itertext() if (m := re.search(r"\\[A-Za-z]+", t))), None)
+        if la:
+            raise BuildError(file, line, f"Lệnh LaTeX không được hỗ trợ: {la.group(0)}")
 
         # Gắn font Cambria Math và cỡ chữ cho mọi run toán học <m:r>
         for m_r in root.xpath(".//m:r", namespaces={"m": M_NS}):
@@ -748,7 +784,7 @@ RE_INLINE_TOKEN = re.compile(
     r"|(\*\*[^*\n]+?\*\*)"
     r"|(\*[^*\n]+?\*)"
 )
-RE_REF = re.compile(r"@(bang|hinh|muc)-([A-Za-z0-9][A-Za-z0-9_-]*[A-Za-z0-9]|[A-Za-z0-9])")
+RE_REF = re.compile(r"@(bang|hinh|muc)-([A-Za-z0-9][A-Za-z0-9_-]*[A-Za-z0-9]|[A-Za-z0-9])(?![A-Za-z0-9_-])")
 RE_SUSPECT_REF = re.compile(r"@[A-Za-z0-9_-]+")
 RE_LEFTOVER = re.compile(r"(\*\*|\*|\{#|!\[|\$)")
 
@@ -1282,7 +1318,7 @@ def _render_table(
     for w in widths:
         tblGrid.append(parse_xml(f'<w:gridCol {nsdecls("w")} w:w="{w}"/>'))
 
-    def _fill_row(tr_idx: int, cells_txt: list[str], is_header: bool) -> None:
+    def _fill_row(tr_idx: int, cells_txt: list[str], is_header: bool, src_line: int) -> None:
         tr = tbl.rows[tr_idx]._tr
         trPr = tr.get_or_add_trPr()
         trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
@@ -1315,16 +1351,16 @@ def _render_table(
                 registry,
                 math_conv,
                 blk.file,
-                blk.line,
+                src_line,
                 base_bold=is_header,
                 font_pt=11.0,
             )
             if p.alignment != WD_ALIGN_PARAGRAPH.CENTER and len(p.runs) == 0:
                 p.add_run("")
 
-    _fill_row(0, blk.headers, is_header=True)
+    _fill_row(0, blk.headers, is_header=True, src_line=blk.header_line)
     for r_idx, row_cells in enumerate(blk.rows, start=1):
-        _fill_row(r_idx, row_cells, is_header=False)
+        _fill_row(r_idx, row_cells, is_header=False, src_line=blk.row_lines[r_idx - 1])
 
     # Khoảng đệm nhẹ sau bảng
     spacer = doc.add_paragraph()
