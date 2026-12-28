@@ -1,8 +1,8 @@
 # Kết luận và hướng phát triển
 
-## Kết quả đạt được
+## Những kết quả đã triển khai được
 
-Nhóm đã xây dựng một ứng dụng desktop với hai chức năng hỗ trợ vận hành khách sạn và một giao diện riêng để huấn luyện mô hình. Quy trình gồm làm sạch dữ liệu, tạo nhãn, chia tập, xây dựng đặc trưng, huấn luyện, đánh giá, chốt mô hình và đóng gói ứng dụng. Nhóm dùng NumPy để tự cài đặt phần học của sáu thuật toán: Decision Tree, Random Forest, Ridge Regression, Lasso Regression, Logistic Regression và Softmax Regression. Nhóm cũng cài đặt một mô hình baseline đơn giản. Với các phép biến đổi có tham số, nhóm chỉ sử dụng tập train để ước lượng tham số. Nhóm đã chọn chín mô hình cho bảy bài toán. Báo cáo chỉ trình bày kết quả trên tập validation; bộ mô hình đang chốt chưa được chấm trên tập test.
+Nhóm đã xây dựng một ứng dụng desktop với hai chức năng hỗ trợ vận hành khách sạn và một giao diện riêng để huấn luyện mô hình. Quy trình gồm làm sạch dữ liệu, tạo nhãn, chia tập, xây dựng đặc trưng, huấn luyện, đánh giá, chốt mô hình và tích hợp vào ứng dụng desktop. Nhóm dùng NumPy để tự cài đặt phần học của sáu thuật toán: Decision Tree, Random Forest, Ridge Regression, Lasso Regression, Logistic Regression và Softmax Regression. Nhóm cũng cài đặt một mô hình baseline đơn giản. Với các phép biến đổi có tham số, nhóm chỉ sử dụng tập train để ước lượng tham số. Nhóm đã chọn chín mô hình cho bảy bài toán. Báo cáo chỉ trình bày kết quả trên tập validation; bộ mô hình đang chốt chưa được chấm trên tập test.
 
 Với đơn đặt phòng, mô hình xác suất hủy đạt F1 0,7029; sau Sigmoid Calibration, xác suất hủy trung bình là 0,2750, bằng tỷ lệ hủy thực tế, với hai ngưỡng rủi ro 0,2557 và 0,6538. Mô hình thời điểm hủy đạt macro-F1 0,6985. Cây luật rủi ro sâu 4 và có 16 lá; theo quy tắc tỷ lệ hủy của lá từ 0,5 trở lên được tính là hủy, F1 validation là 0,5585, gần bằng 0,5595 trên train. Có 1 lá Cao với 662 đơn và tỷ lệ hủy 97,7%, 12 lá Trung bình và 3 lá Thấp.
 
@@ -27,7 +27,7 @@ Bảng: Mức độ hoàn thành các mục tiêu {#bang-muc-tieu cot=28,52,20}
 | 8. Phân loại cảm xúc và dự đoán số sao. | Cảm xúc: macro-F1 0,7325 (baseline 0,2816), accuracy 0,8255. Số sao: MAE 0,4805 (baseline 0,9043), R² 0,7114. | Đạt một phần: F1 lớp Trung lập 0,5167; chênh train – validation 0,0677. |
 | 9. Kiểm soát rò rỉ dữ liệu. | 26 hàm kiểm thử (34 trường hợp); loại cột rò rỉ, chia theo nhóm đơn giống hệt, phân tầng theo nhãn, chia bảng theo đêm theo thời gian. | Đạt về quy trình; chưa có đánh giá độc lập trên tập test. |
 
-## Hạn chế
+## Những hạn chế còn tồn tại
 
 1. Chưa có kết quả trên tập test cho bộ mô hình đang chốt. Nhóm dùng cùng tập validation để chọn siêu tham số, hiệu chỉnh xác suất, chọn ngưỡng và xác định biên an toàn. Vì nhiều lựa chọn cùng dựa trên một tập, điểm validation có thể cao hơn khi áp dụng cho dữ liệu mới. Với một lần chia cố định 70/15/15, nhóm chưa làm cross-validation và chưa có khoảng tin cậy.
 2. Chênh lệch giữa train và validation: F1 của mô hình xác suất hủy giảm 0,1749; macro-F1 của mô hình thời điểm hủy giảm 0,0930; macro-F1 của mô hình cảm xúc giảm 0,0677; PR-AUC của mô hình đánh giá khẩn giảm 0,0334; MAE của mô hình số sao tăng nhẹ. Các mô hình này còn overfitting ở mức khác nhau.
@@ -36,7 +36,7 @@ Bảng: Mức độ hoàn thành các mục tiêu {#bang-muc-tieu cot=28,52,20}
 5. Với Regularization L1 rất nhỏ (α = 10⁻⁶), Lasso Regression giữ 10.004 trên 10.004 hệ số khác 0; mô hình số sao chưa chọn lọc được từ vựng nên khả năng giải thích còn hạn chế.
 6. Phạm vi dữ liệu và cách dùng: dữ liệu đặt phòng chỉ gồm hai khách sạn trong giai đoạn 2015–2017; cột quốc gia có thể được cập nhật khi khách nhận phòng và nhóm chưa kiểm chứng được nguy cơ rò rỉ từ cột này. Với các đêm còn dưới 7 ngày, hệ thống dùng mô hình ở mốc 7 ngày. Mức rủi ro và hành động đề xuất trên cùng một đơn có thể khác nhau vì hai mô hình hoạt động độc lập. Mô-đun văn bản chỉ hỗ trợ tiếng Anh và áp dụng quy tắc cố định; xuất xứ của bộ 150.000 đánh giá chưa được ghi trong kho mã [cần bổ sung].
 
-## Hướng phát triển
+## Hướng cải tiến mô hình
 
 1. Đánh giá độc lập và kiểm định nhiều lần. Sau khi cố định toàn bộ tham số, ngưỡng và biên an toàn, nhóm đề xuất đánh giá trên một tập dữ liệu mới chưa từng được xem và công bố riêng kết quả này. Trên dữ liệu phát triển, có thể dùng cross-validation theo nhóm cho bảng đơn và kiểm định trượt theo thời gian cho bảng theo đêm để ước lượng khoảng tin cậy.
 2. Thu hẹp chênh lệch train – validation. Với các mô hình xác suất hủy, thời điểm hủy, cảm xúc và đánh giá khẩn, cần thử các mức Regularization L1 và L2 và độ phức tạp trung gian; với mô hình cây, giảm độ sâu hoặc tăng số mẫu tối thiểu ở mỗi lá. Việc bổ sung đặc trưng nên tập trung vào lớp Vừa, lớp Sát ngày và lớp Trung lập.
