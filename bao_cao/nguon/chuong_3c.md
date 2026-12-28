@@ -216,7 +216,7 @@ Bảng: Mười lăm từ hoặc cụm từ có hệ số lớn nhất về mỗ
 
 Với nhân viên chăm sóc khách hàng, bỏ sót một đánh giá khẩn tệ hơn đọc thừa một đánh giá bình thường. Do đó, nhóm không dùng ngưỡng 0,5 mà chọn ngưỡng sao cho recall trên validation đạt ít nhất 0,90. Nhóm xếp xác suất của 3.016 đánh giá khẩn từ cao xuống thấp và lấy giá trị ở vị trí thứ 2.715, tức 90% số đánh giá khẩn sau khi làm tròn lên. Đây là ngưỡng cao nhất còn giữ được mức recall đã đặt.
 
-Ngưỡng thu được xấp xỉ 0,2016. Tại ngưỡng đã lưu (xấp xỉ 0,2016), recall trên tập validation là 0,9002, precision là 0,6722 và 17,95% đánh giá được gắn cờ. Nói cách khác, cứ ba đánh giá trong danh sách thì khoảng hai đánh giá thật sự khẩn. Ứng dụng xếp danh sách theo xác suất giảm dần, nên những trường hợp chắc chắn nhất được đọc trước. @hinh-logistic tóm tắt toàn bộ luồng này.
+Tại ngưỡng đã lưu (xấp xỉ 0,2016), recall trên tập validation là 0,9002, precision là 0,6722 và 17,95% đánh giá được gắn cờ. Nói cách khác, cứ ba đánh giá trong danh sách thì khoảng hai đánh giá thật sự khẩn. Ứng dụng xếp danh sách theo xác suất giảm dần, nên những trường hợp chắc chắn nhất được đọc trước. @hinh-logistic tóm tắt toàn bộ luồng này.
 
 ![Luồng xử lý của mô hình đánh giá khẩn](hinh/logistic_khan.png){#hinh-logistic rong=16}
 
