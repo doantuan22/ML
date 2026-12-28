@@ -2,7 +2,7 @@
 
 [1] N. Antonio, A. de Almeida, và L. Nunes, “Hotel booking demand datasets,” Data in Brief, tập 22, tr. 41–49, 2019. [Trực tuyến]. Truy cập tại: https://www.sciencedirect.com/science/article/pii/S2352340918315191.
 
-[2] Kaggle, “Hotel Booking Demand,” 2020. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
+[2] Kaggle, “Hotel Booking Demand,” không rõ năm. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
 
 [3] M. Hu và B. Liu, “Mining and summarizing customer reviews,” Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, tr. 168–177, ACM, 2004, doi: 10.1145/1014052.1014073.
 
