@@ -1,6 +1,6 @@
 # Thực nghiệm và đánh giá
 
-## Dữ liệu
+## Dữ liệu thực nghiệm
 
 ### Đơn đặt phòng
 
@@ -74,7 +74,7 @@ Bảng: Số quan sát dùng để huấn luyện và đánh giá {#bang-mau-dan
 | Cặp khách sạn và đêm | Dự báo số phòng có khách | 807 | 362 |
 | Đánh giá | Đánh giá khẩn, cảm xúc, số sao | 105.000 | 22.500 |
 
-## Cấu hình và môi trường
+## Cấu hình mô hình và môi trường thực nghiệm
 
 ### Máy và phần mềm
 
@@ -113,6 +113,155 @@ Logistic không đặt trọng số lớp, còn Softmax cân bằng trọng số
 
 Cả sáu cấu hình đều không dùng Early stopping. Nhóm theo dõi hàm mục tiêu trên train, không tách thêm một phần train để đánh giá sau mỗi epoch. Khi quá trình học không phân kỳ, mô hình giữ trọng số cuối. Do đó, epoch ghi nhận giá trị hàm mục tiêu tốt nhất và epoch tạo ra bộ trọng số lưu lại có thể khác nhau.
 
+### Lựa chọn siêu tham số
+
+#### Mô hình xác suất hủy
+
+Trong sáu cấu hình ở @bang-cau-hinh-rf-xac-suat, nhóm giữ cố định 100 cây, Hard Voting, tiêu chí Gini, các nhóm đặc trưng và cách khởi tạo. Các cây đều không giới hạn độ sâu. Năm dòng cấu hình tiếp theo chỉ nêu một thay đổi so với dòng đầu. Nhóm tính các chỉ số trước khi hiệu chỉnh, với ngưỡng nhận diện đơn hủy là 0,5.
+
+Bảng: Kết quả nhận diện đơn hủy của sáu cấu hình Random Forest và mô hình dummy {#bang-cau-hinh-rf-xac-suat cot=6.5,2,2.5,2.5,2.5}
+| Cấu hình | F1 train | F1 validation | precision validation | recall validation |
+|---|---:|---:|---:|---:|
+| 31 cột mỗi nút, ít nhất 5 dòng mỗi lá, cân bằng lớp | 0,8778 | **0,7029** | 0,6501 | 0,7650 |
+| Thử 20% số cột mỗi nút | 0,8474 | 0,6981 | 0,6292 | 0,7839 |
+| Ít nhất 10 dòng mỗi lá | 0,8113 | 0,6965 | 0,6214 | 0,7922 |
+| Ít nhất 2 dòng mỗi lá | 0,9608 | 0,6941 | 0,6774 | 0,7117 |
+| Lấy phần nguyên căn bậc hai của số cột | 0,7649 | 0,6797 | 0,5809 | 0,8192 |
+| Không cân bằng lớp | 0,8679 | 0,6633 | 0,7394 | 0,6014 |
+| Mô hình dummy: luôn dự đoán không hủy | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
+
+Khi giảm số dòng tối thiểu mỗi lá từ 5 xuống 2, F1 train tăng từ 0,8778 lên 0,9608 nhưng F1 validation giảm từ 0,7029 xuống 0,6941. Đây là dấu hiệu overfitting. Khi tăng giới hạn lên 10 dòng, F1 giảm trên cả hai tập. Cả hai cách giảm số cột thử ở mỗi nút đều cho recall validation cao hơn nhưng precision thấp hơn so với khi thử 31 cột.
+
+Nếu không cân bằng lớp, precision validation tăng từ 0,6501 lên 0,7394 nhưng recall giảm từ 0,7650 xuống 0,6014. Nhóm chọn cấu hình ở dòng đầu vì F1 validation cao nhất trong các cấu hình đã thử.
+
+#### Mô hình thời điểm hủy
+
+Nhóm chạy 10 lần với 9 cấu hình Random Forest khác nhau. Một cấu hình lặp lại cho cùng kết quả nên chỉ xuất hiện một lần trong @bang-cau-hinh-rf-thoi-diem. Nhóm giữ cố định 100 cây, Soft Voting và Gini. Cột số đặc trưng cho biết số cột thử ở mỗi nút, lần lượt lấy phần nguyên của 33%, 20% hoặc căn bậc hai của 69.
+
+Bảng: Macro-F1 của các cấu hình phân loại thời điểm hủy {#bang-cau-hinh-rf-thoi-diem cot=3.2,2.6,2.6,2.6,2.3,2.7}
+| Độ sâu tối đa | Số cột thử | Số dòng tối thiểu mỗi lá | Cân bằng lớp | Tập train | Tập validation |
+|---|---:|---:|---|---:|---:|
+| 12 | 22 | 2 | Có | 0,7915 | **0,6985** |
+| Không giới hạn | 22 | 2 | Có | 0,9786 | 0,6963 |
+| 50 | 22 | 2 | Có | 0,9786 | 0,6963 |
+| Không giới hạn | 22 | 2 | Không | 0,9534 | 0,6941 |
+| Không giới hạn | 22 | 5 | Không | 0,8186 | 0,6923 |
+| 8 | 22 | 2 | Có | 0,7090 | 0,6838 |
+| Không giới hạn | 13 | 5 | Không | 0,7855 | 0,6833 |
+| Không giới hạn | 22 | 10 | Không | 0,7507 | 0,6818 |
+| Không giới hạn | 8 | 5 | Không | 0,7473 | 0,6803 |
+| Luôn chọn Sớm | — | — | — | 0,2324 | 0,2321 |
+
+Ở bốn cấu hình cân bằng lớp, giới hạn độ sâu ở 50 và không giới hạn cho cùng điểm trên cả hai tập. Giảm độ sâu xuống 12 làm macro-F1 train giảm từ 0,9786 xuống 0,7915 nhưng macro-F1 validation tăng từ 0,6963 lên 0,6985. Giảm tiếp xuống 8 làm cả hai điểm thấp hơn. Nhóm chọn độ sâu 12 theo kết quả validation.
+
+Khi không cân bằng lớp, không giới hạn độ sâu và giữ ít nhất 5 dòng mỗi lá, thử 22 cột cho macro-F1 validation là 0,6923, cao hơn khi thử 13 hoặc 8 cột. So sánh này chỉ áp dụng cho ba cấu hình có cùng các điều kiện trên.
+
+#### Cây luật rủi ro
+
+Nhóm chỉ thay đổi độ sâu tối đa giữa hai lần thử, giữ yêu cầu ít nhất 200 đơn mỗi lá. Trong @bang-cau-hinh-cay-luat, nhóm tính F1, precision và recall cho lớp hủy theo quy tắc: **tỷ lệ hủy trên tập train của lá từ 0,5 trở lên thì dự đoán hủy**. Vì vậy, ở cây sâu 4, các đơn rơi vào lá 30 với tỷ lệ đúng 50% được tính là dự đoán hủy.
+
+Bảng: Kết quả của cây luật khi tính cả lá có tỷ lệ hủy đúng 50% vào lớp hủy {#bang-cau-hinh-cay-luat cot=3,2.5,3.5,3.5,3.5}
+| Độ sâu tối đa | F1 train | F1 validation | precision validation | recall validation |
+|---|---:|---:|---:|---:|
+| 4 | 0,5595 | **0,5585** | 0,6289 | 0,5022 |
+| 3 | 0,4692 | 0,4681 | 0,6227 | 0,3750 |
+
+Khi tăng độ sâu từ 3 lên 4, recall validation tăng từ 0,3750 lên 0,5022, còn precision tăng từ 0,6227 lên 0,6289. Nhóm chọn độ sâu 4 vì F1 validation cao hơn trong hai lần thử. Ở độ sâu này, F1 train và validation chênh nhau 0,0010.
+
+#### Ba mô hình Ridge Regression
+
+Nhóm thử 6 cấu hình cho mỗi mốc 7 và 14 ngày, 5 cấu hình cho mốc 30 ngày, và chọn theo MAE validation. Mỗi dòng của @bang-cau-hinh-ridge chỉ đổi một tham số so với cấu hình được chọn. Mô hình dummy luôn dự đoán trung bình của tập train và có MAE validation 40,4178 phòng ở cả ba mốc.
+
+Bảng: MAE của các cấu hình Ridge Regression đã thử, tính bằng phòng {#bang-cau-hinh-ridge cot=2,7,3.5,3.5}
+| Mốc | Cấu hình | MAE train | MAE validation |
+|---|---|---:|---:|
+| 7 ngày | Được chọn: $\alpha=0{,}03$, learning rate 0,01 | 8,1548 | **7,5915** |
+| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 7,4712 | 8,1302 |
+| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 7,4782 | 8,0862 |
+| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 7,8860 | 8,2871 |
+| 7 ngày | Đổi mức phạt $\alpha$ thành $0{,}1$ | 9,0126 | 7,8941 |
+| 7 ngày | Learning rate 0,001 | 8,4961 | 7,7520 |
+| 14 ngày | Được chọn: $\alpha=0{,}03$, learning rate 0,01 | 10,1756 | **9,9171** |
+| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 9,6998 | 11,0918 |
+| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 9,7071 | 11,0312 |
+| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 9,9399 | 10,8071 |
+| 14 ngày | Đổi mức phạt $\alpha$ thành $0{,}1$ | 10,9326 | 10,1948 |
+| 14 ngày | Learning rate 0,001 | 10,4628 | 9,9758 |
+| 30 ngày | Được chọn: $\alpha=0{,}1$, learning rate 0,01 | 14,3954 | **14,3926** |
+| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}0001$ | 13,2229 | 16,2651 |
+| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}001$ | 13,2317 | 16,2079 |
+| 30 ngày | Đổi mức phạt $\alpha$ thành $0{,}01$ | 13,3349 | 15,7276 |
+| 30 ngày | Learning rate 0,001 | 14,6615 | 14,6762 |
+
+Khi mức phạt gần bằng 0, MAE train thấp nhất nhưng MAE validation tăng ở cả ba mốc. Ở mốc 30 ngày, giảm $\alpha$ từ 0,1 xuống 0,0001 làm MAE train giảm 1,17 phòng và MAE validation tăng 1,87 phòng. Đây là dấu hiệu overfitting, và Regularization L2 giúp hạn chế nó. Tuy nhiên, phạt mạnh hơn không phải lúc nào cũng tốt: ở mốc 7 và 14 ngày, $\alpha=0{,}1$ cho kết quả kém hơn $\alpha=0{,}03$.
+
+#### Mô hình đánh giá khẩn
+
+Nhóm chạy 9 lần với 7 cấu hình khác nhau. Hai cấu hình được chạy lặp và cho cùng kết quả. @bang-cau-hinh-logistic so sánh ba yếu tố: cân bằng lớp, mức phạt và learning rate.
+
+Bảng: PR-AUC của các cấu hình Logistic Regression đã thử {#bang-cau-hinh-logistic cot=3,3,3.5,3,3.5}
+| Cân bằng lớp | $\alpha$ | Learning rate | Tập train | Tập validation |
+|---|---:|---:|---:|---:|
+| Không | 0,00001 | 0,5 | 0,9033 | **0,8698** |
+| Có | 0,00001 | 0,5 | 0,9018 | 0,8674 |
+| Có | 0,0001 | 0,5 | 0,8604 | 0,8478 |
+| Có | 0,0001 | 0,1 | 0,8582 | 0,8465 |
+| Có | 0,0001 | 0,01 | 0,8484 | 0,8393 |
+| Có | 0,0001 | 0,001 | 0,7615 | 0,7589 |
+| Có | 0,001 | 0,5 | 0,7874 | 0,7834 |
+| Mô hình dummy | — | — | — | 0,1340 |
+
+Khi cân bằng lớp và learning rate bằng 0,5, tăng $\alpha$ từ 0,00001 lên 0,001 làm PR-AUC validation giảm từ 0,8674 xuống 0,7834. PR-AUC train cũng giảm theo. Mức phạt lớn khiến mô hình underfitting: hệ số bị kéo về gần 0 đến mức không còn phân biệt tốt các từ. Learning rate 0,001 cho kết quả thấp nhất.
+
+Ở cùng mức phạt và learning rate, không cân bằng lớp cho PR-AUC cao hơn một chút, 0,8698 so với 0,8674. Nhóm chọn cấu hình này. Việc thiếu cân bằng giữa hai lớp được xử lý ở bước chọn ngưỡng.
+
+#### Mô hình cảm xúc
+
+@bang-cau-hinh-softmax ghi 8 cấu hình đã thử. Ngoài mức phạt và learning rate, nhóm kiểm tra tác động của việc cân bằng lớp ở dòng thứ hai.
+
+Bảng: Macro-F1 của các cấu hình Softmax Regression đã thử {#bang-cau-hinh-softmax cot=3,3,3.5,3,3.5}
+| Cân bằng lớp | $\alpha$ | Learning rate | Tập train | Tập validation |
+|---|---:|---:|---:|---:|
+| Có | 0,00001 | 0,5 | 0,8001 | **0,7325** |
+| Không | 0,00001 | 0,5 | 0,7915 | 0,7280 |
+| Có | 0,0001 | 0,5 | 0,7520 | 0,7252 |
+| Có | 0,0003 | 0,5 | 0,7251 | 0,7120 |
+| Có | 0,0003 | 0,1 | 0,7234 | 0,7104 |
+| Có | 0,0003 | 0,01 | 0,7196 | 0,7084 |
+| Có | 0,0003 | 0,001 | 0,6781 | 0,6746 |
+| Có | 0,001 | 0,5 | 0,6953 | 0,6882 |
+| Mô hình dummy | — | — | — | 0,2816 |
+
+Cân bằng lớp nâng macro-F1 validation từ 0,7280 lên 0,7325. Mức phạt nhỏ nhất cho điểm validation cao nhất, nhưng cũng có khoảng cách lớn nhất giữa hai tập: 0,8001 trên train so với 0,7325 trên validation. Với $\alpha=0{,}0001$, khoảng cách này thu hẹp còn 0,0268, đổi lại điểm validation giảm 0,0073. Nhóm chọn theo điểm validation và ghi nhận mức overfitting này ở @muc-thao-luan.
+
+#### Mô hình số sao
+
+Nhóm thử hai nhóm cấu hình, khác nhau ở lịch learning rate và ngưỡng dừng. Năm cấu hình dùng lịch thích ứng với ngưỡng dừng 0,0001. Các cấu hình còn lại dùng lịch cố định với ngưỡng dừng 0,001. @bang-cau-hinh-lasso ghi sáu lần chạy được lưu đầy đủ, dòng đầu là cấu hình được chọn.
+
+Bảng: MAE của các cấu hình Lasso Regression được lưu đầy đủ, tính bằng sao {#bang-cau-hinh-lasso cot=3,2.6,2.8,2.8,2.2,2.6}
+| Lịch learning rate | Ngưỡng dừng | Learning rate | $\alpha$ | Tập train | Tập validation |
+|---|---:|---:|---:|---:|---:|
+| Cố định | 0,001 | 0,1 | 0,000001 | 0,4579 | **0,4805** |
+| Thích ứng | 0,0001 | 0,1 | 0,000001 | 0,4533 | 0,4851 |
+| Thích ứng | 0,0001 | 0,1 | 0,00001 | 0,4600 | 0,4844 |
+| Thích ứng | 0,0001 | 0,1 | 0,00003 | 0,4768 | 0,4906 |
+| Thích ứng | 0,0001 | 0,01 | 0,00003 | 0,4892 | 0,4989 |
+| Thích ứng | 0,0001 | 0,1 | 0,0001 | 0,4959 | 0,5032 |
+| Mô hình dummy | — | — | — | — | 0,9043 |
+
+Trong ngày 28/12, nhóm còn thử năm cấu hình khác cùng lịch cố định và ngưỡng dừng 0,001. Điểm của chúng chỉ còn trong nhật ký, không có tệp kết quả riêng, nên được tách ra ở @bang-cau-hinh-lasso-log.
+
+Bảng: MAE của năm cấu hình Lasso Regression chỉ còn trong nhật ký, tính bằng sao {#bang-cau-hinh-lasso-log cot=4,4,4,4}
+| Learning rate | $\alpha$ | Tập train | Tập validation |
+|---:|---:|---:|---:|
+| 0,1 | 0,00001 | 0,4744 | 0,4931 |
+| 0,1 | 0,0001 | 0,4972 | 0,5040 |
+| 0,01 | 0,000001 | 0,4960 | 0,5037 |
+| 0,01 | 0,00001 | 0,5001 | 0,5079 |
+| 0,01 | 0,0001 | 0,5391 | 0,5420 |
+
+Cấu hình được chọn có MAE validation thấp nhất trong cả 11 cấu hình. Ở cùng learning rate và mức phạt, lịch thích ứng khớp train tốt hơn (0,4533 so với 0,4579) nhưng kém hơn trên validation (0,4851 so với 0,4805). Hai cấu hình này khác nhau cả ở lịch lẫn ngưỡng dừng, nên nhóm không thể tách riêng tác động của từng yếu tố.
+
 ## Phương pháp đánh giá
 
 ### Chỉ số và đơn vị so sánh
@@ -135,7 +284,7 @@ Các ma trận nhầm lẫn có hàng là nhãn thật, cột là nhãn dự đo
 
 Các điểm của hai mô hình Random Forest trong bảng kết quả lấy từ lần chạy trước Sigmoid Calibration. Sau khi chọn cấu hình, nhóm dùng validation để hiệu chỉnh xác suất, xác định hai ngưỡng rủi ro hủy, chọn ngưỡng khẩn và tính biên an toàn cho từng mốc dự báo phòng. Các giá trị ngưỡng trình bày dưới đây đã làm tròn; ứng dụng so sánh với giá trị đầy đủ được lưu.
 
-## Kết quả thực nghiệm trên tập xác thực {#muc-ket-qua}
+## Kết quả thực nghiệm {#muc-ket-qua}
 
 @bang-diem-chinh tổng hợp kết quả của từng cấu hình được chọn. Nhóm tính chênh lệch bằng cách lấy điểm trên tập train trừ đi điểm trên tập validation trước khi làm tròn. Với F1, macro-F1 và PR-AUC, giá trị lớn hơn là tốt hơn. Với MAE, giá trị nhỏ hơn là tốt hơn.
 
@@ -161,8 +310,6 @@ Bảng: Chỉ số chính của chín mô hình và baseline trên validation {#
 @hinh-so-dummy so sánh tám mô hình với mô hình đối chứng dự đoán hằng số (dummy). Mô hình đối chứng không sử dụng đặc trưng của từng quan sát. Trong mỗi cặp thanh, cả hai kết quả đều được tính trên tập xác thực.
 
 ![Kết quả trên validation của mô hình đã chọn và mô hình dummy theo từng bài toán có đối chứng](hinh/so_voi_dummy.png){#hinh-so-dummy rong=16}
-
-Cả tám mô hình đều tốt hơn dummy theo chỉ số chính tương ứng. Với xác suất hủy, dummy luôn báo Không hủy nên F1 lớp Hủy bằng 0. Với đánh giá khẩn, mọi nhận xét có cùng điểm dummy nên average precision bằng tỷ lệ khẩn trên validation. Ba mốc dự báo phòng có chung mốc đối chứng vì cùng dự báo một đại lượng cho cùng những đêm và cùng sử dụng giá trị trung bình trên tập train.
 
 ### Dự đoán xác suất hủy đơn
 
@@ -256,6 +403,10 @@ Bias dương 0,0220 sao cho thấy dự đoán trung bình cao hơn số sao th�
 
 ## Phân tích và so sánh
 
+### So với baseline
+
+Cả tám mô hình đều tốt hơn dummy theo chỉ số chính tương ứng. Với xác suất hủy, dummy luôn báo Không hủy nên F1 lớp Hủy bằng 0. Với đánh giá khẩn, mọi nhận xét có cùng điểm dummy nên average precision bằng tỷ lệ khẩn trên validation. Ba mốc dự báo phòng có chung mốc đối chứng vì cùng dự báo một đại lượng cho cùng những đêm và cùng sử dụng giá trị trung bình trên tập train.
+
 ### Các cấu hình đã thử
 
 @bang-pham-vi-thu tổng hợp 58 lần chạy mô hình chính trong các tệp JSON. Sau khi gộp một lần lặp của mô hình thời điểm hủy và hai lần lặp của mô hình đánh giá khẩn, còn 55 cấu hình khác nhau. Nhóm vẫn tính riêng các cấu hình khác tham số dù bằng điểm.
@@ -311,7 +462,39 @@ Hai mô hình còn khác nhau về đầu vào và mục đích sử dụng. Ran
 
 ## Thảo luận {#muc-thao-luan}
 
-### Quyết định có thể hỗ trợ
+### Mô hình hoạt động tốt đến mức nào
+
+Theo @bang-diem-chinh, mức đạt khác nhau theo bài toán. Cao nhất ở nhóm hồi quy: dự báo số phòng tại mốc 7 ngày có MAE 7,5915 phòng và R² 0,9550; dự đoán số sao có MAE 0,4805 sao. Mô hình xác suất hủy đạt F1 0,7029; mô hình đánh giá khẩn đạt PR-AUC 0,8698. Hai bài toán ba lớp có kết quả thấp hơn: macro-F1 của thời điểm hủy là 0,6985 và của cảm xúc là 0,7325. Cây luật rủi ro có F1 0,5585. Các chỉ số này được đo trên tập validation đã dùng để chọn cấu hình, hiệu chỉnh và đặt ngưỡng.
+
+### Ưu điểm và hạn chế
+
+Về ưu điểm, mỗi mô hình đều có mốc đối chứng để so sánh, trừ cây luật rủi ro; chỉ số chính được chọn theo bài toán và có đơn vị rõ ràng. Phép biến đổi đặc trưng nằm trong pipeline lưu cùng mô hình, còn các đường rò rỉ thông tin đã được chặn ở @muc-cac-buoc. Hệ số của các mô hình tuyến tính và luật của cây có thể đọc trực tiếp; ba mô hình văn bản dùng chung một lần chia.
+
+Về hạn chế, hai lớp Vừa và Trung lập có F1 thấp nhất trong từng bài toán ba lớp. Ma trận cho biết hướng nhầm, chưa cho biết nguyên nhân. Muốn lý giải các trường hợp này cần xem lại từng đơn và nội dung từng nhận xét. Tương tự, thay đổi ranh giới 7 và 30 ngày sẽ thay đổi phân bố nhãn thời điểm hủy, nhưng chưa có macro-F1 để so sánh các cách đặt ranh giới khác.
+
+Nhóm dùng cùng tập validation để chọn cấu hình, hiệu chỉnh xác suất, chọn ngưỡng và tính biên an toàn rồi báo cáo kết quả. Các điểm số vì thế có thể lạc quan hơn khi áp dụng cho dữ liệu mới. Đặc biệt, các thống kê sau hiệu chỉnh không phải phép đánh giá độc lập vì chính các nhãn validation đã tham gia hiệu chỉnh. Cây luật thiếu baseline riêng, còn các cấu hình khác chỉ được đối chiếu trên một lần chia cố định.
+
+Bảng theo đêm được chia theo thời gian, nhưng xác suất dùng để tính số hủy dự kiến đến từ mô hình học trên bảng đơn chia ngẫu nhiên theo nhóm. Vì vậy, việc tách theo thời gian chưa bao trùm toàn bộ quá trình tạo dự báo. Dữ liệu cũng chỉ gồm hai khách sạn, còn nguồn bộ đánh giá chưa được xác minh.
+
+### Nguyên nhân của kết quả
+
+Với mô hình thời điểm hủy, số ngày đặt trước chiếm hơn một nửa tổng độ quan trọng, với giá trị 0,5224. Đặc trưng này giới hạn trực tiếp khoảng thời gian có thể hủy: nếu khách đặt trước không quá 30 ngày thì không thể hủy trước ngày đến hơn 30 ngày. Trong 16.792 đơn hủy của tập train, trung vị số ngày đặt trước của lớp Sớm, Vừa và Sát ngày lần lượt là 130, 35 và 18 ngày. Phù hợp với các căn cứ đó, lớp Sớm đạt recall 0,9028 còn lớp Sát ngày đạt 0,5936.
+
+Với các mô hình văn bản, từ “not” và “no” có hệ số dương lớn trong mô hình đánh giá khẩn, lần lượt 6,6099 và 5,5366, còn “great” có hệ số âm lớn nhất, −8,8042. Đóng góp của một từ vào điểm còn bằng hệ số nhân với giá trị TF-IDF của từ đó, nên tác động thực phụ thuộc độ hiếm của từ và độ dài đánh giá. Trong ví dụ ở @muc-minh-hoa, riêng “great” kéo điểm xuống nhiều hơn mức tăng của “noisy”, nên đánh giá vẫn có xác suất khẩn 0,00454830, dưới ngưỡng 0,20158450. Với mô hình cảm xúc, ngoài “average”, các từ dẫn đầu lớp Trung lập là từ nối và từ dè dặt như “however”, “but”, “probably” và “ok”, với hệ số nhỏ hơn. Những từ này cũng có thể xuất hiện trong lời khen hoặc lời chê; điều này có thể góp phần khiến lớp Trung lập khó nhận diện hơn hai lớp còn lại. Với mô hình số sao, cụm “not disappointed” kích hoạt cả từ “not” với hệ số −2,3307 lẫn cụm hai từ với hệ số 2,0255, nên phần dương của cụm bù lại phần âm của từ đơn.
+
+Với ba mô hình Ridge Regression, số phòng đang giữ là tín hiệu mạnh nhất ở cả ba mốc. Tương quan Pearson giữa số phòng đang giữ và số phòng có khách là 0,974 ở mốc 7 ngày, 0,952 ở mốc 14 ngày và 0,898 ở mốc 30 ngày. Cùng chiều với mức tương quan giảm dần đó, MAE validation tăng từ 7,5915 lên 9,9171 rồi 14,3926 phòng. Ở mốc 30 ngày, giảm $\alpha$ từ 0,1 xuống 0,0001 làm MAE train giảm 1,17 phòng nhưng MAE validation tăng 1,87 phòng; đây là dấu hiệu overfitting, và Regularization L2 giúp hạn chế nó. Với mô hình xác suất hủy, giảm số dòng tối thiểu mỗi lá từ 5 xuống 2 làm F1 train tăng từ 0,8778 lên 0,9608 nhưng F1 validation giảm từ 0,7029 xuống 0,6941, cũng là dấu hiệu overfitting.
+
+### Trường hợp tốt và chưa tốt
+
+Ở nhóm mô hình nhị phân, mô hình xác suất hủy nhận diện đúng 2.754 trong 3.600 đơn hủy và bỏ sót 846 đơn; trong 4.236 đơn bị đánh dấu có 1.482 đơn thực tế không hủy. Ở ngưỡng khẩn 0,2016, Logistic đạt recall 0,9002, precision 0,6722 và 17,95% đánh giá validation được gắn cờ.
+
+Ở các mô hình ba lớp, lớp Sớm có recall 0,9028 và F1 0,8384, lớp Tích cực có precision 0,9619 và F1 0,9109. Ngược lại, lớp Vừa có F1 0,5884; lớp Sát ngày chỉ nhận diện đúng 425 trong 716 đơn và có 142 đơn bị dự đoán là Sớm. Lớp Trung lập có F1 0,5167; cột Trung lập nhận 562 đánh giá Tiêu cực và 1.979 đánh giá Tích cực, còn 511 đánh giá Trung lập bị xếp sang Tích cực. Với cây luật rủi ro, lá 24 có 647 trong 662 đơn train bị hủy và là lá duy nhất ở mức Cao; lá 30 có tỷ lệ hủy đúng 50% trên train nên hòa giữa hai nhãn.
+
+Ở nhóm hồi quy, dự báo phòng tại mốc 7 ngày có MAE 7,5915 phòng và R² 0,9550. Mốc 30 ngày có MAE 14,3926 phòng, sai số tuyệt đối lớn nhất tới 67,8063 phòng và bias âm ở cả ba mốc. Mô hình số sao có sai số tuyệt đối lớn nhất 3,6590 sao, nên chưa thay được số sao khách đã chọn.
+
+Ba ví dụ ở @muc-minh-hoa cho thấy những trường hợp chưa tốt cụ thể. Tại lá 30 của cây luật, nhãn lấy trực tiếp từ cây là không hủy dù một nửa số đơn trong lá đã hủy. Ở mô hình thời điểm hủy, nhãn theo xác suất thô là Vừa, trong khi khách đã hủy trước ngày đến 50 ngày thuộc lớp Sớm. Với cùng một nhận xét 3 sao, Softmax chọn Tích cực còn Lasso hiển thị 4,1 sao.
+
+### Khả năng áp dụng thực tế
 
 Với các đơn sắp đến ngày nhận phòng, nhân viên có thể xem mức rủi ro dựa trên xác suất hủy và kiểm tra các điều kiện dẫn đến nút lá tương ứng. Thứ tự ưu tiên liên hệ phụ thuộc vào số tiền có thể mất. Phép tính giả định khách sạn có thể bán lại phòng nếu khách hủy ở nhóm Sớm hoặc Vừa, còn tiền cọc Non Refund bù toàn bộ giá trị đơn. Vì vậy, đơn có xác suất hủy cao nhất chưa chắc được ưu tiên liên hệ trước. Các ma trận cũng chưa cho biết khách sạn thu hồi được bao nhiêu doanh thu nhờ liên hệ với khách.
 
@@ -319,10 +502,4 @@ Với kế hoạch phòng, dự báo thiếu có thể dẫn đến nhận quá 
 
 Với phản hồi của khách, nhân viên có thể đọc danh sách khẩn trước rồi rà soát phần còn lại. Tỷ lệ gắn cờ 17,95% thuộc tập validation. Ứng dụng áp dụng ngưỡng cho từng tệp mới, nên số nhận xét cần đọc còn phụ thuộc vào phân bố điểm trong tệp. Mô hình cảm xúc giúp tổng hợp nhãn, nhưng tình trạng nhiều đánh giá Tích cực bị xếp thành Trung lập có thể làm sai lệch cách nhìn về chất lượng dịch vụ.
 
-### Giới hạn của kết quả
-
-Hai lớp Vừa và Trung lập có F1 thấp nhất trong từng bài toán ba lớp. Ma trận cho biết hướng nhầm, chưa cho biết nguyên nhân. Muốn lý giải các trường hợp này cần xem lại từng đơn và nội dung từng nhận xét. Tương tự, thay đổi ranh giới 7 và 30 ngày sẽ thay đổi phân bố nhãn thời điểm hủy, nhưng chưa có macro-F1 để so sánh các cách đặt ranh giới khác.
-
-Nhóm dùng cùng tập validation để chọn cấu hình, hiệu chỉnh xác suất, chọn ngưỡng và tính biên an toàn rồi báo cáo kết quả. Các điểm số vì thế có thể lạc quan hơn khi áp dụng cho dữ liệu mới. Đặc biệt, các thống kê sau hiệu chỉnh không phải phép đánh giá độc lập vì chính các nhãn validation đã tham gia hiệu chỉnh. Cây luật thiếu baseline riêng, còn các cấu hình khác chỉ được đối chiếu trên một lần chia cố định.
-
-Bảng theo đêm được chia theo thời gian, nhưng xác suất dùng để tính số hủy dự kiến đến từ mô hình học trên bảng đơn chia ngẫu nhiên theo nhóm. Vì vậy, việc tách theo thời gian chưa bao trùm toàn bộ quá trình tạo dự báo. Dữ liệu cũng chỉ gồm hai khách sạn, còn nguồn bộ đánh giá chưa được xác minh. Trước khi dùng các ngưỡng và biên an toàn cho một cơ sở khác, cần đối chiếu trên dữ liệu độc lập của cơ sở đó, nhất là số đơn hủy bị bỏ sót, số lần dự báo thiếu và khối lượng phản hồi phải xử lý.
+Trước khi dùng các ngưỡng và biên an toàn cho một cơ sở khác, cần đối chiếu trên dữ liệu độc lập của cơ sở đó, nhất là số đơn hủy bị bỏ sót, số lần dự báo thiếu và khối lượng phản hồi phải xử lý.

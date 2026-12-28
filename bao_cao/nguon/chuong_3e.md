@@ -1,4 +1,4 @@
-## Thuật toán huấn luyện và suy luận {#muc-thuat-toan}
+## Thuật toán {#muc-thuat-toan}
 
 ### Huấn luyện
 
