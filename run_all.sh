@@ -35,7 +35,5 @@ for k in 7 14 30; do grid du_bao_phong_k$k dummy ridge; done
 grid review_khan dummy logistic
 grid cam_xuc dummy softmax
 grid so_sao dummy lasso
-grid chu_de_phan_nan pca                               # chu_de_phan_nan chốt trước luat_chu_de (luat_chu_de dùng điểm chủ đề của chu_de_phan_nan)
-grid luat_chu_de dummy logistic
 [ -n "${HOTEL_ML_SMOKE:-}" ] || $PY -m src.make_demo
 echo "Xong train + validation. Xem docs/validation_summary.md; khi đã chốt xong mới chạy: python -m src.test"
