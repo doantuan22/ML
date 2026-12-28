@@ -1,6 +1,6 @@
-# Cơ sở lý thuyết
+# Cơ sở lý thuyết và mô hình liên quan
 
-## Nền tảng lý thuyết
+## Kiến thức nền tảng
 
 ### Biểu diễn dữ liệu dạng bảng
 
@@ -134,7 +134,7 @@ $$R^2=1-\frac{\sum_{i=1}^{N}e_i^2}{\sum_{i=1}^{N}(y_i-\bar y)^2}$$
 
 R² bằng không khi hai tổng bình phương sai số bằng nhau và có thể âm nếu mô hình có sai số lớn hơn cách dự đoán bằng trung bình. Khác với MAE, R² không thể diễn giải trực tiếp thành số phòng hay số sao.
 
-## Các mô hình liên quan
+## Các mô hình/phương pháp liên quan
 
 ### Họ mô hình tuyến tính
 
@@ -150,37 +150,47 @@ Trong @hinh-ho-tuyen-tinh, Ridge và Lasso dùng trực tiếp điểm tuyến t
 
 #### Ridge Regression
 
-Ridge Regression bổ sung Regularization L2 vào mục tiêu OLS [5]. Kiến trúc vẫn gồm một bộ hệ số và một hệ số chặn cho một đầu ra. Mức phạt phụ thuộc vào tổng bình phương các hệ số:
+**Nguyên lý hoạt động.** Ridge Regression bổ sung Regularization L2 vào mục tiêu OLS [5]. Mức phạt phụ thuộc vào tổng bình phương các hệ số:
 
 $$J_{\mathrm{Ridge}}=J_{\mathrm{OLS}}+\frac{\alpha}{2}\|\mathbf{w}\|_2^2$$
 
-Khi nhiều cột mang thông tin gần nhau, những bộ hệ số rất khác nhau có thể cho dự đoán gần giống nhau. L2 ưu tiên bộ hệ số có tổng bình phương nhỏ hơn nếu sai số như nhau. Nhờ đó, Ridge có thể hạn chế biến động của hệ số khi các đặc trưng tương quan mạnh. Tuy nhiên, mức phạt quá lớn có thể làm mô hình phản ứng quá ít trước thay đổi của đầu vào.
+**Kiến trúc tổng quát.** Mô hình nhân từng đặc trưng với hệ số tương ứng, cộng các tích với hệ số chặn để cho một đầu ra số.
 
-Trong dự báo số phòng có khách, số đơn đặt phòng ở nhiều mốc cùng mô tả một đêm lưu trú. Ridge cho phép kết hợp các thông tin này với đặc trưng lịch. Mỗi mốc dự báo có một bộ hệ số riêng. Với dạng cộng tuyến tính, ảnh hưởng của một đặc trưng không tự thay đổi theo mùa nếu đầu vào không biểu diễn tương tác đó.
+**Ưu điểm và hạn chế.** Khi nhiều cột mang thông tin gần nhau, những bộ hệ số rất khác nhau có thể cho dự đoán gần giống nhau. L2 ưu tiên bộ hệ số có tổng bình phương nhỏ hơn nếu sai số như nhau. Nhờ đó, Ridge có thể hạn chế biến động của hệ số khi các đặc trưng tương quan mạnh. Tuy nhiên, mức phạt quá lớn có thể làm mô hình phản ứng quá ít trước thay đổi của đầu vào.
+
+**Khả năng áp dụng vào bài toán.** Trong dự báo số phòng có khách, số đơn đặt phòng ở nhiều mốc cùng mô tả một đêm lưu trú. Ridge kết hợp các thông tin này với số đơn dự kiến hủy và đặc trưng lịch. Mỗi mốc dự báo có một bộ hệ số riêng. Với dạng cộng tuyến tính, ảnh hưởng của một đặc trưng không tự thay đổi theo mùa nếu đầu vào không biểu diễn tương tác đó.
 
 #### Lasso Regression
 
-Lasso Regression dùng cùng kiến trúc một đầu ra như Ridge, nhưng thay tổng bình phương bằng tổng giá trị tuyệt đối của các hệ số [6]:
+**Nguyên lý hoạt động.** Lasso Regression bổ sung Regularization L1 vào mục tiêu OLS. Thay vì tổng bình phương, Lasso dùng tổng giá trị tuyệt đối của các hệ số [6]:
 
 $$J_{\mathrm{Lasso}}=J_{\mathrm{OLS}}+\alpha\|\mathbf{w}\|_1$$
 
-Ưu điểm của L1 là khả năng đưa hệ số về đúng không. Khi đó, các đặc trưng tương ứng không còn đóng góp trực tiếp vào dự đoán. Tính chất này hữu ích với văn bản có nhiều từ và cụm từ. Tuy nhiên, L1 không bảo đảm nghiệm thu được sẽ thưa. Khi các cụm từ thường đi cùng nhau, việc xác định riêng đóng góp của từng cụm cũng có thể thiếu ổn định.
+**Kiến trúc tổng quát.** Lasso dùng cùng kiến trúc một đầu ra như Ridge. Khi huấn luyện, nhóm áp dụng Soft-thresholding cho từng hệ số đặc trưng sau bước Momentum.
 
-Với bài toán dự đoán số sao, Lasso kết hợp các trọng số TF-IDF với đặc trưng về lời khen và lời chê để cho một giá trị số. Mất mát bình phương phân biệt sai lệch nhỏ với sai lệch lớn trên thang sao. Do đầu ra tuyến tính không bị chặn, dự đoán có thể nằm ngoài miền hợp lệ của thang điểm.
+**Ưu điểm và hạn chế.** L1 có thể đưa hệ số về đúng không. Khi đó, các đặc trưng tương ứng không còn đóng góp trực tiếp vào dự đoán. Tính chất này hữu ích với văn bản có nhiều từ và cụm từ. Tuy nhiên, L1 không bảo đảm nghiệm thu được sẽ thưa. Khi các cụm từ thường đi cùng nhau, việc xác định riêng đóng góp của từng cụm cũng có thể thiếu ổn định.
+
+**Khả năng áp dụng vào bài toán.** Với bài toán dự đoán số sao, Lasso kết hợp các trọng số TF-IDF với đặc trưng về lời khen và lời chê để cho một giá trị số. Mất mát bình phương phân biệt sai lệch nhỏ với sai lệch lớn trên thang sao. Do đầu ra tuyến tính không bị chặn, dự đoán có thể nằm ngoài miền hợp lệ của thang điểm.
 
 #### Logistic Regression
 
-Logistic Regression dùng một bộ hệ số chung cho hai lớp. Hàm Sigmoid biến điểm tuyến tính thành xác suất $p_i$ của lớp dương. Với nhãn $y_i$ bằng không hoặc một, mất mát Cross-entropy của mẫu là [7]:
+**Nguyên lý hoạt động.** Logistic Regression dùng hàm Sigmoid để biến điểm tuyến tính thành xác suất $p_i$ của lớp dương. Với nhãn $y_i$ bằng không hoặc một, mất mát Cross-entropy của mẫu là [7]:
 
 $$p_i=\sigma(\mathbf{w}^{\top}x_i+b),\qquad \ell_i=-y_i\ln p_i-(1-y_i)\ln(1-p_i)$$
 
 Nếu mẫu thuộc lớp dương, mất mát chỉ còn số đối của logarit xác suất lớp dương. Nếu mẫu thuộc lớp âm, đại lượng tương ứng là xác suất lớp âm. Mô hình chịu phạt lớn khi gán xác suất rất thấp cho lớp đúng.
 
-Một ưu điểm của Logistic là có thể điều chỉnh ngưỡng báo khẩn mà không cần thay đổi bộ hệ số. Dấu của hệ số cho biết chiều tác động lên logit khi giữ các đặc trưng khác cố định. Tuy vậy, ranh giới phân lớp tại một ngưỡng cố định là tuyến tính trong không gian đặc trưng. Với đánh giá của khách, những cách diễn đạt có nghĩa phụ thuộc vào ngữ cảnh dài có thể khó nhận diện chỉ từ các từ và cặp từ.
+**Kiến trúc tổng quát.** Logistic dùng một bộ hệ số chung cho hai lớp và một hệ số chặn. Mô hình so sánh xác suất lớp dương với ngưỡng để đưa ra nhãn nhị phân.
+
+**Ưu điểm và hạn chế.** Có thể điều chỉnh ngưỡng mà không cần thay đổi bộ hệ số. Dấu của hệ số cho biết chiều tác động lên logit khi giữ các đặc trưng khác cố định. Tuy vậy, ranh giới phân lớp tại một ngưỡng cố định là tuyến tính trong không gian đặc trưng.
+
+**Khả năng áp dụng vào bài toán.** Nhóm dùng điểm Logistic từ các đặc trưng TF-IDF để xếp hạng đánh giá và đặt ngưỡng báo khẩn. Những cách diễn đạt phụ thuộc vào ngữ cảnh dài có thể khó nhận diện chỉ từ các từ và cặp từ.
 
 #### Softmax Regression
 
-Softmax Regression dành cho mỗi lớp $k$ một vectơ hệ số $\mathbf{w}_k$ và một hệ số chặn $b_k$ [7]. Gọi $z_{ik}$ là điểm của lớp đó và $m_i$ là điểm lớn nhất trên cùng một mẫu:
+**Nguyên lý hoạt động.** Softmax Regression biến các điểm tuyến tính thành một phân phối xác suất trên các lớp và dùng Cross-entropy để đo mất mát [7].
+
+**Kiến trúc tổng quát.** Mỗi lớp $k$ có một vectơ hệ số $\mathbf{w}_k$ và một hệ số chặn $b_k$. Gọi $z_{ik}$ là điểm của lớp đó và $m_i$ là điểm lớn nhất trên cùng một mẫu:
 
 $$z_{ik}=\mathbf{w}_k^{\top}x_i+b_k,\qquad m_i=\max_k z_{ik}$$
 
@@ -188,13 +198,17 @@ Trừ cùng một giá trị $m_i$ khỏi mọi điểm giúp tránh lấy hàm 
 
 $$p_{ik}=\frac{e^{z_{ik}-m_i}}{\sum_{j=1}^{K}e^{z_{ij}-m_i}},\qquad \ell_i=-\sum_{k=1}^{K}\mathbf{1}\{y_i=k\}\ln p_{ik}$$
 
-Các lớp dùng chung mẫu số nên tổng xác suất bằng một. Đây là ưu điểm khi mỗi đánh giá chỉ nhận một nhãn cảm xúc: tích cực, trung lập hoặc tiêu cực. Cùng một cụm từ có thể có hệ số khác nhau ở từng lớp. Tuy nhiên, mô hình không tự biểu diễn thứ tự giữa các mức cảm xúc. Nếu xác suất gán cho lớp đúng không đổi, mất mát cũng không đổi dù phần xác suất còn lại được phân bổ khác nhau giữa các lớp sai.
+**Ưu điểm và hạn chế.** Các lớp dùng chung mẫu số nên tổng xác suất bằng một. Cùng một cụm từ có thể có hệ số khác nhau ở từng lớp. Tuy nhiên, mô hình không tự biểu diễn thứ tự giữa các mức cảm xúc. Nếu xác suất gán cho lớp đúng không đổi, mất mát cũng không đổi dù phần xác suất còn lại được phân bổ khác nhau giữa các lớp sai.
+
+**Khả năng áp dụng vào bài toán.** Mỗi đánh giá chỉ nhận một nhãn cảm xúc: tích cực, trung lập hoặc tiêu cực. Nhóm chọn lớp có xác suất Softmax lớn nhất.
 
 ### Họ mô hình cây
 
 #### Decision Tree
 
-Decision Tree phân chia tập mẫu theo một chuỗi điều kiện [8]. Nút gốc nhận toàn bộ mẫu. Mỗi nút trong so sánh một đặc trưng với một ngưỡng để chuyển mẫu sang một trong hai nút con. Khi đến lá, mô hình dùng phân bố lớp tại lá để dự đoán.
+**Nguyên lý hoạt động.** Decision Tree phân chia tập mẫu theo một chuỗi điều kiện [8]. Ở mỗi bước, cây tìm phép chia hợp lệ làm giảm nhiều nhất mức độ pha trộn giữa các lớp.
+
+**Kiến trúc tổng quát.** Nút gốc nhận toàn bộ mẫu. Mỗi nút trong so sánh một đặc trưng với một ngưỡng để chuyển mẫu sang một trong hai nút con. Khi đến lá, mô hình dùng phân bố lớp tại lá để dự đoán.
 
 Trong @hinh-cay-tong-quat, điều kiện đầu tiên xét khoảng thời gian từ lúc đặt phòng đến ngày đến. Một đơn chỉ đi theo một nhánh sau phép so sánh này. Điều kiện ở nút kế tiếp vì thế chỉ áp dụng cho các đơn đã thỏa mãn điều kiện trên nhánh dẫn đến nút đó. Khi đọc một phần của cây, cần phân biệt nút còn chia tiếp với lá kết thúc một luật.
 
@@ -210,13 +224,15 @@ $$\Delta_t=I_t-\frac{W_L I_L+W_R I_R}{W_t}$$
 
 Trong các phép chia hợp lệ, cây ưu tiên phép chia có mức giảm lớn nhất. Việc lấy trung bình theo trọng số giúp phản ánh cả quy mô lẫn mức độ pha trộn của từng nút con. Tại lá, lớp có tổng trọng số lớn nhất là nhãn dự đoán.
 
-Ưu điểm của một cây có độ sâu giới hạn là có thể đọc đường đi từ gốc đến lá thành luật và kiểm tra từng điều kiện trên đơn cụ thể. Đặc điểm này phù hợp với yêu cầu giải thích mức rủi ro hủy. Tuy nhiên, một thay đổi ở phép chia gần gốc có thể làm thay đổi nhiều luật phía dưới. Nếu tiếp tục chia đến khi mỗi lá chỉ còn rất ít mẫu, tỉ lệ hủy tại lá cũng dễ biến động.
+**Ưu điểm và hạn chế.** Với cây có độ sâu giới hạn, có thể đọc đường đi từ gốc đến lá thành luật. Tuy nhiên, một thay đổi ở phép chia gần gốc có thể làm thay đổi nhiều luật phía dưới. Nếu tiếp tục chia đến khi mỗi lá chỉ còn rất ít mẫu, tỉ lệ hủy tại lá cũng dễ biến động.
+
+**Khả năng áp dụng vào bài toán.** Để giải thích mức rủi ro hủy của một đơn, nhóm kiểm tra từng điều kiện trên đường đi của đơn và đối chiếu với tỉ lệ hủy tại lá tương ứng.
 
 #### Random Forest
 
-Random Forest kết hợp nhiều cây bằng Bagging và chọn ngẫu nhiên đặc trưng tại từng nút [9]. Với Bootstrap, mỗi cây nhận một tập gồm $N$ lượt rút đều, độc lập và có hoàn lại từ $N$ mẫu train. Một mẫu có thể xuất hiện nhiều lần trong tập của một cây nhưng vắng mặt ở cây khác. Khi cân bằng trọng số lớp, số mẫu của từng lớp được tính trên mẫu Bootstrap của cây, không tính lại ở mỗi nút.
+**Nguyên lý hoạt động.** Random Forest kết hợp nhiều cây bằng Bagging và chọn ngẫu nhiên đặc trưng tại từng nút [9]. Với Bootstrap, mỗi cây nhận một tập gồm $N$ lượt rút đều, độc lập và có hoàn lại từ $N$ mẫu train. Một mẫu có thể xuất hiện nhiều lần trong tập của một cây nhưng vắng mặt ở cây khác. Khi cân bằng trọng số lớp, số mẫu của từng lớp được tính trên mẫu Bootstrap của cây, không tính lại ở mỗi nút.
 
-@hinh-bagging phân biệt hai lần chọn ngẫu nhiên. Bootstrap chọn các hàng dữ liệu để dựng từng cây. Tại mỗi nút, cây chọn một tập con các cột không hoàn lại rồi tìm phép chia trên những cột đó. Khi dự đoán, cùng một mẫu đi qua tất cả các cây trước khi các đầu ra được gộp lại.
+**Kiến trúc tổng quát.** @hinh-bagging phân biệt hai lần chọn ngẫu nhiên. Bootstrap chọn các hàng dữ liệu để dựng từng cây. Tại mỗi nút, cây chọn một tập con các cột không hoàn lại rồi tìm phép chia trên những cột đó. Khi dự đoán, cùng một mẫu đi qua tất cả các cây trước khi các đầu ra được gộp lại.
 
 ![Bootstrap, chọn đặc trưng tại từng nút và gộp dự đoán trong Random Forest](hinh/bagging.png){#hinh-bagging rong=16}
 
@@ -224,23 +240,47 @@ Gọi $T$ là số cây, $\hat y_{it}$ là nhãn và $p_{itk}$ là xác suất l
 
 $$p_{ik}^{H}=\frac{1}{T}\sum_{t=1}^{T}\mathbf{1}\{\hat y_{it}=k\},\qquad p_{ik}^{S}=\frac{1}{T}\sum_{t=1}^{T}p_{itk}$$
 
-Hai cây chọn cùng nhãn đóng góp như nhau trong Hard Voting, dù phân bố lớp ở hai lá khác nhau. Soft Voting giữ lại sự khác biệt này. Với bài toán xác suất hủy, tỉ lệ cây chọn hủy là điểm thô để hiệu chỉnh. Với bài toán thời điểm hủy, mô hình lấy trung bình xác suất từng lớp rồi chọn lớp có xác suất thô lớn nhất.
+Hai cây chọn cùng nhãn đóng góp như nhau trong Hard Voting, dù phân bố lớp ở hai lá khác nhau. Soft Voting giữ lại sự khác biệt này.
 
-Khi các cây không mắc cùng một sai số, lấy trung bình có thể giảm biến động của dự đoán so với dùng một cây. Lợi ích này bị hạn chế nếu đầu ra của các cây tương quan mạnh. Random Forest có thể biểu diễn nhiều tổ hợp điều kiện trên dữ liệu đặt phòng, nhưng khó giải thích toàn bộ kết quả bằng một đường đi duy nhất như với Decision Tree.
+**Ưu điểm và hạn chế.** Khi các cây không mắc cùng một sai số, lấy trung bình có thể giảm biến động của dự đoán so với dùng một cây. Lợi ích này bị hạn chế nếu đầu ra của các cây tương quan mạnh. Random Forest có thể biểu diễn nhiều tổ hợp điều kiện trên dữ liệu đặt phòng, nhưng khó giải thích toàn bộ kết quả bằng một đường đi duy nhất như với Decision Tree.
 
-## Căn cứ lựa chọn mô hình cho từng bài toán
+**Khả năng áp dụng vào bài toán.** Với bài toán xác suất hủy, tỉ lệ cây chọn hủy là điểm thô để hiệu chỉnh. Với bài toán thời điểm hủy, mô hình lấy trung bình xác suất từng lớp rồi chọn lớp có xác suất thô lớn nhất.
 
-@bang-lua-chon-mo-hinh đối chiếu yêu cầu của từng bài toán với đặc điểm của thuật toán. Cùng dùng dữ liệu đặt phòng, mô hình xác suất hủy cần cho điểm từng đơn, còn cây luật cần đưa ra các điều kiện có thể kiểm tra trực tiếp.
+## Lựa chọn mô hình/phương pháp
 
-Bảng: Lựa chọn thuật toán theo yêu cầu của từng bài toán {#bang-lua-chon-mo-hinh cot=5,4,8}
-| Bài toán | Thuật toán | Căn cứ lựa chọn |
-|---|---|---|
-| Dự đoán xác suất hủy đơn | Random Forest | Kết hợp các điều kiện trên đơn đặt phòng và dùng tỉ lệ cây chọn hủy làm đầu vào cho bước hiệu chỉnh. |
-| Phân loại thời điểm hủy | Random Forest | Cần phân bố xác suất trên các khoảng thời gian hủy đối với những đơn bị hủy. |
-| Xây dựng luật rủi ro hủy | Decision Tree | Mỗi đường từ gốc đến lá cho một tập điều kiện để giải thích mức rủi ro. |
-| Dự báo số phòng có khách | Ridge Regression | Đầu ra là số phòng theo đêm. L2 cho phép giữ đồng thời các đặc trưng về lượng đặt phòng ở nhiều mốc. |
-| Nhận diện đánh giá khẩn | Logistic Regression | Nhãn nhị phân cho phép dùng một xác suất và một ngưỡng cảnh báo trên dữ liệu văn bản. |
-| Phân loại cảm xúc | Softmax Regression | Mỗi đánh giá nhận một trong ba nhãn, với xác suất các lớp được chuẩn hóa chung. |
-| Dự đoán số sao | Lasso Regression | Cần dự đoán trên thang số từ nhiều đặc trưng văn bản. L1 có thể đưa hệ số của một số đặc trưng về không. |
+### Mô hình liên quan đến đề tài như thế nào
+
+Từ dữ liệu đặt phòng, nhóm dự đoán xác suất hủy từng đơn, phân loại thời điểm hủy nếu đơn bị hủy, xây dựng luật rủi ro và dự báo số phòng có khách theo đêm. Từ văn bản đánh giá, nhóm nhận diện đánh giá khẩn, phân loại cảm xúc và dự đoán số sao.
 
 Riêng với bài toán dự báo số phòng có khách, nhóm sử dụng ba mô hình Ridge Regression, mỗi mô hình ứng với một mốc dự báo trước 7, 14 hoặc 30 ngày. Như vậy, nhóm triển khai tổng cộng chín mô hình từ sáu thuật toán để giải quyết bảy bài toán.
+
+### Vì sao lựa chọn mô hình
+
+Nhóm đối chiếu đầu ra cần có với kết quả trên tập validation. Trong @bang-lua-chon-mo-hinh, tám mô hình có mốc so sánh là mô hình dummy. Riêng cây luật, nhóm so sánh hai cấu hình có độ sâu tối đa là 4 và 3. F1, macro-F1 và PR-AUC càng cao càng tốt; MAE càng thấp càng tốt.
+
+Bảng: Kết quả validation của mô hình được chọn và mốc so sánh {#bang-lua-chon-mo-hinh cot=6,4,3,3,3}
+| Bài toán | Thuật toán | Chỉ số | Mô hình | Mốc so sánh |
+|---|---|---|---|---|
+| Dự đoán xác suất hủy đơn | Random Forest | F1 | 0,7029 | 0,0000 |
+| Phân loại thời điểm hủy | Random Forest | macro-F1 | 0,6985 | 0,2321 |
+| Xây dựng luật rủi ro hủy | Decision Tree | F1 | 0,5585 | 0,4681 |
+| Dự báo số phòng có khách trước 7 ngày | Ridge Regression | MAE (phòng) | 7,5915 | 40,4178 |
+| Dự báo số phòng có khách trước 14 ngày | Ridge Regression | MAE (phòng) | 9,9171 | 40,4178 |
+| Dự báo số phòng có khách trước 30 ngày | Ridge Regression | MAE (phòng) | 14,3926 | 40,4178 |
+| Nhận diện đánh giá khẩn | Logistic Regression | PR-AUC | 0,8698 | 0,1340 |
+| Phân loại cảm xúc | Softmax Regression | macro-F1 | 0,7325 | 0,2816 |
+| Dự đoán số sao | Lasso Regression | MAE (sao) | 0,4805 | 0,9043 |
+
+Nhóm tính F1 của lớp hủy ở ngưỡng 0,5. Với điểm thô trước hiệu chỉnh, Random Forest nhận diện được 76,50% số đơn hủy, trong khi mô hình dummy không phát hiện đơn hủy nào. Với cây luật, nhóm chọn độ sâu tối đa 4 vì F1 cao hơn so với cây có độ sâu tối đa 3 mà mỗi luật vẫn có nhiều nhất bốn điều kiện.
+
+Với thời điểm hủy và cảm xúc, nhóm dùng macro-F1 để mỗi lớp có vai trò ngang nhau khi so sánh. Với đánh giá khẩn, PR-AUC đo khả năng đưa các trường hợp khẩn lên đầu danh sách trước khi chọn ngưỡng. Cả ba mô hình đều vượt mốc dummy theo chỉ số tương ứng. Ridge và Lasso có MAE thấp hơn mốc dummy ở cả ba mốc dự báo phòng và trên thang sao.
+
+### Mô hình đáp ứng yêu cầu bài toán như thế nào
+
+**Đơn đặt phòng.** Random Forest cho điểm từng đơn để hiệu chỉnh thành xác suất hủy. Nếu đơn bị hủy, mô hình thời điểm hủy cho biết khoảng thời gian có xác suất thô cao nhất. Decision Tree bổ sung các điều kiện có thể kiểm tra trực tiếp để giải thích rủi ro. Ba mô hình Ridge dùng lượng đặt phòng đã biết ở từng mốc để dự báo số phòng có khách trong cùng một đêm.
+
+**Đánh giá của khách.** Logistic cho phép đặt ngưỡng báo khẩn theo mức ưu tiên phản hồi. Softmax gán một nhãn cảm xúc cho mỗi đánh giá. Lasso cho điểm số liên tục nên có thể đo mức chênh lệch với số sao khách đã cho.
+
+### Hạn chế cần cải thiện
+
+Trên tập validation, MAE của Ridge tăng khi dự báo xa hơn. Nhóm cần xem xét riêng các đêm có sai số lớn ở mốc 30 ngày. Với Softmax, F1 của lớp trung lập chỉ đạt 0,5167, thấp hơn lớp tiêu cực (0,7699) và tích cực (0,9109). Cần kiểm tra các đánh giá trung lập bị nhầm sang hai lớp còn lại trước khi điều chỉnh đặc trưng văn bản.
