@@ -1,5 +1,5 @@
 {
-  "source_run": "lasso_20261227-141916-268259",
+  "source_run": "lasso_20261228-122152-009276",
   "algo": "lasso",
   "params": {
     "max_features": 10000,
@@ -10,7 +10,7 @@
     "them_phu_dinh": false,
     "them_do_dai": false,
     "learning_rate": 0.1,
-    "lr_schedule": "adaptive",
+    "lr_schedule": "constant",
     "power_t": 0.5,
     "epochs": 200,
     "batch_size": 256,
@@ -18,20 +18,20 @@
     "early_stopping": false,
     "validation_fraction": 0.1,
     "n_iter_no_change": 5,
-    "tol": 0.0001,
+    "tol": 0.001,
     "fit_intercept": true,
     "shuffle": true,
     "random_state": 42,
-    "alpha": 1e-05
+    "alpha": 1e-06
   },
   "val": {
-    "mae": 0.48439034440592255,
-    "rmse": 0.6360317269150793,
-    "r2": 0.7112735883371797,
-    "median_ae": 0.40727931706348475,
-    "max_error": 3.6708187570846946,
-    "bias": -0.009957763102889466,
+    "mae": 0.4804642835853104,
+    "rmse": 0.6359404192918263,
+    "r2": 0.7113564805232007,
+    "median_ae": 0.4022605329674831,
+    "max_error": 3.6589828228009083,
+    "bias": 0.02198031286417442,
     "n": 22500
   },
-  "log": "D:\\ML\\models\\logs\\so_sao\\finalize__lasso__20261227-142403.log"
+  "log": "D:\\ML\\models\\logs\\so_sao\\finalize__lasso__20261228-131942.log"
 }

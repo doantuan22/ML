@@ -1,0 +1,2207 @@
+==============================================================================================================
+NHẬT KÝ VALIDATION  |  bài luat_chu_de  |  19 run
+==============================================================================================================
+  bắt đầu  : 2026-12-28 12:42:42
+  file log : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\validation__20261228-124242.log
+  python   : 3.14.6
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26100-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run dummy_20261228-123515-264108
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:42
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : dummy
+  run_id       : dummy_20261228-123515-264108
+  train lúc    : 2026-12-28 12:35:24
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__dummy__20261228-123515.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  strategy : auto
+  quantile : 0.5
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 1.709s)
+[+    1.709s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\dummy_20261228-123515-264108.pkl: model (BaselineClassifier)
+    (xong sau 0.004s)
+[+    1.713s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    1.713s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        1 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        2 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        3 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        4 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        5 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        6 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        7 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        8 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+        9 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+       10 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+       11 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+       12 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+       13 |    1 |                               0 |     SAI | 0.8659 | 0.1341
+       14 |    0 |                               0 |    đúng | 0.8659 | 0.1341
+    (xong sau 0.000s)
+[+    1.714s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.018s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0
+  f1_macro                : 0.464082
+  precision               : 0
+  recall                  : 0
+  specificity             : 1
+  accuracy                : 0.865956
+  balanced_accuracy       : 0.5
+  roc_auc                 : 0.5
+  pr_auc                  : 0.134044
+  brier                   : 0.116077
+  log_loss                : 0.394003
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 | 1
+  ------------+--------+--
+            0 | 19,484 | 0
+            1 |  3,016 | 0
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 |       0 |          0 |                   0
+               f1_macro ★ | 0.46408 |    0.46408 |         -3.6471e-06
+                precision |       0 |          0 |                   0
+                   recall |       0 |          0 |                   0
+              specificity |       1 |          1 |                   0
+                 accuracy | 0.86594 |    0.86596 |         -1.2698e-05
+        balanced_accuracy |     0.5 |        0.5 |                   0
+                  roc_auc |     0.5 |        0.5 |                   0
+                   pr_auc | 0.13406 |    0.13404 |          1.2698e-05
+                    brier | 0.11609 |    0.11608 |          9.2938e-06
+                 log_loss | 0.39403 |      0.394 |           2.369e-05
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |       0 |          0 |                   0
+Nhận xét: chênh lệch chỉ số chính = -0.0000 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    1.732s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\dummy_20261228-123515-264108.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 1.732s
+
+
+##############################################################################################################
+PHẦN 2  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123527-141483
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:44
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123527-141483
+  train lúc    : 2026-12-28 12:36:00
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 1.394s)
+[+    1.394s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123527-141483.pkl: model (LogisticRegressionGD)
+    (xong sau 0.019s)
+[+    1.413s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    1.414s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.9004 | 0.09962
+        1 |    0 |                               0 |    đúng | 0.8913 |  0.1087
+        2 |    0 |                               0 |    đúng | 0.8803 |  0.1197
+        3 |    0 |                               0 |    đúng | 0.7286 |  0.2714
+        4 |    0 |                               0 |    đúng | 0.9181 | 0.08191
+        5 |    0 |                               0 |    đúng |  0.916 | 0.08397
+        6 |    0 |                               0 |    đúng | 0.9077 | 0.09231
+        7 |    0 |                               0 |    đúng | 0.9082 | 0.09175
+        8 |    0 |                               0 |    đúng | 0.9219 | 0.07808
+        9 |    0 |                               0 |    đúng | 0.9215 | 0.07846
+       10 |    0 |                               0 |    đúng | 0.8901 |  0.1099
+       11 |    0 |                               0 |    đúng | 0.9238 | 0.07618
+       12 |    0 |                               0 |    đúng | 0.8947 |  0.1053
+       13 |    1 |                               0 |     SAI | 0.6873 |  0.3127
+       14 |    0 |                               0 |    đúng | 0.8486 |  0.1514
+    (xong sau 0.000s)
+[+    1.414s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.020s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.0658357
+  f1_macro                : 0.498013
+  precision               : 0.911504
+  recall                  : 0.0341512
+  specificity             : 0.999487
+  accuracy                : 0.870089
+  balanced_accuracy       : 0.516819
+  roc_auc                 : 0.861047
+  pr_auc                  : 0.594715
+  brier                   : 0.0921024
+  log_loss                : 0.311254
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.00502222
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |   1
+  ------------+--------+----
+            0 | 19,474 |  10
+            1 |  2,913 | 103
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |     train | validation | chênh (train - val)
+  ------------------------+-----------+------------+--------------------
+                       f1 |  0.067379 |   0.065836 |           0.0015431
+               f1_macro ★ |   0.49884 |    0.49801 |          0.00082406
+                precision |   0.93182 |     0.9115 |            0.020314
+                   recall |  0.034953 |   0.034151 |          0.00080192
+              specificity |    0.9996 |    0.99949 |          0.00011731
+                 accuracy |   0.87029 |    0.87009 |          0.00019683
+        balanced_accuracy |   0.51728 |    0.51682 |          0.00045961
+                  roc_auc |   0.85149 |    0.86105 |          -0.0095587
+                   pr_auc |   0.59259 |    0.59471 |          -0.0021241
+                    brier |  0.092375 |   0.092102 |          0.00027276
+                 log_loss |   0.31298 |    0.31125 |           0.0017302
+            positive_rate |   0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.0050286 |  0.0050222 |          6.3492e-06
+Nhận xét: chênh lệch chỉ số chính = 0.0008 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    1.436s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123527-141483.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 2: thành công, thời gian 1.436s
+
+
+##############################################################################################################
+PHẦN 3  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123600-936396
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:45
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123600-936396
+  train lúc    : 2026-12-28 12:36:24
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 1.446s)
+[+    1.446s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123600-936396.pkl: model (LogisticRegressionGD)
+    (xong sau 0.011s)
+[+    1.457s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    1.457s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.9244 | 0.07562
+        1 |    0 |                               0 |    đúng | 0.9367 | 0.06325
+        2 |    0 |                               0 |    đúng | 0.9025 | 0.09751
+        3 |    0 |                               0 |    đúng | 0.6012 |  0.3988
+        4 |    0 |                               0 |    đúng | 0.9582 | 0.04184
+        5 |    0 |                               0 |    đúng | 0.9552 | 0.04476
+        6 |    0 |                               0 |    đúng | 0.9455 | 0.05446
+        7 |    0 |                               0 |    đúng | 0.9487 | 0.05132
+        8 |    0 |                               0 |    đúng | 0.9624 | 0.03758
+        9 |    0 |                               0 |    đúng | 0.9692 | 0.03083
+       10 |    0 |                               0 |    đúng | 0.9372 | 0.06278
+       11 |    0 |                               0 |    đúng |  0.965 | 0.03495
+       12 |    0 |                               0 |    đúng | 0.9259 | 0.07413
+       13 |    1 |                               1 |    đúng | 0.4762 |  0.5238
+       14 |    0 |                               0 |    đúng | 0.8505 |  0.1495
+    (xong sau 0.001s)
+[+    1.457s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.023s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.427313
+  f1_macro                : 0.68506
+  precision               : 0.815888
+  recall                  : 0.289456
+  specificity             : 0.989889
+  accuracy                : 0.896
+  balanced_accuracy       : 0.639673
+  roc_auc                 : 0.864409
+  pr_auc                  : 0.608908
+  brier                   : 0.0795534
+  log_loss                : 0.273876
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.0475556
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |   1
+  ------------+--------+----
+            0 | 19,287 | 197
+            1 |  2,143 | 873
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |    train | validation | chênh (train - val)
+  ------------------------+----------+------------+--------------------
+                       f1 |  0.42086 |    0.42731 |          -0.0064546
+               f1_macro ★ |  0.68171 |    0.68506 |          -0.0033479
+                precision |  0.81852 |    0.81589 |           0.0026299
+                   recall |  0.28325 |    0.28946 |          -0.0062082
+              specificity |  0.99028 |    0.98989 |          0.00038845
+                 accuracy |   0.8955 |      0.896 |         -0.00050476
+        balanced_accuracy |  0.63676 |    0.63967 |          -0.0029098
+                  roc_auc |  0.85437 |    0.86441 |           -0.010035
+                   pr_auc |  0.60541 |    0.60891 |          -0.0034946
+                    brier | 0.080264 |   0.079553 |          0.00071027
+                 log_loss |  0.27795 |    0.27388 |           0.0040699
+            positive_rate |  0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |  0.04639 |   0.047556 |          -0.0011651
+Nhận xét: chênh lệch chỉ số chính = -0.0033 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    1.481s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123600-936396.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 3: thành công, thời gian 1.481s
+
+
+##############################################################################################################
+PHẦN 4  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123624-460003
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:47
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123624-460003
+  train lúc    : 2026-12-28 12:36:41
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 2.905s)
+[+    2.905s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123624-460003.pkl: model (LogisticRegressionGD)
+    (xong sau 0.014s)
+[+    2.919s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    2.919s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.9242 | 0.07575
+        1 |    0 |                               0 |    đúng |  0.958 | 0.04204
+        2 |    0 |                               0 |    đúng | 0.9128 |  0.0872
+        3 |    0 |                               0 |    đúng | 0.5469 |  0.4531
+        4 |    0 |                               0 |    đúng | 0.9716 | 0.02836
+        5 |    0 |                               0 |    đúng | 0.9673 |  0.0327
+        6 |    0 |                               0 |    đúng | 0.9608 | 0.03923
+        7 |    0 |                               0 |    đúng | 0.9653 | 0.03471
+        8 |    0 |                               0 |    đúng |  0.975 | 0.02496
+        9 |    0 |                               0 |    đúng |  0.984 |   0.016
+       10 |    0 |                               0 |    đúng | 0.9599 | 0.04014
+       11 |    0 |                               0 |    đúng | 0.9765 | 0.02355
+       12 |    0 |                               0 |    đúng | 0.9353 | 0.06469
+       13 |    1 |                               1 |    đúng | 0.3543 |  0.6457
+       14 |    0 |                               0 |    đúng | 0.8537 |  0.1463
+    (xong sau 0.001s)
+[+    2.920s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.058s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.504824
+  f1_macro                : 0.725194
+  precision               : 0.780708
+  recall                  : 0.373011
+  specificity             : 0.983782
+  accuracy                : 0.901911
+  balanced_accuracy       : 0.678396
+  roc_auc                 : 0.865827
+  pr_auc                  : 0.617139
+  brier                   : 0.0768873
+  log_loss                : 0.26611
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.0640444
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 19,168 |   316
+            1 |  1,891 | 1,125
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |    train | validation | chênh (train - val)
+  ------------------------+----------+------------+--------------------
+                       f1 |  0.49417 |    0.50482 |           -0.010649
+               f1_macro ★ |  0.71945 |    0.72519 |          -0.0057405
+                precision |  0.77334 |    0.78071 |          -0.0073685
+                   recall |   0.3631 |    0.37301 |          -0.0099103
+              specificity |  0.98352 |    0.98378 |         -0.00025686
+                 accuracy |  0.90035 |    0.90191 |          -0.0015587
+        balanced_accuracy |  0.67331 |     0.6784 |          -0.0050836
+                  roc_auc |  0.85535 |    0.86583 |           -0.010479
+                   pr_auc |  0.61199 |    0.61714 |          -0.0051489
+                    brier | 0.077904 |   0.076887 |           0.0010168
+                 log_loss |  0.27172 |    0.26611 |           0.0056153
+            positive_rate |  0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.062943 |   0.064044 |          -0.0011016
+Nhận xét: chênh lệch chỉ số chính = -0.0057 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    2.979s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123624-460003.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 4: thành công, thời gian 2.979s
+
+
+##############################################################################################################
+PHẦN 5  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123641-639189
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:50
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123641-639189
+  train lúc    : 2026-12-28 12:37:21
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.359s)
+[+    3.360s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123641-639189.pkl: model (LogisticRegressionGD)
+    (xong sau 0.014s)
+[+    3.373s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.373s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6574 | 0.3426
+        1 |    0 |                               0 |    đúng | 0.6572 | 0.3428
+        2 |    0 |                               0 |    đúng | 0.6015 | 0.3985
+        3 |    0 |                               1 |     SAI | 0.2726 | 0.7274
+        4 |    0 |                               0 |    đúng |   0.74 |   0.26
+        5 |    0 |                               0 |    đúng | 0.7285 | 0.2715
+        6 |    0 |                               0 |    đúng | 0.6999 | 0.3001
+        7 |    0 |                               0 |    đúng | 0.7049 | 0.2951
+        8 |    0 |                               0 |    đúng | 0.7527 | 0.2473
+        9 |    0 |                               0 |    đúng | 0.7675 | 0.2325
+       10 |    0 |                               0 |    đúng | 0.6568 | 0.3432
+       11 |    0 |                               0 |    đúng | 0.7614 | 0.2386
+       12 |    0 |                               0 |    đúng | 0.6499 | 0.3501
+       13 |    1 |                               1 |    đúng | 0.2131 | 0.7869
+       14 |    0 |                               0 |    đúng | 0.5078 | 0.4922
+    (xong sau 0.001s)
+[+    3.374s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.068s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.504355
+  f1_macro                : 0.689627
+  precision               : 0.377829
+  recall                  : 0.758289
+  specificity             : 0.806713
+  accuracy                : 0.800222
+  balanced_accuracy       : 0.782501
+  roc_auc                 : 0.863032
+  pr_auc                  : 0.602588
+  brier                   : 0.156449
+  log_loss                : 0.487832
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.269022
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,718 | 3,766
+            1 |    729 | 2,287
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.49942 |    0.50436 |           -0.004938
+               f1_macro ★ | 0.68703 |    0.68963 |          -0.0025976
+                precision | 0.37533 |    0.37783 |          -0.0025031
+                   recall | 0.74609 |    0.75829 |           -0.012196
+              specificity | 0.80776 |    0.80671 |           0.0010493
+                 accuracy |  0.7995 |    0.80022 |         -0.00072698
+        balanced_accuracy | 0.77693 |     0.7825 |          -0.0055736
+                  roc_auc | 0.85326 |    0.86303 |          -0.0097765
+                   pr_auc | 0.59977 |    0.60259 |          -0.0028146
+                    brier | 0.15678 |    0.15645 |          0.00032914
+                 log_loss | 0.48845 |    0.48783 |          0.00061524
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.26649 |    0.26902 |          -0.0025365
+Nhận xét: chênh lệch chỉ số chính = -0.0026 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.447s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123641-639189.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 5: thành công, thời gian 3.447s
+
+
+##############################################################################################################
+PHẦN 6  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123721-066697
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:53
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123721-066697
+  train lúc    : 2026-12-28 12:37:42
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.284s)
+[+    3.284s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123721-066697.pkl: model (LogisticRegressionGD)
+    (xong sau 0.020s)
+[+    3.305s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.305s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6714 | 0.3286
+        1 |    0 |                               0 |    đúng | 0.7379 | 0.2621
+        2 |    0 |                               0 |    đúng | 0.6272 | 0.3728
+        3 |    0 |                               1 |     SAI | 0.1937 | 0.8063
+        4 |    0 |                               0 |    đúng | 0.8177 | 0.1823
+        5 |    0 |                               0 |    đúng | 0.7988 | 0.2012
+        6 |    0 |                               0 |    đúng | 0.7686 | 0.2314
+        7 |    0 |                               0 |    đúng | 0.7758 | 0.2242
+        8 |    0 |                               0 |    đúng |  0.834 |  0.166
+        9 |    0 |                               0 |    đúng | 0.8661 | 0.1339
+       10 |    0 |                               0 |    đúng | 0.7451 | 0.2549
+       11 |    0 |                               0 |    đúng | 0.8394 | 0.1606
+       12 |    0 |                               0 |    đúng | 0.6883 | 0.3117
+       13 |    1 |                               1 |    đúng | 0.1215 | 0.8785
+       14 |    0 |                               1 |     SAI | 0.4965 | 0.5035
+    (xong sau 0.001s)
+[+    3.306s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.056s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.50282
+  f1_macro                : 0.687352
+  precision               : 0.37363
+  recall                  : 0.768568
+  specificity             : 0.800554
+  accuracy                : 0.796267
+  balanced_accuracy       : 0.784561
+  roc_auc                 : 0.865111
+  pr_auc                  : 0.61208
+  brier                   : 0.146905
+  log_loss                : 0.457943
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.275733
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,598 | 3,886
+            1 |    698 | 2,318
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 |  0.4956 |    0.50282 |          -0.0072249
+               f1_macro ★ | 0.68325 |    0.68735 |          -0.0041001
+                precision | 0.36926 |    0.37363 |          -0.0043713
+                   recall | 0.75334 |    0.76857 |           -0.015229
+              specificity | 0.80079 |    0.80055 |          0.00023537
+                 accuracy | 0.79443 |    0.79627 |          -0.0018381
+        balanced_accuracy | 0.77706 |    0.78456 |          -0.0074966
+                  roc_auc | 0.85497 |    0.86511 |           -0.010137
+                   pr_auc | 0.60788 |    0.61208 |          -0.0042008
+                    brier | 0.14756 |    0.14691 |          0.00065195
+                 log_loss | 0.45948 |    0.45794 |           0.0015358
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |  0.2735 |    0.27573 |          -0.0022381
+Nhận xét: chênh lệch chỉ số chính = -0.0041 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.364s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123721-066697.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 6: thành công, thời gian 3.364s
+
+
+##############################################################################################################
+PHẦN 7  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123742-897524
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:42:56
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123742-897524
+  train lúc    : 2026-12-28 12:38:01
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.233s)
+[+    3.234s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123742-897524.pkl: model (LogisticRegressionGD)
+    (xong sau 0.021s)
+[+    3.254s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.254s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |    P(0) |   P(1)
+      ----+------+---------------------------------+---------+---------+-------
+        0 |    0 |                               0 |    đúng |  0.6482 | 0.3518
+        1 |    0 |                               0 |    đúng |    0.77 |   0.23
+        2 |    0 |                               0 |    đúng |   0.638 |  0.362
+        3 |    0 |                               1 |     SAI |  0.1619 | 0.8381
+        4 |    0 |                               0 |    đúng |  0.8462 | 0.1538
+        5 |    0 |                               0 |    đúng |  0.8192 | 0.1808
+        6 |    0 |                               0 |    đúng |   0.798 |  0.202
+        7 |    0 |                               0 |    đúng |  0.8024 | 0.1976
+        8 |    0 |                               0 |    đúng |  0.8638 | 0.1362
+        9 |    0 |                               0 |    đúng |  0.8996 | 0.1004
+       10 |    0 |                               0 |    đúng |  0.7841 | 0.2159
+       11 |    0 |                               0 |    đúng |  0.8582 | 0.1418
+       12 |    0 |                               0 |    đúng |  0.6873 | 0.3127
+       13 |    1 |                               1 |    đúng | 0.08708 | 0.9129
+       14 |    0 |                               1 |     SAI |  0.4886 | 0.5114
+    (xong sau 0.001s)
+[+    3.255s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.055s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.499946
+  f1_macro                : 0.684796
+  precision               : 0.369852
+  recall                  : 0.77122
+  specificity             : 0.796602
+  accuracy                : 0.7932
+  balanced_accuracy       : 0.783911
+  roc_auc                 : 0.865904
+  pr_auc                  : 0.616445
+  brier                   : 0.146173
+  log_loss                : 0.45391
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.279511
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,521 | 3,963
+            1 |    690 | 2,326
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.49227 |    0.49995 |          -0.0076734
+               f1_macro ★ | 0.68022 |     0.6848 |           -0.004579
+                precision | 0.36473 |    0.36985 |          -0.0051172
+                   recall | 0.75696 |    0.77122 |           -0.014258
+              specificity |  0.7959 |     0.7966 |         -0.00070687
+                 accuracy | 0.79068 |     0.7932 |          -0.0025238
+        balanced_accuracy | 0.77643 |    0.78391 |          -0.0074824
+                  roc_auc | 0.85549 |     0.8659 |           -0.010416
+                   pr_auc | 0.61099 |    0.61645 |          -0.0054517
+                    brier | 0.14703 |    0.14617 |          0.00086076
+                 log_loss | 0.45612 |    0.45391 |           0.0022104
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.27822 |    0.27951 |          -0.0012921
+Nhận xét: chênh lệch chỉ số chính = -0.0046 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.312s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123742-897524.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 7: thành công, thời gian 3.312s
+
+
+##############################################################################################################
+PHẦN 8  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123801-761195
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:00
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123801-761195
+  train lúc    : 2026-12-28 12:38:40
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.147s)
+[+    3.147s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123801-761195.pkl: model (LogisticRegressionGD)
+    (xong sau 0.020s)
+[+    3.167s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.167s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.8967 |  0.1033
+        1 |    0 |                               0 |    đúng | 0.8872 |  0.1128
+        2 |    0 |                               0 |    đúng |  0.878 |   0.122
+        3 |    0 |                               0 |    đúng |  0.744 |   0.256
+        4 |    0 |                               0 |    đúng | 0.9128 | 0.08725
+        5 |    0 |                               0 |    đúng | 0.9108 |  0.0892
+        6 |    0 |                               0 |    đúng |  0.903 | 0.09695
+        7 |    0 |                               0 |    đúng | 0.9035 | 0.09654
+        8 |    0 |                               0 |    đúng | 0.9163 | 0.08368
+        9 |    0 |                               0 |    đúng | 0.9155 | 0.08449
+       10 |    0 |                               0 |    đúng |  0.886 |   0.114
+       11 |    0 |                               0 |    đúng | 0.9181 | 0.08194
+       12 |    0 |                               0 |    đúng | 0.8911 |  0.1089
+       13 |    1 |                               0 |     SAI | 0.7091 |  0.2909
+       14 |    0 |                               0 |    đúng | 0.8493 |  0.1507
+    (xong sau 0.001s)
+[+    3.168s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.058s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.0274331
+  f1_macro                : 0.478212
+  precision               : 0.913043
+  recall                  : 0.0139257
+  specificity             : 0.999795
+  accuracy                : 0.867644
+  balanced_accuracy       : 0.50686
+  roc_auc                 : 0.860776
+  pr_auc                  : 0.593698
+  brier                   : 0.094261
+  log_loss                : 0.317672
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.00204444
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |  1
+  ------------+--------+---
+            0 | 19,480 |  4
+            1 |  2,974 | 42
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |     train | validation | chênh (train - val)
+  ------------------------+-----------+------------+--------------------
+                       f1 |  0.032269 |   0.027433 |           0.0048363
+               f1_macro ★ |   0.48073 |    0.47821 |           0.0025213
+                precision |   0.95851 |    0.91304 |            0.045463
+                   recall |  0.016411 |   0.013926 |           0.0024852
+              specificity |   0.99989 |    0.99979 |          9.5315e-05
+                 accuracy |   0.86805 |    0.86764 |          0.00040317
+        balanced_accuracy |   0.50815 |    0.50686 |           0.0012902
+                  roc_auc |   0.85124 |    0.86078 |          -0.0095359
+                   pr_auc |   0.59163 |     0.5937 |          -0.0020713
+                    brier |  0.094502 |   0.094261 |          0.00024118
+                 log_loss |   0.31919 |    0.31767 |           0.0015174
+            positive_rate |   0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.0022952 |  0.0020444 |          0.00025079
+Nhận xét: chênh lệch chỉ số chính = 0.0025 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.228s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123801-761195.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 8: thành công, thời gian 3.228s
+
+
+##############################################################################################################
+PHẦN 9  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123840-643708
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:03
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123840-643708
+  train lúc    : 2026-12-28 12:39:02
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.076s)
+[+    3.076s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123840-643708.pkl: model (LogisticRegressionGD)
+    (xong sau 0.019s)
+[+    3.095s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.095s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.9181 | 0.08185
+        1 |    0 |                               0 |    đúng | 0.9256 | 0.07435
+        2 |    0 |                               0 |    đúng | 0.8959 |  0.1041
+        3 |    0 |                               0 |    đúng | 0.6322 |  0.3678
+        4 |    0 |                               0 |    đúng | 0.9493 | 0.05066
+        5 |    0 |                               0 |    đúng | 0.9466 | 0.05344
+        6 |    0 |                               0 |    đúng | 0.9365 | 0.06351
+        7 |    0 |                               0 |    đúng | 0.9391 | 0.06088
+        8 |    0 |                               0 |    đúng | 0.9539 | 0.04614
+        9 |    0 |                               0 |    đúng | 0.9597 | 0.04029
+       10 |    0 |                               0 |    đúng | 0.9258 |  0.0742
+       11 |    0 |                               0 |    đúng | 0.9565 | 0.04346
+       12 |    0 |                               0 |    đúng | 0.9178 |  0.0822
+       13 |    1 |                               0 |     SAI | 0.5304 |  0.4696
+       14 |    0 |                               0 |    đúng | 0.8481 |  0.1519
+    (xong sau 0.001s)
+[+    3.095s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.065s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.359175
+  f1_macro                : 0.649771
+  precision               : 0.844172
+  recall                  : 0.228117
+  specificity             : 0.993482
+  accuracy                : 0.890889
+  balanced_accuracy       : 0.610799
+  roc_auc                 : 0.863914
+  pr_auc                  : 0.606523
+  brier                   : 0.0815996
+  log_loss                : 0.280138
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.0362222
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |   1
+  ------------+--------+----
+            0 | 19,357 | 127
+            1 |  2,328 | 688
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |    train | validation | chênh (train - val)
+  ------------------------+----------+------------+--------------------
+                       f1 |  0.36474 |    0.35918 |           0.0055668
+               f1_macro ★ |  0.65273 |    0.64977 |           0.0029575
+                precision |  0.84931 |    0.84417 |           0.0051397
+                   recall |  0.23224 |    0.22812 |           0.0041226
+              specificity |  0.99362 |    0.99348 |          0.00013921
+                 accuracy |  0.89155 |    0.89089 |          0.00066349
+        balanced_accuracy |  0.61293 |     0.6108 |           0.0021309
+                  roc_auc |  0.85397 |    0.86391 |          -0.0099388
+                   pr_auc |  0.60333 |    0.60652 |          -0.0031906
+                    brier | 0.082198 |     0.0816 |          0.00059856
+                 log_loss |  0.28359 |    0.28014 |           0.0034474
+            positive_rate |  0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.036657 |   0.036222 |          0.00043492
+Nhận xét: chênh lệch chỉ số chính = 0.0030 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.164s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123840-643708.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 9: thành công, thời gian 3.164s
+
+
+##############################################################################################################
+PHẦN 10  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123902-764974
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:06
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123902-764974
+  train lúc    : 2026-12-28 12:39:19
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.346s)
+[+    3.346s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123902-764974.pkl: model (LogisticRegressionGD)
+    (xong sau 0.013s)
+[+    3.359s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.359s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.9213 | 0.07872
+        1 |    0 |                               0 |    đúng | 0.9434 | 0.05657
+        2 |    0 |                               0 |    đúng | 0.9049 | 0.09512
+        3 |    0 |                               0 |    đúng | 0.6066 |  0.3934
+        4 |    0 |                               0 |    đúng | 0.9611 |  0.0389
+        5 |    0 |                               0 |    đúng | 0.9574 | 0.04263
+        6 |    0 |                               0 |    đúng | 0.9491 | 0.05094
+        7 |    0 |                               0 |    đúng |  0.953 | 0.04705
+        8 |    0 |                               0 |    đúng | 0.9651 | 0.03489
+        9 |    0 |                               0 |    đúng | 0.9737 | 0.02633
+       10 |    0 |                               0 |    đúng | 0.9448 | 0.05521
+       11 |    0 |                               0 |    đúng | 0.9672 | 0.03282
+       12 |    0 |                               0 |    đúng | 0.9269 |  0.0731
+       13 |    1 |                               1 |    đúng | 0.4623 |  0.5377
+       14 |    0 |                               0 |    đúng | 0.8535 |  0.1465
+    (xong sau 0.001s)
+[+    3.359s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.061s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.426889
+  f1_macro                : 0.684904
+  precision               : 0.820755
+  recall                  : 0.288462
+  specificity             : 0.990248
+  accuracy                : 0.896178
+  balanced_accuracy       : 0.639355
+  roc_auc                 : 0.865286
+  pr_auc                  : 0.61351
+  brier                   : 0.0790906
+  log_loss                : 0.272133
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.0471111
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |   1
+  ------------+--------+----
+            0 | 19,294 | 190
+            1 |  2,146 | 870
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |    train | validation | chênh (train - val)
+  ------------------------+----------+------------+--------------------
+                       f1 |  0.42397 |    0.42689 |          -0.0029187
+               f1_macro ★ |  0.68343 |     0.6849 |          -0.0014699
+                precision |  0.82545 |    0.82075 |           0.0046976
+                   recall |  0.28524 |    0.28846 |          -0.0032243
+              specificity |  0.99066 |    0.99025 |          0.00041412
+                 accuracy |   0.8961 |    0.89618 |          -8.254e-05
+        balanced_accuracy |  0.63795 |    0.63935 |          -0.0014051
+                  roc_auc |  0.85504 |    0.86529 |           -0.010245
+                   pr_auc |  0.60921 |    0.61351 |          -0.0042998
+                    brier | 0.079884 |   0.079091 |          0.00079302
+                 log_loss |  0.27657 |    0.27213 |           0.0044386
+            positive_rate |  0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.046324 |   0.047111 |          -0.0007873
+Nhận xét: chênh lệch chỉ số chính = -0.0015 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.424s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123902-764974.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 10: thành công, thời gian 3.424s
+
+
+##############################################################################################################
+PHẦN 11  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123919-590167
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:10
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123919-590167
+  train lúc    : 2026-12-28 12:39:56
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.141s)
+[+    3.141s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123919-590167.pkl: model (LogisticRegressionGD)
+    (xong sau 0.018s)
+[+    3.159s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.159s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6524 | 0.3476
+        1 |    0 |                               0 |    đúng | 0.6496 | 0.3504
+        2 |    0 |                               0 |    đúng | 0.5981 | 0.4019
+        3 |    0 |                               1 |     SAI | 0.2831 | 0.7169
+        4 |    0 |                               0 |    đúng | 0.7305 | 0.2695
+        5 |    0 |                               0 |    đúng | 0.7195 | 0.2805
+        6 |    0 |                               0 |    đúng | 0.6919 | 0.3081
+        7 |    0 |                               0 |    đúng | 0.6966 | 0.3034
+        8 |    0 |                               0 |    đúng | 0.7427 | 0.2573
+        9 |    0 |                               0 |    đúng | 0.7562 | 0.2438
+       10 |    0 |                               0 |    đúng | 0.6489 | 0.3511
+       11 |    0 |                               0 |    đúng | 0.7513 | 0.2487
+       12 |    0 |                               0 |    đúng | 0.6442 | 0.3558
+       13 |    1 |                               1 |    đúng | 0.2252 | 0.7748
+       14 |    0 |                               0 |    đúng | 0.5088 | 0.4912
+    (xong sau 0.001s)
+[+    3.160s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.073s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.505923
+  f1_macro                : 0.690918
+  precision               : 0.379757
+  recall                  : 0.757626
+  specificity             : 0.808458
+  accuracy                : 0.801644
+  balanced_accuracy       : 0.783042
+  roc_auc                 : 0.862887
+  pr_auc                  : 0.601982
+  brier                   : 0.158034
+  log_loss                : 0.492373
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.267422
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,752 | 3,732
+            1 |    731 | 2,285
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.50025 |    0.50592 |          -0.0056722
+               f1_macro ★ | 0.68782 |    0.69092 |          -0.0030964
+                precision | 0.37661 |    0.37976 |          -0.0031452
+                   recall | 0.74474 |    0.75763 |           -0.012883
+              specificity | 0.80916 |    0.80846 |          0.00070108
+                 accuracy | 0.80052 |    0.80164 |          -0.0011206
+        balanced_accuracy | 0.77695 |    0.78304 |           -0.006091
+                  roc_auc | 0.85313 |    0.86289 |          -0.0097534
+                   pr_auc | 0.59925 |    0.60198 |           -0.002732
+                    brier | 0.15833 |    0.15803 |          0.00030082
+                 log_loss | 0.49292 |    0.49237 |          0.00054884
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |  0.2651 |    0.26742 |           -0.002327
+Nhận xét: chênh lệch chỉ số chính = -0.0031 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.236s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123919-590167.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 11: thành công, thời gian 3.236s
+
+
+##############################################################################################################
+PHẦN 12  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123956-279340
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:13
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-123956-279340
+  train lúc    : 2026-12-28 12:40:18
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.190s)
+[+    3.190s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123956-279340.pkl: model (LogisticRegressionGD)
+    (xong sau 0.013s)
+[+    3.203s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.203s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6657 | 0.3343
+        1 |    0 |                               0 |    đúng | 0.7188 | 0.2812
+        2 |    0 |                               0 |    đúng | 0.6197 | 0.3803
+        3 |    0 |                               1 |     SAI | 0.2137 | 0.7863
+        4 |    0 |                               0 |    đúng | 0.7988 | 0.2012
+        5 |    0 |                               0 |    đúng | 0.7812 | 0.2188
+        6 |    0 |                               0 |    đúng | 0.7511 | 0.2489
+        7 |    0 |                               0 |    đúng | 0.7579 | 0.2421
+        8 |    0 |                               0 |    đúng | 0.8146 | 0.1854
+        9 |    0 |                               0 |    đúng | 0.8448 | 0.1552
+       10 |    0 |                               0 |    đúng | 0.7246 | 0.2754
+       11 |    0 |                               0 |    đúng | 0.8209 | 0.1791
+       12 |    0 |                               0 |    đúng | 0.6777 | 0.3223
+       13 |    1 |                               1 |    đúng | 0.1422 | 0.8578
+       14 |    0 |                               1 |     SAI | 0.4991 | 0.5009
+    (xong sau 0.001s)
+[+    3.203s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.055s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.504139
+  f1_macro                : 0.68853
+  precision               : 0.375406
+  recall                  : 0.767241
+  specificity             : 0.802402
+  accuracy                : 0.797689
+  balanced_accuracy       : 0.784822
+  roc_auc                 : 0.864883
+  pr_auc                  : 0.610979
+  brier                   : 0.148421
+  log_loss                : 0.463275
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.273956
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,634 | 3,850
+            1 |    702 | 2,314
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.49706 |    0.50414 |          -0.0070827
+               f1_macro ★ | 0.68446 |    0.68853 |          -0.0040695
+                precision |   0.371 |    0.37541 |          -0.0044011
+                   recall | 0.75284 |    0.76724 |             -0.0144
+              specificity | 0.80241 |     0.8024 |          4.4345e-06
+                 accuracy | 0.79576 |    0.79769 |           -0.001927
+        balanced_accuracy | 0.77762 |    0.78482 |          -0.0071976
+                  roc_auc | 0.85479 |    0.86488 |           -0.010089
+                   pr_auc | 0.60691 |    0.61098 |          -0.0040682
+                    brier |   0.149 |    0.14842 |          0.00058206
+                 log_loss | 0.46458 |    0.46327 |           0.0013048
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.27203 |    0.27396 |           -0.001927
+Nhận xét: chênh lệch chỉ số chính = -0.0041 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.260s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-123956-279340.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 12: thành công, thời gian 3.260s
+
+
+##############################################################################################################
+PHẦN 13  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124018-241140
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:16
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124018-241140
+  train lúc    : 2026-12-28 12:40:34
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.0001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.246s)
+[+    3.246s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124018-241140.pkl: model (LogisticRegressionGD)
+    (xong sau 0.017s)
+[+    3.263s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.263s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6619 | 0.3381
+        1 |    0 |                               0 |    đúng | 0.7507 | 0.2493
+        2 |    0 |                               0 |    đúng | 0.6361 | 0.3639
+        3 |    0 |                               1 |     SAI | 0.1976 | 0.8024
+        4 |    0 |                               0 |    đúng | 0.8257 | 0.1743
+        5 |    0 |                               0 |    đúng | 0.8032 | 0.1968
+        6 |    0 |                               0 |    đúng | 0.7789 | 0.2211
+        7 |    0 |                               0 |    đúng | 0.7847 | 0.2153
+        8 |    0 |                               0 |    đúng | 0.8422 | 0.1578
+        9 |    0 |                               0 |    đúng | 0.8764 | 0.1236
+       10 |    0 |                               0 |    đúng | 0.7606 | 0.2394
+       11 |    0 |                               0 |    đúng | 0.8419 | 0.1581
+       12 |    0 |                               0 |    đúng | 0.6877 | 0.3123
+       13 |    1 |                               1 |    đúng | 0.1196 | 0.8804
+       14 |    0 |                               0 |    đúng | 0.5048 | 0.4952
+    (xong sau 0.001s)
+[+    3.264s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.062s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.507754
+  f1_macro                : 0.692107
+  precision               : 0.381238
+  recall                  : 0.759947
+  specificity             : 0.809074
+  accuracy                : 0.802489
+  balanced_accuracy       : 0.784511
+  roc_auc                 : 0.865635
+  pr_auc                  : 0.614686
+  brier                   : 0.143072
+  log_loss                : 0.448237
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.2672
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,764 | 3,720
+            1 |    724 | 2,292
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.50072 |    0.50775 |          -0.0070379
+               f1_macro ★ | 0.68811 |    0.69211 |          -0.0039958
+                precision | 0.37696 |    0.38124 |          -0.0042796
+                   recall | 0.74545 |    0.75995 |           -0.014494
+              specificity | 0.80926 |    0.80907 |          0.00018417
+                 accuracy |  0.8007 |    0.80249 |          -0.0017841
+        balanced_accuracy | 0.77736 |    0.78451 |          -0.0071548
+                  roc_auc | 0.85534 |    0.86563 |           -0.010298
+                   pr_auc | 0.60981 |    0.61469 |          -0.0048751
+                    brier | 0.14382 |    0.14307 |          0.00075018
+                 log_loss | 0.45007 |    0.44824 |            0.001834
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |  0.2651 |     0.2672 |          -0.0020952
+Nhận xét: chênh lệch chỉ số chính = -0.0040 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.330s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124018-241140.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 13: thành công, thời gian 3.330s
+
+
+##############################################################################################################
+PHẦN 14  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124034-303379
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:19
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124034-303379
+  train lúc    : 2026-12-28 12:40:59
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.001s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.228s)
+[+    3.229s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124034-303379.pkl: model (LogisticRegressionGD)
+    (xong sau 0.015s)
+[+    3.244s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.244s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.8807 | 0.1193
+        1 |    0 |                               0 |    đúng |  0.873 |  0.127
+        2 |    0 |                               0 |    đúng | 0.8698 | 0.1302
+        3 |    0 |                               0 |    đúng | 0.8074 | 0.1926
+        4 |    0 |                               0 |    đúng | 0.8891 | 0.1109
+        5 |    0 |                               0 |    đúng | 0.8879 | 0.1121
+        6 |    0 |                               0 |    đúng | 0.8835 | 0.1165
+        7 |    0 |                               0 |    đúng | 0.8836 | 0.1164
+        8 |    0 |                               0 |    đúng | 0.8912 | 0.1088
+        9 |    0 |                               0 |    đúng | 0.8896 | 0.1104
+       10 |    0 |                               0 |    đúng | 0.8721 | 0.1279
+       11 |    0 |                               0 |    đúng | 0.8921 | 0.1079
+       12 |    0 |                               0 |    đúng | 0.8767 | 0.1233
+       13 |    1 |                               0 |     SAI | 0.7939 | 0.2061
+       14 |    0 |                               0 |    đúng | 0.8548 | 0.1452
+    (xong sau 0.001s)
+[+    3.245s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.058s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0
+  f1_macro                : 0.464082
+  precision               : 0
+  recall                  : 0
+  specificity             : 1
+  accuracy                : 0.865956
+  balanced_accuracy       : 0.5
+  roc_auc                 : 0.859649
+  pr_auc                  : 0.589531
+  brier                   : 0.104673
+  log_loss                : 0.350618
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 | 1
+  ------------+--------+--
+            0 | 19,484 | 0
+            1 |  3,016 | 0
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 |       0 |          0 |                   0
+               f1_macro ★ | 0.46408 |    0.46408 |         -3.6471e-06
+                precision |       0 |          0 |                   0
+                   recall |       0 |          0 |                   0
+              specificity |       1 |          1 |                   0
+                 accuracy | 0.86594 |    0.86596 |         -1.2698e-05
+        balanced_accuracy |     0.5 |        0.5 |                   0
+                  roc_auc | 0.85021 |    0.85965 |          -0.0094408
+                   pr_auc | 0.58777 |    0.58953 |          -0.0017573
+                    brier | 0.10481 |    0.10467 |          0.00013222
+                 log_loss | 0.35133 |    0.35062 |          0.00070802
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |       0 |          0 |                   0
+Nhận xét: chênh lệch chỉ số chính = -0.0000 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.307s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124034-303379.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 14: thành công, thời gian 3.307s
+
+
+##############################################################################################################
+PHẦN 15  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124059-706308
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:23
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124059-706308
+  train lúc    : 2026-12-28 12:41:18
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.144s)
+[+    3.145s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124059-706308.pkl: model (LogisticRegressionGD)
+    (xong sau 0.018s)
+[+    3.162s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.162s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.8916 |  0.1084
+        1 |    0 |                               0 |    đúng | 0.8845 |  0.1155
+        2 |    0 |                               0 |    đúng | 0.8747 |  0.1253
+        3 |    0 |                               0 |    đúng | 0.7551 |  0.2449
+        4 |    0 |                               0 |    đúng | 0.9078 | 0.09222
+        5 |    0 |                               0 |    đúng | 0.9059 | 0.09408
+        6 |    0 |                               0 |    đúng | 0.8984 |  0.1016
+        7 |    0 |                               0 |    đúng | 0.8989 |  0.1011
+        8 |    0 |                               0 |    đúng | 0.9114 | 0.08865
+        9 |    0 |                               0 |    đúng | 0.9112 | 0.08877
+       10 |    0 |                               0 |    đúng | 0.8836 |  0.1164
+       11 |    0 |                               0 |    đúng | 0.9131 | 0.08694
+       12 |    0 |                               0 |    đúng |  0.887 |   0.113
+       13 |    1 |                               0 |     SAI | 0.7236 |  0.2764
+       14 |    0 |                               0 |    đúng | 0.8484 |  0.1516
+    (xong sau 0.001s)
+[+    3.163s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.057s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.00989446
+  f1_macro                : 0.469182
+  precision               : 0.9375
+  recall                  : 0.00497347
+  specificity             : 0.999949
+  accuracy                : 0.866578
+  balanced_accuracy       : 0.502461
+  roc_auc                 : 0.861257
+  pr_auc                  : 0.595507
+  brier                   : 0.0959094
+  log_loss                : 0.322846
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.000711111
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |  1
+  ------------+--------+---
+            0 | 19,483 |  1
+            1 |  3,001 | 15
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |      train | validation | chênh (train - val)
+  ------------------------+------------+------------+--------------------
+                       f1 |   0.012703 |  0.0098945 |           0.0028084
+               f1_macro ★ |    0.47063 |    0.46918 |           0.0014498
+                precision |    0.95745 |     0.9375 |            0.019947
+                   recall |  0.0063939 |  0.0049735 |           0.0014204
+              specificity |    0.99996 |    0.99995 |          7.3314e-06
+                 accuracy |    0.86676 |    0.86658 |          0.00018413
+        balanced_accuracy |    0.50317 |    0.50246 |          0.00071386
+                  roc_auc |    0.85168 |    0.86126 |          -0.0095808
+                   pr_auc |    0.59331 |    0.59551 |             -0.0022
+                    brier |   0.096141 |   0.095909 |          0.00023168
+                 log_loss |    0.32423 |    0.32285 |           0.0013862
+            positive_rate |    0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.00089524 | 0.00071111 |          0.00018413
+Nhận xét: chênh lệch chỉ số chính = 0.0014 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.224s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124059-706308.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 15: thành công, thời gian 3.225s
+
+
+##############################################################################################################
+PHẦN 16  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124118-759921
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:26
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124118-759921
+  train lúc    : 2026-12-28 12:41:35
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.314s)
+[+    3.314s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124118-759921.pkl: model (LogisticRegressionGD)
+    (xong sau 0.016s)
+[+    3.330s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.330s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |    P(1)
+      ----+------+---------------------------------+---------+--------+--------
+        0 |    0 |                               0 |    đúng | 0.8936 |  0.1064
+        1 |    0 |                               0 |    đúng | 0.8902 |  0.1098
+        2 |    0 |                               0 |    đúng | 0.8762 |  0.1238
+        3 |    0 |                               0 |    đúng | 0.7419 |  0.2581
+        4 |    0 |                               0 |    đúng | 0.9135 | 0.08654
+        5 |    0 |                               0 |    đúng | 0.9114 | 0.08861
+        6 |    0 |                               0 |    đúng | 0.9031 | 0.09693
+        7 |    0 |                               0 |    đúng | 0.9041 | 0.09593
+        8 |    0 |                               0 |    đúng | 0.9175 | 0.08249
+        9 |    0 |                               0 |    đúng | 0.9192 | 0.08085
+       10 |    0 |                               0 |    đúng | 0.8898 |  0.1102
+       11 |    0 |                               0 |    đúng | 0.9193 | 0.08066
+       12 |    0 |                               0 |    đúng |   0.89 |    0.11
+       13 |    1 |                               0 |     SAI | 0.7016 |  0.2984
+       14 |    0 |                               0 |    đúng | 0.8474 |  0.1526
+    (xong sau 0.001s)
+[+    3.331s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.057s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.0325733
+  f1_macro                : 0.48087
+  precision               : 0.925926
+  recall                  : 0.0165782
+  specificity             : 0.999795
+  accuracy                : 0.868
+  balanced_accuracy       : 0.508186
+  roc_auc                 : 0.862314
+  pr_auc                  : 0.599661
+  brier                   : 0.0936099
+  log_loss                : 0.315805
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.0024
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |  1
+  ------------+--------+---
+            0 | 19,480 |  4
+            1 |  2,966 | 50
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |     train | validation | chênh (train - val)
+  ------------------------+-----------+------------+--------------------
+                       f1 |  0.038296 |   0.032573 |           0.0057222
+               f1_macro ★ |   0.48385 |    0.48087 |           0.0029774
+                precision |   0.96154 |    0.92593 |            0.035613
+                   recall |  0.019537 |   0.016578 |           0.0029586
+              specificity |   0.99988 |    0.99979 |          8.4316e-05
+                 accuracy |   0.86846 |      0.868 |          0.00045714
+        balanced_accuracy |   0.50971 |    0.50819 |           0.0015214
+                  roc_auc |   0.85261 |    0.86231 |          -0.0096993
+                   pr_auc |   0.59713 |    0.59966 |          -0.0025274
+                    brier |   0.09389 |    0.09361 |          0.00028012
+                 log_loss |   0.31745 |    0.31581 |           0.0016466
+            positive_rate |   0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.0027238 |     0.0024 |          0.00032381
+Nhận xét: chênh lệch chỉ số chính = 0.0030 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.390s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124118-759921.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 16: thành công, thời gian 3.390s
+
+
+##############################################################################################################
+PHẦN 17  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124135-105717
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:29
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124135-105717
+  train lúc    : 2026-12-28 12:42:04
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.001
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.097s)
+[+    3.098s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124135-105717.pkl: model (LogisticRegressionGD)
+    (xong sau 0.016s)
+[+    3.113s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.113s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6126 | 0.3874
+        1 |    0 |                               0 |    đúng | 0.5969 | 0.4031
+        2 |    0 |                               0 |    đúng | 0.5709 | 0.4291
+        3 |    0 |                               1 |     SAI | 0.3539 | 0.6461
+        4 |    0 |                               0 |    đúng | 0.6603 | 0.3397
+        5 |    0 |                               0 |    đúng |  0.653 |  0.347
+        6 |    0 |                               0 |    đúng | 0.6332 | 0.3668
+        7 |    0 |                               0 |    đúng | 0.6358 | 0.3642
+        8 |    0 |                               0 |    đúng | 0.6689 | 0.3311
+        9 |    0 |                               0 |    đúng | 0.6729 | 0.3271
+       10 |    0 |                               0 |    đúng | 0.5949 | 0.4051
+       11 |    0 |                               0 |    đúng |  0.675 |  0.325
+       12 |    0 |                               0 |    đúng | 0.6016 | 0.3984
+       13 |    1 |                               1 |    đúng | 0.3122 | 0.6878
+       14 |    0 |                               0 |    đúng | 0.5109 | 0.4891
+    (xong sau 0.001s)
+[+    3.114s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.058s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.509689
+  f1_macro                : 0.694608
+  precision               : 0.386007
+  recall                  : 0.75
+  specificity             : 0.815336
+  accuracy                : 0.806578
+  balanced_accuracy       : 0.782668
+  roc_auc                 : 0.861665
+  pr_auc                  : 0.597165
+  brier                   : 0.175278
+  log_loss                : 0.536153
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.260444
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,886 | 3,598
+            1 |    754 | 2,262
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.50363 |    0.50969 |          -0.0060552
+               f1_macro ★ | 0.69135 |    0.69461 |          -0.0032582
+                precision | 0.38278 |    0.38601 |          -0.0032246
+                   recall |   0.736 |       0.75 |           -0.013995
+              specificity | 0.81628 |    0.81534 |          0.00093947
+                 accuracy | 0.80551 |    0.80658 |          -0.0010635
+        balanced_accuracy | 0.77614 |    0.78267 |           -0.006528
+                  roc_auc | 0.85205 |    0.86167 |          -0.0096178
+                   pr_auc | 0.59482 |    0.59716 |           -0.002347
+                    brier | 0.17538 |    0.17528 |          0.00010645
+                 log_loss |  0.5363 |    0.53615 |          0.00014723
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.25776 |    0.26044 |          -0.0026825
+Nhận xét: chênh lệch chỉ số chính = -0.0033 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.176s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124135-105717.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 17: thành công, thời gian 3.176s
+
+
+##############################################################################################################
+PHẦN 18  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124204-728965
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:33
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124204-728965
+  train lúc    : 2026-12-28 12:42:23
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.172s)
+[+    3.172s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124204-728965.pkl: model (LogisticRegressionGD)
+    (xong sau 0.015s)
+[+    3.187s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.187s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6312 | 0.3688
+        1 |    0 |                               0 |    đúng | 0.6299 | 0.3701
+        2 |    0 |                               0 |    đúng | 0.5867 | 0.4133
+        3 |    0 |                               1 |     SAI | 0.3238 | 0.6762
+        4 |    0 |                               0 |    đúng |  0.699 |  0.301
+        5 |    0 |                               0 |    đúng | 0.6891 | 0.3109
+        6 |    0 |                               0 |    đúng | 0.6655 | 0.3345
+        7 |    0 |                               0 |    đúng | 0.6695 | 0.3305
+        8 |    0 |                               0 |    đúng | 0.7097 | 0.2903
+        9 |    0 |                               0 |    đúng | 0.7219 | 0.2781
+       10 |    0 |                               0 |    đúng | 0.6295 | 0.3705
+       11 |    0 |                               0 |    đúng | 0.7169 | 0.2831
+       12 |    0 |                               0 |    đúng | 0.6248 | 0.3752
+       13 |    1 |                               1 |    đúng | 0.2713 | 0.7287
+       14 |    0 |                               0 |    đúng | 0.5133 | 0.4867
+    (xong sau 0.001s)
+[+    3.188s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.069s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.513766
+  f1_macro                : 0.697866
+  precision               : 0.391063
+  recall                  : 0.748674
+  specificity             : 0.819544
+  accuracy                : 0.810044
+  balanced_accuracy       : 0.784109
+  roc_auc                 : 0.86297
+  pr_auc                  : 0.602307
+  brier                   : 0.163348
+  log_loss                : 0.507476
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.256622
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 15,968 | 3,516
+            1 |    758 | 2,258
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 |  0.5072 |    0.51377 |          -0.0065644
+               f1_macro ★ | 0.69426 |    0.69787 |          -0.0036031
+                precision | 0.38739 |    0.39106 |          -0.0036716
+                   recall |  0.7343 |    0.74867 |           -0.014374
+              specificity | 0.82023 |    0.81954 |          0.00069024
+                 accuracy | 0.80871 |    0.81004 |          -0.0013302
+        balanced_accuracy | 0.77727 |    0.78411 |           -0.006842
+                  roc_auc |  0.8532 |    0.86297 |          -0.0097671
+                   pr_auc | 0.59952 |    0.60231 |          -0.0027883
+                    brier | 0.16358 |    0.16335 |          0.00022736
+                 log_loss | 0.50787 |    0.50748 |          0.00039574
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate |  0.2541 |    0.25662 |          -0.0025175
+Nhận xét: chênh lệch chỉ số chính = -0.0036 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.261s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124204-728965.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 18: thành công, thời gian 3.261s
+
+
+##############################################################################################################
+PHẦN 19  |  NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124223-377546
+##############################################################################################################
+  bắt đầu : 2026-12-28 12:43:36
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : luat_chu_de - Luật chủ đề kéo điểm xuống
+  thuật toán   : logistic
+  run_id       : logistic_20261228-124223-377546
+  train lúc    : 2026-12-28 12:42:40
+  log train    : C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\logs\luat_chu_de\train__logistic__20261228-123527.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  learning_rate       : 0.1
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.001
+  l1_ratio            : 0
+  class_weight        : balanced
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: bảng 22,500 dòng × 8 cột: PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8
+    y: 0: 19,484 (86.60%), 1: 3,016 (13.40%)
+    (xong sau 3.193s)
+[+    3.193s] [Bước 2] Nạp mô hình đã train
+    C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124223-377546.pkl: model (LogisticRegressionGD)
+    (xong sau 0.010s)
+[+    3.203s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    (xong sau 0.000s)
+[+    3.203s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu | thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả |   P(0) |   P(1)
+      ----+------+---------------------------------+---------+--------+-------
+        0 |    0 |                               0 |    đúng | 0.6421 | 0.3579
+        1 |    0 |                               0 |    đúng | 0.6537 | 0.3463
+        2 |    0 |                               0 |    đúng | 0.6011 | 0.3989
+        3 |    0 |                               1 |     SAI |  0.323 |  0.677
+        4 |    0 |                               0 |    đúng | 0.7214 | 0.2786
+        5 |    0 |                               0 |    đúng | 0.7097 | 0.2903
+        6 |    0 |                               0 |    đúng | 0.6859 | 0.3141
+        7 |    0 |                               0 |    đúng | 0.6904 | 0.3096
+        8 |    0 |                               0 |    đúng | 0.7327 | 0.2673
+        9 |    0 |                               0 |    đúng | 0.7503 | 0.2497
+       10 |    0 |                               0 |    đúng | 0.6552 | 0.3448
+       11 |    0 |                               0 |    đúng | 0.7389 | 0.2611
+       12 |    0 |                               0 |    đúng | 0.6402 | 0.3598
+       13 |    1 |                               1 |    đúng | 0.2635 | 0.7365
+       14 |    0 |                               0 |    đúng | 0.5234 | 0.4766
+    (xong sau 0.001s)
+[+    3.204s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 0.056s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1                      : 0.522337
+  f1_macro                : 0.706041
+  precision               : 0.406417
+  recall                  : 0.730769
+  specificity             : 0.834788
+  accuracy                : 0.820844
+  balanced_accuracy       : 0.782778
+  roc_auc                 : 0.863802
+  pr_auc                  : 0.605821
+  brier                   : 0.154592
+  log_loss                : 0.486838
+  positive_rate           : 0.134044
+  predicted_positive_rate : 0.241022
+  n                       : 22,500
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 16,265 | 3,219
+            1 |    812 | 2,204
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+                   chỉ số |   train | validation | chênh (train - val)
+  ------------------------+---------+------------+--------------------
+                       f1 | 0.51871 |    0.52234 |          -0.0036299
+               f1_macro ★ | 0.70457 |    0.70604 |          -0.0014738
+                precision | 0.40616 |    0.40642 |         -0.00025634
+                   recall | 0.71753 |    0.73077 |           -0.013236
+              specificity | 0.83759 |    0.83479 |           0.0028021
+                 accuracy |  0.8215 |    0.82084 |          0.00065079
+        balanced_accuracy | 0.77756 |    0.78278 |          -0.0052169
+                  roc_auc | 0.85392 |     0.8638 |          -0.0098817
+                   pr_auc | 0.60264 |    0.60582 |          -0.0031845
+                    brier | 0.15491 |    0.15459 |          0.00031343
+                 log_loss | 0.48744 |    0.48684 |          0.00060343
+            positive_rate | 0.13406 |    0.13404 |          1.2698e-05
+  predicted_positive_rate | 0.23683 |    0.24102 |          -0.0041937
+Nhận xét: chênh lệch chỉ số chính = -0.0015 <= ngưỡng 0.05 -> không thấy dấu hiệu overfit
+[+    3.262s] [Bước 6] Ghi điểm validation vào C:\Users\Asus Tuf A15 FX507\Documents\Courses\Courses\ML\Project-Final\models\runs\luat_chu_de\logistic_20261228-124223-377546.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 19: thành công, thời gian 3.262s
+
+==============================================================================================================
+MỤC LỤC: 19 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần |  dòng | kết quả |  giây |                                                                                                    nội dung
+  -----+-------+---------+-------+------------------------------------------------------------------------------------------------------------
+     1 |    12 |      ok | 1.732 |    NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run dummy_20261228-123515-264108
+     2 |   113 |      ok | 1.436 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123527-141483
+     3 |   228 |      ok | 1.481 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123600-936396
+     4 |   343 |      ok | 2.979 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123624-460003
+     5 |   458 |      ok | 3.447 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123641-639189
+     6 |   573 |      ok | 3.364 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123721-066697
+     7 |   688 |      ok | 3.312 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123742-897524
+     8 |   803 |      ok | 3.228 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123801-761195
+     9 |   918 |      ok | 3.164 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123840-643708
+    10 | 1,033 |      ok | 3.424 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123902-764974
+    11 | 1,148 |      ok | 3.236 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123919-590167
+    12 | 1,263 |      ok |  3.26 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-123956-279340
+    13 | 1,378 |      ok |  3.33 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124018-241140
+    14 | 1,493 |      ok | 3.307 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124034-303379
+    15 | 1,608 |      ok | 3.225 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124059-706308
+    16 | 1,723 |      ok |  3.39 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124118-759921
+    17 | 1,838 |      ok | 3.176 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124135-105717
+    18 | 1,953 |      ok | 3.261 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124204-728965
+    19 | 2,068 |      ok | 3.262 | NHẬT KÝ VALIDATION  |  bài luat_chu_de (Luật chủ đề kéo điểm xuống)  |  run logistic_20261228-124223-377546
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-28 12:43:39, tổng thời gian 57.078s
