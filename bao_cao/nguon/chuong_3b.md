@@ -139,7 +139,7 @@ Tại điểm rẽ trên sơ đồ, ứng dụng đã có đủ thông tin để
 Nhóm chạy 10 lần với 9 cấu hình Random Forest khác nhau. Một cấu hình lặp lại cho cùng kết quả nên chỉ xuất hiện một lần trong @bang-cau-hinh-rf-thoi-diem. Nhóm giữ cố định 100 cây, Soft Voting và Gini. Cột số đặc trưng cho biết số cột thử ở mỗi nút, lần lượt lấy phần nguyên của 33%, 20% hoặc căn bậc hai của 69.
 
 Bảng: Macro-F1 của các cấu hình phân loại thời điểm hủy {#bang-cau-hinh-rf-thoi-diem cot=3.2,2.6,2.6,2.6,2.3,2.7}
-| Độ sâu tối đa | Số cột thử | Số dòng tối thiểu mỗi lá | Cân bằng lớp | train | validation |
+| Độ sâu tối đa | Số cột thử | Số dòng tối thiểu mỗi lá | Cân bằng lớp | Tập train | Tập validation |
 |---|---:|---:|---|---:|---:|
 | 12 | 22 | 2 | Có | 0,7915 | **0,6985** |
 | Không giới hạn | 22 | 2 | Có | 0,9786 | 0,6963 |
@@ -254,9 +254,9 @@ Khi tăng độ sâu từ 3 lên 4, recall validation tăng từ 0,3750 lên 0,5
 
 Cây có 31 nút, gồm 15 nút chia và 16 lá. Chỉ 9 trong 69 đặc trưng xuất hiện trong các phép chia. @hinh-cay-luat cho thấy sau khi chia theo số ngày đặt trước, hai nhánh tiếp tục phân nhóm đơn theo những điều kiện khác nhau.
 
-![Cấu trúc cây luật rủi ro hủy và tỷ lệ hủy tại 16 lá trên tập train](hinh/cay_luat.png){#hinh-cay-luat rong=16}
-
 Với đơn đặt trước không quá 14 ngày, cây tiếp tục chia theo mốc 7 ngày. Với đơn đặt trước từ 15 ngày, điều kiện tiếp theo là đơn có thuộc phân khúc đại lý trực tuyến hay không. Trên nhánh này, cả lá có tỷ lệ hủy thấp nhất và lá có tỷ lệ hủy cao nhất đều nằm ngoài phân khúc đại lý trực tuyến. Muốn phân biệt hai lá, cần xét thêm quốc gia và điều kiện ở tầng cuối.
+
+![Cấu trúc cây luật rủi ro hủy và tỷ lệ hủy tại 16 lá trên tập train](hinh/cay_luat.png){#hinh-cay-luat rong=14.5}
 
 Xét trên toàn cây, dấu hiệu khách từ Bồ Đào Nha có độ quan trọng lớn nhất dù không phải điều kiện ở gốc. @bang-imp-cay-luat liệt kê mức đóng góp cộng dồn qua tất cả các nút sử dụng cùng đặc trưng.
 
