@@ -6,7 +6,7 @@ Các vị trí dòng dưới đây tính từ 0 sau khi lọc tập validation c
 
 ### Từ một đơn đặt phòng đến số tiền có thể mất
 
-Đơn ở vị trí 885 của bảng đơn đặt phòng có ngày đến dự kiến là 08/09/2016 tại Resort Hotel. Khách đặt trước 50 ngày, ở 3 đêm, giá trung bình mỗi đêm là 219, không đặt cọc (`No Deposit`). Trước hết, nhóm dùng thông tin lúc đặt để tính dự đoán, sau đó mới đối chiếu với ngày hủy thực tế.
+Đơn ở vị trí 885 của bảng đơn đặt phòng có ngày đến dự kiến là 08/09/2016 tại Resort Hotel. Khách đặt trước 50 ngày, ở 3 đêm, giá trung bình mỗi đêm là 219, không đặt cọc (No Deposit). Trước hết, nhóm dùng thông tin lúc đặt để tính dự đoán, sau đó mới đối chiếu với ngày hủy thực tế.
 
 #### Đường đi trong cây luật rủi ro
 
@@ -75,13 +75,13 @@ Mốc xa nhất cần tra là 30 + 14 = 44 ngày trước đêm lưu trú. Đơn
 
 Tại mốc 7 ngày, có 181 đơn còn giữ phòng cho đêm này. Hai lần đếm trước đó cho kết quả 177 và 176. Tổng xác suất hủy của các đơn thỏa điều kiện tại mốc 7 ngày là 18,06986451. Đại lượng này đi vào Ridge như một đặc trưng riêng; không trừ trực tiếp nó khỏi 181.
 
-Bảng: Các số hạng khác 0 của Ridge tại mốc 7 ngày {#bang-cong-ridge cot=4,4,4,4,4}
+Bảng: Các số hạng khác 0 của Ridge tại mốc 7 ngày {#bang-cong-ridge cot=6,4,4,3,4}
 | Đặc trưng | Giá trị gốc | Sau biến đổi | Hệ số | Đóng góp |
 |---|---|---|---|---|
-| `otb_7` | 181 | 0,648825023 | 31,700311 | 20,567955278 |
-| `otb_14` | 177 | 0,685200502 | 14,527590 | 9,954312181 |
-| `otb_21` | 176 | 0,742256922 | 2,946740 | 2,187237930 |
-| `exp_cancel_7` | 18,06986451 | −0,281906849 | −1,846511 | 0,520544061 |
+| Số phòng đang giữ tại mốc 7 ngày | 181 | 0,648825023 | 31,700311 | 20,567955278 |
+| Số phòng đang giữ tại mốc 14 ngày | 177 | 0,685200502 | 14,527590 | 9,954312181 |
+| Số phòng đang giữ tại mốc 21 ngày | 176 | 0,742256922 | 2,946740 | 2,187237930 |
+| Số hủy dự kiến tại mốc 7 ngày | 18,06986451 | −0,281906849 | −1,846511 | 0,520544061 |
 | Cuối tuần | 0 | −0,631358470 | −1,242606 | 0,784529663 |
 | Năm | 2016 | 0,808510065 | 0,850987 | 0,688031702 |
 | Khách sạn | Resort Hotel | 1 | −0,946494 | −0,946494216 |

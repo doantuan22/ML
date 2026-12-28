@@ -68,7 +68,7 @@ Hai cấu hình đã chốt đều dùng trọng số cân bằng tính lại tr
 
 Khi đi theo nhánh giảm learning rate, thuật toán đặt lại bộ đếm số epoch chưa cải thiện và tiếp tục từ bộ tham số hiện tại. Các biến Momentum vẫn giữ giá trị đã tích lũy. Khi đi theo nhánh dừng, cần phân biệt dừng bình thường với phân kỳ để biết bộ tham số nào được trả về.
 
-Giả mã mô tả các cấu hình đã chốt, đều tắt `early_stopping`. Với Ridge và Lasso, nhãn được trừ trung bình rồi chia cho độ lệch chuẩn trên tập train, dùng mẫu số 1 nếu độ lệch chuẩn bằng 0. Với Softmax, nhãn là véc-tơ One-hot và trọng số dòng $s$ tỷ lệ nghịch với số mẫu của lớp, theo cùng công thức cân bằng như trên nhưng tính trên toàn tập train. Các mô hình còn lại dùng $s=1$.
+Giả mã mô tả các cấu hình đã chốt, đều tắt early stopping. Với Ridge và Lasso, nhãn được trừ trung bình rồi chia cho độ lệch chuẩn trên tập train, dùng mẫu số 1 nếu độ lệch chuẩn bằng 0. Với Softmax, nhãn là véc-tơ One-hot và trọng số dòng $s$ tỷ lệ nghịch với số mẫu của lớp, theo cùng công thức cân bằng như trên nhưng tính trên toàn tập train. Các mô hình còn lại dùng $s=1$.
 
 ```
 Chuẩn bị X, Y, s; đặt W, b, hai vận tốc và bộ đếm r bằng 0
@@ -153,7 +153,7 @@ Sắp giảm theo tiền có thể mất; giữ toàn bộ lô để dự báo
 Hiển thị các đơn có ngày đến sau ngày đang xét
 ```
 
-Trường hợp `Non Refund` áp dụng giả định khách sạn giữ được toàn bộ giá trị đơn. Điều kiện này thay đổi hai khoản tiền, còn xác suất hủy vẫn được lưu để tổng hợp theo đêm. Việc lọc theo ngày đến chỉ áp dụng cho danh sách đơn sắp đến trên giao diện.
+Trường hợp đặt cọc không hoàn lại (Non Refund) áp dụng giả định khách sạn giữ được toàn bộ giá trị đơn. Điều kiện này thay đổi hai khoản tiền, còn xác suất hủy vẫn được lưu để tổng hợp theo đêm. Việc lọc theo ngày đến chỉ áp dụng cho danh sách đơn sắp đến trên giao diện.
 
 #### Dự báo 30 đêm tiếp theo
 
