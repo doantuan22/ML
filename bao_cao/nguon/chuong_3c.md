@@ -1,6 +1,6 @@
 ### Khung huấn luyện chung của bốn thuật toán tuyến tính {#muc-gd-chung}
 
-Ridge Regression [5], Lasso Regression [6], Logistic Regression và Softmax Regression [7] đều tính một tổng có trọng số của các đặc trưng. Nhóm tự cài đặt phần học của cả bốn bằng NumPy và chỉ dùng scikit-learn cho bước tiền xử lý. Vì chung một vòng lặp Mini-batch Gradient Descent, phần này mô tả vòng lặp đó một lần. Các mục sau chỉ nêu điểm riêng của từng mô hình.
+Ridge Regression [5], Lasso Regression [6], Logistic Regression và Softmax Regression [7] đều tính một tổng có trọng số của các đặc trưng. Nhóm tự cài đặt phần học của cả bốn bằng NumPy và dùng scikit-learn cho tiền xử lý, ghép pipeline và tính chỉ số. Vì chung một vòng lặp Mini-batch Gradient Descent, phần này mô tả vòng lặp đó một lần. Các mục sau chỉ nêu điểm riêng của từng mô hình.
 
 #### Vòng lặp huấn luyện
 
@@ -36,7 +36,7 @@ Ridge ở mốc 7 ngày và Lasso giữ nguyên learning rate, nên hai khung n�
 
 #### Bài toán và dữ liệu vào
 
-Mỗi mẫu là một khách sạn trong một đêm, và nhãn là số phòng thực tế có khách đêm đó. Nhóm huấn luyện ba mô hình riêng cho ba thời điểm dự báo: trước đêm cần dự báo 7, 14 và 30 ngày. Càng gần ngày đến, số phòng đang giữ càng sát kết quả cuối cùng, nên một bộ hệ số chung cho cả ba thời điểm sẽ không phù hợp.
+Mỗi mẫu là một khách sạn trong một đêm, và nhãn là số phòng thực tế có khách đêm đó. Nhóm huấn luyện ba mô hình riêng cho ba thời điểm dự báo: trước đêm cần dự báo 7, 14 và 30 ngày. Càng gần ngày đến, số phòng đang giữ càng sát kết quả cuối cùng, nên nhóm để mỗi thời điểm có bộ hệ số riêng.
 
 Tập train có 807 dòng thuộc các đêm trước 01/09/2016. Tập validation có 362 dòng, gồm 181 đêm từ 01/09/2016 đến 28/02/2017 tại hai khách sạn. Nhóm dựng bảng này từ dữ liệu gốc chưa bỏ dòng trùng, tách mỗi đơn thành từng đêm lưu trú, rồi loại 21 đêm bất thường của City Hotel. @bang-bang-dem-ridge liệt kê 22 cột của bảng.
 
@@ -77,7 +77,7 @@ Bảng: Từ 9 cột đầu vào thành 27 đặc trưng của mô hình Ridge R
 | Tháng | 1 | One-hot Encoding | 12 |
 | Tổng | 9 | | 27 |
 
-@bang-dac-trung-ridge cho thấy 6 cột số được chuẩn hóa, còn ba cột phân loại tạo thành 21 cột chỉ thị. Nếu không chuẩn hóa, cùng một mức phạt L2 sẽ tác động rất khác nhau lên số phòng, vốn có độ lệch chuẩn khoảng 58 đến 63, và lên cột cuối tuần chỉ nhận 0 hoặc 1.
+@bang-dac-trung-ridge cho thấy 6 cột số được chuẩn hóa, còn ba cột phân loại tạo thành 21 cột chỉ thị. Nếu không chuẩn hóa, cùng một mức phạt L2 sẽ tác động rất khác nhau lên số phòng, vốn có độ lệch chuẩn khoảng 58 đến 65, và lên cột cuối tuần chỉ nhận 0 hoặc 1.
 
 #### Cấu trúc mô hình và quá trình học
 
@@ -261,7 +261,7 @@ Bảng: Mười lăm từ hoặc cụm từ có hệ số lớn nhất về mỗ
 
 #### Hậu xử lý và cách dùng kết quả
 
-Với nhân viên chăm sóc khách hàng, bỏ sót một đánh giá khẩn tệ hơn đọc thừa một đánh giá bình thường. Do đó, nhóm không dùng ngưỡng 0,5 mà chọn ngưỡng sao cho recall trên validation đạt ít nhất 0,90. Nhóm xếp xác suất của 3.016 đánh giá khẩn từ cao xuống thấp và lấy giá trị tại vị trí 90%. Đây là ngưỡng cao nhất còn giữ được mức recall đã đặt.
+Với nhân viên chăm sóc khách hàng, bỏ sót một đánh giá khẩn tệ hơn đọc thừa một đánh giá bình thường. Do đó, nhóm không dùng ngưỡng 0,5 mà chọn ngưỡng sao cho recall trên validation đạt ít nhất 0,90. Nhóm xếp xác suất của 3.016 đánh giá khẩn từ cao xuống thấp và lấy giá trị ở vị trí thứ 2.715, tức 90% số đánh giá khẩn sau khi làm tròn lên. Đây là ngưỡng cao nhất còn giữ được mức recall đã đặt.
 
 Ngưỡng thu được là 0,2016. Trên tập validation, recall là 0,9002, precision là 0,6722 và 17,95% đánh giá được gắn cờ. Nói cách khác, cứ ba đánh giá trong danh sách thì khoảng hai đánh giá thật sự khẩn. Ứng dụng xếp danh sách theo xác suất giảm dần, nên những trường hợp chắc chắn nhất được đọc trước. @hinh-logistic tóm tắt toàn bộ luồng này.
 
@@ -342,7 +342,7 @@ Bảng: Mười từ hoặc cụm từ có hệ số âm lớn nhất của từ
 
 Tích cực và Tiêu cực gần như là hai mặt của cùng một nhóm từ. Trong @bang-tu-khoa-softmax-duong, “great” dẫn đầu lớp Tích cực với 7,1060. Trong @bang-tu-khoa-softmax-am, chính từ này có hệ số âm nhất của lớp Tiêu cực.
 
-Lớp Trung lập khác hẳn. Ngoài “average”, các từ dẫn đầu là từ nối và từ dè dặt như “however”, “but”, “probably” và “ok”, với hệ số nhỏ hơn. Những từ này cũng có thể xuất hiện trong lời khen hoặc lời chê. Đây là một lý do khiến lớp Trung lập khó nhận diện hơn hai lớp còn lại.
+Lớp Trung lập khác hẳn. Ngoài “average”, các từ dẫn đầu là từ nối và từ dè dặt như “however”, “but”, “probably” và “ok”, với hệ số nhỏ hơn. Những từ này cũng có thể xuất hiện trong lời khen hoặc lời chê. Điều này có thể góp phần khiến lớp Trung lập khó nhận diện hơn hai lớp còn lại.
 
 Khi so sánh, cần đặt hệ số của cùng một từ ở cả ba lớp cạnh nhau. Nếu cộng cùng một số vào cả ba điểm, ba xác suất không đổi, nên một hệ số đứng riêng không cho biết từ đó nghiêng về lớp nào.
 
@@ -384,7 +384,7 @@ Gradient chỉ tính cho phần bình phương sai số. Phần L1 được xử
 
 $$\tau=\eta\alpha=0{,}1\times10^{-6}=10^{-7}$$
 
-Mô hình dừng ở epoch 37. Hàm mục tiêu giảm từ 0,2075 ở epoch đầu xuống 0,1373 ở epoch 32 và 0,1364 ở epoch cuối. Trong 5 epoch sau cùng, tổng mức giảm chỉ khoảng 0,0009, nhỏ hơn ngưỡng dừng 0,001.
+Mô hình dừng ở epoch 37. Hàm mục tiêu giảm từ 0,2075 ở epoch đầu xuống 0,1373 ở epoch 32 và 0,1364 ở epoch cuối. Trong 5 epoch sau cùng, hàm mục tiêu có lúc tăng lúc giảm. Mức thấp nhất trong đoạn này chỉ thấp hơn epoch 32 khoảng 0,0009, chưa vượt ngưỡng dừng 0,001, nên quá trình học dừng lại.
 
 #### Lựa chọn siêu tham số
 
@@ -416,7 +416,7 @@ Cấu hình được chọn có MAE validation thấp nhất trong cả 11 cấu
 
 #### Mô hình thu được
 
-Người ta thường chọn Lasso để loại bớt đặc trưng, nhưng ở đây điều đó không xảy ra: cả 10.004 hệ số đều khác 0. Mức kéo $10^{-7}$ mỗi lần cập nhật quá nhỏ để đưa một hệ số về đúng 0. Vì vậy, báo cáo không coi mô hình này là một bộ chọn từ khóa.
+Người ta thường chọn Lasso để loại bớt đặc trưng, nhưng ở đây điều đó không xảy ra: cả 10.004 hệ số đều khác 0. Mức kéo $10^{-7}$ mỗi lần cập nhật rất nhỏ so với các hệ số, nên không hệ số nào dừng ở đúng 0. Vì vậy, báo cáo không coi mô hình này là một bộ chọn từ khóa.
 
 Hệ số chặn là 3,2475. Trong bốn đặc trưng từ điển ở @bang-dac-trung-lasso, mức cân bằng giữa khen và chê có hệ số lớn nhất, 0,8142. @bang-tu-khoa-lasso ghi các từ ảnh hưởng mạnh nhất trong phần TF-IDF.
 
