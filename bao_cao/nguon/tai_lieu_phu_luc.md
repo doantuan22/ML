@@ -2,23 +2,23 @@
 
 [1] N. Antonio, A. de Almeida, và L. Nunes, “Hotel booking demand datasets,” Data in Brief, tập 22, tr. 41–49, 2019. [Trực tuyến]. Truy cập tại: https://www.sciencedirect.com/science/article/pii/S2352340918315191.
 
-[2] Kaggle, “Hotel Booking Demand,” không rõ năm. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
+[2] Kaggle, “Hotel Booking Demand,” 2020. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
 
 [3] M. Hu và B. Liu, “Mining and summarizing customer reviews,” Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, tr. 168–177, ACM, 2004, doi: 10.1145/1014052.1014073.
 
-[4] B. Liu, M. Hu, và J. Cheng, “Opinion observer,” Proceedings of the 14th international conference on World Wide Web - WWW ’05, tr. 342, ACM Press, 2005, doi: 10.1145/1060745.1060797.
+[4] B. Liu, M. Hu, và J. Cheng, “Opinion observer: analyzing and comparing opinions on the web,” Proceedings of the 14th international conference on World Wide Web - WWW ’05, tr. 342–351, ACM Press, 2005, doi: 10.1145/1060745.1060797.
 
 [5] A. E. Hoerl và R. W. Kennard, “Ridge Regression: Biased Estimation for Nonorthogonal Problems,” Technometrics, tập 12, số 1, tr. 55–67, 1970, doi: 10.1080/00401706.1970.10488634.
 
 [6] R. Tibshirani, “Regression Shrinkage and Selection via the Lasso,” Journal of the Royal Statistical Society: Series B (Methodological), tập 58, số 1, tr. 267–288, 1996.
 
-[7] T. Hastie, R. Tibshirani, và J. Friedman, “The Elements of Statistical Learning: Data Mining, Inference, and Prediction,” Springer, 2009.
+[7] T. Hastie, R. Tibshirani, và J. Friedman, “The Elements of Statistical Learning: Data Mining, Inference, and Prediction,” ấn bản lần 2, Springer, 2009.
 
 [8] L. Breiman, J. Friedman, R. Olshen, và C. Stone, “Classification and Regression Trees,” Wadsworth, 1984.
 
 [9] L. Breiman, “Random Forests,” Machine Learning, tập 45, số 1, tr. 5–32, Springer Science and Business Media LLC, 2001, doi: 10.1023/a:1010933404324.
 
-# PHỤ LỤC A. MÃ NGUỒN VÀ KHO GITHUB
+# PHỤ LỤC A. SOURCE CODE
 
 ## A.1. Cấu trúc thư mục
 
@@ -32,7 +32,7 @@ Hai giao diện nằm trong `app/`, còn các mô-đun xử lý dữ liệu, hu�
 │   └── ui_common.py
 ├── bao_cao/
 │   ├── (8 tệp .docx: các chương và bản báo cáo đầy đủ)
-│   └── nguon/ (nguồn Markdown, dung_docx.py, ve_bieu_do.py, ve_so_do.py, mau.docx, hinh/)
+│   └── nguon/ (nguồn Markdown, QUY_UOC.md, dung_docx.py, ve_bieu_do.py, ve_so_do.py, mau.docx, hinh/)
 ├── data/
 │   └── raw/
 │       ├── hotel_bookings.csv (119.390 dòng × 32 cột)
@@ -52,7 +52,7 @@ Hai giao diện nằm trong `app/`, còn các mô-đun xử lý dữ liệu, hu�
 ├── reports/
 │   └── figures/ (9 biểu đồ EDA .png)
 ├── src/
-│   ├── 28 mô-đun .py (vai trò ở mục A.2)
+│   ├── 28 mô-đun .py đang sử dụng (vai trò ở mục A.2)
 │   ├── lexicon/ (positive.txt: 2.006 từ; negative.txt: 4.783 từ)
 │   └── log_run/ (7 tệp .py ghi nhật ký)
 ├── tests/
@@ -83,7 +83,7 @@ Bảng: Vai trò của các thành phần trong mã nguồn {#bang-vai-tro cot=3
 | src/runs.py | Lưu và nạp các lần chạy, mô hình đã chốt và lưới tham số; tạo giao diện dòng lệnh cho các lệnh huấn luyện. |
 | src/fit.py | Huấn luyện mô hình, ghi chỉ số trên tập train và lưu lần chạy. |
 | src/validate.py | Chấm các lần chạy trên tập validation, ghi điểm và tổng hợp vào docs/validation_summary.md. |
-| src/finalize.py | Chốt lần chạy thành mô hình cuối; hiệu chỉnh xác suất, chọn ngưỡng rủi ro, ngưỡng khẩn, biên an toàn và sức chứa trên tập validation. |
+| src/finalize.py | Chốt lần chạy thành mô hình cuối; tính sức chứa trên tập train; hiệu chỉnh xác suất, chọn ngưỡng rủi ro, ngưỡng khẩn và biên an toàn trên tập validation. |
 | src/calibrate.py | Hiệu chỉnh xác suất nhưng giữ nguyên nhãn dự đoán cho mô hình thời điểm hủy. |
 | src/actions.py | Thống kê từng lá cây và gán hành động theo quy tắc tương ứng. |
 | src/interpret.py | Diễn giải hệ số, odds ratio, từ đặc trưng, luật cây và tầm quan trọng của đặc trưng. |
@@ -109,17 +109,19 @@ Bảng: Vai trò của các thành phần trong mã nguồn {#bang-vai-tro cot=3
 | README.md | Tệp giới thiệu, hiện chưa có nội dung [cần bổ sung]. |
 | .gitignore | Quy tắc bỏ qua dữ liệu sinh ra, bộ nhớ đệm, bản sao lưu và thư mục dataset_new. |
 
-## A.3. Kho mã nguồn và nhánh được giới thiệu
+# PHỤ LỤC B. LINK GITHUB
+
+## B.1. Kho mã nguồn và nhánh được giới thiệu
 
 Kho mã nguồn của dự án: https://github.com/doantuan22/ML
 
 Nhánh được giới thiệu: https://github.com/doantuan22/ML/tree/tuan
 
-Kho GitHub chứa mã nguồn (app, src, tests), kịch bản run_all.sh, tệp requirements.txt, các mô hình đã chốt, nhật ký và biểu đồ. Git không theo dõi tệp nhận xét. Người cài đặt cần chuẩn bị riêng tệp này theo hướng dẫn ở mục B.1.
+Kho GitHub chứa mã nguồn (app, src, tests), kịch bản run_all.sh, tệp requirements.txt, các mô hình đã chốt, nhật ký và biểu đồ. Git không theo dõi tệp nhận xét. Người cài đặt cần chuẩn bị riêng tệp này theo hướng dẫn ở mục C.1.
 
-# PHỤ LỤC B. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY HỆ THỐNG
+# PHỤ LỤC C. HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI
 
-## B.1. Môi trường và dữ liệu đầu vào
+## C.1. Môi trường và dữ liệu đầu vào
 
 Tệp README.md hiện chưa có nội dung [cần bổ sung]. Các lệnh dưới đây đối chiếu với requirements.txt, run_all.sh, phần đọc tham số dòng lệnh trong src/ và các tệp `app/*.py`. Hệ thống yêu cầu Python 3.14. Từ thư mục gốc của dự án, tạo môi trường ảo, chọn dòng kích hoạt phù hợp với hệ điều hành rồi cài các thư viện đã ghim phiên bản. Phần trong ngoặc ghi tên hệ điều hành.
 
@@ -152,9 +154,9 @@ Khi chạy python -m src.clean, các bảng sạch được ghi vào data/proces
 
 Môi trường ghi trong nhật ký. Các lần chạy chính ngày 27/12/2026 ghi Python 3.14.10, NumPy 2.5.5 và Windows 11 bản 10.0.26300. Lần chạy lại ngày 28/12/2026 của mô hình số sao ghi Python 3.14.6, NumPy 2.5.5 và Windows 11 bản 10.0.26100. Sau đó, nhóm dùng Python 3.14.10 để chốt lại mô hình như với các mô hình còn lại. Phiên bản scikit-learn thống nhất là 1.10.0 theo requirements.txt.
 
-## B.2. Chạy toàn bộ bằng run_all.sh
+## C.2. Chạy toàn bộ bằng run_all.sh
 
-Trên Windows, mở Git Bash hoặc WSL để chạy kịch bản shell. Nếu không có Bash, dùng các lệnh Python ở mục B.3. Chọn một trong hai lệnh dưới đây tùy theo mục đích chạy đầy đủ hay chạy thử:
+Trên Windows, mở Git Bash hoặc WSL để chạy kịch bản shell. Nếu không có Bash, dùng các lệnh Python ở mục C.3. Chọn một trong hai lệnh dưới đây tùy theo mục đích chạy đầy đủ hay chạy thử:
 
 ```
 bash run_all.sh
@@ -167,7 +169,7 @@ Lệnh huấn luyện trong kịch bản có dạng python -m src.train_<thuật
 
 Chạy thử. Lệnh bash run_all.sh --smoke đặt biến môi trường HOTEL_ML_SMOKE=1 và chuyển thư mục mô hình sang thư mục tạm tạo bằng mktemp -d, do đó không ghi vào models/. Chế độ này bỏ qua khảo sát dữ liệu, làm sạch, kiểm thử và tạo dữ liệu minh họa. Quy trình vẫn chạy đủ lưới, validation và chốt trên dữ liệu rút gọn gồm 6.000 đơn đặt phòng và 4.000 đánh giá.
 
-## B.3. Chạy từng bước và các tùy chọn
+## C.3. Chạy từng bước và các tùy chọn
 
 Chuẩn bị dữ liệu và kiểm thử.
 
@@ -199,7 +201,7 @@ Lệnh finalize lưu mô hình tại models/final/<tác vụ>__<tên>.pkl kèm t
 
 Thứ tự phụ thuộc. Phải chốt xac_suat_huy trước du_bao_phong_k7, du_bao_phong_k14 và du_bao_phong_k30 vì bảng theo đêm sử dụng xác suất hủy của mô hình xác suất hủy. Các tác vụ còn lại không phụ thuộc nhau.
 
-## B.4. Giao diện, dữ liệu minh họa và tập test
+## C.4. Giao diện, dữ liệu minh họa và tập test
 
 Chọn lệnh theo thao tác cần thực hiện. Lệnh cuối dành riêng cho lần đánh giá trên tập test.
 
@@ -218,11 +220,11 @@ Mở giao diện huấn luyện – validation. Lệnh python app/train_ui.py ch
 
 Đánh giá trên tập test. Lệnh python -m src.test chạy một lần các mô hình đã chốt trên tập test. Lệnh yêu cầu đủ 9 mô hình chính đã chốt. Nếu models/final/test_done.json đã tồn tại, lệnh từ chối chạy lại trừ khi có --force. Đầu ra gồm docs/results_summary.md, models/final/test_metrics.json, các hình `test_*.png` trong reports/figures/ và nhật ký trong models/logs/test/. Bộ mô hình đang chốt chưa được chấm bằng lệnh này.
 
-## B.5. Điều kiện tái tạo cấu hình đã chốt
+## C.5. Điều kiện tái tạo cấu hình đã chốt
 
-Lưới mặc định trong src/config.py chưa bao gồm một số giá trị đã chốt: max_features = 0,33 và voting = soft của Random Forest, learning_rate = 0,5 của Logistic Regression và Softmax Regression, alpha = 0,03 của Ridge Regression. Khi dùng --grid, run_all.sh tạo các lần chạy theo lưới mặc định rồi chốt theo chỉ số validation. Vì vậy, ngay cả khi chạy toàn bộ kịch bản, người dùng cũng không chắc sẽ tái tạo được đúng bộ mô hình đang lưu trong models/final.
+Lưới mặc định trong src/config.py chưa bao gồm một số giá trị đã chốt: max_features = 0,33 và voting = soft của Random Forest, learning_rate = 0,5 của Logistic Regression và Softmax Regression, alpha = 0,03 của Ridge Regression, bên cạnh các giá trị khác mặc định như max_depth = 12 của Random Forest, epochs = 1000 và tol = 0,00001 của Ridge Regression, hay sublinear_tf = True, lr_schedule = adaptive và tol = 0,0001 của Logistic Regression và Softmax Regression. Khi dùng --grid, run_all.sh tạo các lần chạy theo lưới mặc định rồi chốt theo chỉ số validation. Vì vậy, ngay cả khi chạy toàn bộ kịch bản, người dùng cũng không chắc sẽ tái tạo được đúng bộ mô hình đang lưu trong models/final.
 
-Để dùng đúng cấu hình đã chốt, tra @bang-tham-so ở mục C.1 và truyền trực tiếp từng tham số bằng cờ --<tên_tham_số> <giá_trị>. Dưới đây là ba lệnh tương ứng với xác suất hủy, thời điểm hủy và đánh giá khẩn:
+Để dùng đúng cấu hình đã chốt, tra @bang-tham-so ở mục D.1 và truyền trực tiếp từng tham số bằng cờ --<tên_tham_số> <giá_trị>. Dưới đây là ba lệnh tương ứng với xác suất hủy, thời điểm hủy và đánh giá khẩn:
 
 ```
 python -m src.train_random_forest --task xac_suat_huy \
@@ -237,9 +239,9 @@ python -m src.train_logistic --task review_khan --max_features 10000 \
   --l1_ratio 0.0 --class_weight None
 ```
 
-# PHỤ LỤC C. KẾT QUẢ THỰC NGHIỆM BỔ SUNG VÀ LỊCH SỬ HUẤN LUYỆN
+# PHỤ LỤC D. KẾT QUẢ THỰC NGHIỆM BỔ SUNG
 
-## C.1. Tham số đã chốt của 9 mô hình
+## D.1. Tham số đã chốt của 9 mô hình
 
 Phụ lục chỉ trình bày điểm train và validation. Các bảng trong phụ lục được sinh và đối chiếu bằng script từ `models/final/*.json` và `models/runs/*.json`; các giá trị lấy thêm từ nhật ký chốt trong models/logs/ được ghi rõ nguồn. Thông tin chưa có trong kho mã được ghi [cần bổ sung].
 
@@ -260,7 +262,7 @@ Bảng: Tham số chốt của 9 mô hình (theo `models/final/*.json`) {#bang-t
 | Phân loại cảm xúc | Softmax Regression | max_features = 10000; min_df = 2; ngram_max = 2; sublinear_tf = True; them_khen_che = False; them_phu_dinh = False; them_do_dai = False; learning_rate = 0,5; lr_schedule = adaptive; epochs = 200; tol = 0,0001; alpha = 0,00001; l1_ratio = 0,0; class_weight = balanced. |
 | Dự đoán số sao | Lasso Regression | max_features = 10000; min_df = 2; ngram_max = 2; sublinear_tf = False; them_khen_che = True; them_phu_dinh = False; them_do_dai = False; learning_rate = 0,1; lr_schedule = constant; epochs = 200; tol = 0,001; alpha = 0,000001. |
 
-## C.2. Chỉ số validation và cấu hình hậu xử lý
+## D.2. Chỉ số validation và cấu hình hậu xử lý
 
 @bang-chi-so ghi điểm validation, điểm train và điểm baseline theo chỉ số chính của từng mô hình. Dấu “–” biểu thị mô hình chưa có baseline. Cột cuối ghi ngưỡng, hiệu chỉnh và cách chuyển đầu ra mô hình thành thông tin sử dụng trên giao diện.
 
@@ -279,7 +281,7 @@ Bảng: Chỉ số chính trên tập validation, điểm train, baseline và c�
 
 Nguồn: Điểm validation lấy từ khối val trong tệp JSON của mô hình đã chốt. Tệp này cũng cung cấp ngưỡng rủi ro, ngưỡng khẩn, biên an toàn, sức chứa và bảng lá. Trong thư mục models/runs/, nhóm lấy điểm huấn luyện từ khối train của lần chạy nguồn và kết quả đối chứng (baseline) từ lần chạy dummy. Theo nhật ký chốt mô hình trong models/logs/, sau Sigmoid Calibration, xác suất hủy trung bình trên tập validation giảm từ 0,3515 xuống 0,2750. Xác suất hủy sát ngày trung bình giảm từ 0,2566 xuống 0,2041. Tại ngưỡng 0,201584, mô hình nhận diện đánh giá khẩn đạt recall 0,9002, precision 0,6722 và tỷ lệ gắn cờ 17,95%.
 
-## C.3. Ma trận nhầm lẫn trên tập train và tập validation
+## D.3. Ma trận nhầm lẫn trên tập train và tập validation
 
 Phần này ghi ma trận nhầm lẫn trên train và validation của năm mô hình phân loại: ba mô hình nhị phân (xác suất hủy, cây luật rủi ro, đánh giá khẩn) và hai mô hình ba lớp (thời điểm hủy, cảm xúc). Hàng là nhãn thật, cột là nhãn dự đoán. Các ma trận lấy từ trường confusion của lần chạy nguồn trong models/runs/ (khối train) và của tệp JSON đã chốt (khối val). Bốn mô hình còn lại (ba mô hình Ridge Regression và Lasso Regression) là hồi quy nên không có ma trận nhầm lẫn.
 
@@ -349,7 +351,7 @@ Bảng: Ma trận nhầm lẫn của mô hình cảm xúc trên validation (n = 
 | Trung lập | 581 | 1.942 | 511 |
 | Tích cực | 241 | 1.979 | 14.230 |
 
-## C.4. Lịch sử huấn luyện và đối chiếu nguồn kết quả
+## D.4. Lịch sử huấn luyện và đối chiếu nguồn kết quả
 
 Tổng cộng có 66 lần chạy huấn luyện trong các tệp JSON, gồm 58 lần chạy mô hình và 8 lần chạy baseline. Thư mục models/runs lưu 66 cặp tệp .json và .pkl (132 tệp); models/logs có 85 tệp .log trong 9 thư mục tác vụ, gồm 66 log train, 18 log chốt và 1 log validation. @bang-lich-su ghi số lần chạy của mô hình chính; số lần chạy baseline đặt trong ngoặc. Mã ở cột thứ tư là mã lần chạy nguồn được chốt, nên ngày trong mã có thể khác ngày chốt lại mô hình.
 
@@ -376,7 +378,7 @@ Bảng: Lịch sử chạy và mã lần chạy nguồn được chốt của 9 
 | Dự báo số phòng có khách, mốc 30 ngày | Ridge Regression | 5 (+1 baseline) | ridge_20261227-134356-403390 | Chốt lại ngày 28/12 (sức chứa và biên an toàn). |
 | Nhận diện đánh giá khẩn | Logistic Regression | 9 (+1 baseline) | logistic_20261227-135226-301162 | Chốt ngày 27/12; chọn ngưỡng khẩn 0,201584. |
 | Phân loại cảm xúc | Softmax Regression | 8 (+1 baseline) | softmax_20261227-140326-220731 | Chốt ngày 27/12. |
-| Dự đoán số sao | Lasso Regression | 6 (+1 baseline) | lasso_20261228-122152-009276 | Chạy lại ngày 28/12 (12:20–12:23), chốt lúc 13:19; thay bản 27/12 có MAE 0,4844. |
+| Dự đoán số sao | Lasso Regression | 6 (+1 baseline) | lasso_20261228-122152-009276 | Chạy lại ngày 28/12 (12:21–12:23), chốt lúc 13:19; thay bản 27/12 có MAE 0,4844. |
 
 Đối chiếu hai đợt chốt ngày 27–28/12/2026. Trường source_run và chỉ số validation trong `models/final/*.json` khớp với tệp của lần chạy tương ứng trong models/runs. Nhật ký chốt trong models/logs ghi thời điểm chốt của từng mô hình. Khi tra cứu, cần phân biệt các giá trị còn lưu trong tài liệu ngày 27/12 với các giá trị trong tệp mô hình hiện hành.
 
