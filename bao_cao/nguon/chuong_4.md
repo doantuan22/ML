@@ -464,11 +464,11 @@ Hai mô hình còn khác nhau về đầu vào và mục đích sử dụng. Ran
 
 ### Mô hình hoạt động tốt đến mức nào
 
-Theo @bang-diem-chinh, mức đạt khác nhau theo bài toán. Cao nhất ở nhóm hồi quy: dự báo số phòng tại mốc 7 ngày có MAE 7,5915 phòng và R² 0,9550; dự đoán số sao có MAE 0,4805 sao. Mô hình xác suất hủy đạt F1 0,7029; mô hình đánh giá khẩn đạt PR-AUC 0,8698. Hai bài toán ba lớp có kết quả thấp hơn: macro-F1 của thời điểm hủy là 0,6985 và của cảm xúc là 0,7325. Cây luật rủi ro có F1 0,5585. Các chỉ số này được đo trên tập validation đã dùng để chọn cấu hình, hiệu chỉnh và đặt ngưỡng.
+Theo @bang-diem-chinh, kết quả trên tập validation được đo bằng chỉ số riêng của từng bài toán, không có thước đo chung để xếp hạng giữa các bài. Ở nhóm hồi quy, dự báo số phòng tại mốc 7 ngày có MAE 7,5915 phòng và R² 0,9550 (mốc 14 ngày có MAE 9,9171 phòng và R² 0,9278; mốc 30 ngày có MAE 14,3926 phòng và R² 0,8464); dự đoán số sao có MAE 0,4805 sao và R² 0,7114. Ở nhóm phân loại nhị phân, mô hình xác suất hủy đạt F1 0,7029, cây luật rủi ro đạt F1 0,5585 và mô hình đánh giá khẩn đạt PR-AUC 0,8698. Ở nhóm phân loại ba lớp, macro-F1 của mô hình thời điểm hủy là 0,6985 và của mô hình cảm xúc là 0,7325. Các chỉ số này được đo trên tập validation đã dùng để chọn cấu hình, hiệu chỉnh và đặt ngưỡng.
 
 ### Ưu điểm và hạn chế
 
-Về ưu điểm, mỗi mô hình đều có mốc đối chứng để so sánh, trừ cây luật rủi ro; chỉ số chính được chọn theo bài toán và có đơn vị rõ ràng. Phép biến đổi đặc trưng nằm trong pipeline lưu cùng mô hình, còn các đường rò rỉ thông tin đã được chặn ở @muc-cac-buoc. Hệ số của các mô hình tuyến tính và luật của cây có thể đọc trực tiếp; ba mô hình văn bản dùng chung một lần chia.
+Về ưu điểm, mỗi mô hình đều có mốc đối chứng để so sánh, trừ cây luật rủi ro; chỉ số chính được chọn theo bài toán và có đơn vị rõ ràng. Phép biến đổi đặc trưng nằm trong pipeline lưu cùng mô hình; hệ thống đã hạn chế một số đường rò rỉ thông tin ở @muc-cac-buoc, dù việc tách theo thời gian chưa bao trùm mô hình xác suất hủy dùng cho bảng theo đêm. Hệ số của các mô hình tuyến tính và luật của cây có thể đọc trực tiếp; ba mô hình văn bản dùng chung một lần chia.
 
 Về hạn chế, hai lớp Vừa và Trung lập có F1 thấp nhất trong từng bài toán ba lớp. Ma trận cho biết hướng nhầm, chưa cho biết nguyên nhân. Muốn lý giải các trường hợp này cần xem lại từng đơn và nội dung từng nhận xét. Tương tự, thay đổi ranh giới 7 và 30 ngày sẽ thay đổi phân bố nhãn thời điểm hủy, nhưng chưa có macro-F1 để so sánh các cách đặt ranh giới khác.
 
@@ -486,7 +486,7 @@ Với ba mô hình Ridge Regression, số phòng đang giữ là tín hiệu m�
 
 ### Trường hợp tốt và chưa tốt
 
-Ở nhóm mô hình nhị phân, mô hình xác suất hủy nhận diện đúng 2.754 trong 3.600 đơn hủy và bỏ sót 846 đơn; trong 4.236 đơn bị đánh dấu có 1.482 đơn thực tế không hủy. Ở ngưỡng khẩn 0,2016, Logistic đạt recall 0,9002, precision 0,6722 và 17,95% đánh giá validation được gắn cờ.
+Ở nhóm mô hình nhị phân, mô hình xác suất hủy nhận diện đúng 2.754 trong 3.600 đơn hủy và bỏ sót 846 đơn; trong 4.236 đơn bị đánh dấu có 1.482 đơn thực tế không hủy. Ở ngưỡng đã lưu (xấp xỉ 0,2016), Logistic đạt recall 0,9002, precision 0,6722 và 17,95% đánh giá validation được gắn cờ.
 
 Ở các mô hình ba lớp, lớp Sớm có recall 0,9028 và F1 0,8384, lớp Tích cực có precision 0,9619 và F1 0,9109. Ngược lại, lớp Vừa có F1 0,5884; lớp Sát ngày chỉ nhận diện đúng 425 trong 716 đơn và có 142 đơn bị dự đoán là Sớm. Lớp Trung lập có F1 0,5167; cột Trung lập nhận 562 đánh giá Tiêu cực và 1.979 đánh giá Tích cực, còn 511 đánh giá Trung lập bị xếp sang Tích cực. Với cây luật rủi ro, lá 24 có 647 trong 662 đơn train bị hủy và là lá duy nhất ở mức Cao; lá 30 có tỷ lệ hủy đúng 50% trên train nên hòa giữa hai nhãn.
 

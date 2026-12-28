@@ -22,7 +22,7 @@ Có thể đối chiếu đầu ra của từng mô hình với chức năng s�
 
 ![Đầu ra của từng mô hình và nơi sử dụng](hinh/phu_thuoc.png){#hinh-phu-thuoc rong=16}
 
-Xác suất hủy được dùng ở ba chỗ. Thứ nhất, ứng dụng so xác suất này với hai ngưỡng để xếp đơn vào mức Thấp, Trung bình hoặc Cao. Thứ hai, xác suất hủy nhân với xác suất hủy sát ngày của mô hình thời điểm hủy và với giá trị đơn cho ra tiền có thể mất. Thứ ba, tổng xác suất hủy của các đơn đang giữ phòng trong một đêm là số hủy dự kiến, một đặc trưng của ba mô hình Ridge.
+Xác suất hủy được dùng ở ba chỗ. Thứ nhất, ứng dụng so xác suất này với hai ngưỡng để xếp đơn vào mức Thấp, Trung bình hoặc Cao. Thứ hai, với đơn không thuộc diện cọc không hoàn lại (Non Refund), xác suất hủy nhân với xác suất hủy sát ngày của mô hình thời điểm hủy và với giá trị đơn cho ra tiền có thể mất; đơn Non Refund có tiền có thể mất bằng 0. Thứ ba, tổng xác suất hủy của các đơn đang giữ phòng trong một đêm và có ngày đến sau mốc quan sát là số hủy dự kiến, một đặc trưng của ba mô hình Ridge.
 
 Cây luật rủi ro hoạt động độc lập với hai mô hình Random Forest. Mỗi đơn đi tới một lá và nhận hành động gắn sẵn với lá đó. Ba mô hình văn bản cũng không phụ thuộc nhau: chúng cùng đọc một đánh giá, sau đó ứng dụng ghép ba kết quả vào một dòng.
 
@@ -80,7 +80,7 @@ Mô hình xác suất hủy đã chốt tính xác suất cho từng đơn trong
 
 ![Vòng đời của một mô hình từ huấn luyện đến ứng dụng](hinh/vong_doi.png){#hinh-vong-doi rong=16}
 
-Hàng trên của hình là vòng lặp thử cấu hình. Hàng dưới chỉ chạy một lần cho mỗi mô hình, sau khi đã chọn xong. Tập test không tham gia vào bước nào trong hình.
+Hàng trên của hình là vòng lặp thử cấu hình. Hàng dưới biểu diễn bước chốt sau khi đã chọn cấu hình cho mỗi mô hình; trong thực tế triển khai, bước này có thể chạy lại khi cập nhật hoặc chọn lại cấu hình (chẳng hạn mô hình số sao và một số mô hình khác có nhiều lần chốt trong nhật ký). Tập test không tham gia vào bước nào trong hình.
 
 ### Bước 6: Biến đổi đặc trưng
 
@@ -88,11 +88,11 @@ Phép biến đổi và mô hình nằm chung trong một pipeline. Danh mục O
 
 ### Bước 7: Huấn luyện
 
-Mỗi tổ hợp siêu tham số được huấn luyện thành một lần chạy và lưu lại cùng tham số, điểm train và lịch sử hàm mục tiêu. Nhóm đã chạy 58 lần với 55 cấu hình khác nhau, thêm 8 lần chạy mô hình dummy để làm mốc so sánh. Riêng cây luật rủi ro không có mô hình dummy.
+Mỗi tổ hợp siêu tham số được huấn luyện thành một lần chạy và lưu lại cùng tham số và điểm train; riêng bốn mô hình tuyến tính lưu thêm lịch sử hàm mục tiêu theo epoch, còn Random Forest, Decision Tree và mô hình dummy lưu giá trị rỗng (null). Trong các tệp kết quả JSON, nhóm đã lưu 58 lần chạy cho 55 cấu hình khác nhau, thêm 8 lần chạy mô hình dummy để làm mốc so sánh; ngoài ra, mô hình số sao còn 5 lần chạy Lasso chỉ còn trong nhật ký (trình bày ở Chương 4). Riêng cây luật rủi ro không có mô hình dummy.
 
 ### Bước 8: Chấm trên validation
 
-Nhóm nạp từng mô hình đã huấn luyện và tính chỉ số trên toàn bộ tập validation, trước mọi bước hậu xử lý. Nếu điểm train tốt hơn điểm validation quá 0,05, hoặc quá 20% với MAE, nhật ký ghi cảnh báo overfitting để nhóm xem lại cấu hình.
+Nhóm nạp từng mô hình đã huấn luyện và tính chỉ số trên toàn bộ tập validation, trước các bước hậu xử lý ở bước chốt (hiệu chỉnh xác suất, đặt ngưỡng, gán hành động hay tính sức chứa và biên an toàn); riêng mô hình số sao đã cắt dự đoán về đoạn $[1, 5]$ ngay trong pipeline khi chấm cả train lẫn validation. Nếu điểm train tốt hơn điểm validation quá 0,05, hoặc quá 20% với MAE, nhật ký ghi cảnh báo overfitting để nhóm xem lại cấu hình.
 
 ### Bước 9: Chọn cấu hình
 
@@ -107,7 +107,6 @@ Nhóm không huấn luyện lại ở bước này. Tùy từng mô hình, nhóm
 - **Cây luật rủi ro:** gắn mức rủi ro và hành động cho 16 lá.
 - **Phòng có khách:** tính sức chứa của từng khách sạn và biên an toàn của từng mốc.
 - **Đánh giá khẩn:** chọn ngưỡng để recall trên validation đạt ít nhất 90%.
-- **Số sao:** giới hạn đầu ra trong khoảng từ 1 đến 5.
 
 Mỗi khi chốt lại mô hình xác suất hủy, bảng theo đêm đang lưu bị xóa để dựng lại từ xác suất mới. @bang-nguon-so cho biết từng giá trị được tính trên tập nào.
 

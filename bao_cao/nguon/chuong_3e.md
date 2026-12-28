@@ -77,7 +77,7 @@ Chọn đầu ra P và hàm mục tiêu J theo mô hình, Z = XW + b:
   Ridge:    P = Z;          J = MSE/2 + α·‖W‖²/2
   Lasso:    P = Z;          J = MSE/2 + α·‖W‖₁
   Logistic: P = Sigmoid(Z); J = Cross-entropy nhị phân + α·‖W‖²/2
-  Softmax:  P = Softmax(Z); J = Cross-entropy đa lớp + α·‖W‖²/2
+  Softmax:  P = Softmax(Z); J = Cross-entropy đa lớp + α·‖W‖_F²/2
 Lặp tối đa số epoch quy định:
   Dùng cùng một hoán vị để duyệt X, Y, s của tập train
   Với từng batch có tối đa 256 dòng:
@@ -98,7 +98,7 @@ Với Ridge và Lasso, đổi hệ số về đơn vị gốc của nhãn
 Trả về W và b
 ```
 
-Trong vòng lặp theo batch, $X,Y,s$ chỉ phần tương ứng của batch. Cross-entropy lấy trung bình theo trọng số dòng. Soft-thresholding của Lasso tác động lên từng phần tử của $W$ sau bước Momentum, không tác động lên hệ số chặn hay vận tốc. Với độ lệch chuẩn $\sigma$ và trung bình $\mu$ đã dùng cho nhãn, bước đổi đơn vị trả về $\sigma W$ và $\sigma b+\mu$.
+Trong vòng lặp theo batch, $X,Y,s$ chỉ phần tương ứng của batch. Cross-entropy lấy trung bình theo trọng số dòng. Với Softmax, $W$ là ma trận trọng số và $\|W\|_F^2$ ký hiệu chuẩn Frobenius bình phương (tổng bình phương mọi phần tử của $W$). Soft-thresholding của Lasso tác động lên từng phần tử của $W$ sau bước Momentum, không tác động lên hệ số chặn hay vận tốc. Với độ lệch chuẩn $\sigma$ và trung bình $\mu$ đã dùng cho nhãn, bước đổi đơn vị trả về $\sigma W$ và $\sigma b+\mu$.
 
 Khi hết số epoch hoặc dừng vì không còn cải thiện đủ lớn, các cấu hình này giữ hệ số của epoch cuối. Chẳng hạn, Logistic ghi nhận lần cải thiện đủ lớn cuối cùng ở epoch 63 nhưng giữ hệ số ở epoch 103. Dùng bản lưu của epoch 63 để tính lại ví dụ sẽ không tái hiện đúng mô hình đã chốt.
 
