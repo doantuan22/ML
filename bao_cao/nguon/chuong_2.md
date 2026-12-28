@@ -144,9 +144,9 @@ $$\hat y_i=\mathbf{w}^{\top}x_i+b,\qquad J_{\mathrm{OLS}}=\frac{1}{2N}\sum_{i=1}
 
 Hệ số một nửa giúp rút gọn đạo hàm và không làm thay đổi nghiệm cực tiểu. OLS là trường hợp không phạt dùng để giải thích Ridge và Lasso. Nhóm không huấn luyện thêm một mô hình Linear Regression riêng.
 
-![Điểm tuyến tính, hàm đầu ra, mất mát và Regularization của bốn thuật toán](hinh/ho_tuyen_tinh.png){#hinh-ho-tuyen-tinh rong=16}
-
 Trong @hinh-ho-tuyen-tinh, Ridge và Lasso dùng trực tiếp điểm tuyến tính để dự đoán một giá trị số. Hai thuật toán khác nhau ở thành phần phạt. Logistic và Softmax biến đổi điểm thành xác suất rồi dùng Cross-entropy để đo mức phù hợp với nhãn. Số điểm cần tính cho mỗi mẫu phụ thuộc vào cách biểu diễn các lớp.
+
+![Điểm tuyến tính, hàm đầu ra, mất mát và Regularization của bốn thuật toán](hinh/ho_tuyen_tinh.png){#hinh-ho-tuyen-tinh rong=16}
 
 #### Ridge Regression
 
@@ -196,9 +196,9 @@ Các lớp dùng chung mẫu số nên tổng xác suất bằng một. Đây l�
 
 Decision Tree phân chia tập mẫu theo một chuỗi điều kiện [8]. Nút gốc nhận toàn bộ mẫu. Mỗi nút trong so sánh một đặc trưng với một ngưỡng để chuyển mẫu sang một trong hai nút con. Khi đến lá, mô hình dùng phân bố lớp tại lá để dự đoán.
 
-![Nút gốc và các nhánh đầu của cây luật rủi ro hủy](hinh/cay_tong_quat.png){#hinh-cay-tong-quat rong=16}
-
 Trong @hinh-cay-tong-quat, điều kiện đầu tiên xét khoảng thời gian từ lúc đặt phòng đến ngày đến. Một đơn chỉ đi theo một nhánh sau phép so sánh này. Điều kiện ở nút kế tiếp vì thế chỉ áp dụng cho các đơn đã thỏa mãn điều kiện trên nhánh dẫn đến nút đó. Khi đọc một phần của cây, cần phân biệt nút còn chia tiếp với lá kết thúc một luật.
+
+![Nút gốc và các nhánh đầu của cây luật rủi ro hủy](hinh/cay_tong_quat.png){#hinh-cay-tong-quat rong=16}
 
 Tại nút $t$, gọi $W_t$ là tổng trọng số của các mẫu đến nút, $W_{tk}$ là phần trọng số thuộc lớp $k$ và $p_{tk}=W_{tk}/W_t$ là tỉ lệ có trọng số của lớp đó. Hai cách đo mức độ pha trộn giữa các lớp là Gini $G_t$ và Entropy $H_t$:
 
@@ -216,9 +216,9 @@ Trong các phép chia hợp lệ, cây ưu tiên phép chia có mức giảm l�
 
 Random Forest kết hợp nhiều cây bằng Bagging và chọn ngẫu nhiên đặc trưng tại từng nút [9]. Với Bootstrap, mỗi cây nhận một tập gồm $N$ lượt rút đều, độc lập và có hoàn lại từ $N$ mẫu train. Một mẫu có thể xuất hiện nhiều lần trong tập của một cây nhưng vắng mặt ở cây khác. Khi cân bằng trọng số lớp, số mẫu của từng lớp được tính trên mẫu Bootstrap của cây, không tính lại ở mỗi nút.
 
-![Bootstrap, chọn đặc trưng tại từng nút và gộp dự đoán trong Random Forest](hinh/bagging.png){#hinh-bagging rong=16}
-
 @hinh-bagging phân biệt hai lần chọn ngẫu nhiên. Bootstrap chọn các hàng dữ liệu để dựng từng cây. Tại mỗi nút, cây chọn một tập con các cột không hoàn lại rồi tìm phép chia trên những cột đó. Khi dự đoán, cùng một mẫu đi qua tất cả các cây trước khi các đầu ra được gộp lại.
+
+![Bootstrap, chọn đặc trưng tại từng nút và gộp dự đoán trong Random Forest](hinh/bagging.png){#hinh-bagging rong=16}
 
 Gọi $T$ là số cây, $\hat y_{it}$ là nhãn và $p_{itk}$ là xác suất lớp $k$ mà cây thứ $t$ đưa ra cho mẫu $i$. Hard Voting lấy tỉ lệ cây chọn lớp $k$, còn Soft Voting lấy trung bình xác suất của lớp đó:
 

@@ -29,9 +29,9 @@ Bảng: Đầu vào, đầu ra và chỉ số chính của từng bài toán {#b
 
 @hinh-tong-quan cho thấy người dùng dựa vào những kết quả nào để ra quyết định ở mỗi chức năng.
 
-![Từ đơn đặt phòng và đánh giá của khách đến quyết định của người sử dụng](hinh/tong_quan.png){#hinh-tong-quan rong=16}
-
 Ở nhánh đặt phòng, xác suất hủy vừa dùng để tính tiền có thể mất của từng đơn, vừa dùng để ước tính số lượt hủy theo đêm. Ở nhánh đánh giá, cả ba mô hình cùng đọc một văn bản nhưng chỉ mức khẩn quyết định thứ tự phản hồi.
+
+![Từ đơn đặt phòng và đánh giá của khách đến quyết định của người sử dụng](hinh/tong_quan.png){#hinh-tong-quan rong=16}
 
 ## Dữ liệu đầu vào {#muc-du-lieu-dau-vao}
 

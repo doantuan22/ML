@@ -794,8 +794,12 @@ def resolve_refs_in_text(
     registry: dict[str, RefEntry],
     file: Path,
     line: int,
+    dau_doan: bool = False,
 ) -> str:
-    """Thay thế @bang-, @hinh-, @muc- trong một đoạn văn bản không phải mã/toán."""
+    """Thay thế @bang-, @hinh-, @muc- trong một đoạn văn bản không phải mã/toán.
+
+    Nhãn đứng đầu đoạn (dau_doan) hoặc ngay sau dấu kết câu được viết hoa chữ đầu.
+    """
 
     def _repl(m: re.Match[str]) -> str:
         kind = m.group(1)
@@ -803,7 +807,10 @@ def resolve_refs_in_text(
         key = f"{kind}-{slug}"
         if key not in registry:
             raise BuildError(file, line, f"Tham chiếu không xác định '@{key}'")
-        return registry[key].label
+        label = registry[key].label
+        truoc = text[: m.start()]
+        dau_cau = (dau_doan and not truoc.strip()) or re.search(r"[.!?]\s+$", truoc)
+        return label[0].upper() + label[1:] if dau_cau else label
 
     resolved = RE_REF.sub(_repl, text)
     # Kiểm tra @... còn sót sau khi thay (tránh bắt email như a@b.com nếu có, chỉ bắt @tiền_tố-)
@@ -840,7 +847,7 @@ def append_inline_runs(
     def _add_text_run(raw_segment: str, bold: bool, italic: bool) -> None:
         if not raw_segment:
             return
-        resolved = resolve_refs_in_text(raw_segment, registry, file, line)
+        resolved = resolve_refs_in_text(raw_segment, registry, file, line, dau_doan=not paragraph.runs)
         # Xử lý \$ thoát thành $
         resolved_unescaped = resolved.replace(r"\$", "\u0000DOLLAR\u0000")
         _check_plain_leftover(resolved_unescaped, file, line)
