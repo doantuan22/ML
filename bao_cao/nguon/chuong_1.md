@@ -67,7 +67,7 @@ Bảng: Số mẫu theo nguồn dữ liệu và theo tập {#bang-chia-tap cot=5
 
 #### Dữ liệu người dùng nhập khi vận hành
 
-Nhân viên tải tệp CSV chứa các đơn còn hiệu lực và chọn ngày làm mốc. Ứng dụng giữ những đơn có ngày đến sau ngày này, kể cả khi khách còn hơn 30 ngày nữa mới đến. Khi kiểm tra riêng một đơn, nhân viên điền thông tin vào biểu mẫu. Ứng dụng cố định bằng 0 cho sáu trường không hiện trên biểu mẫu: số trẻ sơ sinh, số lần đặt trước không hủy, tình trạng khách quay lại, số lần sửa đơn, số ngày chờ và số chỗ đỗ xe yêu cầu.
+Nhân viên tải tệp CSV chứa các đơn còn hiệu lực và chọn ngày làm mốc. Danh sách đơn sắp đến chỉ lọc các đơn có ngày đến sau ngày này, kể cả khi khách còn hơn 30 ngày nữa mới đến; còn phần dự báo phòng dùng toàn bộ lô trong tệp (kể cả đơn của khách đang ở nếu tệp có), nhưng chỉ cộng xác suất hủy của những đơn có ngày đến sau ngày xét (và ngày đặt không muộn hơn ngày xét). Khi kiểm tra riêng một đơn, nhân viên điền thông tin vào biểu mẫu. Ứng dụng cố định bằng 0 cho sáu trường không hiện trên biểu mẫu: số trẻ sơ sinh, số lần đặt trước không hủy, tình trạng khách quay lại, số lần sửa đơn, số ngày chờ và số chỗ đỗ xe yêu cầu.
 
 Với một lô đánh giá, tệp CSV chỉ cần cột `Review`. Nhân viên cũng có thể nhập trực tiếp một nhận xét bằng tiếng Anh. Cả hai cách đều cho phép phân tích khi chưa biết khách chấm bao nhiêu sao.
 
@@ -150,7 +150,7 @@ Khi kiểm tra một đánh giá, nhân viên xem được xác suất của t�
 
 **Thời điểm ghi nhận thông tin.** Các mô hình không dùng trạng thái cuối của đơn, ngày cập nhật trạng thái hay loại phòng thực tế được giao làm đặc trưng. Nhóm cũng loại số lần sửa đơn, số ngày chờ và số chỗ đỗ xe yêu cầu vì các giá trị này có thể thay đổi sau khi đặt. Với quốc gia của khách, dữ liệu không cho biết thông tin đã có lúc đặt hay được bổ sung khi nhận phòng.
 
-**Lịch sử giữ phòng.** Khi huấn luyện, nhóm biết ngày hủy nên có thể xác định một đơn đã giữ phòng ở mốc nào trước khi hủy. Khi vận hành, ứng dụng chỉ có lô đơn sắp đến còn hiệu lực. Để ước tính số phòng đã giữ cách đây 7 và 14 ngày, ứng dụng đếm các đơn trong lô có ngày đặt không muộn hơn từng mốc. Những đơn từng giữ phòng nhưng đã hủy trước khi tải tệp không còn trong lô. Vì vậy, cách đếm này có thể cho kết quả thấp hơn số phòng thực sự được giữ khi đó.
+**Lịch sử giữ phòng.** Khi huấn luyện, nhóm biết ngày hủy nên có thể xác định một đơn đã giữ phòng ở mốc nào trước khi hủy. Khi vận hành, ứng dụng chỉ có lô đơn còn hiệu lực trong tệp CSV (chủ yếu là đơn sắp đến, có thể kèm đơn của khách đang ở nếu tệp có). Để ước tính số phòng đã giữ cách đây 7 và 14 ngày, ứng dụng đếm các đơn trong lô có ngày đặt không muộn hơn từng mốc. Những đơn từng giữ phòng nhưng đã hủy trước khi tải tệp không còn trong lô. Vì vậy, cách đếm này có thể cho kết quả thấp hơn số phòng thực sự được giữ khi đó.
 
 **Phạm vi dự báo.** Nhóm dùng một lần chia tập cố định. Dù bảng theo đêm được chia theo thời gian, xác suất hủy dùng trong bảng lại đến từ mô hình học trên các nhóm đơn chia ngẫu nhiên. Vì thế, kết quả chưa phản ánh việc kiểm tra toàn bộ quy trình theo thứ tự thời gian. Sức chứa suy ra từ số phòng từng có khách cũng không thay thế số phòng thực tế khách sạn có thể bán.
 
