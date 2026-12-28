@@ -1381,7 +1381,7 @@ def draw_rf_thoi_diem_huy() -> tuple[Path, int, int]:
 
 def draw_cay_luat() -> tuple[Path, int, int]:
     """Cây luật rủi ro hủy đầy đủ 15 nút chia và 16 lá (trái -> phải)."""
-    d = Diagram("cay_luat", width_cm=15.0, height_cm=27.8)
+    d = Diagram("cay_luat", width_cm=15.0, height_cm=23.6)
 
     # 16 lá theo đúng thứ tự trái->phải của cây nhị phân trong A.md
     leaves_spec = [
@@ -1426,8 +1426,8 @@ def draw_cay_luat() -> tuple[Path, int, int]:
     col_x = [0.14, 2.94, 5.74, 8.54, 11.78]
     col_w = [2.20, 2.20, 2.20, 2.20, 3.08]
 
-    y_top = 26.55
-    row_step = 1.62
+    y_top = 22.35
+    row_step = 1.34
     leaf_h = 1.15
 
     node_refs: dict[int, BoxRef] = {}
@@ -1482,9 +1482,9 @@ def draw_cay_luat() -> tuple[Path, int, int]:
             r_ref = node_refs[rid]
 
             if depth == 3:
-                lx = col_x[depth + 1] - 0.34
-                ly_pos = (lx, max(l_ref.cy + 0.25, p_ref.y + p_ref.h + 0.16))
-                ry_pos = (lx, min(r_ref.cy - 0.25, p_ref.y - 0.16))
+                lx = col_x[depth + 1] - 0.12
+                ly_pos = (lx, l_ref.cy + 0.27)
+                ry_pos = (lx, r_ref.cy - 0.27)
             else:
                 lx = col_x[depth + 1] - 0.34
                 ly_pos = (lx, l_ref.cy + 0.25)

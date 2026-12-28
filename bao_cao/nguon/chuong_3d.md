@@ -10,7 +10,7 @@ Các vị trí dòng dưới đây tính từ 0 sau khi lọc tập validation c
 
 #### Đường đi trong cây luật rủi ro
 
-Ở mỗi nút trong @bang-duong-di-don, nếu giá trị không vượt ngưỡng thì đi sang trái, ngược lại đi sang phải. Hai điều kiện về kênh đặt và quốc gia sử dụng cột chỉ báo sau One-hot Encoding. Giá trị 1 có nghĩa là đơn thuộc đúng nhóm ghi ở dòng đó.
+Ở mỗi nút trong @bang-duong-di-don, nếu giá trị không vượt ngưỡng thì đi sang trái, ngược lại đi sang phải. Hai điều kiện về phân khúc và quốc gia sử dụng cột chỉ báo sau One-hot Encoding. Giá trị 1 có nghĩa là đơn thuộc đúng nhóm ghi ở dòng đó.
 
 Bảng: Bốn phép so sánh từ nút gốc đến lá của Decision Tree {#bang-duong-di-don cot=2,7,3,2}
 | Nút | Đặc trưng | So sánh | Tới nút |
