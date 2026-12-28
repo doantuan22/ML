@@ -5,7 +5,6 @@
     gradient_descent.py  từng epoch, từng mini-batch của logistic, softmax, ridge, lasso
     decision_tree.py     từng nút của cây quyết định
     random_forest.py     từng cây của rừng
-    pca.py               các bước của PCA
     dummy.py             mô hình mốc
 
 Các lớp NhatKy... chỉ ĐỌC dữ liệu của mô hình để ghi, không làm thay đổi kết quả train. Khi không có log nào đang mở

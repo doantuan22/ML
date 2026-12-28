@@ -60,7 +60,7 @@ def test_dedup_before_split(raw, bookings):
 
 
 # 3. Mọi biến đổi học thống kê nằm trong Pipeline (fit trên train, áp dụng nguyên vẹn cho val/test)
-TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "random_forest", "ridge", "lasso", "pca"]
+TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "random_forest", "ridge", "lasso"]
 
 
 def test_models_are_pipelines():
@@ -150,11 +150,17 @@ def test_nightly_built_from_raw_not_dedup(raw):
     assert n.row_id.nunique() == int((raw.stays_in_weekend_nights + raw.stays_in_week_nights > 0).sum())
 
 
-# 7. PCA fit trên review 1-2 sao của train
-def test_pca_training_texts():
-    from src.tasks import rows
-    t = rows("chu_de_phan_nan", "train")
-    assert (t.split == "train").all() and (t.Rating <= 2).all() and (t.urgent == 1).all()
+# 7. PCA giảm chiều (src/pca.py): khớp với scikit-learn, trung bình và thành phần chỉ học từ dữ liệu fit
+def test_pca_reduces_dimensions():
+    from sklearn.decomposition import PCA
+
+    from src.pca import PrincipalComponents
+    X = np.random.default_rng(0).normal(size=(200, 10)) @ np.random.default_rng(1).normal(size=(10, 10))
+    ours, ref = PrincipalComponents(n_components=3).fit(X[:150]), PCA(n_components=3).fit(X[:150])
+    Z = ours.transform(X[150:])
+    assert Z.shape == (50, 3)
+    assert np.allclose(np.abs(Z), np.abs(ref.transform(X[150:])))        # dấu của thành phần là tùy ý
+    assert np.allclose(ours.explained_variance_ratio_, ref.explained_variance_ratio_)
 
 
 # 8. xac_suat_huy, thoi_diem_huy dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng

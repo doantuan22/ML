@@ -144,7 +144,7 @@ def clean_reviews(raw):
 
 
 def split_reviews(df):
-    """Phân tầng theo Rating. review_khan, cam_xuc, so_sao, chu_de_phan_nan, luat_chu_de dùng chung lần chia này."""
+    """Phân tầng theo Rating. review_khan, cam_xuc, so_sao dùng chung lần chia này."""
     return three_way_split(df.index, df["Rating"])
 
 

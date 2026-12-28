@@ -137,22 +137,14 @@ MARGIN_QUANTILE = 0.90         # biên an toàn khi nhận thêm đơn: đủ ch
 # ---------------------------------------------------------------- Văn bản (mục 3.2)
 TEXT_MAX_FEATURES = 10000
 TEXT_MIN_DF = 2
-THEME_MAX_FEATURES = 2000
-THEME_MIN_DF = 5
-N_THEMES = 8                   # chọn bằng tay trong 6..10 sau khi xem bảng phương sai và từ khóa
 URGENT_RECALL = 0.90           # ngưỡng review_khan (chọn trên validation): xác suất lớn nhất mà recall lớp khẩn >= 0.90
-THEME_TREE_DEPTH = 4
-# Tên chủ đề đặt thủ công sau khi xem top từ (điền sau khi chạy chu_de_phan_nan). Khóa: số thứ tự thành phần.
-THEME_NAMES: dict[int, str] = {}
-THEME_SIGN: dict[int, int] = {}  # đổi dấu thành phần để đầu dương là đầu có nghĩa (1 hoặc -1)
 
 # ---------------------------------------------------------------- Mô hình chính của từng bài
 # Ứng dụng và đánh giá cả chuỗi dùng mô hình đã chốt có tên này (models/final/<bài>__<tên>.pkl).
 MAIN_ALGO = {
     "xac_suat_huy": "random_forest", "thoi_diem_huy": "random_forest", "luat_rui_ro_huy": "decision_tree",
     "du_bao_phong_k7": "ridge", "du_bao_phong_k14": "ridge", "du_bao_phong_k30": "ridge",
-    "review_khan": "logistic", "cam_xuc": "softmax", "so_sao": "lasso", "chu_de_phan_nan": "pca",
-    "luat_chu_de": "logistic",
+    "review_khan": "logistic", "cam_xuc": "softmax", "so_sao": "lasso",
 }
 
 # ---------------------------------------------------------------- Lưới siêu tham số (mục 4.1)
@@ -168,7 +160,6 @@ GRIDS = {
                       "class_weight": [None, "balanced"]},
     "ridge": {"learning_rate": [0.001, 0.01], "alpha": [1e-4, 1e-3, 1e-2, 1e-1]},
     "lasso": {"learning_rate": [0.001, 0.01], "alpha": [1e-5, 1e-4, 1e-3, 1e-2]},
-    "pca": {"n_components": [6, 7, 8, 9, 10]},
 }
 GRID_OVERRIDES = {
     ("lasso", "so_sao"): {"learning_rate": [0.01, 0.1], "alpha": [1e-6, 1e-5, 1e-4]},

@@ -10,12 +10,11 @@ from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from src.config import (AGENT_COL, AGENT_MAX_CATEGORIES, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING,
                         EXTRA_GROUPS, IQR_COLS,
-                        IQR_K, NUM_FEATURES, TEXT_MAX_FEATURES, TEXT_MIN_DF, THEME_MAX_FEATURES,
-                        THEME_MIN_DF)
+                        IQR_K, NUM_FEATURES, TEXT_MAX_FEATURES, TEXT_MIN_DF)
 
 
 # ---------------------------------------------------------------- Ngoại lệ theo tứ phân vị (buổi 2)
@@ -111,7 +110,7 @@ class RatioBaseline(BaseEstimator, RegressorMixin):
         return self.ratio_ * np.asarray(X[self.col], dtype=float)
 
 
-# ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao, chu_de_phan_nan)
+# ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao)
 def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=2, sublinear_tf=False):
     # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
     return TfidfVectorizer(min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max),
@@ -169,35 +168,6 @@ class TextFeatures(TransformerMixin, BaseEstimator):
 
     def get_feature_names_out(self, input_features=None):
         return np.r_[self.tfidf_.get_feature_names_out(), np.asarray(self.columns, dtype=object)]
-
-
-def _to_dense(X):
-    return X.toarray()
-
-
-def theme_vectorizer(max_features=THEME_MAX_FEATURES, min_df=THEME_MIN_DF):
-    """chu_de_phan_nan: bỏ stop word để thành phần chính không bị từ phổ biến chi phối; rồi chuyển sang ma trận đặc cho PCA."""
-    return [("tfidf", TfidfVectorizer(min_df=min_df, max_features=max_features, stop_words="english")),
-            ("dense", FunctionTransformer(_to_dense, accept_sparse=True))]
-
-
-class ColumnSigner(BaseEstimator, TransformerMixin):
-    """Đổi dấu một số thành phần chính để đầu dương là đầu có nghĩa (dấu của PCA là tùy ý)."""
-
-    def __init__(self, signs=None):
-        self.signs = signs
-
-    def fit(self, X, y=None):
-        n = np.asarray(X).shape[1]
-        s = np.ones(n)
-        for i, v in (self.signs or {}).items():
-            if i < n:
-                s[i] = v
-        self.s_ = s
-        return self
-
-    def transform(self, X):
-        return np.asarray(X) * self.s_
 
 
 class ClipRegressor(BaseEstimator, RegressorMixin):

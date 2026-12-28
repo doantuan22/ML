@@ -45,20 +45,6 @@ def regression_metrics(y, pred):
             "max_error": max_error(y, pred), "bias": float(np.mean(pred - y)), "n": int(len(y))}
 
 
-def pca_metrics(pipe, X):
-    """Tỷ lệ phương sai của X (TF-IDF) được giữ lại khi chiếu lên các thành phần chính."""
-    T = X
-    for name, step in pipe.steps:
-        if name == "model":
-            break
-        T = step.transform(T)
-    pca = pipe.named_steps["model"]
-    R = pca.inverse_transform(pca.transform(T))
-    return {"explained_variance": float(1 - ((T - R) ** 2).sum() / ((T - pca.mean_) ** 2).sum()),
-            "reconstruction_mse": float(((T - R) ** 2).mean()), "n_components": int(pca.n_components_),
-            "n": int(len(X))}
-
-
 def ordered_proba(model, X, classes):
     p = model.predict_proba(X)
     return p[:, [list(model.classes_).index(c) for c in classes]]
@@ -72,6 +58,4 @@ def score(task, model, X, y):
         # Mô hình đã hiệu chỉnh mà giữ nhãn gốc: nhãn không phải lớp có xác suất (đã sửa) lớn nhất
         pred = model.predict(X) if isinstance(model, CalibratedKeepLabel) else None
         return multiclass_metrics(y, ordered_proba(model, X, spec["classes"]), spec["classes"], pred)
-    if spec["kind"] == "regression":
-        return regression_metrics(y, model.predict(X))
-    return pca_metrics(model, X)
+    return regression_metrics(y, model.predict(X))
