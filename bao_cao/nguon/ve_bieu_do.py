@@ -131,8 +131,8 @@ def chart_hieu_chinh():
     ax.plot([0, 1], [0, 1], color=GRAY, ls=":", lw=1.2, label="Tham chiếu y = x")
     ax.plot(p, y, color=BLUE, lw=2.0,
             label=f"Sigmoid Calibration (a = {vi(a, 4)}; b = {vi(b, 4)})")
-    ax.axhline(low, color=VERM, ls="--", lw=1.1, label=f"Ngưỡng thấp = {vi(low, 4)}")
-    ax.axhline(high, color=ORANGE, ls="--", lw=1.1, label=f"Ngưỡng cao = {vi(high, 4)}")
+    ax.axhline(low, color=GREEN, ls="--", lw=1.1, label=f"Ngưỡng thấp = {vi(low, 4)}")
+    ax.axhline(high, color=VERM, ls="--", lw=1.1, label=f"Ngưỡng cao = {vi(high, 4)}")
     for yy, txt, col, x, ha in [(low / 2, "Vùng rủi ro thấp", "#00664B", 0.98, "right"),
                                 ((low + high) / 2, "Vùng rủi ro trung bình", "#7A6300", 0.02, "left"),
                                 ((high + 1) / 2, "Vùng rủi ro cao", "#A84200", 0.02, "left")]:
@@ -201,7 +201,7 @@ def chart_he_so_ridge():
     n = len(keys)
     ys = np.arange(n)[::-1]
 
-    fig, ax = plt.subplots(figsize=(W, 8.4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(W, 7.6), layout="constrained")
     cols = {7: BLUE, 14: ORANGE, 30: GREEN}
     height = 0.27
     offsets = {7: -0.28, 14: 0.0, 30: 0.28}
@@ -235,7 +235,7 @@ def chart_tu_khoa_logistic():
     ys = np.arange(n)[::-1]
     colors = [VERM if v > 0 else BLUE for v in vals]
 
-    fig, ax = plt.subplots(figsize=(W, 8.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(W, 6.4), layout="constrained")
     ax.barh(ys, vals, height=0.72, color=colors)
     ax.axvline(0, color="black", lw=0.8)
     pad = 0.16
@@ -500,7 +500,7 @@ def chart_do_nhay_cau_hinh():
     tasks = ["xac_suat_huy", "thoi_diem_huy", "review_khan", "cam_xuc"]
     data = {t: distinct_configs(t) for t in tasks}
     ratios = [len(data[t]) for t in tasks]
-    fig = plt.figure(figsize=(W, 8.8), layout="constrained")
+    fig = plt.figure(figsize=(W, 7.6), layout="constrained")
     gs = fig.add_gridspec(4, 1, height_ratios=ratios)
     for i, task in enumerate(tasks):
         ax = fig.add_subplot(gs[i, 0])
@@ -516,18 +516,20 @@ def chart_do_nhay_cau_hinh():
             else:
                 labels.append(", ".join(f"{PARAM_SHORT.get(k, k)}={fmt_param(r['params'][k])}"
                                         for k in r["diff"]))
-        ax.barh(ys, scores, height=0.7, color=colors)
+        # chấm thay cho cột: trục không bắt đầu từ 0 nên độ dài cột sẽ gây hiểu sai
+        ax.hlines(ys, 0, 1, transform=ax.get_yaxis_transform(), color="#DDDDDD", lw=0.7, zorder=1)
+        ax.scatter(scores, ys, s=34, color=colors, zorder=3)
         for y, v in zip(ys, scores):
-            ax.text(v, y, " " + vi(v, 4), ha="left", va="center", fontsize=9)
+            ax.text(v, y, "   " + vi(v, 4), ha="left", va="center", fontsize=9, zorder=4,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.0))
         vmin, vmax = min(scores), max(scores)
         rng = max(vmax - vmin, 0.01)
-        ax.set_xlim(vmin - 0.15 * rng, vmax + 0.35 * rng)
+        ax.set_xlim(vmin - 0.10 * rng, vmax + 0.25 * rng)
         ax.set_yticks(ys, labels)
         ax.set_ylim(-0.65, n - 0.35)
         ax.set_title(f"{TASK_META[task]['name']} — {TASK_META[task]['label']} (cao hơn tốt hơn)", fontsize=10)
-        ax.set_xlabel("Điểm validation")
-        ax.text(0.995, 0.04, "trục không bắt đầu từ 0", transform=ax.transAxes,
-                ha="right", va="bottom", fontsize=9, color=GRAY)
+        if i == len(tasks) - 1:
+            ax.set_xlabel("Điểm validation (trục không bắt đầu từ 0)")
         comma_axis(ax, "x", 3)
     fig.supxlabel("mf = max_features; depth = max_depth; leaf = min_samples_leaf;\n"
                   "lr = learning_rate; cw = class_weight.\n"
