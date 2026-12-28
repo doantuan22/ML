@@ -71,9 +71,9 @@ Nhân viên tải tệp CSV chứa các đơn còn hiệu lực và chọn ngày
 
 Với một lô đánh giá, tệp CSV chỉ cần cột `Review`. Nhân viên cũng có thể nhập trực tiếp một nhận xét bằng tiếng Anh. Cả hai cách đều cho phép phân tích khi chưa biết khách chấm bao nhiêu sao.
 
-### Kết quả đầu ra
+### Kết quả đầu ra {#muc-ra-quyet-dinh}
 
-#### Đầu ra của bảy bài toán {#muc-hai-chuc-nang}
+#### Đầu ra của bảy bài toán
 
 Trong bảy bài toán ở @bang-bai-toan, riêng dự báo số phòng có khách dùng ba mô hình, tương ứng với các mốc 7, 14 và 30 ngày trước đêm cần dự báo. Tổng cộng, nhóm sử dụng chín mô hình với sáu thuật toán.
 
@@ -104,7 +104,7 @@ Kết quả cụ thể của từng bài toán như sau:
 
 ![Từ đơn đặt phòng và đánh giá của khách đến quyết định của người sử dụng](hinh/tong_quan.png){#hinh-tong-quan rong=16}
 
-#### Từ kết quả dự đoán đến quyết định {#muc-ra-quyet-dinh}
+#### Từ kết quả dự đoán đến quyết định
 
 **Giá trị đơn đặt phòng, doanh thu kỳ vọng và số tiền có thể mất.** Gọi $a$ là giá phòng trung bình mỗi đêm, $n$ là số đêm và $p$ là xác suất hủy đơn. Nếu đơn bị hủy, gọi $q$ là xác suất thuộc lớp Sát ngày. Khi đó, xác suất đơn vừa bị hủy vừa thuộc lớp Sát ngày là $pq$.
 
