@@ -47,6 +47,42 @@ Hai mô hình PCA chủ đề phàn nàn và luật chủ đề đã bỏ: khôn
 
 ## 5. Hình
 
-- Vẽ bằng `bao_cao/nguon/ve_hinh.py` (matplotlib), 200 dpi trở lên, font Times New Roman, chữ trong hình khi in rộng 16 cm không nhỏ hơn 9 pt.
+- Sơ đồ vẽ bằng `bao_cao/nguon/ve_so_do.py`, biểu đồ số liệu bằng `bao_cao/nguon/ve_bieu_do.py` (matplotlib), xuất vào `bao_cao/nguon/hinh/`, 200 dpi trở lên, font Times New Roman, chữ trong hình khi in rộng 16 cm không nhỏ hơn 9 pt.
 - Mỗi sơ đồ trả lời đúng một câu hỏi. Ô chữ nhật: bước xử lý; ô bo tròn: dữ liệu; hình thoi: rẽ nhánh. Luồng đi một chiều, trên xuống hoặc trái sang phải; mũi tên không cắt nhau, không đè chữ.
 - Màu theo loại và giống nhau ở mọi hình: dữ liệu vàng nhạt, xử lý xanh dương nhạt, mô hình xanh lá nhạt, kết quả trắng viền đậm.
+
+## 6. Danh sách hình
+
+Người viết dùng đúng tên file và mã dưới đây, kể cả khi hình chưa có. Hình EDA lấy từ `../../reports/figures/`.
+
+| Mã | File trong `hinh/` | Nội dung |
+|---|---|---|
+| hinh-tong-quan | tong_quan.png | Chương 1. Hai nguồn dữ liệu, 7 bài toán, kết quả và quyết định của người dùng |
+| hinh-ho-tuyen-tinh | ho_tuyen_tinh.png | Chương 2. Phần chung của bốn mô hình tuyến tính và chỗ khác nhau: hàm đầu ra, hàm mất mát, Regularization |
+| hinh-cay-tong-quat | cay_tong_quat.png | Chương 2. Decision Tree: nút gốc, nút trong, lá, trên ví dụ hai tầng đầu của cây thật |
+| hinh-bagging | bagging.png | Chương 2. Random Forest: Bootstrap, chọn cột ở mỗi nút, gộp kết quả |
+| hinh-kien-truc | kien_truc.png | 3.1. Kiến trúc hệ thống: dữ liệu, đặc trưng, 9 mô hình, hậu xử lý, ứng dụng |
+| hinh-phu-thuoc | phu_thuoc.png | 3.1. Đầu ra mô hình nào đi vào đâu |
+| hinh-vong-doi | vong_doi.png | 3.2. Từ huấn luyện, validation, chọn cấu hình tới chốt mô hình |
+| hinh-rf-xac-suat | rf_xac_suat_huy.png | 3.3. Luồng của mô hình xác suất hủy, có số cột, số cây, hiệu chỉnh, hai ngưỡng |
+| hinh-hieu-chinh | hieu_chinh.png | 3.3. Đường Sigmoid Calibration thật của xác suất hủy và hai ngưỡng |
+| hinh-rf-thoi-diem | rf_thoi_diem_huy.png | 3.3. Luồng của mô hình thời điểm hủy: nhãn từ xác suất thô, tiền từ xác suất hiệu chỉnh |
+| hinh-cay-luat | cay_luat.png | 3.3. Cây luật thật: 15 nút chia, 16 lá, số đơn, tỷ lệ hủy, mức rủi ro |
+| hinh-moc-thoi-gian | moc_thoi_gian.png | 3.3. Trục thời gian: đêm d, mốc t = d - k, đơn nào được đếm vào otb_k và exp_cancel_k |
+| hinh-ridge | ridge_du_bao.png | 3.3. Luồng của ba mô hình Ridge tới số đơn nhận thêm |
+| hinh-he-so-ridge | he_so_ridge.png | 3.3. Hệ số của ba mô hình Ridge |
+| hinh-logistic | logistic_khan.png | 3.3. Luồng của mô hình đánh giá khẩn |
+| hinh-tu-khoa | tu_khoa_logistic.png | 3.3. Các từ có hệ số lớn nhất của mô hình đánh giá khẩn |
+| hinh-softmax | softmax_cam_xuc.png | 3.3. Luồng của mô hình cảm xúc |
+| hinh-lasso | lasso_so_sao.png | 3.3. Luồng của mô hình số sao, có bốn đặc trưng từ điển |
+| hinh-duong-cong | duong_cong_huan_luyen.png | 3.3. Hàm mục tiêu theo epoch và chỗ giảm learning rate |
+| hinh-luu-do-cay | luu_do_cay.png | 3.5. Lưu đồ dựng một Decision Tree |
+| hinh-luu-do-gd | luu_do_gd.png | 3.5. Lưu đồ Mini-batch Gradient Descent |
+| hinh-suy-luan-don | suy_luan_don.png | 3.5. Suy luận với lô đơn đặt phòng |
+| hinh-suy-luan-nhan-xet | suy_luan_nhan_xet.png | 3.5. Suy luận với lô đánh giá |
+| hinh-train-val | ket_qua_train_val.png | Chương 4. Chỉ số chính trên train và validation của 9 mô hình |
+| hinh-ma-tran-nhi-phan | ma_tran_nhi_phan.png | Chương 4. Ma trận nhầm lẫn của 3 mô hình nhị phân |
+| hinh-ma-tran-ba-lop | ma_tran_ba_lop.png | Chương 4. Ma trận nhầm lẫn của 2 mô hình ba lớp |
+| hinh-so-dummy | so_voi_dummy.png | Chương 4. So với mô hình dummy, 8 mô hình |
+| hinh-do-nhay | do_nhay_cau_hinh.png | Chương 4. Điểm validation theo cấu hình, 4 mô hình phân loại có nhiều cấu hình |
+| hinh-alpha-ridge | alpha_ridge.png | Chương 4. MAE validation theo alpha của ba mô hình Ridge |
