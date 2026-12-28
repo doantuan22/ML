@@ -163,11 +163,11 @@ bash run_all.sh
 bash run_all.sh --smoke
 ```
 
-Chạy đầy đủ. Kịch bản lần lượt khảo sát hai bộ dữ liệu bằng src.eda_booking và src.eda_reviews, làm sạch và chia tập bằng src.clean, sau đó chạy kiểm thử tự động bằng python -m pytest -q tests. Với từng tác vụ, kịch bản huấn luyện theo lưới, chấm trên tập validation và chốt lần chạy tốt nhất của từng thuật toán. Cuối cùng, src.make_demo tạo dữ liệu minh họa. Kịch bản chỉ in lời nhắc chạy python -m src.test sau khi xem docs/validation_summary.md, không tự chấm tập test.
+Chạy đầy đủ. Kịch bản lần lượt khảo sát hai bộ dữ liệu bằng src.eda_booking và src.eda_reviews, làm sạch và chia tập bằng src.clean, sau đó chạy kiểm thử tự động bằng python -m pytest -q tests. Với từng tác vụ, kịch bản huấn luyện theo lưới, chấm trên tập validation và chốt riêng lần chạy tốt nhất cho bản chuẩn và bản _alt của từng thuật toán khi tham số `changeable` khác mặc định. Cuối cùng, src.make_demo tạo dữ liệu minh họa. Kịch bản chỉ in lời nhắc chạy python -m src.test sau khi xem docs/validation_summary.md, không tự chấm tập test.
 
 Lệnh huấn luyện trong kịch bản có dạng python -m src.train_<thuật toán> --task <tác vụ> --grid. Hàm grid còn chạy thêm một lượt --grid --changeable True cho Decision Tree, Random Forest, Logistic Regression và Softmax Regression khi tác vụ là xác suất hủy hoặc thời điểm hủy; trong danh sách tác vụ hiện tại, lượt này thuộc về Random Forest. Tiếp theo là python -m src.validate --task <tác vụ> và python -m src.finalize --best --task <tác vụ>. Thứ tự các tác vụ trong kịch bản đặt mô hình xác suất hủy trước các mô hình dự báo phòng.
 
-Chạy thử. Lệnh bash run_all.sh --smoke đặt biến môi trường HOTEL_ML_SMOKE=1 và chuyển thư mục mô hình sang thư mục tạm tạo bằng mktemp -d, do đó không ghi vào models/. Chế độ này bỏ qua khảo sát dữ liệu, làm sạch, kiểm thử và tạo dữ liệu minh họa. Quy trình vẫn chạy đủ lưới, validation và chốt trên dữ liệu rút gọn gồm 6.000 đơn đặt phòng và 4.000 đánh giá.
+Chạy thử. Lệnh bash run_all.sh --smoke đặt biến môi trường HOTEL_ML_SMOKE=1 và chuyển thư mục mô hình sang HOTEL_ML_MODEL_DIR (chỉ tạo thư mục tạm bằng mktemp -d nếu biến này chưa đặt), do đó mặc định không ghi vào models/. Kịch bản shell bỏ qua các lệnh gọi khảo sát dữ liệu, làm sạch, kiểm thử và tạo dữ liệu minh họa; tuy nhiên, nếu thiếu tệp .parquet trong data/processed/, chương trình vẫn tự động chạy làm sạch và chia tập trước khi lấy mẫu. Quy trình chạy thử thực hiện đủ lưới, validation và chốt trên 6.000 đơn đặt phòng và mục tiêu 4.000 đánh giá (thực tế lấy 3.999 đánh giá do làm tròn theo từng lớp Rating); riêng bảng theo đêm vẫn được dựng từ dữ liệu gốc đầy đủ.
 
 ## C.3. Chạy từng bước và các tùy chọn
 
@@ -193,11 +193,11 @@ python -m src.finalize --best [--task <tác vụ>]
 
 Các lệnh huấn luyện gồm train_dummy, train_random_forest, train_decision_tree, train_ridge, train_lasso, train_logistic và train_softmax. Để xem danh sách tham số và giá trị mặc định, dùng --help, chẳng hạn: python -m src.train_logistic --task review_khan --help.
 
-Tham số --task nhận một trong các tên sau: xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy, du_bao_phong_k7, du_bao_phong_k14, du_bao_phong_k30, review_khan, cam_xuc, so_sao. Mỗi lần huấn luyện tạo một cặp tệp .pkl và .json trong models/runs/<tác vụ>/ cùng một tệp nhật ký trong models/logs/<tác vụ>/.
+Tham số --task nhận một trong các tên sau: xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy, du_bao_phong_k7, du_bao_phong_k14, du_bao_phong_k30, review_khan, cam_xuc, so_sao. Mỗi cấu hình được huấn luyện tạo một cặp tệp .pkl và .json trong models/runs/<tác vụ>/, còn cả một lần chạy lưới qua giao diện dòng lệnh dùng chung một tệp nhật ký trong models/logs/<tác vụ>/.
 
 Lệnh validate chấm các lần chạy chưa có điểm validation và tổng hợp kết quả vào docs/validation_summary.md. Dùng --run để chỉ định một lần chạy, --redo để chấm lại cả những lần đã có điểm.
 
-Lệnh finalize lưu mô hình tại models/final/<tác vụ>__<tên>.pkl kèm tệp .json. Khi bỏ --name, tên mặc định là tên thuật toán. Tùy chọn --best chốt lần chạy tốt nhất của mỗi thuật toán cho tác vụ được chỉ định bằng --task hoặc cho tất cả các tác vụ nếu bỏ --task. Với các mô hình chính, bước chốt còn hiệu chỉnh xác suất hủy và xác suất thời điểm hủy, chọn ngưỡng rủi ro, ngưỡng khẩn, sức chứa và biên an toàn trên tập validation.
+Lệnh finalize lưu mô hình tại models/final/<tác vụ>__<tên>.pkl kèm tệp .json. Khi bỏ --name, tên mặc định là tên thuật toán. Tùy chọn --best chốt lần chạy tốt nhất của mỗi thuật toán cho tác vụ được chỉ định bằng --task (hoặc tất cả các tác vụ nếu bỏ --task), đồng thời chọn riêng bản chuẩn và bản _alt khi tham số `changeable` khác mặc định. Với các mô hình chính, bước chốt còn ước tính sức chứa trên tập train; trên tập validation, bước này hiệu chỉnh xác suất hủy và xác suất thời điểm hủy, chọn ngưỡng rủi ro, ngưỡng khẩn và tính biên an toàn.
 
 Thứ tự phụ thuộc. Phải chốt xac_suat_huy trước du_bao_phong_k7, du_bao_phong_k14 và du_bao_phong_k30 vì bảng theo đêm sử dụng xác suất hủy của mô hình xác suất hủy. Các tác vụ còn lại không phụ thuộc nhau.
 
@@ -243,7 +243,7 @@ python -m src.train_logistic --task review_khan --max_features 10000 \
 
 ## D.1. Tham số đã chốt của 9 mô hình
 
-Phụ lục chỉ trình bày điểm train và validation. Các bảng trong phụ lục được sinh và đối chiếu bằng script từ `models/final/*.json` và `models/runs/*.json`; các giá trị lấy thêm từ nhật ký chốt trong models/logs/ được ghi rõ nguồn. Thông tin chưa có trong kho mã được ghi [cần bổ sung].
+Phụ lục chỉ trình bày điểm train và validation. Các bảng trong phụ lục được sinh và đối chiếu bằng script từ `models/final/*.json` và `models/runs/<tác vụ>/*.json`; các giá trị lấy thêm từ nhật ký chốt trong models/logs/ được ghi rõ nguồn. Thông tin chưa có trong kho mã được ghi [cần bổ sung].
 
 Để xác định cấu hình tạo ra một kết quả, tra trường params trong tệp JSON của mô hình ở models/final/ và dùng trường source_run để tìm lần chạy tương ứng trong models/runs/. Điểm validation nằm trong khối val của 9 tệp JSON đã chốt. Điểm của mô hình baseline lấy từ các lần chạy dummy trong models/runs/. Git lưu cả models/final/, models/runs/ và models/logs/.
 
@@ -386,4 +386,4 @@ Nhật ký docs/train_27122026.md ghi các lần chạy ngày 27/12 từ 13:37 �
 
 Với thoi_diem_huy, nhóm chốt lại mô hình với max_depth = 12. Với so_sao, nhóm chốt lại từ lần chạy ngày 28/12. Lần chạy này có trong models/runs và models/logs nhưng chưa xuất hiện trong docs/validation_summary.md. Vì vậy, báo cáo và phụ lục dùng kết quả trong các tệp JSON của mô hình đã chốt.
 
-Nhật ký lần chạy lại ngày 28/12 ghi nhận phiên bản Python 3.14.6. Sau đó, nhóm dùng Python 3.14.10 để chốt lại mô hình này, cùng phiên bản đã dùng để chốt các mô hình còn lại. Nhóm chỉ dùng tập train để ước lượng tham số của mô hình. Tập validation được dùng để chọn cấu hình, hiệu chỉnh và chọn ngưỡng. Các kết quả công bố là điểm trên tập validation.
+Nhật ký lần chạy lại ngày 28/12 ghi nhận phiên bản Python 3.14.6. Sau đó, nhóm dùng Python 3.14.10 để chốt lại mô hình này, cùng phiên bản đã dùng để chốt các mô hình còn lại. Nhóm chỉ dùng tập train để ước lượng tham số của mô hình và bộ tiền xử lý đặc trưng, còn tập validation được dùng để so sánh, chọn cấu hình, hiệu chỉnh xác suất, chọn ngưỡng và tính biên an toàn. Báo cáo trình bày cả điểm trên tập train và tập validation, chưa công bố điểm trên tập test.
