@@ -683,10 +683,27 @@ class MathConverter:
             raise FileNotFoundError(f"Không tìm thấy MML2OMML.XSL tại: {xsl_path}")
         self._xslt = etree.XSLT(etree.parse(str(xsl_path)))
 
+    @staticmethod
+    def _chinh_mathml(root: etree._Element) -> None:
+        """Giữ khoảng trắng nhỏ và in đứng tên toán tử min, max, lim khi sang Word."""
+        ns = "{http://www.w3.org/1998/Math/MathML}"
+        for mo in list(root.iter(f"{ns}mo")):
+            if mo.text in ("min", "max", "lim"):
+                mo.tag = f"{ns}mi"
+                mo.set("mathvariant", "normal")
+                cha = mo.getparent()
+                if cha is not None and cha.tag == f"{ns}msub" and cha[0] is mo:
+                    cha.tag = f"{ns}munder"
+        for sp in list(root.iter(f"{ns}mspace")):
+            sp.tag = f"{ns}mtext"
+            sp.attrib.clear()
+            sp.text = "\u2009"
+
     def to_omml(self, latex: str, display: bool, font_half_pt: int, file: Path, line: int) -> etree._Element:
         try:
             mml = latex2mathml.converter.convert(latex, display="block" if display else "inline")
             mml_tree = etree.fromstring(mml.encode("utf-8"))
+            self._chinh_mathml(mml_tree)
             omml_doc = self._xslt(mml_tree)
             root = omml_doc.getroot()
         except Exception as exc:
