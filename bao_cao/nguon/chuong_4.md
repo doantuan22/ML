@@ -42,7 +42,7 @@ Các dải cam nhạt đánh dấu những khoảng có số phòng thực tế 
 
 Mỗi điểm xanh ứng với một đêm tại City Hotel, mỗi điểm cam ứng với một đêm tại Resort Hotel. Phía trên đường chéo đen nét đứt, số phòng có khách vượt số đơn đã ghi nhận tại mốc quan sát. Phía dưới đường chéo, lượng đặt trước cao hơn số phòng thực tế có khách. Tương quan Pearson giữa hai đại lượng là 0,974 ở mốc 7 ngày, giảm còn 0,952 ở mốc 14 ngày và 0,898 ở mốc 30 ngày.
 
-Vì số đơn đang giữ phòng chưa phản ánh hết số phòng sẽ có khách, nhóm dùng thêm lượng đặt ở các mốc trước đó, đặc trưng lịch và số đơn hủy kỳ vọng. Khi tính `exp_cancel_k`, nhóm chỉ cộng xác suất hủy của những đơn còn giữ phòng và có ngày đến sau mốc quan sát. Bảng có đủ các cột này gồm 1.558 dòng và 21 cột trước khi loại đêm bất thường và chia tập. Sau hai bước đó, bảng còn 1.537 dòng và có 22 cột.
+Vì số đơn đang giữ phòng chưa phản ánh hết số phòng sẽ có khách, nhóm dùng thêm lượng đặt ở các mốc trước đó, đặc trưng lịch và số hủy dự kiến tại từng mốc. Khi tính `exp_cancel_k`, nhóm chỉ cộng xác suất hủy của những đơn còn giữ phòng và có ngày đến sau mốc quan sát. Bảng có đủ các cột này gồm 1.558 dòng và 21 cột trước khi loại đêm bất thường và chia tập. Sau hai bước đó, bảng còn 1.537 dòng và có 22 cột.
 
 ### Đánh giá của khách
 
@@ -52,7 +52,7 @@ Bộ dữ liệu đánh giá có 150.000 dòng với hai cột gốc: `Review` c
 
 Hai cột đỏ gồm 20.108 đánh giá khẩn, chiếm 13,41% toàn bộ dữ liệu. Tỷ lệ này tính từ số dòng vì các nhãn phần trăm trên hình đã làm tròn đến số nguyên. Khi phân loại cảm xúc, hai cột đỏ cùng thuộc lớp Tiêu cực, cột xám là 20.229 đánh giá Trung lập, hai cột xanh là 109.663 đánh giá Tích cực. Cách gán nhãn này cho phép đối chiếu hai mô hình trên cùng các nhận xét ít sao. Tuy nhiên, nhãn khẩn phản ánh số sao thấp, chưa cho biết khách thực sự cần được phản hồi trong bao lâu.
 
-Trên 105.000 đánh giá train, nhóm ghi nhận dạng “did n't” trong 37.249 nhận xét và “didnt” trong 3.629 nhận xét. Nhóm chuẩn hóa các cách viết phủ định và giữ từ “not” khi tạo đặc trưng. Trên train, tỷ lệ khẩn trong các nhận xét có “not” là 18,2%, so với 4,6% ở phần còn lại. Chỉ riêng sự có mặt của từ này vẫn chưa đủ để kết luận một nhận xét cần ưu tiên.
+Trên 105.000 đánh giá train, nhóm ghi nhận phủ định có đuôi “n't”, chẳng hạn “did n't”, trong 37.249 nhận xét và dạng viết thiếu dấu nháy, chẳng hạn “didnt”, trong 3.629 nhận xét. Nhóm chuẩn hóa các cách viết phủ định và giữ từ “not” khi tạo đặc trưng. Trên train, tỷ lệ khẩn trong các nhận xét có “not” là 18,2%, so với 4,6% ở phần còn lại. Chỉ riêng sự có mặt của từ này vẫn chưa đủ để kết luận một nhận xét cần ưu tiên.
 
 Để xem việc giới hạn từ vựng ảnh hưởng đến bao nhiêu lượt từ, nhóm đếm các từ đơn xuất hiện trong ít nhất hai nhận xét train rồi xếp theo tần suất giảm dần. @hinh-eda-tu-vung biểu diễn tỷ lệ tích lũy trên tổng số lượt của những từ đủ điều kiện.
 
@@ -78,7 +78,7 @@ Bảng: Số quan sát dùng để huấn luyện và đánh giá {#bang-mau-dan
 
 ### Máy và phần mềm
 
-Máy chính chạy Windows 11 Pro, dùng CPU AMD Ryzen 7 7735HS với 8 nhân, 16 luồng và 16.366.567.424 byte RAM. Các thuật toán huấn luyện chạy trên CPU, không dùng hai GPU NVIDIA GeForce RTX 4060 Laptop và AMD Radeon. Nhật ký trên máy chính ghi Windows 11 bản 10.0.26300, Python 3.14.10 và NumPy 2.5.5.
+Máy chính chạy Windows 11 Pro, dùng CPU AMD Ryzen 7 7735HS với 8 nhân, 16 luồng và 16 GB RAM. Các thuật toán huấn luyện chạy trên CPU, không dùng hai GPU NVIDIA GeForce RTX 4060 Laptop và AMD Radeon. Nhật ký trên máy chính ghi Windows 11 bản 10.0.26300, Python 3.14.10 và NumPy 2.5.5.
 
 Riêng lần huấn luyện tạo ra mô hình số sao được chọn ngày 28/12/2026 chạy trên Windows 11 bản 10.0.26100, Python 3.14.6 và NumPy 2.5.5. Nhóm chốt mô hình này trên máy chính. Cần phân biệt môi trường của lần huấn luyện với môi trường nạp lại mô hình để ghi kết quả cuối.
 
@@ -86,7 +86,7 @@ Nhóm tự cài đặt phần học của sáu thuật toán bằng NumPy. Dự 
 
 ### Cấu hình của chín mô hình
 
-@muc-trien-khai trình bày cách học từng mô hình. @bang-cau-hinh-cay đối chiếu ba cấu hình dùng trên bảng đơn. Hai mô hình Random Forest dùng Gini, `max_features` bằng 0,33 và `class_weight` bằng `balanced`. Decision Tree dùng Gini, xét tất cả đặc trưng tại nút và không cân bằng trọng số lớp.
+Cách học từng mô hình nằm ở @muc-trien-khai. @bang-cau-hinh-cay đối chiếu ba cấu hình dùng trên bảng đơn. Hai mô hình Random Forest dùng Gini, `max_features` bằng 0,33 và `class_weight` bằng `balanced`. Decision Tree dùng Gini, xét tất cả đặc trưng tại nút và không cân bằng trọng số lớp.
 
 Bảng: Cấu hình trên bảng đơn và số đặc trưng sau biến đổi {#bang-cau-hinh-cay cot=4,2,2,3,2,3}
 | Mô hình | Số cột | Số cây | Độ sâu tối đa | Mẫu tối thiểu mỗi lá | Cách gộp |
@@ -209,7 +209,7 @@ Sớm là lớp có recall cao nhất, với 1.736 đơn đúng. Trong khi đó,
 
 Ở ma trận trên bên phải của @hinh-ma-tran-nhi-phan, cây luật nhận diện 1.808 đơn hủy, bỏ sót 1.792 đơn và báo sai 1.067 đơn. **F1 trên validation bằng 0,5585 khi tỷ lệ hủy của lá lớn hơn hoặc bằng 0,5 được tính là Hủy.** Lá số 30 có đúng 50% đơn train hủy và có 682 đơn validation đi tới lá này.
 
-Trường hợp bằng ngưỡng có ảnh hưởng trực tiếp đến kết quả. Nếu lấy lớp đứng trước khi hai lớp bằng nhau như hàm `predict` của cây, toàn bộ 682 đơn này sẽ nhận nhãn Không hủy. Khi đó, số đơn hủy nhận diện đúng giảm còn 1.457 và F1 validation là 0,5030. Nhóm dùng quy tắc tính từ xác suất ở @bang-nhi-phan để cả hai mô hình dự đoán hủy được chấm cùng cách. Trong ứng dụng, đề xuất hành động gắn với lá theo @muc-cay-luat, không phụ thuộc cách xử lý hòa khi chấm nhãn nhị phân.
+Trường hợp bằng ngưỡng có ảnh hưởng trực tiếp đến kết quả. Nếu lấy lớp đứng trước khi hai lớp bằng nhau như khi lấy nhãn trực tiếp từ cây, toàn bộ 682 đơn này sẽ nhận nhãn Không hủy. Khi đó, số đơn hủy nhận diện đúng giảm còn 1.457 và F1 validation là 0,5030. Nhóm dùng quy tắc tính từ xác suất ở @bang-nhi-phan để cả hai mô hình dự đoán hủy được chấm cùng cách. Trong ứng dụng, đề xuất hành động gắn với lá theo @muc-cay-luat, không phụ thuộc cách xử lý hòa khi chấm nhãn nhị phân.
 
 ### Dự báo số phòng có khách
 
@@ -273,7 +273,7 @@ Bảng: Khoảng điểm validation của các cấu hình lưu trong tệp JSON
 | Cảm xúc | 8 | 0,6746 | 0,7325 | Chọn cấu hình có cân bằng lớp |
 | Số sao | 6 | 0,4805 | 0,5032 | Chưa tính các bản chỉ có nhật ký |
 
-Trong @hinh-do-nhay, thanh cam là cấu hình được chọn. Trục điểm không bắt đầu từ 0 nên cần đọc số cuối thanh thay vì so tỷ lệ độ dài.
+Trong @hinh-do-nhay, chấm cam là cấu hình được chọn. Trục điểm không bắt đầu từ 0, nên cần đọc số ghi cạnh chấm thay vì ước lượng chênh lệch bằng khoảng cách trên hình.
 
 ![Điểm validation theo cấu hình của bốn mô hình phân loại](hinh/do_nhay_cau_hinh.png){#hinh-do-nhay rong=16}
 
@@ -315,7 +315,7 @@ Hai mô hình còn khác nhau về đầu vào và mục đích sử dụng. Ran
 
 Với đơn sắp đến, nhân viên có thể xem mức rủi ro từ xác suất hủy, kiểm tra điều kiện của lá và ưu tiên liên hệ theo số tiền có thể mất. Cách tính tiền giả định phòng hủy Sớm hoặc Vừa có thể bán lại và tiền cọc Non Refund bù toàn bộ giá trị đơn. Vì vậy, một đơn có xác suất hủy cao chưa chắc đứng đầu danh sách. Các ma trận cũng chưa đo được doanh thu thu hồi nhờ liên hệ với khách.
 
-Với kế hoạch phòng, dự báo thiếu có thể dẫn đến nhận quá số phòng còn bán được. Ứng dụng trừ cả dự báo lẫn biên an toàn khỏi sức chứa ước tính rồi làm tròn xuống và chặn ở 0. Khi dùng lô đơn còn hiệu lực hôm nay để dựng lại lượng đặt trước đây, các đơn đã hủy trong thời gian đó có thể vắng mặt. Số đơn nhận thêm vì thế chỉ là gợi ý cần đối chiếu với tình trạng phòng thực tế.
+Với kế hoạch phòng, dự báo thiếu có thể dẫn đến nhận quá số phòng còn bán được. Ứng dụng trừ cả dự báo lẫn biên an toàn khỏi sức chứa ước tính rồi làm tròn xuống và chặn ở 0. Khi dùng lô đơn còn hiệu lực hôm nay để dựng lại lượng đặt trước đây, các đơn đã hủy trong thời gian đó có thể vắng mặt. Số đơn có thể nhận thêm vì thế chỉ là gợi ý cần đối chiếu với tình trạng phòng thực tế.
 
 Với phản hồi của khách, nhân viên có thể đọc danh sách khẩn trước rồi rà soát phần còn lại. Tỷ lệ gắn cờ 17,95% thuộc tập validation. Ứng dụng áp dụng ngưỡng cho từng tệp mới, nên số nhận xét cần đọc còn phụ thuộc vào phân bố điểm trong tệp. Mô hình cảm xúc giúp tổng hợp nhãn, nhưng tình trạng nhiều đánh giá Tích cực bị xếp thành Trung lập có thể làm sai lệch cách nhìn về chất lượng dịch vụ.
 
