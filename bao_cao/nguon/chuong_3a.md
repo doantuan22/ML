@@ -6,7 +6,7 @@ Chương này trình bày cách nhóm triển khai chín mô hình cho bảy bà
 
 ### Các thành phần của hệ thống
 
-Hệ thống dự đoán cho ba loại đối tượng: một đơn đặt phòng, một đêm tại một khách sạn và một đánh giá của khách. Mỗi loại có bảng dữ liệu, đặc trưng và nhãn riêng nhưng đi qua các giai đoạn giống nhau. @hinh-kien-truc xếp ba loại đối tượng thành ba hàng và các giai đoạn thành bốn cột.
+Hệ thống dự đoán cho ba loại đối tượng: một đơn đặt phòng, một đêm tại một khách sạn và một đánh giá của khách. Mỗi loại có bảng dữ liệu, đặc trưng và nhãn riêng nhưng đi qua các giai đoạn giống nhau. Trong @hinh-kien-truc, ba hàng tương ứng với ba đối tượng dự đoán, còn bốn cột thể hiện các giai đoạn xử lý.
 
 ![Ba luồng xử lý từ dữ liệu, đặc trưng, mô hình đến ứng dụng](hinh/kien_truc.png){#hinh-kien-truc rong=16}
 
@@ -18,7 +18,7 @@ Mũi tên nét đứt là chỗ duy nhất một mô hình cần kết quả c�
 
 ### Quan hệ giữa các mô hình
 
-@hinh-phu-thuoc cho biết đầu ra của mỗi mô hình được dùng ở đâu.
+Có thể đối chiếu đầu ra của từng mô hình với chức năng sử dụng đầu ra đó trong @hinh-phu-thuoc.
 
 ![Đầu ra của từng mô hình và nơi sử dụng](hinh/phu_thuoc.png){#hinh-phu-thuoc rong=16}
 
@@ -84,7 +84,7 @@ Hàng trên của hình là vòng lặp thử cấu hình. Hàng dưới chỉ c
 
 **Bước 9. Chọn cấu hình.** Với mỗi mô hình, nhóm lấy lần chạy có chỉ số chính tốt nhất trên validation: F1 cho xác suất hủy và cây luật, macro-F1 cho thời điểm hủy và cảm xúc, PR-AUC cho đánh giá khẩn, MAE cho số phòng và số sao. Kết quả là cấu hình tốt nhất trong các cấu hình đã thử, chưa phải tốt nhất trong mọi cấu hình có thể.
 
-### Chốt mô hình
+### Hậu xử lý và lưu mô hình
 
 **Bước 10. Hậu xử lý và lưu mô hình.** Nhóm không huấn luyện lại ở bước này. Tùy từng mô hình, nhóm gắn thêm phần hậu xử lý rồi lưu thành mô hình cuối:
 

@@ -126,7 +126,7 @@ Mỗi lần mở rộng tập dự đoán dương, precision tại ngưỡng m�
 
 $$\mathrm{MAE}=\frac{1}{N}\sum_{i=1}^{N}|e_i|,\qquad \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}e_i^2}$$
 
-Cả hai chỉ số đều có cùng đơn vị với đại lượng dự đoán. Với dự báo số phòng có khách, MAE cho biết mức chênh lệch tuyệt đối trung bình tính bằng phòng trên mỗi quan sát khách sạn và đêm. RMSE chịu ảnh hưởng mạnh hơn từ những lần dự báo lệch nhiều. Cả hai đều không phân biệt dự báo thừa với dự báo thiếu.
+MAE và RMSE có cùng đơn vị với đại lượng cần dự báo. Trong bài toán dự báo số phòng có khách, mỗi quan sát tương ứng với một đêm tại một khách sạn. MAE cho biết trung bình mỗi dự báo lệch bao nhiêu phòng so với thực tế. Những sai số lớn ảnh hưởng đến RMSE nhiều hơn đến MAE. Cả hai chỉ số đều không phân biệt dự báo thừa với dự báo thiếu.
 
 Khi nhãn không phải là hằng số, R² so sánh tổng bình phương sai số của mô hình với trường hợp luôn dự đoán bằng trung bình $\bar y$ của nhãn trên tập đang đánh giá:
 
@@ -228,7 +228,7 @@ Hai cây chọn cùng nhãn đóng góp như nhau trong Hard Voting, dù phân b
 
 Khi các cây không mắc cùng một sai số, lấy trung bình có thể giảm biến động của dự đoán so với dùng một cây. Lợi ích này bị hạn chế nếu đầu ra của các cây tương quan mạnh. Random Forest có thể biểu diễn nhiều tổ hợp điều kiện trên dữ liệu đặt phòng, nhưng khó giải thích toàn bộ kết quả bằng một đường đi duy nhất như với Decision Tree.
 
-## Lựa chọn mô hình cho đề tài
+## Căn cứ lựa chọn mô hình cho từng bài toán
 
 @bang-lua-chon-mo-hinh đối chiếu yêu cầu của từng bài toán với đặc điểm của thuật toán. Cùng dùng dữ liệu đặt phòng, mô hình xác suất hủy cần cho điểm từng đơn, còn cây luật cần đưa ra các điều kiện có thể kiểm tra trực tiếp.
 
@@ -243,4 +243,4 @@ Bảng: Lựa chọn thuật toán theo yêu cầu của từng bài toán {#ban
 | Phân loại cảm xúc | Softmax Regression | Mỗi đánh giá nhận một trong ba nhãn, với xác suất các lớp được chuẩn hóa chung. |
 | Dự đoán số sao | Lasso Regression | Cần dự đoán trên thang số từ nhiều đặc trưng văn bản. L1 có thể đưa hệ số của một số đặc trưng về không. |
 
-Nhóm dùng ba mô hình Ridge Regression để dự báo trước 7, 14 và 30 ngày. Như vậy, bảy bài toán sử dụng sáu thuật toán và có tổng cộng chín mô hình.
+Riêng với bài toán dự báo số phòng có khách, nhóm sử dụng ba mô hình Ridge Regression, mỗi mô hình ứng với một mốc dự báo trước 7, 14 hoặc 30 ngày. Như vậy, nhóm triển khai tổng cộng chín mô hình từ sáu thuật toán để giải quyết bảy bài toán.

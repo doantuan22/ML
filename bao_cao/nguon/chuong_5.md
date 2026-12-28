@@ -2,13 +2,13 @@
 
 ## Kết quả đạt được
 
-Đề tài đã xây dựng một ứng dụng desktop với hai chức năng hỗ trợ vận hành khách sạn, kèm một giao diện riêng để huấn luyện mô hình. Quy trình gồm làm sạch dữ liệu, tạo nhãn, chia tập, xây dựng đặc trưng, huấn luyện, đánh giá, chốt mô hình và đóng gói ứng dụng. Nhóm tự cài đặt phần học của sáu thuật toán bằng NumPy: Decision Tree, Random Forest, Ridge Regression, Lasso Regression, Logistic Regression và Softmax Regression, cùng một mô hình baseline đơn giản. Các phép biến đổi có tham số chỉ học từ tập train. Nhóm đã chốt chín mô hình cho bảy bài toán. Báo cáo chỉ trình bày kết quả trên tập validation; bộ mô hình đang chốt chưa được chấm trên tập test.
+Nhóm đã xây dựng một ứng dụng desktop với hai chức năng hỗ trợ vận hành khách sạn và một giao diện riêng để huấn luyện mô hình. Quy trình gồm làm sạch dữ liệu, tạo nhãn, chia tập, xây dựng đặc trưng, huấn luyện, đánh giá, chốt mô hình và đóng gói ứng dụng. Nhóm dùng NumPy để tự cài đặt phần học của sáu thuật toán: Decision Tree, Random Forest, Ridge Regression, Lasso Regression, Logistic Regression và Softmax Regression. Nhóm cũng cài đặt một mô hình baseline đơn giản. Với các phép biến đổi có tham số, nhóm chỉ sử dụng tập train để ước lượng tham số. Nhóm đã chọn chín mô hình cho bảy bài toán. Báo cáo chỉ trình bày kết quả trên tập validation; bộ mô hình đang chốt chưa được chấm trên tập test.
 
 Với đơn đặt phòng, mô hình xác suất hủy đạt F1 0,7029; sau Sigmoid Calibration, xác suất hủy trung bình là 0,2750, bằng tỷ lệ hủy thực tế, với hai ngưỡng rủi ro 0,2557 và 0,6538. Mô hình thời điểm hủy đạt macro-F1 0,6985. Cây luật rủi ro sâu 4 và có 16 lá; theo quy tắc tỷ lệ hủy của lá từ 0,5 trở lên được tính là hủy, F1 validation là 0,5585, gần bằng 0,5595 trên train. Có 1 lá Cao với 662 đơn và tỷ lệ hủy 97,7%, 12 lá Trung bình và 3 lá Thấp.
 
 Ba mô hình Ridge Regression ở mốc 7, 14 và 30 ngày có MAE 7,5915; 9,9171 và 14,3926 phòng trên 362 cặp khách sạn và đêm của validation; R² lần lượt là 0,9550; 0,9278 và 0,8464; biên an toàn là 18,78; 23,67 và 35,94 phòng. Mô hình đánh giá khẩn đạt PR-AUC 0,8698; tại ngưỡng 0,2016, recall là 0,9002, precision là 0,6722 và 17,95% đánh giá validation được gắn cờ. Mô hình cảm xúc đạt macro-F1 0,7325; mô hình số sao đạt MAE 0,4805 sao và R² 0,7114.
 
-Ứng dụng vận hành có sáu màn hình. Giao diện huấn luyện cho phép chạy lưới, xem chỉ số, ma trận nhầm lẫn, biểu đồ hàm mất mát, phần diễn giải và chốt mô hình, không có nút chạy tập test. Bộ kiểm thử chống rò rỉ dữ liệu gồm 26 hàm kiểm thử với 34 trường hợp.
+Ứng dụng vận hành có sáu màn hình. Trên giao diện huấn luyện, người dùng có thể chạy lưới, xem các chỉ số, ma trận nhầm lẫn, biểu đồ hàm mất mát và phần diễn giải trước khi chốt mô hình. Giao diện này không có nút chạy tập test. Bộ kiểm thử chống rò rỉ dữ liệu gồm 26 hàm kiểm thử với 34 trường hợp.
 
 ## Mức độ hoàn thành mục tiêu
 

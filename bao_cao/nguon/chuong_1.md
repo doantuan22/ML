@@ -2,11 +2,11 @@
 
 ## Bối cảnh và nhu cầu của người sử dụng {#muc-boi-canh}
 
-Khi xem danh sách khách sắp đến, nhân viên đặt phòng cần quyết định nên liên hệ với khách nào trước. Nếu chỉ xét khả năng hủy, nhân viên có thể ưu tiên một đơn mà khách đã trả đủ tiền và không được hoàn lại. Trong khi đó, một đơn có xác suất hủy thấp hơn vẫn có thể khiến khách sạn mất nhiều tiền hơn nếu khách đặt nhiều đêm và hủy sát ngày đến.
+Trong danh sách khách sắp đến, nhân viên đặt phòng nên liên hệ với ai trước? Nếu chỉ dựa vào xác suất hủy, nhân viên có thể ưu tiên một đơn đã thanh toán đủ và không được hoàn tiền. Trong khi đó, một đơn có xác suất hủy thấp hơn vẫn có thể khiến khách sạn mất nhiều tiền hơn nếu khách đặt nhiều đêm rồi hủy sát ngày đến.
 
-Người phụ trách kinh doanh cần biết mỗi đêm còn có thể nhận bao nhiêu đơn. Một đơn chỉ xuất hiện một lần trong danh sách nhưng có thể giữ phòng nhiều đêm. Ngược lại, một phòng đang có người đặt chưa chắc sẽ có khách vào đêm đó.
+Để lập kế hoạch phòng, người phụ trách kinh doanh cần biết khách sạn có thể nhận thêm bao nhiêu đơn cho từng đêm. Mỗi đơn chỉ xuất hiện một lần trong danh sách nhưng có thể giữ phòng trong nhiều đêm. Ngược lại, phòng đã được đặt cho một đêm cụ thể chưa chắc sẽ có khách lưu trú trong đêm đó.
 
-Sau kỳ lưu trú, bộ phận chăm sóc khách hàng tiếp nhận đánh giá của khách. Ngay cả khi khách chỉ viết nhận xét mà không chấm sao, nhân viên vẫn cần xác định những nhận xét nên trả lời trước.
+Sau kỳ lưu trú, bộ phận chăm sóc khách hàng tiếp nhận đánh giá của khách. Nhân viên cần xác định đánh giá nào nên được ưu tiên phản hồi, kể cả khi khách chỉ viết nhận xét mà không chấm sao.
 
 ## Hai chức năng và bảy bài toán {#muc-hai-chuc-nang}
 
@@ -90,7 +90,7 @@ Với một lô đánh giá, tệp CSV chỉ cần cột `Review`. Nhân viên c
 
 ## Từ kết quả dự đoán đến quyết định {#muc-ra-quyet-dinh}
 
-### Ba khoản tiền của một đơn
+### Giá trị đơn đặt phòng, doanh thu kỳ vọng và số tiền có thể mất
 
 Gọi $a$ là giá phòng trung bình mỗi đêm, $n$ là số đêm và $p$ là xác suất hủy đơn. Nếu đơn bị hủy, gọi $q$ là xác suất thuộc lớp Sát ngày. Khi đó, xác suất đơn vừa bị hủy vừa thuộc lớp Sát ngày là $pq$.
 

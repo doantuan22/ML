@@ -26,7 +26,7 @@ Bảng: Những điểm khác nhau giữa bốn thuật toán tuyến tính {#ba
 | Softmax Regression | Xác suất của ba lớp | Cross-entropy ba lớp, có trọng số lớp | L2, $\alpha=10^{-5}$ | Thích ứng, $\eta=0{,}5$ | $10^{-4}$ |
 | Lasso Regression | Số sao, cắt về từ 1 đến 5 | Bình phương sai số trên nhãn chuẩn hóa | L1, $\alpha=10^{-6}$ | Cố định, $\eta=0{,}1$ | $10^{-3}$ |
 
-@hinh-duong-cong cho thấy quá trình học của bốn mô hình. Mỗi khung có thang trục riêng nên chỉ so sánh hình dạng đường, không so sánh độ cao giữa các khung. Vạch đứt đánh dấu epoch giảm learning rate, vạch liền đánh dấu epoch cuối.
+@hinh-duong-cong minh họa quá trình huấn luyện bốn mô hình. Do mỗi khung sử dụng thang đo riêng, khi đối chiếu các khung, chỉ nên so sánh hình dạng của các đường biểu diễn, không so sánh độ cao. Vạch đứt đánh dấu vòng huấn luyện (epoch) mà tốc độ học giảm, còn vạch liền đánh dấu vòng huấn luyện cuối cùng.
 
 Ridge ở mốc 7 ngày và Lasso giữ nguyên learning rate, nên hai khung này không có vạch đứt. Logistic và Softmax cùng giảm learning rate 8 lần. Các vạch đứt xuất hiện từ khoảng giữa quá trình học, khi hàm mục tiêu gần như đi ngang. Những lần giảm này chỉ hạ hàm mục tiêu thêm rất ít.
 

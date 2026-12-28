@@ -115,7 +115,7 @@ Kho mã nguồn của dự án: https://github.com/doantuan22/ML
 
 Nhánh được giới thiệu: https://github.com/doantuan22/ML/tree/tuan
 
-Kho chứa mã nguồn (app, src, tests), kịch bản run_all.sh, requirements.txt, các mô hình đã chốt, nhật ký và biểu đồ. Git không theo dõi tệp nhận xét. Người cài đặt cần chuẩn bị riêng tệp này theo hướng dẫn ở mục B.1.
+Kho GitHub chứa mã nguồn (app, src, tests), kịch bản run_all.sh, tệp requirements.txt, các mô hình đã chốt, nhật ký và biểu đồ. Git không theo dõi tệp nhận xét. Người cài đặt cần chuẩn bị riêng tệp này theo hướng dẫn ở mục B.1.
 
 # PHỤ LỤC B. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY HỆ THỐNG
 
@@ -220,7 +220,7 @@ Mở giao diện huấn luyện – validation. Lệnh python app/train_ui.py ch
 
 ## B.5. Điều kiện tái tạo cấu hình đã chốt
 
-Lưới mặc định trong src/config.py thiếu một số giá trị đã chốt: max_features = 0,33 và voting = soft của Random Forest, learning_rate = 0,5 của Logistic Regression và Softmax Regression, alpha = 0,03 của Ridge Regression. Khi dùng --grid, run_all.sh tạo các lần chạy theo lưới mặc định rồi chốt theo chỉ số validation. Vì vậy, chạy toàn bộ kịch bản không bảo đảm tái tạo đúng bộ mô hình đang lưu trong models/final.
+Lưới mặc định trong src/config.py chưa bao gồm một số giá trị đã chốt: max_features = 0,33 và voting = soft của Random Forest, learning_rate = 0,5 của Logistic Regression và Softmax Regression, alpha = 0,03 của Ridge Regression. Khi dùng --grid, run_all.sh tạo các lần chạy theo lưới mặc định rồi chốt theo chỉ số validation. Vì vậy, ngay cả khi chạy toàn bộ kịch bản, người dùng cũng không chắc sẽ tái tạo được đúng bộ mô hình đang lưu trong models/final.
 
 Để dùng đúng cấu hình đã chốt, tra @bang-tham-so ở mục C.1 và truyền trực tiếp từng tham số bằng cờ --<tên_tham_số> <giá_trị>. Dưới đây là ba lệnh tương ứng với xác suất hủy, thời điểm hủy và đánh giá khẩn:
 
@@ -277,13 +277,13 @@ Bảng: Chỉ số chính trên tập validation, điểm train, baseline và c�
 | Phân loại cảm xúc | macro-F1 | 0,7325 | 0,8001 | 0,2816 | Không có ngưỡng riêng; lấy lớp có xác suất lớn nhất. |
 | Dự đoán số sao | MAE | 0,4805 | 0,4579 | 0,9043 | Dự đoán được cắt về [1, 5]. |
 
-Nguồn: Điểm validation lấy từ khối val của tệp JSON mô hình đã chốt; điểm train lấy từ khối train của lần chạy nguồn trong models/runs/; baseline lấy từ lần chạy dummy trong models/runs/; ngưỡng rủi ro, ngưỡng khẩn, biên an toàn, sức chứa và bảng lá lấy từ các trường tương ứng trong tệp JSON đã chốt. Nhật ký chốt trong models/logs/ ghi thêm: sau Sigmoid Calibration, xác suất hủy trung bình trên validation là 0,2750 (trước hiệu chỉnh 0,3515); xác suất hủy sát ngày trung bình là 0,2041 (trước hiệu chỉnh 0,2566); tại ngưỡng 0,201584, mô hình đánh giá khẩn đạt recall 0,9002, precision 0,6722 và tỷ lệ gắn cờ 17,95%.
+Nguồn: Điểm validation lấy từ khối val trong tệp JSON của mô hình đã chốt. Tệp này cũng cung cấp ngưỡng rủi ro, ngưỡng khẩn, biên an toàn, sức chứa và bảng lá. Trong thư mục models/runs/, nhóm lấy điểm huấn luyện từ khối train của lần chạy nguồn và kết quả đối chứng (baseline) từ lần chạy dummy. Theo nhật ký chốt mô hình trong models/logs/, sau Sigmoid Calibration, xác suất hủy trung bình trên tập validation giảm từ 0,3515 xuống 0,2750. Xác suất hủy sát ngày trung bình giảm từ 0,2566 xuống 0,2041. Tại ngưỡng 0,201584, mô hình nhận diện đánh giá khẩn đạt recall 0,9002, precision 0,6722 và tỷ lệ gắn cờ 17,95%.
 
 ## C.3. Ma trận nhầm lẫn trên tập train và tập validation
 
 Phần này ghi ma trận nhầm lẫn trên train và validation của năm mô hình phân loại: ba mô hình nhị phân (xác suất hủy, cây luật rủi ro, đánh giá khẩn) và hai mô hình ba lớp (thời điểm hủy, cảm xúc). Hàng là nhãn thật, cột là nhãn dự đoán. Các ma trận lấy từ trường confusion của lần chạy nguồn trong models/runs/ (khối train) và của tệp JSON đã chốt (khối val). Bốn mô hình còn lại (ba mô hình Ridge Regression và Lasso Regression) là hồi quy nên không có ma trận nhầm lẫn.
 
-Ở hai mô hình nhị phân trên bảng đơn đặt phòng, nhãn 0 và 1 lần lượt là không hủy và hủy. Ở mô hình đánh giá khẩn, nhãn 0 và 1 lần lượt là không khẩn và khẩn. Với ba mô hình nhị phân, ngưỡng 0,5 được dùng để gán nhãn dương; xác suất hủy là xác suất thô trước hiệu chỉnh. Với hai mô hình ba lớp, nhãn là lớp có xác suất lớn nhất; riêng thời điểm hủy, nhãn lấy từ xác suất thô. Với cây luật rủi ro, tỷ lệ hủy của lá từ 0,5 trở lên được tính là hủy; lá số 30 có tỷ lệ 0,5 trên train nên được tính là hủy.
+Hai mô hình nhị phân dùng dữ liệu đặt phòng quy ước nhãn 0 là không hủy và nhãn 1 là hủy. Trong mô hình nhận diện đánh giá khẩn, hai nhãn này lần lượt tương ứng với không khẩn và khẩn. Cả ba mô hình đều dùng ngưỡng 0,5 để gán nhãn dương. Xác suất hủy dùng ở bước này là xác suất thô trước hiệu chỉnh. Hai mô hình phân loại ba lớp chọn lớp có xác suất lớn nhất. Riêng mô hình dự đoán thời điểm hủy dùng xác suất thô để chọn lớp. Cây luật rủi ro gán nhãn hủy nếu tỷ lệ hủy tại lá đạt từ 0,5 trở lên. Lá số 30 có tỷ lệ hủy đúng bằng 0,5 trên tập huấn luyện nên cũng được gán nhãn hủy.
 
 Bảng: Ma trận nhầm lẫn của mô hình xác suất hủy trên train (n = 61.051) {#bang-mt-xac-train cot=26,37,37}
 | Thật \ Đoán | Không hủy | Hủy |
@@ -384,4 +384,4 @@ Nhật ký docs/train_27122026.md ghi các lần chạy ngày 27/12 từ 13:37 �
 
 Với thoi_diem_huy, nhóm chốt lại mô hình với max_depth = 12. Với so_sao, nhóm chốt lại từ lần chạy ngày 28/12. Lần chạy này có trong models/runs và models/logs nhưng chưa xuất hiện trong docs/validation_summary.md. Vì vậy, báo cáo và phụ lục dùng kết quả trong các tệp JSON của mô hình đã chốt.
 
-Nhật ký của lần chạy lại ngày 28/12 ghi Python 3.14.6. Sau đó, nhóm dùng Python 3.14.10 để chốt lại mô hình như với các mô hình còn lại. Việc ước lượng tham số của mô hình chỉ dùng tập train; validation được dùng để chọn cấu hình, hiệu chỉnh và chọn ngưỡng. Các kết quả công bố là điểm trên tập validation.
+Nhật ký lần chạy lại ngày 28/12 ghi nhận phiên bản Python 3.14.6. Sau đó, nhóm dùng Python 3.14.10 để chốt lại mô hình này, cùng phiên bản đã dùng để chốt các mô hình còn lại. Nhóm chỉ dùng tập train để ước lượng tham số của mô hình. Tập validation được dùng để chọn cấu hình, hiệu chỉnh và chọn ngưỡng. Các kết quả công bố là điểm trên tập validation.

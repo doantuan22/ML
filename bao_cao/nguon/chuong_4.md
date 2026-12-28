@@ -135,9 +135,9 @@ Các ma trận nhầm lẫn có hàng là nhãn thật, cột là nhãn dự đo
 
 Các điểm của hai mô hình Random Forest trong bảng kết quả lấy từ lần chạy trước Sigmoid Calibration. Sau khi chọn cấu hình, nhóm dùng validation để hiệu chỉnh xác suất, xác định hai ngưỡng rủi ro hủy, chọn ngưỡng khẩn và tính biên an toàn cho từng mốc dự báo phòng. Các giá trị ngưỡng trình bày dưới đây đã làm tròn; ứng dụng so sánh với giá trị đầy đủ được lưu.
 
-## Kết quả {#muc-ket-qua}
+## Kết quả thực nghiệm trên tập xác thực {#muc-ket-qua}
 
-@bang-diem-chinh ghi kết quả của từng cấu hình được chọn. Cột chênh lệch bằng điểm train trừ điểm validation, tính trước khi làm tròn. Với F1, macro-F1 và PR-AUC, giá trị lớn hơn là tốt hơn. Với MAE, giá trị nhỏ hơn là tốt hơn.
+@bang-diem-chinh tổng hợp kết quả của từng cấu hình được chọn. Nhóm tính chênh lệch bằng cách lấy điểm trên tập train trừ đi điểm trên tập validation trước khi làm tròn. Với F1, macro-F1 và PR-AUC, giá trị lớn hơn là tốt hơn. Với MAE, giá trị nhỏ hơn là tốt hơn.
 
 Bảng: Chỉ số chính của chín mô hình và baseline trên validation {#bang-diem-chinh cot=4,3,2,2.5,2,2.5}
 | Mô hình | Chỉ số | Tập train | Tập validation | Chênh lệch | Dummy trên validation |
@@ -156,13 +156,13 @@ Bảng: Chỉ số chính của chín mô hình và baseline trên validation {#
 
 ![Chỉ số chính trên train và validation của chín mô hình](hinh/ket_qua_train_val.png){#hinh-train-val rong=16}
 
-Ở phần trên của hình, cả năm thanh validation đều ngắn hơn thanh train tương ứng. Ở phần dưới, thanh validation ngắn hơn tại các mốc dự báo phòng lại biểu thị sai số nhỏ hơn. Vì hướng cải thiện và đơn vị khác nhau, độ dài thanh chỉ có ý nghĩa khi đọc cùng tên chỉ số và thang đo.
+Ở phần trên của hình, cả năm thanh biểu diễn điểm validation đều ngắn hơn các thanh train tương ứng. Ở phần dưới, thanh validation ngắn hơn tại các mốc dự báo phòng lại biểu thị sai số nhỏ hơn. Vì các chỉ số khác nhau về đơn vị và chiều cải thiện, khi so sánh độ dài các thanh, cần đối chiếu cả tên chỉ số lẫn thang đo.
 
-@hinh-so-dummy so sánh tám mô hình có baseline với dự đoán không sử dụng đặc trưng của từng quan sát. Các cặp thanh đều lấy từ validation.
+@hinh-so-dummy so sánh tám mô hình với mô hình đối chứng dự đoán hằng số (dummy). Mô hình đối chứng không sử dụng đặc trưng của từng quan sát. Trong mỗi cặp thanh, cả hai kết quả đều được tính trên tập xác thực.
 
 ![Kết quả trên validation của mô hình đã chọn và mô hình dummy theo từng bài toán có đối chứng](hinh/so_voi_dummy.png){#hinh-so-dummy rong=16}
 
-Cả tám mô hình đều tốt hơn dummy theo chỉ số chính tương ứng. Với xác suất hủy, dummy luôn báo Không hủy nên F1 lớp Hủy bằng 0. Với đánh giá khẩn, mọi nhận xét có cùng điểm dummy nên average precision bằng tỷ lệ khẩn trên validation. Với dự báo phòng, cả ba mốc có chung baseline vì cùng dự đoán một đại lượng trên cùng những đêm và dùng cùng trung bình train.
+Cả tám mô hình đều tốt hơn dummy theo chỉ số chính tương ứng. Với xác suất hủy, dummy luôn báo Không hủy nên F1 lớp Hủy bằng 0. Với đánh giá khẩn, mọi nhận xét có cùng điểm dummy nên average precision bằng tỷ lệ khẩn trên validation. Ba mốc dự báo phòng có chung mốc đối chứng vì cùng dự báo một đại lượng cho cùng những đêm và cùng sử dụng giá trị trung bình trên tập train.
 
 ### Dự đoán xác suất hủy đơn
 
@@ -184,7 +184,7 @@ Bảng: Chỉ số nhị phân trên validation trước khi áp dụng ngưỡn
 | PR-AUC | 0,7552 | 0,5670 | 0,8698 |
 | Brier | 0,1253 | 0,1503 | 0,0414 |
 
-Theo quy trình ở @muc-rf-xac-suat, xác suất hủy trung bình trên validation giảm từ 0,3515 xuống 0,2750 sau hiệu chỉnh, bằng tỷ lệ hủy quan sát được khi làm tròn bốn chữ số. Sự trùng khớp ở mức trung bình chưa cho biết xác suất có sát tỷ lệ hủy trong từng nhóm nhỏ hay không.
+Sau khi hiệu chỉnh theo quy trình ở @muc-rf-xac-suat, xác suất hủy trung bình trên tập validation giảm từ 0,3515 xuống 0,2750, bằng tỷ lệ hủy quan sát được khi làm tròn đến bốn chữ số thập phân. Sự trùng khớp ở mức trung bình chưa cho biết xác suất có sát tỷ lệ hủy trong từng nhóm nhỏ hay không.
 
 Ứng dụng xếp đơn vào mức Thấp nếu xác suất đã hiệu chỉnh nhỏ hơn hoặc bằng ngưỡng dưới, xấp xỉ 0,2557; vào mức Cao nếu lớn hơn hoặc bằng ngưỡng trên, xấp xỉ 0,6538. Các đơn còn lại thuộc mức Trung bình. Trên validation, nhóm chọn hai ngưỡng để tỷ lệ hủy của nhóm Thấp không quá 7% và precision của nhóm Cao đạt ít nhất 80%. Vì vậy, 4.236 đơn ở cột Hủy không phải danh sách đơn mức Cao.
 
@@ -313,7 +313,7 @@ Hai mô hình còn khác nhau về đầu vào và mục đích sử dụng. Ran
 
 ### Quyết định có thể hỗ trợ
 
-Với đơn sắp đến, nhân viên có thể xem mức rủi ro từ xác suất hủy, kiểm tra điều kiện của lá và ưu tiên liên hệ theo số tiền có thể mất. Cách tính tiền giả định phòng hủy Sớm hoặc Vừa có thể bán lại và tiền cọc Non Refund bù toàn bộ giá trị đơn. Vì vậy, một đơn có xác suất hủy cao chưa chắc đứng đầu danh sách. Các ma trận cũng chưa đo được doanh thu thu hồi nhờ liên hệ với khách.
+Với các đơn sắp đến ngày nhận phòng, nhân viên có thể xem mức rủi ro dựa trên xác suất hủy và kiểm tra các điều kiện dẫn đến nút lá tương ứng. Thứ tự ưu tiên liên hệ phụ thuộc vào số tiền có thể mất. Phép tính giả định khách sạn có thể bán lại phòng nếu khách hủy ở nhóm Sớm hoặc Vừa, còn tiền cọc Non Refund bù toàn bộ giá trị đơn. Vì vậy, đơn có xác suất hủy cao nhất chưa chắc được ưu tiên liên hệ trước. Các ma trận cũng chưa cho biết khách sạn thu hồi được bao nhiêu doanh thu nhờ liên hệ với khách.
 
 Với kế hoạch phòng, dự báo thiếu có thể dẫn đến nhận quá số phòng còn bán được. Ứng dụng trừ cả dự báo lẫn biên an toàn khỏi sức chứa ước tính rồi làm tròn xuống và chặn ở 0. Khi dùng lô đơn còn hiệu lực hôm nay để dựng lại lượng đặt trước đây, các đơn đã hủy trong thời gian đó có thể vắng mặt. Số đơn có thể nhận thêm vì thế chỉ là gợi ý cần đối chiếu với tình trạng phòng thực tế.
 
