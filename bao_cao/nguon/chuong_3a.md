@@ -1,83 +1,122 @@
 # Mô hình triển khai
 
-Chương này trình bày kiến trúc hệ thống và thứ tự các bước tạo ra 9 mô hình. Ở @muc-kien-truc, nhóm đi qua năm lớp từ dữ liệu đến ứng dụng và nêu đầu ra của mô hình này đi vào bước nào khác; ở @muc-cac-buoc, nhóm mô tả mười bước từ làm sạch đến chốt mô hình, kèm lý do thứ tự, tập dùng cho từng thống kê và cách ngăn rò rỉ thông tin. Các mục sau đi sâu từng mô hình, rồi đến ví dụ tính tay và lưu đồ thuật toán.
+Chương này trình bày cách nhóm triển khai chín mô hình cho bảy bài toán. @muc-kien-truc cho biết các thành phần của hệ thống nối với nhau ra sao, @muc-cac-buoc đi qua từng bước từ dữ liệu thô đến mô hình đưa vào ứng dụng. Phần chính của chương nằm ở @muc-trien-khai, nơi từng mô hình được trình bày từ đặc trưng, cấu trúc, quá trình học đến cách dùng kết quả. @muc-minh-hoa tính tay trên các trường hợp cụ thể và @muc-thuat-toan ghi lại các thuật toán dưới dạng lưu đồ và giả mã.
 
 ## Kiến trúc tổng thể {#muc-kien-truc}
 
-Hệ thống có ba đơn vị dự đoán: một đơn đặt phòng, một đêm của một khách sạn và một đánh giá. Mỗi đơn vị có bảng, đặc trưng và nhãn riêng nhưng cùng đi qua năm lớp: dữ liệu được làm sạch và biến đổi thành đặc trưng, đưa vào mô hình, qua hậu xử lý, rồi được ứng dụng dùng. @hinh-kien-truc xếp năm lớp thành năm cột.
+### Các thành phần của hệ thống
 
-![Kiến trúc hệ thống qua năm lớp: dữ liệu, đặc trưng, 9 mô hình, hậu xử lý, ứng dụng](hinh/kien_truc.png){#hinh-kien-truc rong=16}
+Hệ thống dự đoán cho ba loại đối tượng: một đơn đặt phòng, một đêm tại một khách sạn và một đánh giá của khách. Mỗi loại có bảng dữ liệu, đặc trưng và nhãn riêng nhưng đi qua các giai đoạn giống nhau. @hinh-kien-truc xếp ba loại đối tượng thành ba hàng và các giai đoạn thành bốn cột.
 
-Trong @hinh-kien-truc, cột dữ liệu có ba bảng: `bookings_clean` (87.211 dòng, 44 cột) cho ba mô hình mức đơn; `nightly` (1.537 dòng, 22 cột) dựng từ dữ liệu đặt phòng thô và xác suất hủy; `reviews_clean` (150.000 dòng, 5 cột) cho ba mô hình văn bản. Cột đặc trưng: bảng đơn cho 94 đặc trưng ở mô hình xác suất hủy và 69 ở hai mô hình còn lại; bảng đêm cho 27 đặc trưng; văn bản cho 10.000 đặc trưng TF-IDF, riêng mô hình số sao 10.004. Cột mô hình là 9 mô hình đã chốt: hai Random Forest, một Decision Tree, ba Ridge Regression, một Logistic Regression, một Softmax Regression và một Lasso Regression. Cột hậu xử lý gắn hiệu chỉnh xác suất, hai ngưỡng rủi ro, nhãn thời điểm lấy từ xác suất thô, bảng 16 lá thành hành động, sức chứa và biên an toàn cho ba mô hình Ridge, ngưỡng khẩn. Cột ứng dụng gồm năm trang tác nghiệp và trang Thông tin mô hình.
+![Ba luồng xử lý từ dữ liệu, đặc trưng, mô hình đến ứng dụng](hinh/kien_truc.png){#hinh-kien-truc rong=16}
 
-Các mô hình huấn luyện độc lập trừ một quan hệ: ba mô hình Ridge cần `p_cancel` của mô hình xác suất hủy để tạo `exp_cancel_k`. @hinh-phu-thuoc nối đầu ra mô hình với bước dùng nó.
+Đọc theo hàng, luồng thứ nhất đưa 87.211 đơn đặt phòng qua hai mô hình Random Forest và cây luật rủi ro. Luồng thứ hai dùng bảng theo đêm gồm 1.537 dòng để dự báo số phòng có khách bằng ba mô hình Ridge Regression. Luồng thứ ba đưa 150.000 đánh giá qua Logistic Regression, Softmax Regression và Lasso Regression.
 
-![Đầu ra của mô hình nào đi vào bước nào](hinh/phu_thuoc.png){#hinh-phu-thuoc rong=16}
+Mũi tên nét đứt là chỗ duy nhất một mô hình cần kết quả của mô hình khác để huấn luyện: bảng theo đêm dùng xác suất hủy của từng đơn để tính số hủy dự kiến. Vì vậy, nhóm phải chốt mô hình xác suất hủy trước ba mô hình Ridge.
 
-Trong @hinh-phu-thuoc, `p_cancel` đi tới ba chỗ. Một là cộng theo cặp khách sạn – đêm thành `exp_cancel_k` ở bảy mốc 7, 14, 21, 28, 30, 37 và 44 ngày, làm đầu vào cho ba mô hình Ridge ở mốc 7, 14 và 30 ngày; chốt lại mô hình xác suất hủy thì bảng đêm lưu đệm bị xóa. Hai là kết hợp với `p_late` của mô hình thời điểm hủy: gọi $V$ là giá trị đơn, $p$ là xác suất hủy, $q$ là xác suất đơn hủy mức Sát ngày với điều kiện đã hủy, tiền nguy cơ mất bằng $p q V$; đơn có cọc không hoàn lại nhận 0. Vậy hai mô hình Random Forest góp chung một con số. Ba là quyết định mức rủi ro Thấp, Trung bình, Cao. Cây luật rủi ro đưa đơn tới một lá và mỗi lá ứng với một hành động. Ba mô hình Ridge cho số phòng dự báo; ứng dụng chọn mốc lớn nhất không vượt quá số ngày còn lại (nhỏ hơn 7 thì dùng mốc 7) rồi tính số đơn nhận thêm $\max(0,\lfloor C-\hat y-B\rfloor)$ với sức chứa $C$ và biên $B$. Ba mô hình văn bản độc lập lúc huấn luyện; khi chạy một lô đánh giá, kết quả cả ba được ghép vào một bảng và lọc theo ngưỡng `p_khan`; ở màn hình một đánh giá, ứng dụng kiểm tra bộ từ vựng trước khi chạy cả ba.
+Đầu ra của mô hình chưa phải là thông tin nhân viên cần. Giữa mô hình và ứng dụng còn bước hậu xử lý: hiệu chỉnh xác suất, đặt ngưỡng, gắn hành động cho từng lá, tính sức chứa và biên an toàn. Các giá trị này được lưu cùng mô hình để ứng dụng dùng lại mà không phải tính lại.
 
-@bang-mo-hinh liệt kê 9 mô hình: ba mô hình trên bảng đơn sạch, ba mô hình Ridge trên bảng đêm và ba mô hình văn bản.
+### Quan hệ giữa các mô hình
 
-Bảng: 9 mô hình đã chốt: bài toán, thuật toán, đầu vào, nhãn, đầu ra và dùng ở đâu {#bang-mo-hinh cot=2.0,2.1,2.65,2.95,2.55,2.75}
+@hinh-phu-thuoc cho biết đầu ra của mỗi mô hình được dùng ở đâu.
 
-| Bài toán | Thuật toán | Đầu vào | Nhãn | Đầu ra | Dùng ở đâu |
-|---|---|---|---|---|---|
-| Dự đoán xác suất hủy đơn | Random Forest | 25 cột đơn đặt phòng → 94 đặc trưng | `is_canceled` | `p_cancel` đã hiệu chỉnh; mức rủi ro Thấp, Trung bình, Cao | Xếp hạng đơn theo tiền nguy cơ mất; tính `exp_cancel_k` cho bảng đêm |
-| Phân loại thời điểm hủy | Random Forest | 20 cột của đơn đã hủy → 69 đặc trưng | `cancel_timing` (Sớm, Vừa, Sát ngày) | nhãn thời điểm lấy từ xác suất thô; `p_late` lấy từ xác suất đã hiệu chỉnh | Nhân với `p_cancel` và giá trị đơn để tính tiền nguy cơ mất |
-| Xây dựng luật rủi ro hủy | Decision Tree | 20 cột đơn đặt phòng → 69 đặc trưng | `is_canceled` | chỉ số lá; mỗi lá có một mức rủi ro và một hành động | Tra hành động cho từng đơn |
-| Dự báo số phòng có khách, mốc 7 ngày | Ridge Regression | 9 cột đêm → 27 đặc trưng: `otb_7`, `otb_14`, `otb_21`, `exp_cancel_7`, `is_weekend`, `year`, khách sạn, thứ, tháng | `occupied_rooms` | số phòng có khách dự báo cho đêm cần dự báo | Đêm cách hôm nay 1–13 ngày; tính số đơn nhận thêm |
-| Dự báo số phòng có khách, mốc 14 ngày | Ridge Regression | 9 cột đêm → 27 đặc trưng: `otb_14`, `otb_21`, `otb_28`, `exp_cancel_14`, `is_weekend`, `year`, khách sạn, thứ, tháng | `occupied_rooms` | số phòng có khách dự báo cho đêm cần dự báo | Đêm cách hôm nay 14–29 ngày; tính số đơn nhận thêm |
-| Dự báo số phòng có khách, mốc 30 ngày | Ridge Regression | 9 cột đêm → 27 đặc trưng: `otb_30`, `otb_37`, `otb_44`, `exp_cancel_30`, `is_weekend`, `year`, khách sạn, thứ, tháng | `occupied_rooms` | số phòng có khách dự báo cho đêm cần dự báo | Đêm cách hôm nay 30 ngày; tính số đơn nhận thêm |
-| Nhận diện đánh giá khẩn | Logistic Regression | văn bản đã chuẩn hóa → 10.000 đặc trưng TF-IDF | `urgent` (`Rating` không quá 2) | `p_khan`; gắn cờ khi đạt ngưỡng 0,2016 | Danh sách đánh giá cần phản hồi gấp |
-| Phân loại cảm xúc | Softmax Regression | văn bản đã chuẩn hóa → 10.000 đặc trưng TF-IDF | `sentiment` (Tiêu cực, Trung lập, Tích cực) | xác suất ba lớp và nhãn cảm xúc | Tỷ lệ cảm xúc toàn lô và cảm xúc từng đánh giá |
-| Dự đoán số sao | Lasso Regression | văn bản đã chuẩn hóa → 10.000 TF-IDF và 4 đặc trưng từ điển, tổng 10.004 | `Rating` (1–5) | số sao dự báo, cắt về [1; 5] | Số sao ước tính cho từng đánh giá |
+![Đầu ra của từng mô hình và nơi sử dụng](hinh/phu_thuoc.png){#hinh-phu-thuoc rong=16}
 
-Riêng mô hình xác suất hủy bật thêm nhóm đại lý và nhóm lịch nên dùng 25 cột gốc và có 94 đặc trưng; cấu hình này tốt hơn trên validation.
+Xác suất hủy được dùng ở ba chỗ. Thứ nhất, ứng dụng so xác suất này với hai ngưỡng để xếp đơn vào mức Thấp, Trung bình hoặc Cao. Thứ hai, xác suất hủy nhân với xác suất hủy sát ngày của mô hình thời điểm hủy và với giá trị đơn cho ra tiền có thể mất. Thứ ba, tổng xác suất hủy của các đơn đang giữ phòng trong một đêm là số hủy dự kiến, một đặc trưng của ba mô hình Ridge.
+
+Cây luật rủi ro hoạt động độc lập với hai mô hình Random Forest. Mỗi đơn đi tới một lá và nhận hành động gắn sẵn với lá đó. Ba mô hình văn bản cũng không phụ thuộc nhau: chúng cùng đọc một đánh giá, sau đó ứng dụng ghép ba kết quả vào một dòng.
+
+@bang-mo-hinh và @bang-dau-ra-mo-hinh tóm tắt chín mô hình. Bảng đầu cho biết mô hình học từ gì, bảng sau cho biết mô hình trả về gì.
+
+Bảng: Thuật toán, đầu vào và nhãn của chín mô hình {#bang-mo-hinh cot=3.6,2.8,5.2,4.4}
+| Mô hình | Thuật toán | Đầu vào | Nhãn để học |
+|---|---|---|---|
+| Xác suất hủy | Random Forest | 25 cột của đơn, thành 94 đặc trưng | Đơn có bị hủy hay không |
+| Thời điểm hủy | Random Forest | 20 cột của đơn đã hủy, thành 69 đặc trưng | Sớm, Vừa hoặc Sát ngày |
+| Cây luật rủi ro | Decision Tree | 20 cột của đơn, thành 69 đặc trưng | Đơn có bị hủy hay không |
+| Phòng có khách, mốc 7, 14 và 30 ngày | Ridge Regression | 9 cột của bảng theo đêm, thành 27 đặc trưng | Số phòng thực tế có khách |
+| Đánh giá khẩn | Logistic Regression | 10.000 đặc trưng TF-IDF | Đánh giá từ 2 sao trở xuống |
+| Cảm xúc | Softmax Regression | 10.000 đặc trưng TF-IDF | Tiêu cực, Trung lập hoặc Tích cực |
+| Số sao | Lasso Regression | 10.000 đặc trưng TF-IDF và 4 đặc trưng từ điển | Số sao từ 1 đến 5 |
+
+Bảng: Đầu ra và cách sử dụng của chín mô hình {#bang-dau-ra-mo-hinh cot=3.6,5.6,6.8}
+| Mô hình | Đầu ra sau hậu xử lý | Dùng để |
+|---|---|---|
+| Xác suất hủy | Xác suất hủy đã hiệu chỉnh, mức rủi ro | Tính tiền có thể mất, số hủy dự kiến theo đêm |
+| Thời điểm hủy | Nhãn thời điểm, xác suất hủy sát ngày nếu đơn bị hủy | Tính tiền có thể mất |
+| Cây luật rủi ro | Lá của đơn | Tra hành động đề xuất |
+| Phòng có khách, mốc 7 ngày | Số phòng dự báo có khách | Tính số đơn có thể nhận thêm cho đêm cách hôm nay 1 đến 13 ngày |
+| Phòng có khách, mốc 14 ngày | Số phòng dự báo có khách | Như trên, cho đêm cách 14 đến 29 ngày |
+| Phòng có khách, mốc 30 ngày | Số phòng dự báo có khách | Như trên, cho đêm cách 30 ngày |
+| Đánh giá khẩn | Xác suất khẩn, cờ khẩn | Lập và sắp xếp danh sách cần phản hồi gấp |
+| Cảm xúc | Xác suất ba lớp, nhãn cảm xúc | Tính tỷ lệ cảm xúc của cả lô |
+| Số sao | Số sao ước tính từ 1 đến 5 | Hiển thị bên cạnh từng đánh giá |
 
 ## Các bước triển khai {#muc-cac-buoc}
 
-@hinh-vong-doi tóm tắt vòng đời một mô hình: mỗi cấu hình tạo một run, validation chấm điểm, nhóm chọn run theo chỉ số chính rồi chốt kèm hậu xử lý.
+Nhóm thực hiện mười bước, chia thành ba giai đoạn: chuẩn bị dữ liệu, huấn luyện và chọn cấu hình, chốt mô hình. Bảng đơn đặt phòng và bảng đánh giá được xử lý song song. Bảng theo đêm được dựng sau vì cần xác suất hủy.
 
-![Vòng đời một mô hình: huấn luyện, validation, chọn cấu hình, chốt mô hình](hinh/vong_doi.png){#hinh-vong-doi rong=16}
+### Chuẩn bị dữ liệu
 
-Trong @hinh-vong-doi, ô huấn luyện đọc dòng `split = "train"`, dựng Pipeline, fit, chấm chỉ số trên train, tính bảng lá cho cây luật rồi lưu cặp `.pkl` và `.json`. Ô validation đọc dòng `split = "val"`, nạp mô hình, chỉ biến đổi bằng các bước đã fit trên train, chấm chỉ số và ghi điểm vào tệp JSON của run. Ô chọn cấu hình lọc run có điểm validation thuộc thuật toán còn dùng cho bài rồi lấy run có chỉ số chính tốt nhất. Ô chốt gắn hậu xử lý — hiệu chỉnh, ngưỡng, bảng hành động, sức chứa, biên — rồi lưu mô hình cuối; chốt lại mô hình xác suất hủy thì xóa bảng đêm lưu đệm.
+**Bước 1. Làm sạch đơn đặt phòng.** Nhóm bỏ các dòng trùng nhau trên đủ 32 cột gốc, sau đó tạo 14 cột dẫn xuất như ngày đến, ngày đặt, tổng số đêm, tổng số khách và lịch sử hủy. Nhãn thời điểm hủy được tính từ khoảng cách giữa ngày hủy và ngày đến. Chỉ khi đã có nhãn, nhóm mới bỏ năm cột: trạng thái cuối, ngày cập nhật trạng thái, loại phòng được giao, mã đại lý và mã công ty. Ba cột đầu tiết lộ kết quả của đơn, hai cột sau đã được thay bằng cột dẫn xuất. Cuối cùng, nhóm loại các đơn có số khách hoặc giá phòng phi lý.
 
-Làm sạch và tạo nhãn chạy trước khi chia tập vì chỉ dùng quy tắc cố định, không ước lượng thống kê nào từ dữ liệu. Bảng đơn và bảng đánh giá đi song song; bảng đêm đứng sau vì cần mô hình xác suất hủy đã chốt.
+**Bước 2. Chia tập đơn đặt phòng.** Hai đơn giống hệt nhau nằm ở hai tập khác nhau sẽ khiến mô hình được chấm trên đơn nó đã học. Để tránh điều này, nhóm gom các đơn có cùng giá trị ở 20 cột cơ bản thành một nhóm và giữ cả nhóm trong một tập. Các nhóm được chia theo tỷ lệ mục tiêu 70/15/15, phân tầng theo nhãn thời điểm hủy, trong đó đơn không hủy là một tầng riêng.
 
-**Bước 1 — Làm sạch bảng đơn.** Hàm `clean_bookings` chạy trên 32 cột thô theo năm thao tác. Trước hết bỏ dòng trùng trên đủ 32 cột, trước khi bỏ cột đại lý và công ty. Tiếp theo tạo 14 cột dẫn xuất: chuẩn hóa bữa ăn và quốc gia; dựng ngày đến, số đêm, tổng khách (trẻ em thiếu điền 0), các cờ trẻ em, đại lý, công ty, ngày đặt từ `lead_time`, `agent_id`, thứ ngày đến và ngày đặt, giá mỗi khách, tổng tiền, số lần đặt trước và tỷ lệ hủy trước đây; mẫu số chặn dưới tại 1. Thao tác thứ ba gắn nhãn thời điểm hủy từ khoảng cách `cancel_gap` bằng ngày đến trừ ngày trạng thái: `No-Show` hoặc khoảng cách không quá 7 ngày là `Sat_ngay` (Sát ngày), không quá 30 ngày là `Vua` (Vừa), còn lại `Som` (Sớm); chỉ đơn `is_canceled = 1` có nhãn. Thao tác thứ tư mới bỏ năm cột `reservation_status`, `reservation_status_date`, `assigned_room_type`, `agent`, `company` vì chúng tiết lộ kết quả cuối hoặc đã được thay bằng cột dẫn xuất. Cuối cùng bỏ dòng phi lý: 0 khách, hơn 5 khách, giá mỗi đêm trên 1.000 hoặc âm. Kết quả còn 87.211 dòng, 44 cột sau khi thêm cột `split`. Các đơn `adr = 0` (1.629) và `total_nights = 0` (591) không thuộc bộ lọc nên vẫn ở lại; đơn 0 đêm bị loại riêng khi dựng bảng đêm.
+**Bước 3. Làm sạch đánh giá.** Nhóm chuyển văn bản về chữ thường, sửa dấu nháy và lỗi mã hóa, đưa các cách viết phủ định về từ “not”, bỏ ký tự rác và gộp khoảng trắng. Số sao được đổi thành nhãn khẩn và nhãn cảm xúc theo quy tắc cố định.
 
-**Bước 2 — Chia tập bảng đơn.** `split_bookings` gom các đơn cùng giá trị ở 11 cột số, 8 cột phân loại và `country` thành nhóm, lấy đơn đầu mỗi nhóm làm đại diện, chia đại diện rồi gán kết quả cho cả nhóm. Đại diện được phân tầng theo `cancel_timing`, đơn không hủy gán `Khong_huy`. `three_way_split` tách trước 15% test rồi tách 15/85 phần còn lại thành validation và train, hạt giống 42, nên tỷ lệ mục tiêu là 70/15/15. Giữ đơn giống hệt nhau trong một tập để không chấm trên đơn đã học. Kết quả: 61.051 đơn train, 13.090 validation, 13.070 test; train có 44.259 đơn không hủy và 16.792 đơn hủy (27,50%).
+**Bước 4. Chia tập đánh giá.** Nhóm dùng cùng tỷ lệ 70/15/15, phân tầng theo số sao. Ba mô hình văn bản dùng chung một lần chia. Tỷ lệ đánh giá khẩn là 13,41% trên train và 13,40% trên validation.
 
-**Bước 3 — Làm sạch và tạo nhãn bảng đánh giá.** Hàm `clean_reviews` chuẩn hóa văn bản trước rồi mới tạo nhãn. `normalize_text` hạ chữ thường, sửa nháy cong và lỗi mã hóa, đưa mọi cách viết phủ định về `not`, sửa `ca not` và `wo not`, bỏ ký tự rác, gộp khoảng trắng. Văn bản rỗng bị loại. Nhãn `urgent` bằng 1 khi `Rating` không quá 2; `sentiment` chia `Tieu_cuc` (Tiêu cực) khi `Rating` không quá 2, `Trung_lap` (Trung lập) khi bằng 3, `Tich_cuc` (Tích cực) cho còn lại. Bảng còn 150.000 dòng, gồm `Review` đã chuẩn hóa, `Rating` và hai nhãn; cột `split` thêm sau cho 5 cột. Tỷ lệ nhãn khẩn toàn bảng là 13,41% (20.108 đánh giá).
+**Bước 5. Dựng bảng theo đêm.** Mô hình xác suất hủy đã chốt tính xác suất cho từng đơn trong dữ liệu gốc. Nhóm tách mỗi đơn thành từng đêm lưu trú rồi gộp theo khách sạn và đêm. Với hai khách sạn và 779 đêm, bảng có 1.558 dòng; sau khi loại 21 đêm bất thường của City Hotel còn 1.537 dòng. Nhóm chia bảng này theo thời gian thay vì ngẫu nhiên, để validation luôn nằm sau train như khi dự báo thật. Quy tắc đếm đơn tại từng mốc được trình bày ở @muc-ridge.
 
-**Bước 4 — Chia tập bảng đánh giá.** `split_reviews` dùng cùng thủ tục 70/15/15, phân tầng theo `Rating`, cho ba mô hình văn bản dùng chung: 105.000 train, 22.500 validation, 22.500 test. Tỷ lệ khẩn là 13,41% trên train và 13,40% trên validation.
+### Huấn luyện và chọn cấu hình
 
-**Bước 5 — Dựng bảng theo đêm.** Bảng đêm được dựng khi huấn luyện bài dự báo số phòng lần đầu, sau khi mô hình xác suất hủy đã chốt. Mô hình xác suất hủy chấm `p_cancel` cho từng dòng đơn thô; `build_nightly` trải mỗi đơn có số đêm dương thành một dòng cho mỗi đêm, không tính ngày trả phòng. Lưới gồm 2 khách sạn và từng ngày 15/07/2015–31/08/2017 là 1.558 dòng; bỏ 21 đêm bất thường của City Hotel từ 15/07 đến 04/08/2015 còn 1.537 dòng, 22 cột. Nhãn `occupied_rooms` là số đơn có `is_canceled = 0` của mỗi cặp khách sạn – đêm. Với mốc $k$ thuộc 7, 14, 21, 28, 30, 37 và 44 ngày và $t = d - k$: `otb_k` đếm đơn có ngày đặt không muộn hơn $t$ và không bị hủy trước $t$; chỉ trạng thái `Canceled` với ngày trạng thái nhỏ hơn $t$ bị trừ, nên đơn hủy đúng ngày $t$ vẫn tính và `No-Show` không bị trừ. `exp_cancel_k` lấy đơn trong `otb_k` có ngày đến sau $t$ rồi cộng `p_cancel`; đơn đã đến không còn hủy được. Bảng có thêm thứ, cờ cuối tuần, tháng, năm. Cột `split` chia theo thời gian: trước 01/09/2016 là train, trước 01/03/2017 là validation, còn lại là test, cho 807, 362 (181 ngày nhân hai khách sạn) và 368 dòng, đúng hoàn cảnh dự báo đêm tương lai. Trục thời gian và ví dụ đơn được đếm ở mốc $d-k$ thuộc @muc-ridge.
+@hinh-vong-doi tóm tắt vòng lặp mà mọi mô hình đều đi qua, từ lúc huấn luyện một cấu hình đến lúc đưa mô hình vào ứng dụng.
 
-**Bước 6 — Tiền xử lý trong Pipeline, chỉ fit trên train.** Tiền xử lý và mô hình nằm chung một Pipeline. Ba mô hình mức đơn: 11 cột số giữ nguyên (cây không cần chuẩn hóa), 8 cột phân loại One-hot Encoding, `country` điền `Unknown` rồi One-hot Encoding giữ tối đa 11 nhóm phổ biến nhất cùng nhóm hiếm; mô hình xác suất hủy thêm 4 đặc trưng lịch và `agent_id`, có 94 đặc trưng, hai mô hình còn lại có 69. Ba mô hình Ridge: StandardScaler 6 cột số (`otb_k`, `otb_{k+7}`, `otb_{k+14}`, `exp_cancel_k`, `is_weekend`, `year`) và One-hot Encoding `hotel`, `day_of_week`, `month`, cho 27 đặc trưng. Hai mô hình phân loại văn bản dùng TF-IDF tối đa 10.000 từ và cụm từ (từ có trong ít nhất 2 đánh giá, cụm 1–2 từ); mô hình số sao dùng TF-IDF không lấy logarit, ghép 4 đặc trưng từ điển khen chê chia phân vị 99% trị tuyệt đối trên train rồi cắt về [-1; 1], tổng 10.004. Mọi thống kê và từ vựng đều fit trên train; validation chỉ biến đổi, không fit lại; Pipeline được lưu trong `.pkl` để suy luận dùng đúng thang đo đã học.
+![Vòng đời của một mô hình từ huấn luyện đến ứng dụng](hinh/vong_doi.png){#hinh-vong-doi rong=16}
 
-**Bước 7 — Huấn luyện.** Mỗi tổ hợp siêu tham số trong lưới là một run. Mỗi lần fit đọc dòng `split = "train"`, dựng Pipeline, fit, chấm chỉ số trên chính tập train, tính bảng lá cho cây luật, rồi lưu cặp `.pkl` và `.json` gồm tham số, chỉ số train, lịch sử hàm mục tiêu và mô hình nguồn nếu có. Sáu thuật toán được dùng; dummy có ở 8 trong 9 bài, riêng cây luật không có. Đến nay có 66 run (58 mô hình, 8 dummy) và 55 cấu hình khác nhau đã thử. Bảng so sánh cấu hình nằm ở mục từng mô hình.
+Hàng trên của hình là vòng lặp thử cấu hình. Hàng dưới chỉ chạy một lần cho mỗi mô hình, sau khi đã chọn xong. Tập test không tham gia vào bước nào trong hình.
 
-**Bước 8 — Validation.** Bước này đọc dòng `split = "val"`, nạp mô hình, biến đổi bằng tiền xử lý đã fit trên train và chấm chỉ số trên toàn tập. Chỉ số chính so với train: chênh quá 0,05 với chỉ số càng cao càng tốt hoặc quá 20% tương đối với MAE thì nhật ký ghi dấu hiệu overfit. Điểm validation ghi vào JSON của run và tổng hợp vào `docs/validation_summary.md`. Tập validation có 13.090 đơn (3.600 đơn hủy: 1.923 Sớm, 961 Vừa, 716 Sát ngày), 22.500 đánh giá và 362 dòng khách sạn – đêm. Đây là điểm trước mọi hậu xử lý.
+**Bước 6. Biến đổi đặc trưng.** Phép biến đổi và mô hình nằm chung trong một pipeline. Danh mục One-hot Encoding, trung bình và độ lệch chuẩn, từ vựng và trọng số IDF đều được học trên tập train. Validation chỉ được biến đổi theo các giá trị đã học. Pipeline được lưu nguyên vẹn, nên đơn mới trong ứng dụng cũng đi qua đúng các phép biến đổi đó.
 
-**Bước 9 — Chọn cấu hình.** `best_runs` duyệt run có điểm validation thuộc thuật toán còn dùng cho bài; run có `changeable` khác mặc định tách riêng với đuôi `_alt`. Mỗi thuật toán lấy run có chỉ số chính tốt nhất: F1 cho xác suất hủy và cây luật, macro-F1 cho thời điểm hủy và cảm xúc, PR-AUC cho đánh giá khẩn, MAE cho ba mô hình Ridge và số sao. Có thể chỉ định run cụ thể. Đây là cấu hình tốt nhất trong các cấu hình đã thử, không phải kết luận cho mọi cấu hình khác. Thư mục cuối hiện có 9 mô hình chính.
+**Bước 7. Huấn luyện.** Mỗi tổ hợp siêu tham số được huấn luyện thành một lần chạy và lưu lại cùng tham số, điểm train và lịch sử hàm mục tiêu. Nhóm đã chạy 58 lần với 55 cấu hình khác nhau, thêm 8 lần chạy mô hình dummy để làm mốc so sánh. Riêng cây luật rủi ro không có mô hình dummy.
 
-**Bước 10 — Chốt mô hình.** Bước chốt gắn hậu xử lý lên run được chọn rồi lưu JSON cuối. Vì `class_weight = "balanced"` làm lệch xác suất, nhóm fit Sigmoid Calibration trên 13.090 đơn validation; xác suất hủy trung bình giảm từ 0,3515 xuống 0,2750, sát tỷ lệ thật. Trên xác suất đã hiệu chỉnh, ngưỡng Thấp là xác suất lớn nhất mà nhóm dưới có tỷ lệ hủy thật không quá 7%, cho 0,25566696438546077; ngưỡng Cao là xác suất nhỏ nhất mà nhóm trên có precision ít nhất 80%, cho 0,6537590507937371. Ngưỡng chỉ đặt ở cuối nhóm xác suất bằng nhau. Ứng dụng gán Thấp khi `p_cancel` không vượt ngưỡng Thấp, Cao khi đạt ngưỡng Cao, còn lại Trung bình. Với mô hình thời điểm hủy, hiệu chỉnh Sigmoid ba lớp trên 3.600 đơn hủy validation rồi chuẩn hóa tổng bằng 1; nhãn vẫn lấy từ xác suất thô, xác suất đã hiệu chỉnh dùng cho `p_late`. Với cây luật, bảng 16 lá từ train được gắn hành động theo ngưỡng 7% và 80%: hiện có 1 lá Cao, 12 lá Trung bình và 3 lá Thấp. Với mô hình đánh giá khẩn, ngưỡng chọn trên validation để recall lớp khẩn đạt ít nhất 0,90, lấy từ vị trí làm tròn lên của 0,9 lần số đánh giá khẩn, lưu là 0,20158449721508073; tại ngưỡng này trên validation, recall 0,9002, precision 0,6722 và 17,95% đánh giá bị gắn cờ. Với ba mô hình Ridge, sức chứa là phân vị 99% số phòng có khách trên train: City Hotel 225,0 phòng, Resort Hotel 184,0 phòng. Biên an toàn tính riêng từng mốc trên validation: chỉ xét đêm thực tế cao hơn dự báo (206, 205 và 192 dòng), lấy phân vị 90% phần thiếu $y-\hat y$, được 18,7796; 23,6652 và 35,9356 phòng; số đơn nhận thêm là $\max(0,\lfloor C-\hat y-B\rfloor)$. Mô hình số sao cắt đầu ra về [1; 5]. Cuối cùng lưu cặp `.pkl`, `.json` vào thư mục mô hình cuối; nếu vừa chốt lại mô hình xác suất hủy chính thì bảng đêm lưu đệm bị xóa.
+**Bước 8. Chấm trên validation.** Nhóm nạp từng mô hình đã huấn luyện và tính chỉ số trên toàn bộ tập validation, trước mọi bước hậu xử lý. Nếu điểm train tốt hơn điểm validation quá 0,05, hoặc quá 20% với MAE, nhật ký ghi cảnh báo overfitting để nhóm xem lại cấu hình.
 
-@bang-nguon-so tách các thống kê học và hằng số theo tập dùng.
+**Bước 9. Chọn cấu hình.** Với mỗi mô hình, nhóm lấy lần chạy có chỉ số chính tốt nhất trên validation: F1 cho xác suất hủy và cây luật, macro-F1 cho thời điểm hủy và cảm xúc, PR-AUC cho đánh giá khẩn, MAE cho số phòng và số sao. Kết quả là cấu hình tốt nhất trong các cấu hình đã thử, chưa phải tốt nhất trong mọi cấu hình có thể.
 
-Bảng: Thống kê và hằng số tính trên tập nào {#bang-nguon-so cot=4.2,1.7,6.0}
+### Chốt mô hình
 
-| Thành phần | Tập dùng | Giá trị hoặc ghi chú |
+**Bước 10. Hậu xử lý và lưu mô hình.** Nhóm không huấn luyện lại ở bước này. Tùy từng mô hình, nhóm gắn thêm phần hậu xử lý rồi lưu thành mô hình cuối:
+
+- **Xác suất hủy:** học Sigmoid Calibration và chọn hai ngưỡng rủi ro.
+- **Thời điểm hủy:** học Sigmoid Calibration cho ba lớp. Nhãn vẫn lấy theo xác suất thô, chỉ phép tính tiền dùng xác suất đã hiệu chỉnh.
+- **Cây luật rủi ro:** gắn mức rủi ro và hành động cho 16 lá.
+- **Phòng có khách:** tính sức chứa của từng khách sạn và biên an toàn của từng mốc.
+- **Đánh giá khẩn:** chọn ngưỡng để recall trên validation đạt ít nhất 90%.
+- **Số sao:** giới hạn đầu ra trong khoảng từ 1 đến 5.
+
+Mỗi khi chốt lại mô hình xác suất hủy, bảng theo đêm đang lưu bị xóa để dựng lại từ xác suất mới. @bang-nguon-so cho biết từng giá trị được tính trên tập nào.
+
+Bảng: Tập dữ liệu dùng để tính các giá trị của hệ thống {#bang-nguon-so cot=6.5,2.5,7}
+| Giá trị | Tập dùng | Kết quả |
 |---|---|---|
-| Danh mục One-hot Encoding, chuẩn hóa cột số, từ vựng và trọng số IDF của TF-IDF, thang 4 đặc trưng từ điển, trung bình và độ lệch chuẩn nhãn của Ridge và Lasso | train | chạy trên 61.051 đơn, 105.000 đánh giá và 807 dòng đêm |
-| Thống kê 16 lá của cây luật rủi ro (số đơn, tỷ lệ hủy, tỷ lệ đơn nhóm, tỷ lệ đơn không đặt cọc, trung vị `lead_time`) | train | 15 nút chia, 16 lá; 1 lá Cao, 12 lá Trung bình, 3 lá Thấp |
-| Sức chứa theo khách sạn, phân vị 99% số phòng có khách | train | City Hotel 225,0 phòng; Resort Hotel 184,0 phòng |
-| Hiệu chỉnh Sigmoid Calibration của hai mô hình Random Forest | validation | xác suất hủy trung bình 0,3515 → 0,2750; xác suất Sát ngày trung bình 0,2566 → 0,2041 |
-| Ngưỡng rủi ro của mô hình xác suất hủy | validation | Thấp 0,25566696438546077; Cao 0,6537590507937371 |
-| Ngưỡng khẩn của mô hình đánh giá khẩn | validation | 0,20158449721508073; recall 0,9002, precision 0,6722, 17,95% bị gắn cờ |
-| Biên an toàn của ba mô hình Ridge, phân vị 90% phần đoán thiếu | validation | 18,7796; 23,6652 và 35,9356 phòng (206, 205 và 192 đêm đoán thiếu) |
+| Các phép biến đổi đặc trưng và tham số mô hình | train | Lưu trong pipeline |
+| Số đơn và tỷ lệ hủy tại 16 lá | train | 1 lá Cao, 12 lá Trung bình, 3 lá Thấp |
+| Sức chứa, phân vị 99% số phòng có khách | train | City Hotel 225 phòng, Resort Hotel 184 phòng |
+| Sigmoid Calibration của hai mô hình Random Forest | validation | Xác suất hủy trung bình từ 0,3515 xuống 0,2750 |
+| Hai ngưỡng rủi ro hủy | validation | 0,2557 và 0,6538 |
+| Ngưỡng đánh giá khẩn | validation | 0,2016 |
+| Biên an toàn, phân vị 90% phần dự báo thiếu | validation | 18,78; 23,67 và 35,94 phòng ở mốc 7, 14 và 30 ngày |
 
-Điểm validation trong JSON của run được đo ở bước validation, trước hậu xử lý. Calibration, ngưỡng và biên lại được fit hoặc chọn trên chính tập validation, nên chỉ số đo sau khi áp chúng trên validation là lạc quan: recall 0,9002 và precision 0,6722 tính ngay trên dữ liệu chọn ngưỡng 0,2016; xác suất hủy trung bình sau hiệu chỉnh bằng đúng tỷ lệ thật trên 13.090 đơn dùng để fit; biên che 90% số đêm đoán thiếu trên validation theo định nghĩa nên không chắc giữ trên tập khác. Các chỉ số của run (như F1 0,7029 hay MAE 7,5915) đo trước hậu xử lý, nhưng vẫn mang tính chọn lọc vì cấu hình được chọn trên validation. Chương này không dùng điểm của tập test.
+Cùng một tập validation được dùng để chọn cấu hình, học hiệu chỉnh, chọn ngưỡng và tính biên. Các con số đo lại trên chính tập này sau hậu xử lý vì thế nghiêng về phía lạc quan. Chẳng hạn, recall của đánh giá khẩn đạt mức 90% vì ngưỡng đã được chọn để đạt mức đó. Hạn chế này được bàn thêm ở @muc-thao-luan.
 
-**Ngăn rò rỉ thông tin.** Làm sạch và tạo nhãn chỉ dùng quy tắc cố định nên chạy trước khi chia tập. Nhãn thời điểm hủy tính trước khi bỏ cột trạng thái cuối; năm cột tiết lộ kết quả bị bỏ trước khi chia tập. Ba cột chỉ biết ở trạng thái cuối đơn bị tắt ở mô hình chính; run bật chúng chỉ giữ làm mốc `_alt`. Đơn giống hệt nhau nằm cùng một tập. Bảng đêm chia theo thời gian. Tiền xử lý chỉ fit trên train, validation chỉ biến đổi, tập test để dành lần cuối. Sức chứa và thống kê lá lấy từ train; hiệu chỉnh, ngưỡng, biên lấy từ validation. Chốt lại mô hình xác suất hủy thì xóa bảng đêm lưu đệm, nên `exp_cancel_k` luôn từ mô hình đang dùng.
+### Ngăn rò rỉ thông tin
+
+Rò rỉ xảy ra khi mô hình học được thông tin mà lúc dự đoán thật sẽ không có. Nhóm chặn bốn đường rò rỉ:
+
+- **Từ kết quả của đơn:** các cột trạng thái cuối bị bỏ trước khi chia tập. Số lần sửa đơn, số ngày chờ và số chỗ đỗ xe cũng không được dùng vì có thể thay đổi sau khi đặt.
+- **Từ đơn trùng:** các đơn giống hệt nhau luôn nằm trong cùng một tập.
+- **Từ thống kê của tập validation:** mọi phép biến đổi chỉ học trên train. Làm sạch và tạo nhãn chạy trước khi chia tập vì chỉ dùng quy tắc cố định, không ước lượng gì từ dữ liệu.
+- **Từ tương lai:** bảng theo đêm được chia theo thời gian, và tại mỗi mốc chỉ đếm những đơn đã đặt tính đến mốc đó.
+
+Còn một đường chưa chặn được hoàn toàn. Xác suất hủy dùng trong bảng theo đêm đến từ mô hình học trên các đơn chia ngẫu nhiên, trong đó 14.441 đơn train có ngày đến rơi vào giai đoạn validation của bảng theo đêm.
