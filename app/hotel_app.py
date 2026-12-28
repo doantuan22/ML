@@ -42,12 +42,12 @@ MEAL = {"BB": "Bữa sáng", "HB": "Hai bữa", "FB": "Ba bữa", "SC": "Không 
 SENTIMENT = {"Tieu_cuc": "Tiêu cực", "Trung_lap": "Trung lập", "Tich_cuc": "Tích cực"}
 ALGO = {"decision_tree": "Cây quyết định", "random_forest": "Rừng ngẫu nhiên",
         "ridge": "Hồi quy Ridge", "lasso": "Hồi quy Lasso",
-        "logistic": "Hồi quy Logistic", "softmax": "Hồi quy Softmax", "pca": "PCA"}
+        "logistic": "Hồi quy Logistic", "softmax": "Hồi quy Softmax"}
 TEXT_STATS = {"ty_le_khen": "[Tỷ lệ từ khen]", "ty_le_che": "[Tỷ lệ từ chê]", "lan_lon_khen_che": "[Vừa khen vừa chê]",
               "can_bang_khen_che": "[Cân bằng khen - chê]", "ty_le_phu_dinh": "[Tỷ lệ từ phủ định]",
               "ty_le_phu_dinh_tu_khen": "[Phủ định từ khen]", "log_so_tu": "[Độ dài đánh giá]"}
 METRIC = {"f1": "F1", "f1_macro": "F1 trung bình các lớp", "mae": "Sai số tuyệt đối trung bình (MAE)",
-          "pr_auc": "PR-AUC", "explained_variance": "Tỷ lệ phương sai giữ lại"}
+          "pr_auc": "PR-AUC"}
 
 
 def final(task):
@@ -66,33 +66,13 @@ def report_paths():
 
 class Models:
     def __init__(self):
-        from src.interpret import feature_names
-        from src.train_pca import theme_names
         self.booking = {t: final(t) for t in ["xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy"]}
         self.thresholds = final_meta("xac_suat_huy")["risk_thresholds"]
         self.leaf_actions = final_meta("luat_rui_ro_huy")["leaf_actions"]
         self.du_bao_phong = {k: final(f"du_bao_phong_k{k}") for k in HORIZONS}
         self.du_bao_phong_meta = {k: final_meta(f"du_bao_phong_k{k}") for k in HORIZONS}
-        self.review = {t: final(t) for t in ["review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan"]}
+        self.review = {t: final(t) for t in ["review_khan", "cam_xuc", "so_sao"]}
         self.urgent_threshold = final_meta("review_khan")["threshold"]
-        self.theme_names = theme_names(self.review["chu_de_phan_nan"].named_steps["model"].n_components_)
-        self.theme_words = self._theme_words()
-        luat_chu_de = final("luat_chu_de")
-        est = luat_chu_de.named_steps["model"]
-        if hasattr(est, "coef_"):      # Logistic: hệ số × độ lệch chuẩn của điểm chủ đề; hệ số âm = không làm tăng P(khẩn) -> 0
-            sd = np.sqrt(self.review["chu_de_phan_nan"].named_steps["model"].explained_variance_)
-            influence = np.maximum(est.coef_[0] * sd, 0)
-            influence = influence / (influence.sum() or 1)
-        else:                          # Decision Tree: độ quan trọng đặc trưng
-            influence = est.feature_importances_
-        self.theme_importance = dict(zip(feature_names(luat_chu_de, "luat_chu_de"), influence))
-
-    def _theme_words(self, n=6):
-        """Các từ có trọng số lớn nhất ở đầu dương của mỗi chủ đề."""
-        steps = self.review["chu_de_phan_nan"].named_steps
-        words = steps["tfidf"].get_feature_names_out()
-        comps = steps["model"].components_ * steps["sign"].s_[:, None]
-        return {name: ", ".join(words[c.argsort()[::-1][:n]]) for name, c in zip(self.theme_names, comps)}
 
     def score(self, df):
         return score_bookings(df, self.booking, self.thresholds, self.leaf_actions)
@@ -386,11 +366,9 @@ class OneBookingPage(Page):
 
 class ReviewPage(Page):
     TITLE = "Tổng hợp đánh giá"
-    DESC = "Phân loại đánh giá của khách, lọc ra những đánh giá cần phản hồi gấp và các chủ đề bị phàn nàn."
+    DESC = "Phân loại đánh giá của khách, lọc ra những đánh giá cần phản hồi gấp."
     URGENT = {"p_khan": ("Mức khẩn", 75, PCT), "sao": ("Số sao ước tính", 105, "{:.1f}"),
               "cam_xuc": ("Cảm xúc", 80, None), "Review": ("Nội dung", 700, None)}
-    THEMES = {"chu_de": ("Chủ đề", 90, None), "so_review": ("Số đánh giá", 85, "{:.0f}"),
-              "anh_huong": ("Mức ảnh hưởng", 100, "{:.0%}"), "tu_khoa": ("Từ khóa chính", 320, None)}
 
     def __init__(self, master, app):
         super().__init__(master, app)
@@ -409,9 +387,7 @@ class ReviewPage(Page):
         frame.pack(fill="both", expand=True)
         self.urgent_tree.bind("<<TreeviewSelect>>", self.show_review)
         pane.add(upper, weight=3)
-        lower = ttk.PanedWindow(pane, orient="horizontal")
-        pane.add(lower, weight=2)
-        detail = ttk.Frame(lower, padding=(0, 0, 8, 0))
+        detail = ttk.Frame(pane)
         section(detail, "Nội dung đánh giá đang chọn")
         self.detail = tk.Text(detail, height=8, width=50, wrap="word", font=("Segoe UI", 9), state="disabled",
                               **TEXT_BORDER, padx=6, pady=4)
@@ -419,12 +395,7 @@ class ReviewPage(Page):
         self.detail.configure(yscrollcommand=ys.set)
         ys.pack(side="right", fill="y")
         self.detail.pack(fill="both", expand=True)
-        lower.add(detail, weight=1)
-        themes = ttk.Frame(lower)
-        section(themes, "Chủ đề phàn nàn (nên xử lý trước xếp trên)")
-        frame, self.theme_tree = make_tree(themes, height=8)
-        frame.pack(fill="both", expand=True)
-        lower.add(themes, weight=1)
+        pane.add(detail, weight=2)
         if (DEMO / "reviews_batch.csv").exists():
             self.load(DEMO / "reviews_batch.csv")
 
@@ -457,20 +428,6 @@ class ReviewPage(Page):
         set_text(self.detail, "")
         if len(self.urgent):
             self.urgent_tree.selection_set("0")
-        self.show_themes(text[sent == "Tieu_cuc"])
-
-    def show_themes(self, negative):
-        """Mỗi đánh giá tiêu cực thuộc chủ đề có điểm PCA lớn nhất; xếp theo số đánh giá × mức ảnh hưởng (luat_chu_de)."""
-        self.theme_tree.delete(*self.theme_tree.get_children())
-        if not len(negative):
-            return
-        m = self.models
-        z = m.review["chu_de_phan_nan"].transform(negative)
-        count = pd.Series(np.asarray(m.theme_names)[z.argmax(1)]).value_counts()
-        t = pd.DataFrame({"so_review": count, "anh_huong": pd.Series(m.theme_importance)}).fillna(0)
-        t = t.assign(uu_tien=t.so_review * t.anh_huong, tu_khoa=t.index.map(m.theme_words),
-                     chu_de=t.index.str.replace(r"^PC(\d+)$", r"Chủ đề \1", regex=True))   # chưa đặt tên ở config.THEME_NAMES
-        fill_tree(self.theme_tree, t.sort_values(["uu_tien", "so_review"], ascending=False), self.THEMES)
 
     def show_review(self, event):
         sel = self.urgent_tree.selection()

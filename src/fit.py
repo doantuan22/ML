@@ -42,10 +42,6 @@ def fit_info(model):
                  "node_count": int(est.node_count_)}
     if hasattr(est, "trees_"):
         info["n_trees"] = len(est.trees_)
-    if hasattr(est, "explained_variance_ratio_"):
-        ratio = est.explained_variance_ratio_
-        info |= {"n_components": int(est.n_components_), "explained_variance_ratio_total": float(ratio.sum()),
-                 "explained_variance_ratio": [round(float(r), 4) for r in ratio]}
     if hasattr(est, "ratio_"):
         info["ratio"] = float(est.ratio_)
     return info

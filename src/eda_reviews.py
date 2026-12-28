@@ -11,8 +11,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer
 
 from src.clean import BROKEN_NOT, GLUED_NOT, clean_reviews, load_reviews_raw, split_reviews
-from src.config import (SENTIMENT_CLASSES, TEXT_MAX_FEATURES, TEXT_MIN_DF, THEME_MAX_FEATURES,
-                        THEME_MIN_DF)
+from src.config import SENTIMENT_CLASSES, TEXT_MAX_FEATURES, TEXT_MIN_DF
 from src.report_utils import md_table, pct, plt, save_fig, write_section
 
 NEGATIONS = ["not", "no", "never", "nothing", "without"]
@@ -149,20 +148,6 @@ def section_vocabulary(d):
         f"chỉ giữ {TEXT_MAX_FEATURES / n_bi:.1%} số cụm (các cụm phổ biến nhất)."]
 
 
-def section_pca(d):
-    neg, n = d.train[d.train.urgent == 1], d.df[d.df.urgent == 1].split.value_counts()
-    n_vocab = len(CountVectorizer(min_df=THEME_MIN_DF, stop_words="english").fit(neg.Review).vocabulary_)
-    n_col = min(THEME_MAX_FEATURES, n_vocab)
-    return [
-        "\n### 7. Review 1-2 sao trong train (dữ liệu cho PCA chu_de_phan_nan)",
-        f"- Số review 1-2 sao trong train: **{len(neg):,}** (1 sao: {int((neg.Rating == 1).sum()):,}, "
-        f"2 sao: {int((neg.Rating == 2).sum()):,}); validation: {n['val']:,}; test: {n['test']:,}",
-        f"- Từ vựng TF-IDF chủ đề (min_df={THEME_MIN_DF}, stop_words='english') trên tập này: {n_vocab:,} từ -> "
-        f"max_features={THEME_MAX_FEATURES:,}; ma trận đặc {len(neg):,} × {n_col:,} ≈ {len(neg) * n_col * 8 / 1e6:.0f} MB "
-        "(float64), chạy PCA được trên CPU.",
-        f"- Số mẫu / số chiều = {len(neg) / n_col:.2f}; PCA tối đa {min(len(neg), n_col)} thành phần, ta chỉ giữ 6-10."]
-
-
 # ---------------------------------------------------------------- Biểu đồ
 def plot_all(d):
     rating = d.df.Rating.value_counts().sort_index()
@@ -186,7 +171,7 @@ def plot_all(d):
     save_fig(fig, "reviews_vocab_coverage.png")
 
 
-SECTIONS = [section_quality, section_labels, section_length, section_negation, section_words, section_vocabulary, section_pca]
+SECTIONS = [section_quality, section_labels, section_length, section_negation, section_words, section_vocabulary]
 
 
 def main():

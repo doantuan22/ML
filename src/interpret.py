@@ -1,4 +1,4 @@
-"""Diễn giải mô hình: hệ số, odds ratio, từ đặc trưng, luật cây, top từ của chủ đề PCA (trả về markdown)."""
+"""Diễn giải mô hình: hệ số, odds ratio, từ đặc trưng, luật cây (trả về markdown)."""
 import numpy as np
 import pandas as pd
 
@@ -19,12 +19,7 @@ def feature_names(pipe, task):
         return np.asarray(pipe.named_steps["prep"].get_feature_names_out())
     if "vec" in pipe.named_steps:
         return np.asarray(pipe.named_steps["vec"].get_feature_names_out())
-    if "tfidf" in pipe.named_steps:
-        return np.asarray(pipe.named_steps["tfidf"].get_feature_names_out())
     est = pipe.named_steps["model"]
-    if task == "luat_chu_de":                       # đầu vào là điểm các chủ đề PCA
-        from src.train_pca import theme_names
-        return np.asarray(theme_names(est.n_features_in_))
     return np.asarray(getattr(est, "feature_names_in_", [f"x{i}" for i in range(est.n_features_in_)]))
 
 
@@ -78,14 +73,4 @@ def describe(task, algo, model, n=15):
                                                                                "{:.3f}")
         return head + "**Hệ số (biến đã chuẩn hóa)**\n" + md_table(s.rename("he_so").rename_axis("dac_trung"), "{:.3f}")
 
-    if algo == "pca":
-        from src.train_pca import theme_names
-        comps = est.components_ * pipe.named_steps["sign"].s_[:, None]
-        rows = []
-        for name, c, ev in zip(theme_names(len(comps)), comps, est.explained_variance_ratio_):
-            o = np.argsort(c)
-            rows.append({"thanh_phan": name, "ty_le_phuong_sai": ev, "dau_duong (+)": ", ".join(names[o[::-1][:10]]),
-                         "dau_am (-)": ", ".join(names[o[:10]])})
-        return (f"Tổng tỷ lệ phương sai (train): {est.explained_variance_ratio_.sum():.4f}\n\n"
-                + md_table(pd.DataFrame(rows).set_index("thanh_phan"), "{:.4f}"))
     return ""

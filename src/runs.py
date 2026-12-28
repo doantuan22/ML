@@ -41,7 +41,7 @@ def _write_json(path, obj):
 
 
 # Bài phụ thuộc mô hình chính của bài khác: khóa là tiền tố tên bài (du_bao_phong_k7, _k14, _k30 dùng chung một khóa).
-DEPENDS_ON = {"du_bao_phong": "xac_suat_huy", "luat_chu_de": "chu_de_phan_nan"}
+DEPENDS_ON = {"du_bao_phong": "xac_suat_huy"}
 
 
 def depends_on(task):
@@ -50,8 +50,7 @@ def depends_on(task):
 
 
 def dependency(task):
-    """Run nguồn của mô hình chính mà bài này dựa vào (du_bao_phong dùng P(hủy) của xac_suat_huy,
-    luat_chu_de dùng điểm chủ đề của chu_de_phan_nan)."""
+    """Run nguồn của mô hình chính mà bài này dựa vào (du_bao_phong dùng P(hủy) của xac_suat_huy)."""
     dep = depends_on(task)
     if dep is None or not has_final(dep, config.MAIN_ALGO[dep]):
         return None

@@ -41,11 +41,10 @@ METRIC_HELP = {
     "r2": "tỷ lệ phương sai giải thích được (1 = hoàn hảo, 0 = bằng đoán trung bình)",
     "median_ae": "trung vị sai số tuyệt đối", "max_error": "sai số lớn nhất",
     "bias": "sai lệch trung bình (dự đoán − thật); dương = đoán cao",
-    "explained_variance": "tỷ lệ phương sai TF-IDF giữ lại khi chiếu lên các thành phần",
-    "reconstruction_mse": "sai số tái tạo trung bình", "n": "số mẫu", "threshold": "ngưỡng xác suất để đoán dương",
+    "n": "số mẫu", "threshold": "ngưỡng xác suất để đoán dương",
 }
-LOWER_BETTER = {"brier", "log_loss", "mae", "rmse", "median_ae", "max_error", "reconstruction_mse"}
-SKIP_GAP = {"n", "threshold", "positive_rate", "predicted_positive_rate", "n_components", "bias"}
+LOWER_BETTER = {"brier", "log_loss", "mae", "rmse", "median_ae", "max_error"}
+SKIP_GAP = {"n", "threshold", "positive_rate", "predicted_positive_rate", "bias"}
 
 # ---------------------------------------------------------------- Tham số của các mô hình tự viết
 # Tham số có trong các bước của tài liệu (buổi 3-12); các tham số còn lại của file train là phần mở rộng.
@@ -56,7 +55,6 @@ CORE_PARAMS = {
     "lasso": ["learning_rate", "epochs", "alpha"],
     "decision_tree": ["criterion", "max_depth", "min_samples_split", "min_samples_leaf"],
     "random_forest": ["n_estimators", "max_features", "criterion", "max_depth", "min_samples_leaf"],
-    "pca": ["n_components"],
     "dummy": ["strategy", "quantile"],
 }
 # Tham số chỉ có tác dụng khi tham số khác ở một giá trị nhất định: tên -> (tham số điều khiển, điều kiện, giải thích)
@@ -106,7 +104,6 @@ RULES = {
     "min_impurity_decrease": (lambda v: _is_num(v) and v >= 0, "số >= 0"),
     "max_features": (_max_features_ok, "None, 'sqrt', 'log2', số nguyên >= 1 hoặc tỷ lệ trong (0, 1]"),
     "n_estimators": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
-    "n_components": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "quantile": (lambda v: _is_num(v) and 0 <= v <= 1, "số trong [0, 1]"),
     "min_df": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
     "ngram_max": (lambda v: _is_int(v) and v >= 1, "số nguyên >= 1"),
@@ -191,10 +188,9 @@ def overview(task, meta):
                 f"  {'loss_train'.ljust(w)}  epoch đầu {fit['loss_train_first']:.4f} -> epoch cuối {fit['loss_train_last']:.4f}"
                 + (f"   (loss holdout tốt nhất {fit['loss_holdout_best']:.4f})" if "loss_holdout_best" in fit else ""),
                 f"  {'lr_last'.ljust(w)}  {fit['lr_last']:g}"]
-    elif meta["algo"] in ("decision_tree", "random_forest", "pca", "dummy"):
+    elif meta["algo"] in ("decision_tree", "random_forest", "dummy"):
         how = {"decision_tree": "dựng cây tham lam theo Gain, dừng theo điều kiện dừng (không có epoch)",
                "random_forest": "dựng nhiều cây độc lập trên các mẫu bootstrap rồi bỏ phiếu (không có epoch)",
-               "pca": "tính trực tiếp trị riêng / vector riêng của ma trận hiệp phương sai (không có epoch)",
                "dummy": "chỉ thống kê nhãn trên train (không học từ đặc trưng)"}[meta["algo"]]
         out.append(f"  {'cách học'.ljust(w)}  {how}")
     for k, v in fit.items():
@@ -241,7 +237,7 @@ def confusion_text(meta):
             out.append(lab.ljust(w) + "".join(f"{c:>12,}" for c in row) + "     | "
                        + "  ".join(f"{c / total:6.1%}" for c in row))
         out.append("")
-    return "\n".join(out) or "Không có ma trận nhầm lẫn (bài hồi quy / PCA, hoặc run chưa được chấm)."
+    return "\n".join(out) or "Không có ma trận nhầm lẫn (bài hồi quy, hoặc run chưa được chấm)."
 
 
 class TrainApp(tk.Tk):
@@ -393,7 +389,7 @@ class TrainApp(tk.Tk):
         fig.clear()
         h = (meta or {}).get("history")
         if not h:
-            fig.text(0.5, 0.5, "Run này không train theo epoch (Decision Tree, Random Forest, PCA, Dummy)"
+            fig.text(0.5, 0.5, "Run này không train theo epoch (Decision Tree, Random Forest, Dummy)"
                      if meta else "Chọn một run", ha="center", va="center")
             self.loss_canvas.draw_idle()
             return

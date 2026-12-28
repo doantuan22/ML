@@ -140,15 +140,13 @@ def make_figures():
         ax.set_title(f"thoi_diem_huy hiệu chỉnh lớp {c}")
     save(fig, "thoi_diem_huy_calibration")
 
-    for task in ("luat_rui_ro_huy", "luat_chu_de"):
-        if MAIN_ALGO[task] == "decision_tree" and runs.has_final(task, MAIN_ALGO[task]):
-            pipe = interpret.unwrap(runs.load_final(task, MAIN_ALGO[task]))
-            names = list(interpret.feature_names(pipe, task))
-            labels = ["Không hủy", "Hủy"] if task == "luat_rui_ro_huy" else ["Không khẩn", "Khẩn"]
-            fig, ax = plt.subplots(figsize=(22, 9))
-            plot_tree(pipe.named_steps["model"], feature_names=names, class_names=labels, filled=True,
-                      proportion=True, impurity=False, fontsize=7, ax=ax)
-            save(fig, f"{task.lower()}_tree")
+    task = "luat_rui_ro_huy"
+    if MAIN_ALGO[task] == "decision_tree" and runs.has_final(task, MAIN_ALGO[task]):
+        pipe = interpret.unwrap(runs.load_final(task, MAIN_ALGO[task]))
+        fig, ax = plt.subplots(figsize=(22, 9))
+        plot_tree(pipe.named_steps["model"], feature_names=list(interpret.feature_names(pipe, task)),
+                  class_names=["Không hủy", "Hủy"], filled=True, proportion=True, impurity=False, fontsize=7, ax=ax)
+        save(fig, f"{task}_tree")
 
     night = tasks.nightly()
     nt = night[night.split == "test"]
@@ -209,15 +207,6 @@ def make_figures():
             ax.set(title=f"{t} {MAIN_ALGO[t]}", xlabel="epoch", ylabel="loss")
             ax.legend(fontsize=7)
         save(fig, "sgd_loss_curves")
-
-    pca = runs.load_final("chu_de_phan_nan", MAIN_ALGO["chu_de_phan_nan"]).named_steps["model"]
-    ev = pca.explained_variance_ratio_
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.bar(range(1, len(ev) + 1), ev, label="từng thành phần")
-    ax.plot(range(1, len(ev) + 1), np.cumsum(ev), "o-", color="crimson", label="tích lũy")
-    ax.set(title="chu_de_phan_nan tỷ lệ phương sai giải thích (train)", xlabel="thành phần", ylabel="tỷ lệ")
-    ax.legend()
-    save(fig, "chu_de_phan_nan_variance")
 
 
 def write_report(results, chain):

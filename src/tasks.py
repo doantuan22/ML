@@ -27,14 +27,10 @@ TASKS = {
            "classes": SENTIMENT_CLASSES, "algos": ["dummy", "softmax"]},
     "so_sao": {"name": "Dự đoán số sao", "kind": "regression", "metric": "mae", "label": "Rating",
            "algos": ["dummy", "lasso"]},
-    "chu_de_phan_nan": {"name": "Chủ đề phàn nàn (PCA)", "kind": "pca", "metric": "explained_variance", "label": None,
-           "algos": ["pca"]},
-    "luat_chu_de": {"name": "Luật chủ đề kéo điểm xuống", "kind": "binary", "metric": "f1_macro", "label": "urgent",
-           "algos": ["dummy", "logistic"]},
 }
 TREE_ALGOS = {"decision_tree", "random_forest"}     # không cần cắt ngoại lệ, chuẩn hóa
 BOOKING_TASKS = {"xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy"}
-REVIEW_TASKS = {"review_khan", "cam_xuc", "so_sao", "chu_de_phan_nan", "luat_chu_de"}
+REVIEW_TASKS = {"review_khan", "cam_xuc", "so_sao"}
 NIGHTLY_CACHE = config.NIGHTLY_CACHE
 
 
@@ -109,38 +105,24 @@ def rows(task, split):
         df = nightly()
     else:
         df = _reviews()
-        if task == "chu_de_phan_nan":
-            df = df[df.urgent == 1]
     return df[df.split == split]
-
-
-def theme_scores(texts):
-    from src.runs import load_final
-    from src.train_pca import theme_names
-    chu_de_phan_nan = load_final("chu_de_phan_nan", config.MAIN_ALGO["chu_de_phan_nan"])
-    names = theme_names(chu_de_phan_nan.named_steps["model"].n_components_)
-    return pd.DataFrame(chu_de_phan_nan.transform(texts), columns=names,
-                        index=texts.index)
 
 
 def load(task, split):
     """(X, y) của một bài trên một tập."""
     from src.features import booking_X
     d = rows(task, split)
-    label = TASKS[task]["label"]
-    y = d[label].to_numpy() if label else None
+    y = d[TASKS[task]["label"]].to_numpy()
     if task in BOOKING_TASKS:
         return booking_X(d, changeable=True), y
     if task.startswith("du_bao_phong"):
         return d, y
-    if task == "luat_chu_de":
-        return theme_scores(d.Review), y
     return d.Review, y
 
 
 def prep_params(task, algo):
     """Tham số tiền xử lý của bài + thuật toán: {tên: (mặc định, gợi ý, giải thích)}."""
-    if algo == "dummy" or task == "luat_chu_de" or task.startswith("du_bao_phong"):
+    if algo == "dummy" or task.startswith("du_bao_phong"):
         return {}
     if task in BOOKING_TASKS:
         out = {"changeable": (False, None, "dùng thêm " + ", ".join(config.CHANGEABLE_FEATURES)
@@ -154,9 +136,6 @@ def prep_params(task, algo):
         if algo not in TREE_ALGOS:
             out["iqr_k"] = (config.IQR_K, [1.5, 2.0, 3.0], "hệ số k của ngưỡng cắt IQR: Q1 - k·IQR, Q3 + k·IQR")
         return out
-    if task == "chu_de_phan_nan":
-        return {"max_features": (config.THEME_MAX_FEATURES, [1000, 2000, 3000, 5000], "số từ tối đa của TF-IDF"),
-                "min_df": (config.THEME_MIN_DF, [2, 3, 5, 10], "từ phải xuất hiện trong ít nhất min_df review")}
     out = {"max_features": (config.TEXT_MAX_FEATURES, [1000, 2000, 5000, 10000, 20000, None],
                             "số từ/cụm từ tối đa giữ lại (None = tất cả)"),
            "min_df": (config.TEXT_MIN_DF, [1, 2, 3, 5, 10], "từ phải xuất hiện trong ít nhất min_df review"),
@@ -181,17 +160,14 @@ def split_params(task, algo, params):
 
 def prep_steps(task, algo, prep=None):
     """Các bước tiền xử lý đặt trước mô hình trong Pipeline, tùy bài và thuật toán."""
-    from src.features import (TextFeatures, booking_preprocessor, night_preprocessor, theme_vectorizer,
-                              tfidf_vectorizer)
+    from src.features import (TextFeatures, booking_preprocessor, night_preprocessor, tfidf_vectorizer)
     prep = {k: v[0] for k, v in prep_params(task, algo).items()} | (prep or {})
-    if algo == "dummy" or task == "luat_chu_de":
+    if algo == "dummy":
         return []
     if task in BOOKING_TASKS:
         return [("prep", booking_preprocessor(linear=algo not in TREE_ALGOS, **prep))]
     if task.startswith("du_bao_phong"):
         return [("prep", night_preprocessor(TASKS[task]["k"]))]
-    if task == "chu_de_phan_nan":
-        return theme_vectorizer(**prep)
     columns = [c for g, cols in config.TEXT_EXTRA_GROUPS.items() if prep.pop(g, False) for c in cols]
     vec = tfidf_vectorizer(**prep)
     return [("vec", TextFeatures(vec, columns) if columns else vec)]

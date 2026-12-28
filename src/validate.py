@@ -14,10 +14,6 @@ def log_predictions(log, task, model, X, y, n=15):
     """Ghi n mẫu đầu: nhãn thật, dự đoán, xác suất (để minh họa trong báo cáo)."""
     kind = tasks.TASKS[task]["kind"]
     Xs = X.iloc[:n] if hasattr(X, "iloc") else X[:n]
-    if kind == "pca":
-        Z = model.transform(Xs)
-        log.table([[i] + list(np.round(z, 4)) for i, z in enumerate(Z)], ["mẫu"] + [f"PC{j + 1}" for j in range(Z.shape[1])])
-        return
     if kind == "regression":
         pred = model.predict(Xs)
         log.table([[i, float(t), float(p), float(p - t)] for i, (t, p) in enumerate(zip(y[:n], pred))],
