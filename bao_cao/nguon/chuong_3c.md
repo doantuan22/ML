@@ -151,7 +151,7 @@ Bảng: Kết quả huấn luyện và biên an toàn của ba mô hình Ridge R
 | 14 ngày | 0,03 | 93 | 9,9171 | 205 | 23,6652 |
 | 30 ngày | 0,1 | 43 | 14,3926 | 192 | 35,9356 |
 
-Theo @bang-tom-tat-ridge, biên an toàn lớn hơn MAE nhiều vì nó phải bao phủ 90% số lần dự báo thiếu, không chỉ sai số trung bình. Dự báo càng xa thì biên càng lớn và số đơn có thể nhận thêm càng ít.
+Theo @bang-tom-tat-ridge, biên an toàn lớn hơn MAE nhiều vì nó phải bao phủ 90% số lần dự báo thiếu, không chỉ sai số trung bình. Dự báo càng xa thì biên an toàn càng lớn; số đơn có thể nhận thêm còn phụ thuộc vào mức dự báo ở từng mốc nên không nhất thiết giảm khi mốc xa hơn.
 
 @hinh-ridge nối các bước trên với quyết định cuối cùng. Với mỗi đêm trong 30 đêm tới, ứng dụng chọn mốc lớn nhất không vượt quá số ngày còn lại: đêm cách 1 đến 13 ngày dùng mô hình mốc 7, đêm cách 14 đến 29 ngày dùng mốc 14 và đêm cách 30 ngày dùng mốc 30. Số đơn có thể nhận thêm bằng sức chứa trừ dự báo trừ biên an toàn, làm tròn xuống và không nhỏ hơn 0.
 
@@ -216,7 +216,7 @@ Bảng: Mười lăm từ hoặc cụm từ có hệ số lớn nhất về mỗ
 
 Với nhân viên chăm sóc khách hàng, bỏ sót một đánh giá khẩn tệ hơn đọc thừa một đánh giá bình thường. Do đó, nhóm không dùng ngưỡng 0,5 mà chọn ngưỡng sao cho recall trên validation đạt ít nhất 0,90. Nhóm xếp xác suất của 3.016 đánh giá khẩn từ cao xuống thấp và lấy giá trị ở vị trí thứ 2.715, tức 90% số đánh giá khẩn sau khi làm tròn lên. Đây là ngưỡng cao nhất còn giữ được mức recall đã đặt.
 
-Ngưỡng thu được là 0,2016. Trên tập validation, recall là 0,9002, precision là 0,6722 và 17,95% đánh giá được gắn cờ. Nói cách khác, cứ ba đánh giá trong danh sách thì khoảng hai đánh giá thật sự khẩn. Ứng dụng xếp danh sách theo xác suất giảm dần, nên những trường hợp chắc chắn nhất được đọc trước. @hinh-logistic tóm tắt toàn bộ luồng này.
+Ngưỡng thu được xấp xỉ 0,2016. Tại ngưỡng đã lưu (xấp xỉ 0,2016), recall trên tập validation là 0,9002, precision là 0,6722 và 17,95% đánh giá được gắn cờ. Nói cách khác, cứ ba đánh giá trong danh sách thì khoảng hai đánh giá thật sự khẩn. Ứng dụng xếp danh sách theo xác suất giảm dần, nên những trường hợp chắc chắn nhất được đọc trước. @hinh-logistic tóm tắt toàn bộ luồng này.
 
 ![Luồng xử lý của mô hình đánh giá khẩn](hinh/logistic_khan.png){#hinh-logistic rong=16}
 
@@ -234,11 +234,11 @@ Văn bản được làm sạch và biến đổi thành 10.000 đặc trưng TF
 
 **Cấu trúc mô hình và quá trình học.**
 
-Logistic Regression chỉ cần một bộ hệ số cho hai lớp. Softmax Regression có một bộ hệ số riêng cho từng lớp, nên mô hình có 30.000 hệ số và 3 hệ số chặn. Với mỗi đánh giá, mô hình tính ba điểm rồi dùng hàm softmax để đổi thành ba xác suất có tổng bằng 1. Gọi $s_i$ là trọng số của mẫu $i$ và $p_{i,y_i}$ là xác suất mô hình gán cho lớp đúng, hàm mục tiêu là:
+Logistic Regression chỉ cần một bộ hệ số cho hai lớp. Softmax Regression có một bộ hệ số riêng cho từng lớp, nên mô hình có 30.000 hệ số và 3 hệ số chặn. Với mỗi đánh giá, mô hình tính ba điểm rồi dùng hàm softmax để đổi thành ba xác suất có tổng bằng 1. Gọi $s_i$ là trọng số của mẫu $i$, $p_{i,y_i}$ là xác suất mô hình gán cho lớp đúng và $\|\mathbf{W}\|_F^2$ là chuẩn Frobenius bình phương của ma trận trọng số $\mathbf{W}$, hàm mục tiêu là:
 
-$$J=-\frac{1}{\sum_i s_i}\sum_{i=1}^{m} s_i\ln p_{i,y_i}+\frac{\alpha}{2}\|\mathbf{W}\|_2^2$$
+$$J=-\frac{1}{\sum_i s_i}\sum_{i=1}^{m} s_i\ln p_{i,y_i}+\frac{\alpha}{2}\|\mathbf{W}\|_F^2$$
 
-Khác với mô hình đánh giá khẩn, cấu hình được chọn có cân bằng lớp. Trọng số của một mẫu tỷ lệ nghịch với số mẫu trong lớp của nó: 0,4559 cho Tích cực, 2,4865 cho Tiêu cực và 2,4716 cho Trung lập. Như vậy, sai một đánh giá Trung lập bị phạt nặng gấp khoảng 5,4 lần sai một đánh giá Tích cực.
+Khác với mô hình đánh giá khẩn, cấu hình được chọn có cân bằng lớp. Trọng số của một mẫu tỷ lệ nghịch với số mẫu trong lớp của nó: 0,4559 cho Tích cực, 2,4865 cho Tiêu cực và 2,4716 cho Trung lập. Với cùng một mức xác suất gán cho lớp đúng, đóng góp vào hàm mất mát cross-entropy của một đánh giá Trung lập lớn gấp khoảng 5,4 lần so với một đánh giá Tích cực.
 
 Learning rate bắt đầu ở 0,5 và cũng giảm tám lần, với giá trị mới có hiệu lực từ epoch 42, 54, 60, 65, 70, 75, 80 và 85. Mô hình dừng ở epoch 89. Hàm mục tiêu trên tập train giảm từ 0,6436 xuống 0,4541.
 
