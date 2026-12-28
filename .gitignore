@@ -15,3 +15,6 @@ backup/train_20261226/
 # Đợt train 27/12/2026: file lớn chỉ giữ trên máy
 backup/train_20261227/
 dataset_new/
+
+# Bo review 150.000 dong (~127 MB, qua gioi han 100 MB cua GitHub): chi giu tren may
+data/raw/tripadvisor_hotel_reviews.csv
