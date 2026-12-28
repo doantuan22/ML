@@ -154,43 +154,43 @@ Trong @hinh-ho-tuyen-tinh, Ridge và Lasso dùng trực tiếp điểm tuyến t
 
 $$J_{\mathrm{Ridge}}=J_{\mathrm{OLS}}+\frac{\alpha}{2}\|\mathbf{w}\|_2^2$$
 
-**Kiến trúc tổng quát.** Mô hình nhân từng đặc trưng với hệ số tương ứng, cộng các tích với hệ số chặn để cho một đầu ra số.
+**Kiến trúc tổng quát.** Kiến trúc vẫn gồm một bộ hệ số và một hệ số chặn cho một đầu ra. Mô hình nhân từng đặc trưng với hệ số tương ứng rồi cộng các tích với hệ số chặn.
 
 **Ưu điểm và hạn chế.** Khi nhiều cột mang thông tin gần nhau, những bộ hệ số rất khác nhau có thể cho dự đoán gần giống nhau. L2 ưu tiên bộ hệ số có tổng bình phương nhỏ hơn nếu sai số như nhau. Nhờ đó, Ridge có thể hạn chế biến động của hệ số khi các đặc trưng tương quan mạnh. Tuy nhiên, mức phạt quá lớn có thể làm mô hình phản ứng quá ít trước thay đổi của đầu vào.
 
-**Khả năng áp dụng vào bài toán.** Trong dự báo số phòng có khách, số đơn đặt phòng ở nhiều mốc cùng mô tả một đêm lưu trú. Ridge kết hợp các thông tin này với số đơn dự kiến hủy và đặc trưng lịch. Mỗi mốc dự báo có một bộ hệ số riêng. Với dạng cộng tuyến tính, ảnh hưởng của một đặc trưng không tự thay đổi theo mùa nếu đầu vào không biểu diễn tương tác đó.
+**Khả năng áp dụng vào bài toán.** Trong dự báo số phòng có khách, số đơn đặt phòng ở nhiều mốc cùng mô tả một đêm lưu trú. Ridge cho phép kết hợp các thông tin này với đặc trưng lịch. Nhóm còn đưa số đơn dự kiến hủy vào mô hình. Mỗi mốc dự báo có một bộ hệ số riêng. Với dạng cộng tuyến tính, ảnh hưởng của một đặc trưng không tự thay đổi theo mùa nếu đầu vào không biểu diễn tương tác đó.
 
 #### Lasso Regression
 
-**Nguyên lý hoạt động.** Lasso Regression bổ sung Regularization L1 vào mục tiêu OLS. Thay vì tổng bình phương, Lasso dùng tổng giá trị tuyệt đối của các hệ số [6]:
+**Nguyên lý hoạt động.** Lasso Regression dùng cùng kiến trúc một đầu ra như Ridge, nhưng thay tổng bình phương bằng tổng giá trị tuyệt đối của các hệ số [6]:
 
 $$J_{\mathrm{Lasso}}=J_{\mathrm{OLS}}+\alpha\|\mathbf{w}\|_1$$
 
-**Kiến trúc tổng quát.** Lasso dùng cùng kiến trúc một đầu ra như Ridge. Khi huấn luyện, nhóm áp dụng Soft-thresholding cho từng hệ số đặc trưng sau bước Momentum.
+**Kiến trúc tổng quát.** Một bộ hệ số và một hệ số chặn biến vectơ đặc trưng thành một giá trị số. Khi huấn luyện, nhóm áp dụng Soft-thresholding cho từng hệ số đặc trưng sau bước Momentum.
 
-**Ưu điểm và hạn chế.** L1 có thể đưa hệ số về đúng không. Khi đó, các đặc trưng tương ứng không còn đóng góp trực tiếp vào dự đoán. Tính chất này hữu ích với văn bản có nhiều từ và cụm từ. Tuy nhiên, L1 không bảo đảm nghiệm thu được sẽ thưa. Khi các cụm từ thường đi cùng nhau, việc xác định riêng đóng góp của từng cụm cũng có thể thiếu ổn định.
+**Ưu điểm và hạn chế.** Ưu điểm của L1 là khả năng đưa hệ số về đúng không. Khi đó, các đặc trưng tương ứng không còn đóng góp trực tiếp vào dự đoán. Tính chất này hữu ích với văn bản có nhiều từ và cụm từ. Tuy nhiên, L1 không bảo đảm nghiệm thu được sẽ thưa. Khi các cụm từ thường đi cùng nhau, việc xác định riêng đóng góp của từng cụm cũng có thể thiếu ổn định.
 
 **Khả năng áp dụng vào bài toán.** Với bài toán dự đoán số sao, Lasso kết hợp các trọng số TF-IDF với đặc trưng về lời khen và lời chê để cho một giá trị số. Mất mát bình phương phân biệt sai lệch nhỏ với sai lệch lớn trên thang sao. Do đầu ra tuyến tính không bị chặn, dự đoán có thể nằm ngoài miền hợp lệ của thang điểm.
 
 #### Logistic Regression
 
-**Nguyên lý hoạt động.** Logistic Regression dùng hàm Sigmoid để biến điểm tuyến tính thành xác suất $p_i$ của lớp dương. Với nhãn $y_i$ bằng không hoặc một, mất mát Cross-entropy của mẫu là [7]:
+**Nguyên lý hoạt động.** Hàm Sigmoid biến điểm tuyến tính thành xác suất $p_i$ của lớp dương. Với nhãn $y_i$ bằng không hoặc một, mất mát Cross-entropy của mẫu là [7]:
 
 $$p_i=\sigma(\mathbf{w}^{\top}x_i+b),\qquad \ell_i=-y_i\ln p_i-(1-y_i)\ln(1-p_i)$$
 
 Nếu mẫu thuộc lớp dương, mất mát chỉ còn số đối của logarit xác suất lớp dương. Nếu mẫu thuộc lớp âm, đại lượng tương ứng là xác suất lớp âm. Mô hình chịu phạt lớn khi gán xác suất rất thấp cho lớp đúng.
 
-**Kiến trúc tổng quát.** Logistic dùng một bộ hệ số chung cho hai lớp và một hệ số chặn. Mô hình so sánh xác suất lớp dương với ngưỡng để đưa ra nhãn nhị phân.
+**Kiến trúc tổng quát.** Logistic Regression dùng một bộ hệ số chung cho hai lớp. Mô hình so sánh xác suất lớp dương với ngưỡng để đưa ra nhãn nhị phân.
 
-**Ưu điểm và hạn chế.** Có thể điều chỉnh ngưỡng mà không cần thay đổi bộ hệ số. Dấu của hệ số cho biết chiều tác động lên logit khi giữ các đặc trưng khác cố định. Tuy vậy, ranh giới phân lớp tại một ngưỡng cố định là tuyến tính trong không gian đặc trưng.
+**Ưu điểm và hạn chế.** Một ưu điểm của Logistic là có thể điều chỉnh ngưỡng báo khẩn mà không cần thay đổi bộ hệ số. Dấu của hệ số cho biết chiều tác động lên logit khi giữ các đặc trưng khác cố định. Tuy vậy, ranh giới phân lớp tại một ngưỡng cố định là tuyến tính trong không gian đặc trưng.
 
-**Khả năng áp dụng vào bài toán.** Nhóm dùng điểm Logistic từ các đặc trưng TF-IDF để xếp hạng đánh giá và đặt ngưỡng báo khẩn. Những cách diễn đạt phụ thuộc vào ngữ cảnh dài có thể khó nhận diện chỉ từ các từ và cặp từ.
+**Khả năng áp dụng vào bài toán.** Nhóm dùng điểm Logistic từ các đặc trưng TF-IDF để xếp hạng đánh giá và đặt ngưỡng báo khẩn. Với đánh giá của khách, những cách diễn đạt có nghĩa phụ thuộc vào ngữ cảnh dài có thể khó nhận diện chỉ từ các từ và cặp từ.
 
 #### Softmax Regression
 
 **Nguyên lý hoạt động.** Softmax Regression biến các điểm tuyến tính thành một phân phối xác suất trên các lớp và dùng Cross-entropy để đo mất mát [7].
 
-**Kiến trúc tổng quát.** Mỗi lớp $k$ có một vectơ hệ số $\mathbf{w}_k$ và một hệ số chặn $b_k$. Gọi $z_{ik}$ là điểm của lớp đó và $m_i$ là điểm lớn nhất trên cùng một mẫu:
+**Kiến trúc tổng quát.** Softmax Regression dành cho mỗi lớp $k$ một vectơ hệ số $\mathbf{w}_k$ và một hệ số chặn $b_k$ [7]. Gọi $z_{ik}$ là điểm của lớp đó và $m_i$ là điểm lớn nhất trên cùng một mẫu:
 
 $$z_{ik}=\mathbf{w}_k^{\top}x_i+b_k,\qquad m_i=\max_k z_{ik}$$
 
@@ -198,9 +198,9 @@ Trừ cùng một giá trị $m_i$ khỏi mọi điểm giúp tránh lấy hàm 
 
 $$p_{ik}=\frac{e^{z_{ik}-m_i}}{\sum_{j=1}^{K}e^{z_{ij}-m_i}},\qquad \ell_i=-\sum_{k=1}^{K}\mathbf{1}\{y_i=k\}\ln p_{ik}$$
 
-**Ưu điểm và hạn chế.** Các lớp dùng chung mẫu số nên tổng xác suất bằng một. Cùng một cụm từ có thể có hệ số khác nhau ở từng lớp. Tuy nhiên, mô hình không tự biểu diễn thứ tự giữa các mức cảm xúc. Nếu xác suất gán cho lớp đúng không đổi, mất mát cũng không đổi dù phần xác suất còn lại được phân bổ khác nhau giữa các lớp sai.
+**Ưu điểm và hạn chế.** Các lớp dùng chung mẫu số nên tổng xác suất bằng một. Đây là ưu điểm khi mỗi đánh giá chỉ nhận một nhãn cảm xúc: tích cực, trung lập hoặc tiêu cực. Cùng một cụm từ có thể có hệ số khác nhau ở từng lớp. Tuy nhiên, mô hình không tự biểu diễn thứ tự giữa các mức cảm xúc. Nếu xác suất gán cho lớp đúng không đổi, mất mát cũng không đổi dù phần xác suất còn lại được phân bổ khác nhau giữa các lớp sai.
 
-**Khả năng áp dụng vào bài toán.** Mỗi đánh giá chỉ nhận một nhãn cảm xúc: tích cực, trung lập hoặc tiêu cực. Nhóm chọn lớp có xác suất Softmax lớn nhất.
+**Khả năng áp dụng vào bài toán.** Nhóm chọn lớp có xác suất Softmax lớn nhất làm nhãn cảm xúc cho từng đánh giá.
 
 ### Họ mô hình cây
 
@@ -224,7 +224,7 @@ $$\Delta_t=I_t-\frac{W_L I_L+W_R I_R}{W_t}$$
 
 Trong các phép chia hợp lệ, cây ưu tiên phép chia có mức giảm lớn nhất. Việc lấy trung bình theo trọng số giúp phản ánh cả quy mô lẫn mức độ pha trộn của từng nút con. Tại lá, lớp có tổng trọng số lớn nhất là nhãn dự đoán.
 
-**Ưu điểm và hạn chế.** Với cây có độ sâu giới hạn, có thể đọc đường đi từ gốc đến lá thành luật. Tuy nhiên, một thay đổi ở phép chia gần gốc có thể làm thay đổi nhiều luật phía dưới. Nếu tiếp tục chia đến khi mỗi lá chỉ còn rất ít mẫu, tỉ lệ hủy tại lá cũng dễ biến động.
+**Ưu điểm và hạn chế.** Ưu điểm của một cây có độ sâu giới hạn là có thể đọc đường đi từ gốc đến lá thành luật và kiểm tra từng điều kiện trên đơn cụ thể. Đặc điểm này phù hợp với yêu cầu giải thích mức rủi ro hủy. Tuy nhiên, một thay đổi ở phép chia gần gốc có thể làm thay đổi nhiều luật phía dưới. Nếu tiếp tục chia đến khi mỗi lá chỉ còn rất ít mẫu, tỉ lệ hủy tại lá cũng dễ biến động.
 
 **Khả năng áp dụng vào bài toán.** Để giải thích mức rủi ro hủy của một đơn, nhóm kiểm tra từng điều kiện trên đường đi của đơn và đối chiếu với tỉ lệ hủy tại lá tương ứng.
 
@@ -256,9 +256,22 @@ Riêng với bài toán dự báo số phòng có khách, nhóm sử dụng ba m
 
 ### Vì sao lựa chọn mô hình
 
-Nhóm đối chiếu đầu ra cần có với kết quả trên tập validation. Trong @bang-lua-chon-mo-hinh, tám mô hình có mốc so sánh là mô hình dummy. Riêng cây luật, nhóm so sánh hai cấu hình có độ sâu tối đa là 4 và 3. F1, macro-F1 và PR-AUC càng cao càng tốt; MAE càng thấp càng tốt.
+@bang-lua-chon-mo-hinh đối chiếu yêu cầu của từng bài toán với đặc điểm của thuật toán. Cùng dùng dữ liệu đặt phòng, mô hình xác suất hủy cần cho điểm từng đơn, còn cây luật cần đưa ra các điều kiện có thể kiểm tra trực tiếp.
 
-Bảng: Kết quả validation của mô hình được chọn và mốc so sánh {#bang-lua-chon-mo-hinh cot=6,4,3,3,3}
+Bảng: Lựa chọn thuật toán theo yêu cầu của từng bài toán {#bang-lua-chon-mo-hinh cot=5,4,8}
+| Bài toán | Thuật toán | Căn cứ lựa chọn |
+|---|---|---|
+| Dự đoán xác suất hủy đơn | Random Forest | Kết hợp các điều kiện trên đơn đặt phòng và dùng tỉ lệ cây chọn hủy làm đầu vào cho bước hiệu chỉnh. |
+| Phân loại thời điểm hủy | Random Forest | Cần phân bố xác suất trên các khoảng thời gian hủy đối với những đơn bị hủy. |
+| Xây dựng luật rủi ro hủy | Decision Tree | Mỗi đường từ gốc đến lá cho một tập điều kiện để giải thích mức rủi ro. |
+| Dự báo số phòng có khách | Ridge Regression | Đầu ra là số phòng theo đêm. L2 cho phép giữ đồng thời các đặc trưng về lượng đặt phòng ở nhiều mốc. |
+| Nhận diện đánh giá khẩn | Logistic Regression | Nhãn nhị phân cho phép dùng một xác suất và một ngưỡng cảnh báo trên dữ liệu văn bản. |
+| Phân loại cảm xúc | Softmax Regression | Mỗi đánh giá nhận một trong ba nhãn, với xác suất các lớp được chuẩn hóa chung. |
+| Dự đoán số sao | Lasso Regression | Cần dự đoán trên thang số từ nhiều đặc trưng văn bản. L1 có thể đưa hệ số của một số đặc trưng về không. |
+
+Nhóm đối chiếu đầu ra cần có với kết quả trên tập validation. Trong @bang-validation-lua-chon, tám mô hình có mốc so sánh là mô hình dummy. Riêng cây luật, nhóm so sánh hai cấu hình có độ sâu tối đa là 4 và 3. F1, macro-F1 và PR-AUC càng cao càng tốt; MAE càng thấp càng tốt.
+
+Bảng: Kết quả validation của mô hình được chọn và mốc so sánh {#bang-validation-lua-chon cot=6,4,3,3,3}
 | Bài toán | Thuật toán | Chỉ số | Mô hình | Mốc so sánh |
 |---|---|---|---|---|
 | Dự đoán xác suất hủy đơn | Random Forest | F1 | 0,7029 | 0,0000 |
