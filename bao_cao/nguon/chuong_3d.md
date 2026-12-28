@@ -26,7 +26,11 @@ Lá 30 chứa 1.652 đơn không hủy và 1.652 đơn hủy trên tập train. 
 
 Random Forest dự đoán xác suất hủy dùng Hard Voting. Trong 100 cây, 15 cây chọn không hủy và 85 cây chọn hủy. Như vậy xác suất thô của hai lớp lần lượt là 0,15 và 0,85. Mỗi cây chỉ đóng góp một phiếu, dù hai lớp trong lá của cây đó chênh lệch nhiều hay ít.
 
-Với xác suất thô $r$, đặt $z=\ln(r/(1-r))$ và $u=1/(1+\exp(az+b))$. Thay $r=0{,}85$ được $z=1{,}7346010554$. Với $a=-0{,}8786622910$ và $b=0{,}6384653208$, Sigmoid Calibration cho xác suất hủy $p=u=0{,}7079944026$. Xác suất không hủy bằng $1-p=0{,}2920055974$.
+Với xác suất thô $r$, đặt $z=\ln(r/(1-r))$ và $u=1/(1+\exp(az+b))$. Mô hình đã học được hai hệ số $a=-0{,}8786622910$ và $b=0{,}6384653208$. Thay $r=0{,}85$ vào hai công thức, nhóm thu được:
+
+$$z=1{,}7346010554, \qquad p=u=0{,}7079944026$$
+
+Ở đây $p$ là xác suất hủy sau Sigmoid Calibration. Xác suất không hủy bằng $1-p=0{,}2920055974$.
 
 Hai ngưỡng của mô hình xác suất hủy là 0,2556669644 và 0,6537590508. Xác suất sau hiệu chỉnh vượt ngưỡng trên nên ứng dụng hiển thị mức Cao. Mức này và đề xuất nhắc xác nhận có nguồn khác nhau: một bên dựa trên xác suất của cả Random Forest, bên kia tra theo lá 30 của cây luật.
 

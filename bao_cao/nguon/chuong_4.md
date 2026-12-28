@@ -109,7 +109,7 @@ Bảng: Cấu hình và số epoch thực tế của các mô hình tuyến tín
 | Softmax Regression | 10.000 | 0,00001 | 0,5 | Thích ứng | 89 / 200 |
 | Lasso Regression | 10.004 | 0,000001 | 0,1 | Cố định | 37 / 200 |
 
-Logistic không đặt trọng số lớp, còn Softmax cân bằng trọng số ba lớp. Hai mô hình này dùng logarit của tần suất từ khi tính TF-IDF. Lasso không dùng phép logarit đó và ghép thêm bốn đặc trưng từ từ điển khen, chê [3] [4]. Vì vậy, Lasso có nhiều hơn bốn cột dù giới hạn từ vựng giống nhau.
+Logistic không đặt trọng số lớp, còn Softmax cân bằng trọng số ba lớp. Hai mô hình này dùng logarit của tần suất từ khi tính TF-IDF. Lasso không dùng phép logarit đó và ghép thêm bốn đặc trưng từ từ điển khen, chê [3] [4]. Vì vậy, Lasso có 10.004 cột dù giới hạn từ vựng giống hai mô hình kia.
 
 Cả sáu cấu hình đều không dùng Early stopping. Nhóm theo dõi hàm mục tiêu trên train, không tách thêm một phần train để đánh giá sau mỗi epoch. Khi quá trình học không phân kỳ, mô hình giữ trọng số cuối. Do đó, epoch ghi nhận giá trị hàm mục tiêu tốt nhất và epoch tạo ra bộ trọng số lưu lại có thể khác nhau.
 
