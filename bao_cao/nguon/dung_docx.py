@@ -1513,6 +1513,8 @@ def render_chapter_into_doc(
             pf.first_line_indent = Cm(1.0)
             pf.line_spacing = 1.5
             pf.space_after = Pt(6)
+            if blk.text.rstrip().endswith(":"):     # câu dẫn đi cùng công thức, danh sách, bảng phía sau
+                pf.keep_with_next = True
             append_inline_runs(p, blk.text, registry, math_conv, blk.file, blk.line, font_pt=13.0)
 
         elif isinstance(blk, BibItemBlock):
