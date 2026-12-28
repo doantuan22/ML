@@ -86,3 +86,19 @@ Người viết dùng đúng tên file và mã dưới đây, kể cả khi hìn
 | hinh-so-dummy | so_voi_dummy.png | Chương 4. So với mô hình dummy, 8 mô hình |
 | hinh-do-nhay | do_nhay_cau_hinh.png | Chương 4. Điểm validation theo cấu hình, 4 mô hình phân loại có nhiều cấu hình |
 | hinh-alpha-ridge | alpha_ridge.png | Chương 4. MAE validation theo alpha của ba mô hình Ridge |
+
+## 7. Trích dẫn tài liệu
+
+Dùng đúng số dưới đây, viết `[n]` trong văn bản. Không thêm nguồn mới nếu chưa được quản lý duyệt.
+
+| Số | Tài liệu | Dùng cho |
+|---|---|---|
+| [1] | Antonio, de Almeida, Nunes (2019) | Bộ dữ liệu đơn đặt phòng |
+| [2] | Kaggle, Hotel Booking Demand | Nơi tải bộ dữ liệu đơn đặt phòng |
+| [3] | Hu, Liu (2004) | Từ điển khen, chê |
+| [4] | Liu, Hu, Cheng (2005) | Từ điển khen, chê |
+| [5] | Hoerl, Kennard (1970) | Ridge Regression, phạt L2 |
+| [6] | Tibshirani (1996) | Lasso Regression, phạt L1 |
+| [7] | Hastie, Tibshirani, Friedman (2009) | Logistic Regression, Softmax Regression, lý thuyết chung |
+| [8] | Breiman và cộng sự (1984) | Decision Tree |
+| [9] | Breiman (2001) | Random Forest |
