@@ -398,6 +398,9 @@ class Diagram:
         """Vẽ mũi tên thẳng, cong hoặc gấp khúc nhiều đoạn."""
         if len(pts) < 2:
             raise ValueError("Mũi tên cần ít nhất 2 điểm")
+        if len(pts) == 4 and pts[0][1] == pts[1][1] and pts[2][1] == pts[3][1] and abs(pts[0][1] - pts[3][1]) < 0.35:
+            # Bậc gấp quá ngắn nhìn như lỗi vẽ: trượt điểm xuất phát dọc cạnh ô để mũi tên thẳng.
+            pts = [(pts[0][0], pts[3][1]), pts[3]]
         end_boxes = self._find_endpoint_boxes(pts[0]) | self._find_endpoint_boxes(pts[-1])
 
         if len(pts) > 2:
@@ -415,6 +418,8 @@ class Diagram:
                 linewidth=lw,
                 linestyle=ls,
                 mutation_scale=1.0,
+                shrinkA=0,
+                shrinkB=1,
                 zorder=zorder,
             )
             self.ax.add_patch(head)
@@ -429,6 +434,8 @@ class Diagram:
                 linewidth=lw,
                 linestyle=ls,
                 mutation_scale=1.0,
+                shrinkA=0,
+                shrinkB=1,
                 zorder=zorder,
             )
             self.ax.add_patch(patch)
@@ -724,7 +731,7 @@ def draw_tong_quan() -> tuple[Path, int, int]:
         0.18,
         4.95,
         3.95,
-        1.60,
+        1.50,
         "Bảng dữ liệu theo đêm\n1.537 dòng × 22 cột\n807 / 362 / 368",
         kind="data",
         fontsize=9.2,
@@ -771,7 +778,7 @@ def draw_tong_quan() -> tuple[Path, int, int]:
         4.95,
         4.95,
         5.00,
-        1.60,
+        1.50,
         "Dự báo số phòng có khách\n3 × Ridge Regression\nỞ mốc 7, 14 và 30 ngày",
         kind="model",
         fontsize=9.2,
@@ -818,7 +825,7 @@ def draw_tong_quan() -> tuple[Path, int, int]:
         10.80,
         4.95,
         4.02,
-        1.60,
+        1.50,
         "Quản lý công suất phòng\nTính số đơn có thể nhận\nthêm cho 30 đêm tới",
         kind="result",
         fontsize=9.2,
@@ -844,9 +851,9 @@ def draw_tong_quan() -> tuple[Path, int, int]:
     p_prob_out = m_prob.port("bottom", 0.15)
     d.arrow([p_drop, (p_drop[0], b_night.y + b_night.h)], label="đơn gốc", label_pos=(p_drop[0] - 0.14, 7.35), ha="right")
     d.arrow(
-        [p_prob_out, (p_prob_out[0], 6.78), (4.52, 6.78), (4.52, p_night_in[1]), p_night_in],
+        [p_prob_out, (p_prob_out[0], 6.76), (4.52, 6.76), (4.52, p_night_in[1]), p_night_in],
         label="xác suất hủy",
-        label_pos=(6.95, 6.78),
+        label_pos=(6.72, 6.76),
     )
 
     d.arrow([b_night.right, m_occ.left])
@@ -978,14 +985,14 @@ def draw_cay_tong_quat() -> tuple[Path, int, int]:
         fontsize=9.2,
     )
 
-    d.arrow([n0.port("bottom", 0.28), n1.top], label="Có", label_pos=(4.65, 9.08), is_tree_branch=True)
-    d.arrow([n0.port("bottom", 0.72), n2.top], label="Không", label_pos=(10.35, 9.08), is_tree_branch=True)
+    d.arrow([n0.port("bottom", 0.28), n1.top], label="Có", label_pos=(4.45, 9.20), is_tree_branch=True)
+    d.arrow([n0.port("bottom", 0.72), n2.top], label="Không", label_pos=(10.75, 9.20), is_tree_branch=True)
 
-    d.arrow([n1.port("bottom", 0.28), l2_boxes[0].top], label="Có", label_pos=(2.05, 6.15), is_tree_branch=True)
-    d.arrow([n1.port("bottom", 0.72), l2_boxes[1].top], label="Không", label_pos=(5.60, 6.15), is_tree_branch=True)
+    d.arrow([n1.port("bottom", 0.28), l2_boxes[0].top], label="Có", label_pos=(1.88, 6.25), is_tree_branch=True)
+    d.arrow([n1.port("bottom", 0.72), l2_boxes[1].top], label="Không", label_pos=(6.05, 6.25), is_tree_branch=True)
 
-    d.arrow([n2.port("bottom", 0.28), l2_boxes[2].top], label="Không", label_pos=(9.40, 6.15), is_tree_branch=True)
-    d.arrow([n2.port("bottom", 0.72), l2_boxes[3].top], label="Có", label_pos=(12.95, 6.15), is_tree_branch=True)
+    d.arrow([n2.port("bottom", 0.28), l2_boxes[2].top], label="Không", label_pos=(8.98, 6.25), is_tree_branch=True)
+    d.arrow([n2.port("bottom", 0.72), l2_boxes[3].top], label="Có", label_pos=(13.15, 6.25), is_tree_branch=True)
 
     for b in l2_boxes:
         d.arrow([b.bottom, (b.cx, leaf_ex.y + leaf_ex.h)], ls="--", color="#64748B")
@@ -1167,7 +1174,7 @@ def draw_vong_doi() -> tuple[Path, int, int]:
     # Hàng trên (trái -> phải): Train -> Validate -> Chọn cấu hình
     b_split = d.box(0.15, 6.55, 3.15, 2.00, "Dữ liệu đã chia tập\nTrain và Validation\n(không dùng tập test)", kind="data", fontsize=9.2)
     b_fit = d.box(3.58, 6.55, 3.45, 2.00, "Huấn luyện ứng viên\nTiền xử lý, mô hình;\nlưu bản chạy", kind="proc", fontsize=9.2)
-    b_val = d.box(7.30, 6.55, 3.35, 2.00, "Kiểm định validation\nChấm chỉ số chính\nCảnh báo overfitting", kind="proc", fontsize=9.2)
+    b_val = d.box(7.30, 6.55, 3.35, 2.00, "Chấm validation\nTính chỉ số chính\nCảnh báo overfitting", kind="proc", fontsize=9.2)
     d_pick = d.diamond(12.90, 7.55, 3.90, 2.45, "Chọn cấu hình\ntốt nhất?", fontsize=9.2)
 
     # Hàng dưới: khe b_final -> b_cache/b_app = 10.22 - 9.35 = 0.87 cm >= 0.8 cm
@@ -1268,7 +1275,7 @@ def draw_rf_xac_suat_huy() -> tuple[Path, int, int]:
         4.50,
         3.35,
         2.80,
-        "Sigmoid Calibration\nHiệu chỉnh trên\n13.090 đơn validation\n(0,3515 → 0,2750)",
+        "Sigmoid Calibration\nHiệu chỉnh trên\n13.090 đơn validation\nXác suất trung bình\n0,3515 → 0,2750",
         kind="proc",
         fontsize=9.2,
     )
@@ -1410,7 +1417,7 @@ def draw_cay_luat() -> tuple[Path, int, int]:
         12: ("Gói ăn SC?", "2.329", "14,98%", 15, 16, "Không", "Có"),
         17: ("Khách từ PRT?", "16.111", "20,00%", 19, 20, "Không", "Có"),
         18: ("Có yêu cầu\nđặc biệt?", "27.919", "41,67%", 25, 26, "Không", "Có"),
-        19: ("Kênh Direct?", "10.209", "4,69%", 21, 22, "Không", "Có"),
+        19: ("Phân khúc\nDirect?", "10.209", "4,69%", 21, 22, "Không", "Có"),
         20: ("Cọc không\nhoàn lại?", "5.902", "46,48%", 23, 24, "Không", "Có"),
         25: ("Khách lẻ\n(Transient)?", "10.084", "62,52%", 27, 28, "Không", "Có"),
         26: ("Khách từ PRT?", "17.835", "29,88%", 29, 30, "Không", "Có"),
@@ -1664,7 +1671,7 @@ def draw_ridge_du_bao() -> tuple[Path, int, int]:
         1.30,
         3.38,
         2.75,
-        "Số đơn có thể\nnhận thêm\nC − dự báo − B\n(làm tròn xuống, ≥ 0)\ncho 30 đêm tới",
+        "Kết quả mỗi đêm\nSố đơn có thể nhận\nthêm = C − dự báo − B\n(làm tròn xuống, ≥ 0)\ncho 30 đêm tới",
         kind="result",
         fontsize=9.2,
         linespacing=1.18,
@@ -1687,11 +1694,11 @@ def draw_ridge_du_bao() -> tuple[Path, int, int]:
 
 
 def draw_logistic_khan() -> tuple[Path, int, int]:
-    d = Diagram("logistic_khan", width_cm=15.0, height_cm=7.2)
+    d = Diagram("logistic_khan", width_cm=15.0, height_cm=7.75)
 
     b_in = d.box(
         0.15,
-        4.15,
+        4.70,
         3.45,
         2.75,
         "Đánh giá khách hàng\n105.000 train\n22.500 validation\nKhẩn ≤ 2 sao (13,41%)",
@@ -1700,7 +1707,7 @@ def draw_logistic_khan() -> tuple[Path, int, int]:
     )
     b_norm = d.box(
         3.86,
-        4.15,
+        4.70,
         3.15,
         2.75,
         "Chuẩn hóa văn bản\nChữ thường, sửa mã,\nquy chuẩn phủ định,\nbỏ ký tự rác",
@@ -1709,7 +1716,7 @@ def draw_logistic_khan() -> tuple[Path, int, int]:
     )
     b_tfidf = d.box(
         7.27,
-        4.15,
+        4.70,
         3.48,
         2.75,
         "Biểu diễn TF-IDF\n10.000 từ và cụm hai từ\nTần suất tối thiểu 2\nCo log tần suất · L2",
@@ -1718,7 +1725,7 @@ def draw_logistic_khan() -> tuple[Path, int, int]:
     )
     b_mod = d.box(
         11.01,
-        4.15,
+        4.70,
         3.84,
         2.75,
         "Logistic Regression\nPhạt L2 (α = 10⁻⁵)\nLearning rate thích ứng\n0,5 · 103 epoch",
@@ -1756,7 +1763,7 @@ def draw_logistic_khan() -> tuple[Path, int, int]:
     d.arrow([b_in.right, b_norm.left])
     d.arrow([b_norm.right, b_tfidf.left])
     d.arrow([b_tfidf.right, b_mod.left])
-    d.arrow([b_mod.bottom, (b_mod.cx, 3.70), (d_thr.cx, 3.70), d_thr.top], label="xác suất khẩn", label_pos=(8.80, 3.70))
+    d.arrow([b_mod.bottom, (b_mod.cx, 4.20), (d_thr.cx, 4.20), d_thr.top], label="xác suất khẩn", label_pos=(8.80, 4.20))
 
     d.arrow([d_thr.right, (8.10, d_thr.cy), (8.10, r_yes.cy), r_yes.left], label="Có", label_pos=(8.85, r_yes.cy + 0.25))
     d.arrow([d_thr.right, (8.10, d_thr.cy), (8.10, r_no.cy), r_no.left], label="Không", label_pos=(8.85, r_no.cy - 0.25))
@@ -1911,7 +1918,7 @@ def draw_luu_do_cay() -> tuple[Path, int, int]:
         kind="proc",
         fontsize=9.2,
     )
-    d_stack = d.diamond(7.50, 10.50, 4.70, 1.90, "Ngăn xếp\ncòn nút?", fontsize=9.2)
+    d_stack = d.diamond(7.50, 10.50, 4.30, 1.90, "Ngăn xếp\ncòn nút?", fontsize=9.2)
     r_done = d.box(
         10.65,
         9.875,
@@ -1945,15 +1952,15 @@ def draw_luu_do_cay() -> tuple[Path, int, int]:
     d_gain = d.diamond(
         7.50,
         1.80,
-        6.80,
+        6.50,
         1.95,
         "Có ngưỡng chia đạt\nmức giảm tối thiểu?",
         fontsize=9.2,
     )
     b_split = d.box(
-        11.15,
+        11.40,
         1.05,
-        3.20,
+        3.05,
         1.50,
         "Tạo 2 nút con\n≤ ngưỡng sang trái;\nđẩy phải rồi trái",
         kind="proc",
@@ -1961,7 +1968,7 @@ def draw_luu_do_cay() -> tuple[Path, int, int]:
     )
 
     d.arrow([b_init.bottom, d_stack.top])
-    d.arrow([d_stack.right, r_done.left], label="Không", label_pos=(10.15, 10.77))
+    d.arrow([d_stack.right, r_done.left], label="Không", label_pos=(10.13, 10.80))
     d.arrow([d_stack.bottom, b_pop.top], label="Có", label_pos=(7.72, 9.33), ha="left")
     d.arrow([b_pop.bottom, d_stop.top])
 
@@ -1970,7 +1977,7 @@ def draw_luu_do_cay() -> tuple[Path, int, int]:
 
     d.arrow([b_cand.bottom, d_gain.top])
     d.arrow([d_gain.left, (1.70, 1.80), b_leaf.bottom], label="Không", label_pos=(3.40, 2.08))
-    d.arrow([d_gain.right, b_split.left], label="Có", label_pos=(10.90, 2.08), ha="right")
+    d.arrow([d_gain.right, b_split.left], label="Có", label_pos=(11.03, 2.10))
 
     # Đường quay lại vòng lặp ngăn xếp: nhánh lá vào cạnh trái, nhánh Tạo 2 nút con đi biên phải vào cạnh trên d_stack
     d.arrow([b_leaf.top, (1.70, d_stack.cy), d_stack.left])
@@ -2075,7 +2082,7 @@ def draw_luu_do_gd() -> tuple[Path, int, int]:
 
 
 def draw_suy_luan_don() -> tuple[Path, int, int]:
-    d = Diagram("suy_luan_don", width_cm=15.0, height_cm=8.8)
+    d = Diagram("suy_luan_don", width_cm=15.0, height_cm=8.35)
 
     b_csv = d.box(
         0.10,
@@ -2148,7 +2155,7 @@ def draw_suy_luan_don() -> tuple[Path, int, int]:
 
 
 def draw_suy_luan_nhan_xet() -> tuple[Path, int, int]:
-    d = Diagram("suy_luan_nhan_xet", width_cm=15.0, height_cm=7.2)
+    d = Diagram("suy_luan_nhan_xet", width_cm=15.0, height_cm=6.9)
 
     b_csv = d.box(
         0.12,
