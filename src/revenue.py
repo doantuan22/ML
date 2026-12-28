@@ -23,10 +23,10 @@ def risk_level(p_cancel, low, high):
     return np.where(p >= high, "Cao", np.where(p <= low, "Thấp", "Trung bình"))
 
 
-def can_accept(forecast, capacity, mae):
-    """Số đơn có thể nhận thêm = max(0, floor(C − dự báo − MAE)); MAE của du_bao_phong trên test làm biên an toàn."""
+def can_accept(forecast, capacity, margin):
+    """Số đơn có thể nhận thêm = max(0, floor(C − dự báo − biên an toàn)); biên đủ che 90% số đêm đoán thiếu trên validation."""
     free = np.asarray(capacity, float) - np.asarray(forecast, float)
-    return free, np.maximum(0, np.floor(free - mae)).astype(int)
+    return free, np.maximum(0, np.floor(free - margin)).astype(int)
 
 
 def horizon_model(h, horizons=HORIZONS):
@@ -87,15 +87,15 @@ def upcoming_night_features(scored, today, days=30, lags=(0, 7, 14)):
 
 def forecast_upcoming(scored, today, du_bao_phong_models, du_bao_phong_meta, days=30):
     """Dự báo occupied_rooms và số đơn có thể nhận thêm cho từng đêm sắp tới.
-    du_bao_phong_models, du_bao_phong_meta: dict theo k (meta đã chốt, có 'mae' và 'capacity')."""
+    du_bao_phong_models, du_bao_phong_meta: dict theo k (meta đã chốt, có 'margin' và 'capacity')."""
     f = upcoming_night_features(scored, today, days)
     f["forecast"] = np.nan
-    f["mae"] = np.nan
+    f["margin"] = np.nan
     for k, g in f.groupby("k"):
         X = g.assign(**{f"otb_{k}": g.hold_0, f"otb_{k + 7}": g.hold_7, f"otb_{k + 14}": g.hold_14,
                         f"exp_cancel_{k}": g.exp_cancel})
         f.loc[g.index, "forecast"] = du_bao_phong_models[k].predict(X)
-        f.loc[g.index, "mae"] = du_bao_phong_meta[k]["mae"]
+        f.loc[g.index, "margin"] = du_bao_phong_meta[k]["margin"]
     f["capacity"] = f.hotel.map(du_bao_phong_meta[min(du_bao_phong_meta)]["capacity"])
-    f["free_rooms"], f["can_accept"] = can_accept(f.forecast, f.capacity, f.mae)
+    f["free_rooms"], f["can_accept"] = can_accept(f.forecast, f.capacity, f.margin)
     return f

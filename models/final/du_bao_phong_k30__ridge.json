@@ -32,5 +32,6 @@
   },
   "mae": 14.392637374325254,
   "mae_source": "val",
-  "log": "D:\\ML\\models\\logs\\du_bao_phong_k30\\finalize__ridge__20261227-134356.log"
+  "margin": 35.93559486492978,
+  "log": "D:\\ML\\models\\logs\\du_bao_phong_k30\\finalize__ridge__20261228-110033.log"
 }

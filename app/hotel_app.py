@@ -239,14 +239,15 @@ class ForecastPage(Page):
         "hotel": ("Khách sạn", 85, None), "night": ("Đêm", 80, None), "hold_0": ("Đang giữ", 70, "{:.0f}"),
         "exp_cancel": ("Dự kiến hủy", 85, "{:.0f}"), "forecast": ("Dự báo", 65, "{:.0f}"),
         "capacity": ("Sức chứa", 70, "{:.0f}"), "free_rooms": ("Còn trống", 75, "{:.0f}"),
-        "mae": ("Sai số (±)", 75, "{:.0f}"), "can_accept": ("Nhận thêm được", 110, None)}
+        "margin": ("Trừ hao", 75, "{:.0f}"), "can_accept": ("Nhận thêm được", 110, None)}
 
     def __init__(self, master, app):
         super().__init__(master, app)
         self.source = ttk.Label(self, font=BOLD, text="Chưa có dữ liệu. Hãy mở danh sách đơn ở mục “Đơn sắp đến”.")
         self.source.pack(anchor="w", pady=(0, 6))
         note(self, "Đang giữ: số đơn hiện có cho đêm đó. Dự báo: số phòng có khách. Còn trống = sức chứa − dự báo; số âm nghĩa là dự báo vượt sức "
-                   "chứa. Nhận thêm được = còn trống trừ đi sai số dự báo, để tránh nhận quá số phòng. "
+                   "chứa. Nhận thêm được = còn trống − trừ hao. Trừ hao là số phòng đủ bù cho khoảng 90% số đêm "
+                   "mà dự báo thấp hơn thực tế, để tránh nhận quá số phòng. "
                    "Dự báo cho 6 đêm đầu tiên là gần đúng.", side="bottom", pady=(6, 0))
         pane = ttk.PanedWindow(self, orient="horizontal")
         pane.pack(fill="both", expand=True)

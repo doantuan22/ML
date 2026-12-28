@@ -102,7 +102,7 @@ COUNTRY_MAX_CATEGORIES = 11
 
 # ---------------------------------------------------------------- Ngưỡng rủi ro xac_suat_huy (mục 5), chọn trên validation
 HIGH_RISK_PRECISION = 0.80     # ngưỡng Cao: xác suất nhỏ nhất có precision lớp Hủy >= 0.80
-LOW_RISK_CANCEL_RATE = 0.10    # ngưỡng Thấp: xác suất lớn nhất mà dưới đó tỷ lệ hủy thực <= 10%
+LOW_RISK_CANCEL_RATE = 0.07    # ngưỡng Thấp: xác suất lớn nhất mà dưới đó tỷ lệ hủy thực <= 7%
 
 # ---------------------------------------------------------------- luat_rui_ro_huy: cây luật và bảng lá -> hành động
 RULE_TREE_DEPTH = 4
@@ -132,6 +132,7 @@ DU_BAO_PHONG_TEST_START = pd.Timestamp("2017-03-01")
 ANOMALY_NIGHTS: list[tuple[str, str, str]] = [("City Hotel", "2015-07-15", "2015-08-04")]
 ANOMALY_RATIO = 0.5            # EDA: đêm có occupied < 50% trung vị 28 ngày quanh nó -> bất thường
 CAPACITY_QUANTILE = 0.99
+MARGIN_QUANTILE = 0.90         # biên an toàn khi nhận thêm đơn: đủ che 90% số đêm đoán thiếu trên validation
 
 # ---------------------------------------------------------------- Văn bản (mục 3.2)
 TEXT_MAX_FEATURES = 10000

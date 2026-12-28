@@ -26,7 +26,14 @@ def leaf_table(pipe, X, rows):
         "share_no_deposit": g.deposit_type.apply(lambda s: (s == "No Deposit").mean()),
         "lead_time_median": g.lead_time.median(),
     })
+    return apply_rules(t).sort_values("cancel_rate", ascending=False)
+
+
+def apply_rules(t):
+    """Gán mức rủi ro và hành động cho từng lá theo ngưỡng hiện tại trong config.py. Thống kê của lá không phụ thuộc ngưỡng,
+    nên đổi ngưỡng chỉ cần chốt lại, không phải train lại cây."""
+    t = t.copy()
     t["risk"] = ["Cao" if r >= HIGH_RISK_PRECISION else "Thấp" if r <= LOW_RISK_CANCEL_RATE else "Trung bình"
                  for r in t.cancel_rate]
     t["action"] = [action_for(r.to_dict()) for _, r in t.iterrows()]
-    return t.sort_values("cancel_rate", ascending=False)
+    return t

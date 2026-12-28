@@ -53,8 +53,8 @@
   },
   "calibrated": true,
   "risk_thresholds": {
-    "low": 0.35358583688489725,
+    "low": 0.25566696438546077,
     "high": 0.6537590507937371
   },
-  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261227-134201.log"
+  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261228-110011.log"
 }

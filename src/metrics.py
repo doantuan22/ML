@@ -5,6 +5,7 @@ from sklearn.metrics import (accuracy_score, average_precision_score, balanced_a
                              mean_squared_error, median_absolute_error, precision_recall_fscore_support,
                              precision_score, r2_score, recall_score, roc_auc_score)
 
+from src.calibrate import CalibratedKeepLabel
 from src.tasks import TASKS
 
 
@@ -22,8 +23,9 @@ def binary_metrics(y, proba, threshold=0.5):
             "threshold": threshold, "labels": [0, 1], "confusion": cm.tolist()}
 
 
-def multiclass_metrics(y, proba, classes):
-    pred = np.asarray(classes)[proba.argmax(1)]
+def multiclass_metrics(y, proba, classes, pred=None):
+    """pred: nhãn dự đoán; để trống thì lấy lớp có xác suất lớn nhất."""
+    pred = np.asarray(classes)[proba.argmax(1)] if pred is None else pred
     prec, rec, f1, _ = precision_recall_fscore_support(y, pred, labels=classes, average=None, zero_division=0)
     order = np.argsort(classes)
     out = {"f1_macro": f1_score(y, pred, average="macro", zero_division=0),
@@ -67,7 +69,9 @@ def score(task, model, X, y):
     if spec["kind"] == "binary":
         return binary_metrics(y, model.predict_proba(X)[:, 1])
     if spec["kind"] == "multiclass":
-        return multiclass_metrics(y, ordered_proba(model, X, spec["classes"]), spec["classes"])
+        # Mô hình đã hiệu chỉnh mà giữ nhãn gốc: nhãn không phải lớp có xác suất (đã sửa) lớn nhất
+        pred = model.predict(X) if isinstance(model, CalibratedKeepLabel) else None
+        return multiclass_metrics(y, ordered_proba(model, X, spec["classes"]), spec["classes"], pred)
     if spec["kind"] == "regression":
         return regression_metrics(y, model.predict(X))
     return pca_metrics(model, X)

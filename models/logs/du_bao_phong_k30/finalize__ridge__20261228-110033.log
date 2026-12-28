@@ -1,0 +1,58 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài du_bao_phong_k30  |  tên ridge  |  run nguồn ridge_20261227-134356-403390
+==============================================================================================================
+  bắt đầu  : 2026-12-28 11:00:33
+  file log : D:\ML\models\logs\du_bao_phong_k30\finalize__ridge__20261228-110033.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : du_bao_phong_k30 - Dự báo phòng có khách, mốc 30 ngày
+  tên khi chốt   : ridge
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : ridge_20261227-134356-403390
+  thuật toán     : ridge
+  log train      : D:\ML\models\logs\du_bao_phong_k30\train__ridge__20261227-134356.log
+  log validation : D:\ML\models\logs\du_bao_phong_k30\train__ridge__20261227-134356.log
+Tham số:
+  learning_rate       : 0.01
+  lr_schedule         : constant
+  power_t             : 0.5
+  epochs              : 1,000
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 1e-05
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 0.1
+Chỉ số validation của run nguồn:
+  mae       : 14.3926
+  rmse      : 18.3869
+  r2        : 0.846445
+  median_ae : 11.9662
+  max_error : 67.8063
+  bias      : -4.29175
+  n         : 362
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.026s] [Bước 1] Tính sức chứa mỗi khách sạn = phân vị 0.99 số phòng có khách trên train
+      City Hotel   : 225
+      Resort Hotel : 184
+    MAE validation = 14.392637374325254
+    (xong sau 0.037s)
+[+    0.063s] [Bước 2] Tính biên an toàn khi nhận thêm đơn: đủ che 90% số đêm đoán thiếu trên validation
+    192/362 đêm đoán thiếu; biên an toàn = 35.9356 phòng
+    (xong sau 0.155s)
+[+    0.220s] [Bước 3] Lưu mô hình đã chốt: D:\ML\models\final\du_bao_phong_k30__ridge.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-28 11:00:33, tổng thời gian 0.220s

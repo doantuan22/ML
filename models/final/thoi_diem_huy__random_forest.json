@@ -61,5 +61,6 @@
       ]
     ]
   },
-  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261227-143643.log"
+  "calibrated": true,
+  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261228-110016.log"
 }

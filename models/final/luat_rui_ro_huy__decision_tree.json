@@ -177,8 +177,8 @@
       "share_group": 0.12652536929993577,
       "share_no_deposit": 0.9993577392421323,
       "lead_time_median": 6.0,
-      "risk": "Thấp",
-      "action": "Không cần hành động"
+      "risk": "Trung bình",
+      "action": "Gửi email / SMS nhắc xác nhận"
     },
     "7": {
       "n": 4542,
@@ -211,5 +211,5 @@
       "action": "Không cần hành động"
     }
   },
-  "log": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\finalize__decision_tree__20261227-134348.log"
+  "log": "D:\\ML\\models\\logs\\luat_rui_ro_huy\\finalize__decision_tree__20261228-110019.log"
 }

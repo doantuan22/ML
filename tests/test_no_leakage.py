@@ -109,6 +109,29 @@ def test_leaf_risk_matches_xac_suat_huy_thresholds():
     assert action_for({**base, "cancel_rate": 0.5}) == "Gửi email / SMS nhắc xác nhận"
 
 
+def test_calibrated_timing_keeps_raw_labels():
+    from sklearn.frozen import FrozenEstimator
+    from sklearn.linear_model import LogisticRegression
+    from src.calibrate import CalibratedKeepLabel
+    rng = np.random.default_rng(0)
+    y = rng.choice(3, 600, p=[0.7, 0.2, 0.1])
+    X = rng.normal(size=(600, 2)) + y[:, None]
+    raw = LogisticRegression(class_weight="balanced").fit(X, y)
+    cal = CalibratedKeepLabel(FrozenEstimator(raw), method="sigmoid").fit(X, y)
+    assert (cal.predict(X) == raw.predict(X)).all()
+    assert (cal.predict_proba(X).argmax(1) != raw.predict(X)).any()      # xác suất thì đã đổi
+    assert np.abs(cal.predict_proba(X).mean(0) - np.bincount(y) / 600).max() < 0.03
+
+
+def test_margin_covers_under_forecast_days():
+    from src.finalize import under_forecast_margin
+    y, pred = np.arange(1, 101, dtype=float), np.zeros(100)
+    pred[:50] = 200                                                      # 50 đêm đoán thừa: không được tính
+    m = under_forecast_margin(y, pred)
+    assert np.mean((y - pred)[50:] <= m) == 0.9
+    assert under_forecast_margin(pred[:50] * 0, pred[:50]) == 0.0
+
+
 # 5-6. du_bao_phong chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
 def test_du_bao_phong_time_split(raw):
     from src.nightly import build_nightly
