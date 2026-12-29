@@ -1494,7 +1494,7 @@ def render_chapter_into_doc(
                     math_conv,
                     blk.file,
                     blk.line,
-                    base_bold=(blk.level == 2),
+                    base_bold=(blk.level in (2, 3)),
                     font_pt=14.0 if blk.level == 2 else 13.0,
                 )
             else:
@@ -1508,8 +1508,8 @@ def render_chapter_into_doc(
                     math_conv,
                     blk.file,
                     blk.line,
-                    base_bold=False,
-                    base_italic=True,
+                    base_bold=True,
+                    base_italic=False,
                     font_pt=13.0,
                 )
 
