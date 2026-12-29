@@ -290,10 +290,10 @@ tl.ct(rf"MSE_2=\frac{{{tex(hai.e@hai.e)}}}{{{m}}}={tex(hai.mse)},\quad "
 moc = {1, 2, 5, 10, 20, 50, 100, 200, 500, *range(cuoi.t-cuoi.doi, cuoi.t+1)}
 tl.bang("Các mốc cuối epoch trên sáu đêm train", "ct-r-lich",
         ["Epoch", "MSE", "$J$", "$w_1$", "$w_2$", "$w_3$", "$b$", "Đếm"],
-        [[r.t, so(r.mse,6), so(r.J,6), *map(so,r.w), so(r.b), r.doi] for r in lich if r.t in moc],
-        "1.6,2.4,2.4,2,2,2,2,1.5", "rrrrrrrr")
-tl.doan(f"Ở epoch {cuoi.t}, $J$ bằng {so(cuoi.J,6)}, không thấp hơn ngưỡng "
-        f"${tex(cuoi.cu,6)}-{tex(tol,6)}={tex(cuoi.cu-tol,6)}$. Bộ đếm đạt {cuoi.doi} nên dừng. "
+        [[r.t, so(r.mse,6), so(r.J,8), *map(so,r.w), so(r.b), r.doi] for r in lich if r.t in moc],
+        "1.5,2.3,2.8,2,2,2,2,1.5", "rrrrrrrr")
+tl.doan(f"Ở epoch {cuoi.t}, $J$ bằng {so(cuoi.J,10)}, không thấp hơn ngưỡng "
+        f"${tex(cuoi.cu,10)}-{tex(tol,6)}={tex(cuoi.cu-tol,10)}$. Bộ đếm đạt {cuoi.doi} nên dừng. "
         "Vì `early_stopping = False` và quá trình học không phân kỳ, mã nguồn dùng hệ số của epoch cuối.")
 tl.doan("Để trả dự báo về đơn vị phòng, nhân với độ lệch chuẩn của nhãn rồi cộng trung bình. "
         "Các đặc trưng đầu vào vẫn dùng thang đo ở bước tiền xử lý.")
