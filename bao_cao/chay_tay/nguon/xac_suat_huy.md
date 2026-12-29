@@ -6,7 +6,9 @@ Random Forest dự đoán một đơn đặt phòng có bị hủy hay không (`
 
 Các đơn đi qua đúng bước `prep` của mô hình đã chốt: cột số giữ nguyên, cột phân loại đổi sang One-hot Encoding; bước này tạo ra 144 đặc trưng. Bản chạy tay giữ bảy đặc trưng có độ quan trọng cao nhất trong mô hình đã chốt: `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$), `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$) và `total_nights` ($x_7$). Hai cột chỉ thị:
 
-$$x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases} \qquad x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}$$
+$$x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases}$$
+
+$$x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}$$
 
 Bảng: 8 đơn train được lấy mẫu {#bang-ct-rf-du-lieu cot=1.1,1.9,1.4,2.2,0.9}
 | Đơn | Dòng trong bảng | Quốc gia | Phân khúc | $y$ |
@@ -36,7 +38,7 @@ Bảng: Tham số của mô hình đã chốt và của bản chạy tay {#bang-
 | Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
 |---|---|---|---|
 | `n_estimators` | 100 | 3 | Giảm vì chỉ có 8 đơn |
-| `max_features` | 0,33 | 0,33 | Giữ nguyên; d = 144 → m = 47; d = 7 → m = ⌊0,33 × 7⌋ = 2 |
+| `max_features` | 0,33 | 0,33 | Giữ nguyên; d = 144 → q = 47; d = 7 → q = ⌊0,33 × 7⌋ = 2 |
 | `criterion` | entropy | entropy | Giữ nguyên |
 | `max_depth` | None | None | Giữ nguyên |
 | `min_samples_split` | 2 | 2 | Giữ nguyên |
@@ -55,7 +57,7 @@ $$P(\text{không được rút}) = \left(1 - \frac{1}{M}\right)^{M} = \left(\fra
 
 $$E[\text{số dòng khác nhau}] = M\left[1 - \left(1 - \frac{1}{M}\right)^{M}\right] = 5{,}2511$$
 
-Vì vậy mỗi mẫu chứa khoảng 65,6% số dòng khác nhau khi $M = 8$, ít hơn mức 63,2% của công thức tiệm cận vì $M$ nhỏ. Mỗi cây nhận một mẫu khác nhau nên các cây học từ dữ liệu không giống nhau. Hạt giống lấy mẫu là 75; với mẫu này, `random_state` được quét từ 0 theo điều kiện: mọi mẫu bootstrap có đủ hai lớp, cả ba cây chia được ở nút gốc và cây 1 sâu ít nhất 3 tầng để thấy vòng lặp chia nút. Trong 28 giá trị `random_state` từ 0 đến 27, có 24 giá trị thỏa hai điều kiện đầu và tất cả đều có cây 1 sâu tối đa 2 tầng (giá trị nhỏ nhất là 0); 28 là giá trị đầu tiên có cây 1 sâu 3 tầng, nên chọn `random_state = 28`.
+Vì vậy mỗi mẫu chứa khoảng 65,6% số dòng khác nhau khi $M = 8$, cao hơn một chút so với mức 63,2% khi $M$ rất lớn. Mỗi cây nhận một mẫu khác nhau nên các cây học từ dữ liệu không giống nhau. Hạt giống lấy mẫu là 75; với mẫu này, `random_state` được quét từ 0 theo điều kiện: mọi mẫu bootstrap có đủ hai lớp, cả ba cây chia được ở nút gốc và cây 1 sâu ít nhất 3 tầng để thấy vòng lặp chia nút. Trong 28 giá trị `random_state` từ 0 đến 27, có 24 giá trị thỏa hai điều kiện đầu và tất cả đều có cây 1 sâu tối đa 2 tầng (giá trị nhỏ nhất là 0); 28 là giá trị đầu tiên có cây 1 sâu 3 tầng, nên chọn `random_state = 28`.
 
 Bảng: Mẫu bootstrap của ba cây {#bang-ct-rf-bootstrap cot=0.7,3.6,1.3,1.1,1.0,1.0,1.8}
 | Cây | 8 lượt rút (theo thứ tự) | Dòng bị bỏ | Dòng khác nhau | Tỷ lệ | $m_0 / m_1$ | $w_0 / w_1$ |
@@ -66,11 +68,11 @@ Bảng: Mẫu bootstrap của ba cây {#bang-ct-rf-bootstrap cot=0.7,3.6,1.3,1.1
 
 Mẫu bootstrap nào cũng có cả hai lớp; cột $m_0 / m_1$ là số dòng không hủy / hủy trong mẫu, $w_0 / w_1$ là trọng số lớp ở Bước 2. Hạt giống rút đặc trưng lấy tiếp từ cùng bộ sinh số lần lượt là 1328877249, 1202049142, 349226374.
 
-Cột “Dòng bị bỏ” là các đơn không có mặt trong mẫu (out-of-bag); ví dụ cây 3 bỏ D4, D5, D6. Tỷ lệ dòng khác nhau tính bằng số dòng khác nhau chia cho 8, trùng với giá trị mà `_fit_tree` của mã nguồn trả về (khop đạt).
+Cột “Dòng bị bỏ” là các đơn không có mặt trong mẫu (out-of-bag); ví dụ cây 3 bỏ D4, D5, D6. Tỷ lệ dòng khác nhau tính bằng số dòng khác nhau chia cho 8, trùng với giá trị mà `_fit_tree` của mã nguồn trả về.
 
 #### Bước 2: Dựng ba cây
 
-Mỗi cây dùng thuật toán Decision Tree của `src/train_decision_tree.py`. Ở mỗi nút, nếu nút chưa dừng, cây rút ngẫu nhiên $m = \lfloor 0{,}33 \times 7 \rfloor = 2$ trong 7 đặc trưng bằng `rng.choice(7, 2, replace=False)` trên bộ sinh số có hạt giống lấy sau bootstrap, theo thứ tự duyệt chiều sâu nhánh trái trước. Thuộc tính không có trong bảng ứng viên là thuộc tính đã rút nhưng không còn ngưỡng hợp lệ. Trọng số lớp tính một lần trên mẫu bootstrap của cây (phần mở rộng `class_weight = "balanced"` so với tài liệu):
+Mỗi cây dùng thuật toán Decision Tree của `src/train_decision_tree.py`. Ở mỗi nút, nếu nút chưa dừng, cây rút ngẫu nhiên $q = \lfloor 0{,}33 \times 7 \rfloor = 2$ trong 7 đặc trưng bằng `rng.choice(7, 2, replace=False)` trên bộ sinh số có hạt giống lấy sau bootstrap, theo thứ tự duyệt chiều sâu nhánh trái trước. Thuộc tính không có trong bảng ứng viên là thuộc tính đã rút nhưng không còn ngưỡng hợp lệ. Trọng số lớp tính một lần trên mẫu bootstrap của cây (phần mở rộng `class_weight = "balanced"` so với tài liệu):
 
 $$w_c = \frac{m}{K \, m_c}, \qquad p_c(S) = \frac{W_c(S)}{W(S)}$$
 
@@ -283,7 +285,7 @@ Bảng: Độ quan trọng của bảy đặc trưng ở từng cây và trung b
 | `market_segment_Online TA` | 0,0000 | 0,0000 | 1,0000 | 0,3333 |
 | `total_nights` | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
 
-Thuộc tính không được chia trong cây nào có độ quan trọng 0. Vector trung bình này trùng với `feature_importances_` của `RandomForest` (khop đạt).
+Thuộc tính không được chia trong cây nào có độ quan trọng 0. Vector trung bình này trùng với `feature_importances_` của `RandomForest`.
 
 #### Bước 3: Tổng hợp xác suất — Soft Voting và Hard Voting
 
@@ -341,13 +343,13 @@ $$a = -1{,}051297, \qquad b = 0{,}534019$$
 
 Với chính đơn dòng 1010, pipeline gốc của mô hình đã chốt (Random Forest 100 cây, 144 đặc trưng) cho xác suất thô của lớp hủy $p_\text{thô} = 0{,}3566$ (đây là $p_\text{thô}$ của mô hình đã chốt, không phải $p_1 = 0{,}2083$ của ba cây chạy tay). Kiểm tra mã nguồn `sklearn.calibration` (scikit-learn 1.10.0): với `predict_proba` và `method = "sigmoid"`, `_get_calibration_logits` gọi `_ensure_logits`, chặn xác suất vào $[\varepsilon, 1 - \varepsilon]$ rồi lấy logit $z = \ln\left(\frac{\tilde p}{1 - \tilde p}\right)$ trước khi đưa vào calibrator; vì vậy hệ số không áp trực tiếp lên xác suất thô. Với $0 < p_\text{thô} < 1$, phép chặn không đổi giá trị:
 
-$$\tilde p = \mathrm{clip}(p_\text{thô}, \varepsilon, 1-\varepsilon) = 0{,}3566, \qquad z = \ln\left(\frac{0{,}3566}{1 - 0{,}3566}\right) = -0{,}5900$$
+$$\tilde p = \mathrm{clip}(p_\text{thô};\ \varepsilon;\ 1-\varepsilon) = 0{,}3566, \qquad z = \ln\left(\frac{0{,}3566}{1 - 0{,}3566}\right) = -0{,}5900$$
 
 $$a z + b = (-1{,}051297)(-0{,}5900) + 0{,}534019 = 1{,}1543$$
 
 $$p' = \sigma(-(az+b)) = \frac{1}{1 + \exp(1{,}1543)} = 0{,}2397$$
 
-Xác suất sau hiệu chỉnh của lớp hủy là $p' = 0{,}2397$, lớp không hủy $p'_0 = 1 - p' = 0{,}7603$. Hai giá trị này khớp với `predict_proba` của mô hình đã chốt (khop đạt). Nếu áp công thức trực tiếp lên $p_\text{thô}$ mà không qua logit sẽ ra 0,4603, lệch khỏi mô hình đã chốt, nên bước lấy logit phải kiểm tra đúng theo mã nguồn.
+Xác suất sau hiệu chỉnh của lớp hủy là $p' = 0{,}2397$, lớp không hủy $p'_0 = 1 - p' = 0{,}7603$. Hai giá trị này khớp với `predict_proba` của mô hình đã chốt. Nếu áp công thức trực tiếp lên $p_\text{thô}$ mà không qua logit sẽ ra 0,4603, lệch khỏi mô hình đã chốt, nên bước lấy logit phải kiểm tra đúng theo mã nguồn.
 
 Trong `models/final/xac_suat_huy__random_forest.json`, `risk_thresholds` có `low` = 0,2648 và `high` = 0,6457. Hàm `risk_level` của `src/revenue.py` gán mức Cao khi $p' \ge$ `high`, mức Thấp khi $p' \le$ `low`, còn lại là Trung bình. Vì $p' = 0{,}2397 \le 0{,}2648$, đơn dòng 1010 có mức rủi ro **Thấp**. Nếu so ngưỡng với xác suất thô 0,3566 (chưa hiệu chỉnh) thì đơn này rơi vào mức Trung bình, nên phép hiệu chỉnh làm đổi mức rủi ro; ứng dụng dùng xác suất đã hiệu chỉnh.
 

@@ -390,8 +390,8 @@ T.doan("""Các đơn đi qua đúng bước `prep` của mô hình đã chốt: 
 bước này tạo ra 144 đặc trưng. Bản chạy tay giữ bảy đặc trưng có độ quan trọng cao nhất trong mô hình đã chốt:
 `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$),
 `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$) và `total_nights` ($x_7$). Hai cột chỉ thị:""")
-T.ct(r"x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases} \qquad "
-     r"x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
+T.ct(r"x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases}")
+T.ct(r"x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
 T.bang(f"{N} đơn train được lấy mẫu", "ct-rf-du-lieu", ["Đơn", "Dòng trong bảng", "Quốc gia", "Phân khúc", "$y$"],
        [[D[i], int(mau.index[i]), str(mau.country.iloc[i]), str(mau.market_segment.iloc[i]), int(y[i])] for i in range(N)],
        rong="1.1,1.9,1.4,2.2,0.9", can="lrllc")
@@ -404,7 +404,7 @@ m_chot, m_tay = int(float(params_chot["max_features"]) * len(ten_cot)), int(floa
 T.bang("Tham số của mô hình đã chốt và của bản chạy tay", "ct-rf-tham-so", ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"], [
     ["`n_estimators`", str(params_chot["n_estimators"]), str(SO_CAY), f"Giảm vì chỉ có {N} đơn"],
     ["`max_features`", so(params_chot["max_features"], 2), "0,33",
-     f"Giữ nguyên; d = {len(ten_cot)} → m = {m_chot}; d = {SO_COT} → m = ⌊0,33 × {SO_COT}⌋ = {m_tay}"],
+     f"Giữ nguyên; d = {len(ten_cot)} → q = {m_chot}; d = {SO_COT} → q = ⌊0,33 × {SO_COT}⌋ = {m_tay}"],
     ["`criterion`", params_chot["criterion"], "entropy", "Giữ nguyên"],
     ["`max_depth`", str(params_chot["max_depth"]), "None", "Giữ nguyên"],
     ["`min_samples_split`", str(params_chot["min_samples_split"]), str(MIN_SPLIT), "Giữ nguyên"],
@@ -423,7 +423,7 @@ có hoàn lại từ $M = {N}$ dòng train. Tiếp theo, cùng `rng` đó lấy 
 Một dòng không được rút với xác suất:""")
 T.ct(rf"P(\text{{không được rút}}) = \left(1 - \frac{{1}}{{M}}\right)^{{M}} = \left(\frac{{{N - 1}}}{{{N}}}\right)^{{{N}}} = {tex((1 - 1 / N) ** N)}")
 T.ct(rf"E[\text{{số dòng khác nhau}}] = M\left[1 - \left(1 - \frac{{1}}{{M}}\right)^{{M}}\right] = {tex(N * (1 - (1 - 1 / N) ** N), 4)}")
-T.doan(f"""Vì vậy mỗi mẫu chứa khoảng {so(100 * (1 - (1 - 1 / N) ** N), 1)}% số dòng khác nhau khi $M = {N}$, ít hơn mức 63,2% của công thức tiệm cận vì $M$ nhỏ.
+T.doan(f"""Vì vậy mỗi mẫu chứa khoảng {so(100 * (1 - (1 - 1 / N) ** N), 1)}% số dòng khác nhau khi $M = {N}$, cao hơn một chút so với mức 63,2% khi $M$ rất lớn.
 Mỗi cây nhận một mẫu khác nhau nên các cây học từ dữ liệu không giống nhau. Hạt giống lấy mẫu là {HAT_GIONG};
 với mẫu này, `random_state` được quét từ 0 theo điều kiện: mọi mẫu bootstrap có đủ hai lớp, cả ba cây chia được ở nút gốc và cây 1 sâu ít nhất 3 tầng
 để thấy vòng lặp chia nút. Trong {RS} giá trị `random_state` từ 0 đến {RS - 1}, có {SO_TRUOC} giá trị thỏa hai điều kiện đầu và tất cả đều có cây 1 sâu tối đa {SAU_TRUOC} tầng
@@ -446,12 +446,12 @@ T.doan(f"""Mẫu bootstrap nào cũng có cả hai lớp; cột $m_0 / m_1$ là 
 Hạt giống rút đặc trưng lấy tiếp từ cùng bộ sinh số lần lượt là {', '.join(str(s) for _, s in boots)}.""")
 bo_c3 = ", ".join(D[r] for r in range(N) if r not in {int(v) for v in boots[2][0]})
 T.doan(f"""Cột “Dòng bị bỏ” là các đơn không có mặt trong mẫu (out-of-bag); ví dụ cây 3 bỏ {bo_c3}.
-Tỷ lệ dòng khác nhau tính bằng số dòng khác nhau chia cho {N}, trùng với giá trị mà `_fit_tree` của mã nguồn trả về (khop đạt).""")
+Tỷ lệ dòng khác nhau tính bằng số dòng khác nhau chia cho {N}, trùng với giá trị mà `_fit_tree` của mã nguồn trả về.""")
 
 # ---------------------------------------------------------------- Bước 2
 T.muc("Bước 2: Dựng ba cây")
 T.doan(r"""Mỗi cây dùng thuật toán Decision Tree của `src/train_decision_tree.py`. Ở mỗi nút, nếu nút chưa dừng, cây rút ngẫu nhiên
-$m = \lfloor 0{,}33 \times 7 \rfloor = 2$ trong 7 đặc trưng bằng `rng.choice(7, 2, replace=False)` trên bộ sinh số có hạt giống lấy sau bootstrap,
+$q = \lfloor 0{,}33 \times 7 \rfloor = 2$ trong 7 đặc trưng bằng `rng.choice(7, 2, replace=False)` trên bộ sinh số có hạt giống lấy sau bootstrap,
 theo thứ tự duyệt chiều sâu nhánh trái trước. Thuộc tính không có trong bảng ứng viên là thuộc tính đã rút nhưng không còn ngưỡng hợp lệ.
 Trọng số lớp tính một lần trên mẫu bootstrap của cây (phần mở rộng `class_weight = "balanced"` so với tài liệu):""")
 T.ct(r"w_c = \frac{m}{K \, m_c}, \qquad p_c(S) = \frac{W_c(S)}{W(S)}")
@@ -580,7 +580,7 @@ T.bang("Độ quan trọng của bảy đặc trưng ở từng cây và trung b
        ["Thuộc tính", "Cây 1", "Cây 2", "Cây 3", "Trung bình (mô hình)"],
        [[ten(j)] + [so(c["imp"][j]) for c in trees] + [so(imp_mean[j])] for j in range(SO_COT)],
        rong="5.8,2.0,2.0,2.0,2.4", can="lrrrr")
-T.doan("Thuộc tính không được chia trong cây nào có độ quan trọng 0. Vector trung bình này trùng với `feature_importances_` của `RandomForest` (khop đạt).")
+T.doan("Thuộc tính không được chia trong cây nào có độ quan trọng 0. Vector trung bình này trùng với `feature_importances_` của `RandomForest`.")
 
 # ---------------------------------------------------------------- Bước 3
 T.muc("Bước 3: Tổng hợp xác suất — Soft Voting và Hard Voting")
@@ -654,12 +654,12 @@ cho xác suất thô của lớp hủy $p_\\text{{thô}} = {tex(p_raw)}$ (đây 
 Kiểm tra mã nguồn `sklearn.calibration` (scikit-learn {sklearn.__version__}): với `predict_proba` và `method = "sigmoid"`, `_get_calibration_logits` gọi `_ensure_logits`,
 chặn xác suất vào $[\\varepsilon, 1 - \\varepsilon]$ rồi lấy logit $z = \\ln\\left(\\frac{{\\tilde p}}{{1 - \\tilde p}}\\right)$ trước khi đưa vào calibrator;
 vì vậy hệ số không áp trực tiếp lên xác suất thô. Với $0 < p_\\text{{thô}} < 1$, phép chặn không đổi giá trị:""")
-T.ct(rf"\tilde p = \mathrm{{clip}}(p_\text{{thô}}, \varepsilon, 1-\varepsilon) = {tex(p_clip)}, \qquad "
+T.ct(rf"\tilde p = \mathrm{{clip}}(p_\text{{thô}};\ \varepsilon;\ 1-\varepsilon) = {tex(p_clip)}, \qquad "
      rf"z = \ln\left(\frac{{{tex(p_clip)}}}{{1 - {tex(p_clip)}}}\right) = {tex(z)}")
 T.ct(rf"a z + b = ({tex(a, 6)})({tex(z)}) + {tex(b, 6)} = {tex(a * z + b)}")
 T.ct(rf"p' = \sigma(-(az+b)) = \frac{{1}}{{1 + \exp({tex(a * z + b)})}} = {tex(p_cal_tay)}")
 T.doan(f"""Xác suất sau hiệu chỉnh của lớp hủy là $p' = {tex(p_cal_tay)}$, lớp không hủy $p'_0 = 1 - p' = {tex(1 - p_cal_tay)}$.
-Hai giá trị này khớp với `predict_proba` của mô hình đã chốt (khop đạt). Nếu áp công thức trực tiếp lên $p_\\text{{thô}}$ mà không qua logit sẽ ra {so(p_truc_tiep)},
+Hai giá trị này khớp với `predict_proba` của mô hình đã chốt. Nếu áp công thức trực tiếp lên $p_\\text{{thô}}$ mà không qua logit sẽ ra {so(p_truc_tiep)},
 lệch khỏi mô hình đã chốt, nên bước lấy logit phải kiểm tra đúng theo mã nguồn.""")
 T.doan(f"""Trong `models/final/xac_suat_huy__random_forest.json`, `risk_thresholds` có `low` = {so(risk_low)} và `high` = {so(risk_high)}.
 Hàm `risk_level` của `src/revenue.py` gán mức Cao khi $p' \\ge$ `high`, mức Thấp khi $p' \\le$ `low`, còn lại là Trung bình.
