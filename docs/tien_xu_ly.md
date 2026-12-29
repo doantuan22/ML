@@ -1,6 +1,6 @@
 # Từ EDA đến tiền xử lý: phát hiện, thay đổi và kiểm chứng
 
-Cập nhật 26/12/2026 (thêm mục 2.3 và 2.4). Bảng số đầy đủ: `docs/eda_summary.md` (sinh tự động). Bản EDA và tiền xử lý trước đó nằm trong `backup/eda_tien_xu_ly_20261224/`.
+Cập nhật 29/12/2026 (cập nhật mục 2.3, 2.4 và thêm mục 2.5). Bảng số đầy đủ: `docs/eda_summary.md` (sinh tự động). Bản EDA và tiền xử lý trước đó nằm trong `backup/eda_tien_xu_ly_20261224/`.
 
 ## 1. Nguyên tắc của EDA
 
@@ -45,13 +45,17 @@ Bảy cột mới, chỉ tính từ các cột của chính dòng đó và đề
 | `them_gia` | `adr_per_guest`, `total_price` | Giá đêm / số khách; giá đêm × số đêm; làm tròn 2 chữ số | 0,700 → 0,694, bỏ |
 | `them_lich_su` | `previous_bookings`, `previous_cancel_rate` | Số lần đặt trước đây; tỷ lệ đã hủy (0 nếu chưa đặt lần nào) | 0,700 → 0,701, bỏ |
 
-Với `thoi_diem_huy`, không nhóm nào giúp ích nên bài này giữ đặc trưng cũ. Hai nhóm bị bỏ vẫn có cột trong bảng để lặp lại được phép thử, nhưng mặc định tắt.
+Trong đợt 26/12/2026, với `thoi_diem_huy`, chưa có nhóm nào giúp ích nên tạm giữ đặc trưng cũ. Đến đợt tối ưu 29/12/2026, cấu hình bật mặc định (`EXTRA_DEFAULTS` trong `src/config.py`) được cập nhật như sau:
+- `xac_suat_huy`: bật `them_dai_ly`, `them_lich`.
+- `thoi_diem_huy`: bật `them_dai_ly` (macro-F1 validation 0,6985 → 0,6999, accuracy 0,7464 → 0,7469).
+- `luat_rui_ro_huy`: bật `them_dai_ly`, `them_lich`, `them_lich_su` (kết hợp nâng `max_depth` lên 6, F1 validation 0,5585 → 0,5743, accuracy 0,7816 → 0,7963).
+- Nhóm `them_gia` không bật mặc định cho bài nào nhưng vẫn có cột trong bảng để lặp lại được phép thử.
 
 Kiểm chứng: bảy cột được tính lại độc lập từ file CSV gốc cho cả 87.211 đơn, không dòng nào lệch (hai cột giá so trong mức làm tròn); không có ô trống. 37 cột cũ và cách chia train/validation/test giống hệt trước khi thêm.
 
 ### 2.4. Đặc trưng thêm cho review (26/12/2026)
 
-Các con số tính trên cả review, ghép cạnh các cột TF-IDF của hai bài `cam_xuc` và `so_sao`. Chúng được tính trong Pipeline từ cột `Review`, nên bảng review đã làm sạch không có thêm cột. Từ khen và từ chê lấy theo từ điển của Hu và Liu (KDD 2004; 2.006 từ khen, 4.783 từ chê), lưu ở `src/lexicon/`. Từ điển này có sẵn, không chỉnh theo dữ liệu của dự án.
+Các con số tính trên cả review, ghép cạnh các cột TF-IDF của ba bài `review_khan`, `cam_xuc` và `so_sao` (`TEXT_EXTRA_TASKS`). Chúng được tính trong Pipeline từ cột `Review`, nên bảng review đã làm sạch không có thêm cột. Từ khen và từ chê lấy theo từ điển của Hu và Liu (KDD 2004; 2.006 từ khen, 4.783 từ chê), lưu ở `src/lexicon/`. Từ điển này có sẵn, không chỉnh theo dữ liệu của dự án.
 
 | Nhóm | Đặc trưng | `so_sao` (MAE ↓) | `cam_xuc` (macro-F1 ↑, mốc 0,718) |
 |---|---|---|---|
@@ -60,6 +64,26 @@ Các con số tính trên cả review, ghép cạnh các cột TF-IDF của hai 
 | `them_do_dai` | log(1 + số từ) | 0,494 → 0,495, bỏ | 0,719, bỏ |
 
 Mỗi con số được chia cho phân vị 99% trên train rồi cắt về [−1, 1] để cùng thang với TF-IDF. Các con số được tính lại độc lập cho cả 20.491 review, không review nào lệch.
+
+Đến đợt 29/12/2026, `review_khan` cũng bật mặc định nhóm `them_khen_che` (F1 validation 0,7676 → 0,7715; accuracy 0,9424 → 0,9428; PR-AUC gần như giữ nguyên 0,8698 → 0,8695).
+
+### 2.5. Đặc trưng suy ra cho dự báo phòng (`du_bao_phong`, 29/12/2026)
+
+Trong `night_preprocessor(k)` (`src/features.py`), hàm `night_numbers` bổ sung 6 cột mới suy ra từ các cột đã biết tại ngày $d - k$ (`otb_k`, `otb_{k+7}`, `otb_{k+14}`, `exp_cancel_k` và `hotel`), trước khi đưa qua `StandardScaler` (chỉ học trung bình và độ lệch chuẩn trên train). Bảng lưu tạm `data/cache/nightly.parquet` giữ nguyên cấu trúc; số đặc trưng sau biến đổi của Ridge tăng từ 27 lên 33:
+
+| Cột mới | Công thức (theo `night_numbers`) | Ý nghĩa |
+|---|---|---|
+| `otb_city` | `otb_k × 𝟙(hotel = "City Hotel")` | Tách riêng `otb_k` cho City Hotel vì hai khách sạn có tỷ lệ chuyển từ `otb` sang phòng có khách khác nhau |
+| `tang_7` | `otb_k − otb_{k+7}` | Số phòng đặt thêm trong 7 ngày trước mốc $k$ |
+| `tang_14` | `otb_k − otb_{k+14}` | Số phòng đặt thêm trong 14 ngày trước mốc $k$ |
+| `ty_le_huy_ky_vong` | `exp_cancel_k / (1 + otb_k)` | Tỷ lệ hủy kỳ vọng trên số phòng đang đặt (cộng 1 ở mẫu để tránh chia cho 0) |
+| `log_otb` | `ln(1 + otb_k)` (`np.log1p(otb_k)`) | Giảm độ lệch thang đo của lượng phòng đang đặt |
+| `ty_le_huy_binh_phuong` | `(exp_cancel_k / (1 + otb_k))²` | Số hạng bậc hai của tỷ lệ hủy kỳ vọng |
+
+**Kết quả trên validation** (kết hợp tinh chỉnh siêu tham số Ridge trong đợt 29/12/2026, xem `docs/train_29122026.md`):
+- `du_bao_phong_k7`: MAE validation giảm từ 7,591 xuống 6,398 phòng (R² tăng 0,9550 → 0,9696).
+- `du_bao_phong_k14`: MAE validation giảm từ 9,917 xuống 8,084 phòng (R² tăng 0,9278 → 0,9520).
+- `du_bao_phong_k30`: MAE validation giảm từ 14,393 xuống 12,797 phòng (R² tăng 0,8464 → 0,8735).
 
 ## 3. Kết quả tiền xử lý
 
