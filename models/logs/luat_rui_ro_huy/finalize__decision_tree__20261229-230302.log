@@ -1,0 +1,65 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài luat_rui_ro_huy  |  tên decision_tree  |  run nguồn decision_tree_20261229-230102-738643
+==============================================================================================================
+  bắt đầu  : 2026-12-29 23:03:02
+  file log : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\luat_rui_ro_huy\finalize__decision_tree__20261229-230302.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : luat_rui_ro_huy - Cây luật nhóm rủi ro
+  tên khi chốt   : decision_tree
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : decision_tree_20261229-230102-738643
+  thuật toán     : decision_tree
+  log train      : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\luat_rui_ro_huy\train__decision_tree__20261229-230102.log
+  log validation : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\luat_rui_ro_huy\validation__20261229-230116.log
+Tham số:
+  changeable             : False
+  country_max_categories : 11
+  them_dai_ly            : True
+  them_lich              : True
+  them_gia               : False
+  them_lich_su           : True
+  agent_max_categories   : 21
+  criterion              : gini
+  max_depth              : 6
+  min_samples_split      : 2
+  min_samples_leaf       : 200
+  max_features           : None
+  min_impurity_decrease  : 0
+  class_weight           : None
+  random_state           : 42
+Chỉ số validation của run nguồn:
+  f1                      : 0.574302
+  f1_macro                : 0.720191
+  precision               : 0.675047
+  recall                  : 0.499722
+  specificity             : 0.908746
+  accuracy                : 0.796257
+  balanced_accuracy       : 0.704234
+  roc_auc                 : 0.830015
+  pr_auc                  : 0.611646
+  brier                   : 0.141801
+  log_loss                : 0.431042
+  positive_rate           : 0.275019
+  predicted_positive_rate : 0.203591
+  n                       : 13,090
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |     0 |     1
+  ------------+-------+------
+            0 | 8,624 |   866
+            1 | 1,801 | 1,799
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.226s] [Bước 1] Bảng lá -> hành động (47 lá): thống kê lá tính trên train lúc train, mức rủi ro và hành động gán theo ngưỡng hiện tại (Thấp <= 0.07, Cao >= 0.8)
+[+    0.235s] [Bước 2] Lưu mô hình đã chốt: D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\final\luat_rui_ro_huy__decision_tree.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-29 23:03:03, tổng thời gian 0.235s

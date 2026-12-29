@@ -1,11 +1,14 @@
 {
-  "source_run": "logistic_20261227-135226-301162",
+  "source_run": "logistic_20261229-231310-163533",
   "algo": "logistic",
   "params": {
     "max_features": 10000,
     "min_df": 2,
     "ngram_max": 2,
     "sublinear_tf": true,
+    "them_khen_che": true,
+    "them_phu_dinh": false,
+    "them_do_dai": false,
     "learning_rate": 0.5,
     "lr_schedule": "adaptive",
     "power_t": 0.5,
@@ -24,19 +27,19 @@
     "class_weight": null
   },
   "val": {
-    "f1": 0.7676296429212274,
-    "f1_macro": 0.8673920654812087,
-    "precision": 0.8365271802894017,
-    "recall": 0.7092175066312998,
-    "specificity": 0.978546499692055,
-    "accuracy": 0.9424444444444444,
-    "balanced_accuracy": 0.8438820031616774,
-    "roc_auc": 0.9746464929123645,
-    "pr_auc": 0.8698215098363359,
-    "brier": 0.04141251041016801,
-    "log_loss": 0.13951371368623353,
+    "f1": 0.7715249423042784,
+    "f1_macro": 0.8694162928809983,
+    "precision": 0.8303400840657241,
+    "recall": 0.7204907161803713,
+    "specificity": 0.9772120714432355,
+    "accuracy": 0.9428,
+    "balanced_accuracy": 0.8488513938118034,
+    "roc_auc": 0.9742040091931514,
+    "pr_auc": 0.8695431908020614,
+    "brier": 0.04095876741545587,
+    "log_loss": 0.13724365929017987,
     "positive_rate": 0.13404444444444444,
-    "predicted_positive_rate": 0.11364444444444445,
+    "predicted_positive_rate": 0.11631111111111112,
     "n": 22500,
     "threshold": 0.5,
     "labels": [
@@ -45,15 +48,15 @@
     ],
     "confusion": [
       [
-        19066,
-        418
+        19040,
+        444
       ],
       [
-        877,
-        2139
+        843,
+        2173
       ]
     ]
   },
-  "threshold": 0.20158449721508073,
-  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261227-135447.log"
+  "threshold": 0.20917643366638713,
+  "log": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\review_khan\\finalize__logistic__20261229-231544.log"
 }

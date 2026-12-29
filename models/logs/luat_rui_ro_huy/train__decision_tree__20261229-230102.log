@@ -1,0 +1,929 @@
+==============================================================================================================
+NHẬT KÝ TRAIN  |  bài luat_rui_ro_huy  |  thuật toán decision_tree  |  1 bộ tham số
+==============================================================================================================
+  bắt đầu  : 2026-12-29 23:01:02
+  file log : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\luat_rui_ro_huy\train__decision_tree__20261229-230102.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ TRAIN  |  bài luat_rui_ro_huy (Cây luật nhóm rủi ro)  |  thuật toán decision_tree  |  run decision_tree_20261229-230102-738643
+##############################################################################################################
+  bắt đầu : 2026-12-29 23:01:02
+
+==============================================================================================================
+1. THÔNG TIN LẦN CHẠY
+==============================================================================================================
+  bài          : luat_rui_ro_huy - Cây luật nhóm rủi ro
+  loại bài     : binary
+  nhãn         : is_canceled
+  chỉ số chính : f1 (càng cao càng tốt)
+  thuật toán   : decision_tree (src/train_decision_tree.py)
+  run_id       : decision_tree_20261229-230102-738643
+  phụ thuộc    : không
+
+==============================================================================================================
+2. THAM SỐ (* = khác mặc định)
+==============================================================================================================
+  [tiền xử lý] changeable             : False
+  [tiền xử lý] country_max_categories : 11
+  [tiền xử lý] them_dai_ly *          : True
+  [tiền xử lý] them_lich *            : True
+  [tiền xử lý] them_gia               : False
+  [tiền xử lý] them_lich_su *         : True
+  [tiền xử lý] agent_max_categories   : 21
+  criterion                           : gini
+  max_depth *                         : 6
+  min_samples_split                   : 2
+  min_samples_leaf *                  : 200
+  max_features                        : None
+  min_impurity_decrease               : 0
+  class_weight                        : None
+  random_state                        : 42
+
+==============================================================================================================
+3. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)
+    X: bảng 61,051 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    y: 0: 44,259 (72.50%), 1: 16,792 (27.50%)
+    (xong sau 1.108s)
+[+    1.108s] [Bước 2] Dựng mô hình: prep (ColumnTransformer) -> model (DecisionTree)
+[+    1.109s] [Bước 3] Tiền xử lý 'prep': ColumnTransformer - fit trên train rồi biến đổi
+    đầu vào: bảng 61,051 dòng × 32 cột: lead_time, adr, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_nights, total_guests, has_children, has_agent, has_company, is_repeated_guest, booking_changes, days_in_waiting_list, required_car_parking_spaces, deposit_type, market_segment, distribution_channel, customer_type, hotel, arrival_date_month, meal, reserved_room_type, country, agent_id, arrival_dow ...
+    đầu ra : ma trận thưa 61,051 × 96, 1,151,360 phần tử khác 0 (mật độ 19.6448%)  (1.432s)
+    tên đặc trưng (96): lead_time, adr, total_nights, previous_cancellations, previous_bookings_not_canceled, total_of_special_requests, total_guests, has_children, has_agent, has_company, is_repeated_guest, arrival_dow, booking_dow, arrival_date_week_number, stays_in_weekend_nights, previous_bookings, previous_cancel_rate, country_BEL, country_BRA, country_DEU, country_ESP, country_FRA, country_GBR, country_IRL, country_ITA, country_NLD, country_PRT, country_infrequent_sklearn, deposit_type_No Deposit, deposit_type_Non Refund ...
+    (xong sau 1.433s)
+[+    2.542s] [Bước 4] Huấn luyện mô hình DecisionTree trên ma trận thưa 61,051 × 96, 1,151,360 phần tử khác 0 (mật độ 19.6448%)
+    [+    2.576s] • Dữ liệu: 61,051 mẫu × 96 thuộc tính; lớp: 0 = 44,259, 1 = 16,792
+    [+    2.576s] • Độ đo: gini (Gini(S) = 1 - Σ p_c²); Gain = độ hỗn loạn nút cha - Σ |S_v|/|S|·độ hỗn loạn nút con
+    [+    2.576s] • Điều kiện dừng: max_depth = 6, min_samples_split = 2, min_samples_leaf = 200, min_impurity_decrease = 0.0, số thuộc tính xét mỗi nút = 96/96
+    [+    2.576s] • Dựng cây theo chiều sâu (nút trái trước). Mỗi nút: Bước 1 tính độ hỗn loạn, Bước 2 tính Gain tốt nhất của từng thuộc tính (thử mọi ngưỡng), Bước 3 chọn thuộc tính có Gain lớn nhất hoặc dừng thành lá.
+    
+    [+    2.576s] • Nút #0 (độ sâu 0, gốc): 61,051 mẫu; phân bố lớp [0: 44259, 1: 16792]; gini = 0.398794
+          Bước 2: đã xét 96 thuộc tính, 7,963 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            lead_time (#0)                                     ngưỡng tốt nhất <= 14.5  Gain = 0.020117  (407 ngưỡng thử)
+            market_segment_Online TA (#37)                     ngưỡng tốt nhất <= 0.5  Gain = 0.017743  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.016336  (1 ngưỡng thử)
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.922619  Gain = 0.012315  (93 ngưỡng thử)
+            deposit_type_Non Refund (#29)                      ngưỡng tốt nhất <= 0.5  Gain = 0.010859  (1 ngưỡng thử)
+          Bước 3: CHIA theo lead_time (#0) <= 14.5  (Gain = 0.020117, (n_nút/n)·Gain = 0.020117) -> nút trái #1: 17,021 mẫu, nút phải #2: 44,030 mẫu
+    
+    [+    3.029s] • Nút #1 (độ sâu 1, lead_time <= 14.5): 17,021 mẫu; phân bố lớp [0: 15085, 1: 1936]; gini = 0.201609
+          Bước 2: đã xét 96 thuộc tính, 2,481 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            lead_time (#0)                                     ngưỡng tốt nhất <= 7.5  Gain = 0.005700  (14 ngưỡng thử)
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.267857  Gain = 0.005354  (67 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.004444  (1 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.002145  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.002145  (1 ngưỡng thử)
+          Bước 3: CHIA theo lead_time (#0) <= 7.5  (Gain = 0.005700, (n_nút/n)·Gain = 0.001589) -> nút trái #3: 12,644 mẫu, nút phải #4: 4,377 mẫu
+    
+    [+    3.152s] • Nút #3 (độ sâu 2, lead_time <= 14.5 > lead_time <= 7.5): 12,644 mẫu; phân bố lớp [0: 11603, 1: 1041]; gini = 0.151106
+          Bước 2: đã xét 96 thuộc tính, 1,858 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.160256  Gain = 0.001972  (51 ngưỡng thử)
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.001400  (1 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.001134  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.001134  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 1.5  Gain = 0.001106  (7 ngưỡng thử)
+          Bước 3: CHIA theo previous_cancel_rate (#16) <= 0.160256  (Gain = 0.001972, (n_nút/n)·Gain = 0.000408) -> nút trái #5: 12,444 mẫu, nút phải #6: 200 mẫu
+    
+    [+    3.248s] • Nút #5 (độ sâu 3, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603): 12,444 mẫu; phân bố lớp [0: 11469, 1: 975]; gini = 0.144424
+          Bước 2: đã xét 96 thuộc tính, 1,800 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.001110  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.000950  (1 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.000915  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.000915  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 1.5  Gain = 0.000876  (7 ngưỡng thử)
+          Bước 3: CHIA theo country_PRT (#26) <= 0.5  (Gain = 0.001110, (n_nút/n)·Gain = 0.000226) -> nút trái #7: 6,082 mẫu, nút phải #8: 6,362 mẫu
+    
+    [+    3.345s] • Nút #7 (độ sâu 4, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5): 6,082 mẫu; phân bố lớp [0: 5752, 1: 330]; gini = 0.102629
+          Bước 2: đã xét 96 thuộc tính, 1,380 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.004096  (1 ngưỡng thử)
+            market_segment_Online TA (#37)                     ngưỡng tốt nhất <= 0.5  Gain = 0.001441  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 4.5  Gain = 0.001343  (7 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.001260  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.001260  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_9 (#93) <= 0.5  (Gain = 0.004096, (n_nút/n)·Gain = 0.000408) -> nút trái #9: 4,286 mẫu, nút phải #10: 1,796 mẫu
+    
+    [+    3.385s] • Nút #9 (độ sâu 5, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 <= 0.5): 4,286 mẫu; phân bố lớp [0: 4179, 1: 107]; gini = 0.048684
+          Bước 2: đã xét 96 thuộc tính, 1,096 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_14 (#76)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.000418  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 174.665  Gain = 0.000273  (974 ngưỡng thử)
+            agent_id_240 (#78)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.000103  (1 ngưỡng thử)
+            reserved_room_type_E (#70)                         ngưỡng tốt nhất <= 0.5  Gain = 0.000101  (1 ngưỡng thử)
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.000080  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_14 (#76) <= 0.5  (Gain = 0.000418, (n_nút/n)·Gain = 0.000029) -> nút trái #11: 3,992 mẫu, nút phải #12: 294 mẫu
+    
+    [+    3.410s] • Nút #11 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 <= 0.5 > agent_id_14 <= 0.5): 3,992 mẫu; phân bố lớp [0: 3908, 1: 84]; gini = 0.041199
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9790
+    
+    [+    3.410s] • Nút #12 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 <= 0.5 > agent_id_14 > 0.5): 294 mẫu; phân bố lớp [0: 271, 1: 23]; gini = 0.144222
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9218
+    
+    [+    3.410s] • Nút #10 (độ sâu 5, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 > 0.5): 1,796 mẫu; phân bố lớp [0: 1573, 1: 223]; gini = 0.217496
+          Bước 2: đã xét 96 thuộc tính, 391 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.012759  (2 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 4.5  Gain = 0.007973  (7 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 30.5  Gain = 0.003147  (39 ngưỡng thử)
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.002702  (1 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.002347  (3 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.012759, (n_nút/n)·Gain = 0.000375) -> nút trái #13: 673 mẫu, nút phải #14: 1,123 mẫu
+    
+    [+    3.418s] • Nút #13 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 > 0.5 > total_of_special_requests <= 0.5): 673 mẫu; phân bố lớp [0: 520, 1: 153]; gini = 0.351313
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7727
+    
+    [+    3.418s] • Nút #14 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT <= 0.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5): 1,123 mẫu; phân bố lớp [0: 1053, 1: 70]; gini = 0.116895
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9377
+    
+    [+    3.418s] • Nút #8 (độ sâu 4, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5): 6,362 mẫu; phân bố lớp [0: 5717, 1: 645]; gini = 0.182209
+          Bước 2: đã xét 96 thuộc tính, 883 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            previous_bookings (#15)                            ngưỡng tốt nhất <= 0.5  Gain = 0.002715  (8 ngưỡng thử)
+            previous_bookings_not_canceled (#4)                ngưỡng tốt nhất <= 0.5  Gain = 0.002715  (8 ngưỡng thử)
+            is_repeated_guest (#10)                            ngưỡng tốt nhất <= 0.5  Gain = 0.002249  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 79.1  Gain = 0.001787  (750 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 4.5  Gain = 0.001441  (4 ngưỡng thử)
+          Bước 3: CHIA theo previous_bookings_not_canceled (#4) <= 0.5  (Gain = 0.002715, (n_nút/n)·Gain = 0.000283) -> nút trái #15: 5,120 mẫu, nút phải #16: 1,242 mẫu
+    
+    [+    3.455s] • Nút #15 (độ sâu 5, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled <= 0.5): 5,120 mẫu; phân bố lớp [0: 4508, 1: 612]; gini = 0.210487
+          Bước 2: đã xét 96 thuộc tính, 821 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            lead_time (#0)                                     ngưỡng tốt nhất <= 1.5  Gain = 0.001757  (7 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 4.5  Gain = 0.001633  (4 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.001450  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.001450  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 82.47  Gain = 0.001190  (707 ngưỡng thử)
+          Bước 3: CHIA theo lead_time (#0) <= 1.5  (Gain = 0.001757, (n_nút/n)·Gain = 0.000147) -> nút trái #17: 2,807 mẫu, nút phải #18: 2,313 mẫu
+    
+    [+    3.481s] • Nút #17 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled <= 0.5 > lead_time <= 1.5): 2,807 mẫu; phân bố lớp [0: 2547, 1: 260]; gini = 0.168092
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9074
+    
+    [+    3.481s] • Nút #18 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled <= 0.5 > lead_time > 1.5): 2,313 mẫu; phân bố lớp [0: 1961, 1: 352]; gini = 0.258047
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.8478
+    
+    [+    3.481s] • Nút #16 (độ sâu 5, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled > 0.5): 1,242 mẫu; phân bố lớp [0: 1209, 1: 33]; gini = 0.051728
+          Bước 2: đã xét 96 thuộc tính, 164 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.000471  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.000471  (1 ngưỡng thử)
+            agent_id_Khong_co (#94)                            ngưỡng tốt nhất <= 0.5  Gain = 0.000231  (1 ngưỡng thử)
+            has_agent (#8)                                     ngưỡng tốt nhất <= 0.5  Gain = 0.000231  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 64.8  Gain = 0.000213  (85 ngưỡng thử)
+          Bước 3: CHIA theo hotel_City Hotel (#48) <= 0.5  (Gain = 0.000471, (n_nút/n)·Gain = 0.000010) -> nút trái #19: 695 mẫu, nút phải #20: 547 mẫu
+    
+    [+    3.491s] • Nút #19 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled > 0.5 > hotel_City Hotel <= 0.5): 695 mẫu; phân bố lớp [0: 686, 1: 9]; gini = 0.025564
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9871
+    
+    [+    3.491s] • Nút #20 (độ sâu 6, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate <= 0.1603 > country_PRT > 0.5 > previous_bookings_not_canceled > 0.5 > hotel_City Hotel > 0.5): 547 mẫu; phân bố lớp [0: 523, 1: 24]; gini = 0.083901
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9561
+    
+    [+    3.491s] • Nút #6 (độ sâu 3, lead_time <= 14.5 > lead_time <= 7.5 > previous_cancel_rate > 0.1603): 200 mẫu; phân bố lớp [0: 134, 1: 66]; gini = 0.442200
+          -> LÁ (200 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.6700
+    
+    [+    3.491s] • Nút #4 (độ sâu 2, lead_time <= 14.5 > lead_time > 7.5): 4,377 mẫu; phân bố lớp [0: 3482, 1: 895]; gini = 0.325333
+          Bước 2: đã xét 96 thuộc tính, 1,220 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.015016  (1 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.006787  (2 ngưỡng thử)
+            market_segment_Online TA (#37)                     ngưỡng tốt nhất <= 0.5  Gain = 0.005564  (1 ngưỡng thử)
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.004095  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 65.39  Gain = 0.003353  (1098 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_9 (#93) <= 0.5  (Gain = 0.015016, (n_nút/n)·Gain = 0.001077) -> nút trái #21: 2,910 mẫu, nút phải #22: 1,467 mẫu
+    
+    [+    3.525s] • Nút #21 (độ sâu 3, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5): 2,910 mẫu; phân bố lớp [0: 2494, 1: 416]; gini = 0.245038
+          Bước 2: đã xét 96 thuộc tính, 915 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.018280  (1 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.003471  (2 ngưỡng thử)
+            country_infrequent_sklearn (#27)                   ngưỡng tốt nhất <= 0.5  Gain = 0.002586  (1 ngưỡng thử)
+            country_FRA (#21)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.002515  (1 ngưỡng thử)
+            country_ESP (#20)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.001682  (1 ngưỡng thử)
+          Bước 3: CHIA theo country_PRT (#26) <= 0.5  (Gain = 0.018280, (n_nút/n)·Gain = 0.000871) -> nút trái #23: 1,611 mẫu, nút phải #24: 1,299 mẫu
+    
+    [+    3.548s] • Nút #23 (độ sâu 4, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT <= 0.5): 1,611 mẫu; phân bố lớp [0: 1519, 1: 92]; gini = 0.107692
+          Bước 2: đã xét 96 thuộc tính, 583 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_240 (#78)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.003055  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 164.5  Gain = 0.001988  (499 ngưỡng thử)
+            market_segment_Offline TA/TO (#36)                 ngưỡng tốt nhất <= 0.5  Gain = 0.001164  (1 ngưỡng thử)
+            distribution_channel_Direct (#40)                  ngưỡng tốt nhất <= 0.5  Gain = 0.000846  (1 ngưỡng thử)
+            reserved_room_type_A (#66)                         ngưỡng tốt nhất <= 0.5  Gain = 0.000804  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_240 (#78) <= 0.5  (Gain = 0.003055, (n_nút/n)·Gain = 0.000081) -> nút trái #25: 1,224 mẫu, nút phải #26: 387 mẫu
+    
+    [+    3.561s] • Nút #25 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT <= 0.5 > agent_id_240 <= 0.5): 1,224 mẫu; phân bố lớp [0: 1181, 1: 43]; gini = 0.067793
+          Bước 2: đã xét 96 thuộc tính, 430 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            distribution_channel_Direct (#40)                  ngưỡng tốt nhất <= 0.5  Gain = 0.002884  (1 ngưỡng thử)
+            market_segment_Direct (#34)                        ngưỡng tốt nhất <= 0.5  Gain = 0.002669  (1 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.002585  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 133.75  Gain = 0.000615  (355 ngưỡng thử)
+            reserved_room_type_A (#66)                         ngưỡng tốt nhất <= 0.5  Gain = 0.000605  (1 ngưỡng thử)
+          Bước 3: CHIA theo distribution_channel_Direct (#40) <= 0.5  (Gain = 0.002884, (n_nút/n)·Gain = 0.000058) -> nút trái #27: 898 mẫu, nút phải #28: 326 mẫu
+    
+    [+    3.571s] • Nút #27 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT <= 0.5 > agent_id_240 <= 0.5 > distribution_channel_Direct <= 0.5): 898 mẫu; phân bố lớp [0: 887, 1: 11]; gini = 0.024199
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9878
+    
+    [+    3.571s] • Nút #28 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT <= 0.5 > agent_id_240 <= 0.5 > distribution_channel_Direct > 0.5): 326 mẫu; phân bố lớp [0: 294, 1: 32]; gini = 0.177048
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9018
+    
+    [+    3.571s] • Nút #26 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT <= 0.5 > agent_id_240 > 0.5): 387 mẫu; phân bố lớp [0: 338, 1: 49]; gini = 0.221167
+          -> LÁ (387 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.8734
+    
+    [+    3.571s] • Nút #24 (độ sâu 4, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5): 1,299 mẫu; phân bố lớp [0: 975, 1: 324]; gini = 0.374422
+          Bước 2: đã xét 96 thuộc tính, 371 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.009996  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 76.25  Gain = 0.005685  (296 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.005213  (3 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.004021  (1 ngưỡng thử)
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 0.5  Gain = 0.003695  (2 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.009996, (n_nút/n)·Gain = 0.000213) -> nút trái #29: 744 mẫu, nút phải #30: 555 mẫu
+    
+    [+    3.580s] • Nút #29 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests <= 0.5): 744 mẫu; phân bố lớp [0: 513, 1: 231]; gini = 0.428167
+          Bước 2: đã xét 96 thuộc tính, 155 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            adr (#1)                                           ngưỡng tốt nhất <= 76.25  Gain = 0.016589  (108 ngưỡng thử)
+            total_guests (#6)                                  ngưỡng tốt nhất <= 1.5  Gain = 0.010985  (1 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.010984  (2 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.005958  (1 ngưỡng thử)
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 0.5  Gain = 0.005151  (1 ngưỡng thử)
+          Bước 3: CHIA theo adr (#1) <= 76.25  (Gain = 0.016589, (n_nút/n)·Gain = 0.000202) -> nút trái #31: 405 mẫu, nút phải #32: 339 mẫu
+    
+    [+    3.586s] • Nút #31 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests <= 0.5 > adr <= 76.25): 405 mẫu; phân bố lớp [0: 313, 1: 92]; gini = 0.351117
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7728
+    
+    [+    3.586s] • Nút #32 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests <= 0.5 > adr > 76.25): 339 mẫu; phân bố lớp [0: 200, 1: 139]; gini = 0.483811
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.5900
+    
+    [+    3.586s] • Nút #30 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests > 0.5): 555 mẫu; phân bố lớp [0: 462, 1: 93]; gini = 0.278977
+          Bước 2: đã xét 96 thuộc tính, 105 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.005322  (1 ngưỡng thử)
+            market_segment_Online TA (#37)                     ngưỡng tốt nhất <= 0.5  Gain = 0.004947  (1 ngưỡng thử)
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 0.5  Gain = 0.001503  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 75.25  Gain = 0.001027  (78 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 28.5  Gain = 0.000630  (16 ngưỡng thử)
+          Bước 3: CHIA theo distribution_channel_TA/TO (#42) <= 0.5  (Gain = 0.005322, (n_nút/n)·Gain = 0.000048) -> nút trái #33: 246 mẫu, nút phải #34: 309 mẫu
+    
+    [+    3.590s] • Nút #33 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests > 0.5 > distribution_channel_TA/TO <= 0.5): 246 mẫu; phân bố lớp [0: 219, 1: 27]; gini = 0.195419
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.8902
+    
+    [+    3.590s] • Nút #34 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 <= 0.5 > country_PRT > 0.5 > total_of_special_requests > 0.5 > distribution_channel_TA/TO > 0.5): 309 mẫu; phân bố lớp [0: 243, 1: 66]; gini = 0.335941
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7864
+    
+    [+    3.591s] • Nút #22 (độ sâu 3, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5): 1,467 mẫu; phân bố lớp [0: 988, 1: 479]; gini = 0.439807
+          Bước 2: đã xét 96 thuộc tính, 368 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.046917  (2 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.006991  (3 ngưỡng thử)
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 1.5  Gain = 0.006082  (2 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 18.5  Gain = 0.003558  (37 ngưỡng thử)
+            country_FRA (#21)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.003091  (1 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.046917, (n_nút/n)·Gain = 0.001127) -> nút trái #35: 477 mẫu, nút phải #36: 990 mẫu
+    
+    [+    3.599s] • Nút #35 (độ sâu 4, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests <= 0.5): 477 mẫu; phân bố lớp [0: 216, 1: 261]; gini = 0.495550
+          Bước 2: đã xét 96 thuộc tính, 49 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            arrival_dow (#11)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.004739  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 100.9  Gain = 0.003930  (40 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 10.5  Gain = 0.002872  (1 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 12.5  Gain = 0.000425  (6 ngưỡng thử)
+            booking_dow (#12)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000108  (1 ngưỡng thử)
+          Bước 3: CHIA theo arrival_dow (#11) <= 3.5  (Gain = 0.004739, (n_nút/n)·Gain = 0.000037) -> nút trái #37: 246 mẫu, nút phải #38: 231 mẫu
+    
+    [+    3.602s] • Nút #37 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests <= 0.5 > arrival_dow <= 3.5): 246 mẫu; phân bố lớp [0: 123, 1: 123]; gini = 0.500000
+          -> LÁ (246 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.5000
+    
+    [+    3.602s] • Nút #38 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests <= 0.5 > arrival_dow > 3.5): 231 mẫu; phân bố lớp [0: 93, 1: 138]; gini = 0.481025
+          -> LÁ (231 < 2 × min_samples_leaf = 400); dự đoán 1, xác suất = 0.5974
+    
+    [+    3.602s] • Nút #36 (độ sâu 4, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5): 990 mẫu; phân bố lớp [0: 772, 1: 218]; gini = 0.343426
+          Bước 2: đã xét 96 thuộc tính, 258 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 1.5  Gain = 0.002279  (1 ngưỡng thử)
+            meal_BB (#62)                                      ngưỡng tốt nhất <= 0.5  Gain = 0.001920  (1 ngưỡng thử)
+            meal_SC (#65)                                      ngưỡng tốt nhất <= 0.5  Gain = 0.001697  (1 ngưỡng thử)
+            booking_dow (#12)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.001537  (3 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.000646  (3 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 1.5  (Gain = 0.002279, (n_nút/n)·Gain = 0.000037) -> nút trái #39: 612 mẫu, nút phải #40: 378 mẫu
+    
+    [+    3.609s] • Nút #39 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5 > total_of_special_requests <= 1.5): 612 mẫu; phân bố lớp [0: 461, 1: 151]; gini = 0.371711
+          Bước 2: đã xét 96 thuộc tính, 118 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            adr (#1)                                           ngưỡng tốt nhất <= 137.65  Gain = 0.002088  (94 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 10.5  Gain = 0.001909  (2 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 30.5  Gain = 0.001327  (16 ngưỡng thử)
+            booking_dow (#12)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000868  (2 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000638  (1 ngưỡng thử)
+          Bước 3: CHIA theo adr (#1) <= 137.65  (Gain = 0.002088, (n_nút/n)·Gain = 0.000021) -> nút trái #41: 395 mẫu, nút phải #42: 217 mẫu
+    
+    [+    3.612s] • Nút #41 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5 > total_of_special_requests <= 1.5 > adr <= 137.6): 395 mẫu; phân bố lớp [0: 307, 1: 88]; gini = 0.346303
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7772
+    
+    [+    3.613s] • Nút #42 (độ sâu 6, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5 > total_of_special_requests <= 1.5 > adr > 137.6): 217 mẫu; phân bố lớp [0: 154, 1: 63]; gini = 0.412071
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7097
+    
+    [+    3.613s] • Nút #40 (độ sâu 5, lead_time <= 14.5 > lead_time > 7.5 > agent_id_9 > 0.5 > total_of_special_requests > 0.5 > total_of_special_requests > 1.5): 378 mẫu; phân bố lớp [0: 311, 1: 67]; gini = 0.291663
+          -> LÁ (378 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.8228
+    
+    [+    3.613s] • Nút #2 (độ sâu 1, lead_time > 14.5): 44,030 mẫu; phân bố lớp [0: 29174, 1: 14856]; gini = 0.447127
+          Bước 2: đã xét 96 thuộc tính, 7,175 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            market_segment_Online TA (#37)                     ngưỡng tốt nhất <= 0.5  Gain = 0.021794  (1 ngưỡng thử)
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.021233  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.015914  (1 ngưỡng thử)
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.014562  (1 ngưỡng thử)
+            market_segment_Offline TA/TO (#36)                 ngưỡng tốt nhất <= 0.5  Gain = 0.013611  (1 ngưỡng thử)
+          Bước 3: CHIA theo market_segment_Online TA (#37) <= 0.5  (Gain = 0.021794, (n_nút/n)·Gain = 0.015718) -> nút trái #43: 16,111 mẫu, nút phải #44: 27,919 mẫu
+    
+    [+    3.888s] • Nút #43 (độ sâu 2, lead_time > 14.5 > market_segment_Online TA <= 0.5): 16,111 mẫu; phân bố lớp [0: 12889, 1: 3222]; gini = 0.319985
+          Bước 2: đã xét 96 thuộc tính, 3,594 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.081056  (1 ngưỡng thử)
+            deposit_type_Non Refund (#29)                      ngưỡng tốt nhất <= 0.5  Gain = 0.051611  (1 ngưỡng thử)
+            deposit_type_No Deposit (#28)                      ngưỡng tốt nhất <= 0.5  Gain = 0.047730  (1 ngưỡng thử)
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.242647  Gain = 0.029472  (35 ngưỡng thử)
+            previous_cancellations (#3)                        ngưỡng tốt nhất <= 0.5  Gain = 0.025078  (1 ngưỡng thử)
+          Bước 3: CHIA theo country_PRT (#26) <= 0.5  (Gain = 0.081056, (n_nút/n)·Gain = 0.021390) -> nút trái #45: 10,209 mẫu, nút phải #46: 5,902 mẫu
+    
+    [+    4.009s] • Nút #45 (độ sâu 3, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5): 10,209 mẫu; phân bố lớp [0: 9730, 1: 479]; gini = 0.089436
+          Bước 2: đã xét 96 thuộc tính, 2,764 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            market_segment_Direct (#34)                        ngưỡng tốt nhất <= 0.5  Gain = 0.008857  (1 ngưỡng thử)
+            distribution_channel_Direct (#40)                  ngưỡng tốt nhất <= 0.5  Gain = 0.008004  (1 ngưỡng thử)
+            agent_id_14 (#76)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.006983  (1 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.006979  (1 ngưỡng thử)
+            market_segment_Offline TA/TO (#36)                 ngưỡng tốt nhất <= 0.5  Gain = 0.004475  (1 ngưỡng thử)
+          Bước 3: CHIA theo market_segment_Direct (#34) <= 0.5  (Gain = 0.008857, (n_nút/n)·Gain = 0.001481) -> nút trái #47: 7,537 mẫu, nút phải #48: 2,672 mẫu
+    
+    [+    4.077s] • Nút #47 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5): 7,537 mẫu; phân bố lớp [0: 7482, 1: 55]; gini = 0.014488
+          Bước 2: đã xét 96 thuộc tính, 1,894 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.000148  (1 ngưỡng thử)
+            distribution_channel_Corporate (#39)               ngưỡng tốt nhất <= 0.5  Gain = 0.000116  (1 ngưỡng thử)
+            market_segment_Offline TA/TO (#36)                 ngưỡng tốt nhất <= 0.5  Gain = 0.000071  (1 ngưỡng thử)
+            arrival_date_month_September (#61)                 ngưỡng tốt nhất <= 0.5  Gain = 0.000044  (1 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000040  (13 ngưỡng thử)
+          Bước 3: CHIA theo distribution_channel_TA/TO (#42) <= 0.5  (Gain = 0.000148, (n_nút/n)·Gain = 0.000018) -> nút trái #49: 810 mẫu, nút phải #50: 6,727 mẫu
+    
+    [+    4.125s] • Nút #49 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO <= 0.5): 810 mẫu; phân bố lớp [0: 784, 1: 26]; gini = 0.062137
+          Bước 2: đã xét 96 thuộc tính, 219 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 0.5  Gain = 0.001914  (2 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 87.855  Gain = 0.001780  (87 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.001387  (3 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 41.5  Gain = 0.000701  (21 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.000677  (1 ngưỡng thử)
+          Bước 3: CHIA theo stays_in_weekend_nights (#14) <= 0.5  (Gain = 0.001914, (n_nút/n)·Gain = 0.000025) -> nút trái #51: 259 mẫu, nút phải #52: 551 mẫu
+    
+    [+    4.131s] • Nút #51 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO <= 0.5 > stays_in_weekend_nights <= 0.5): 259 mẫu; phân bố lớp [0: 239, 1: 20]; gini = 0.142514
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9228
+    
+    [+    4.131s] • Nút #52 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO <= 0.5 > stays_in_weekend_nights > 0.5): 551 mẫu; phân bố lớp [0: 545, 1: 6]; gini = 0.021541
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9891
+    
+    [+    4.132s] • Nút #50 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO > 0.5): 6,727 mẫu; phân bố lớp [0: 6698, 1: 29]; gini = 0.008585
+          Bước 2: đã xét 96 thuộc tính, 1,820 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_ITA (#24)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.000023  (1 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.000015  (2 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.000010  (13 ngưỡng thử)
+            reserved_room_type_D (#69)                         ngưỡng tốt nhất <= 0.5  Gain = 0.000010  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.000009  (1 ngưỡng thử)
+          Bước 3: CHIA theo country_ITA (#24) <= 0.5  (Gain = 0.000023, (n_nút/n)·Gain = 0.000003) -> nút trái #53: 6,506 mẫu, nút phải #54: 221 mẫu
+    
+    [+    4.175s] • Nút #53 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO > 0.5 > country_ITA <= 0.5): 6,506 mẫu; phân bố lớp [0: 6482, 1: 24]; gini = 0.007351
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9963
+    
+    [+    4.175s] • Nút #54 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct <= 0.5 > distribution_channel_TA/TO > 0.5 > country_ITA > 0.5): 221 mẫu; phân bố lớp [0: 216, 1: 5]; gini = 0.044225
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9774
+    
+    [+    4.175s] • Nút #48 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5): 2,672 mẫu; phân bố lớp [0: 2248, 1: 424]; gini = 0.267005
+          Bước 2: đã xét 96 thuộc tính, 1,270 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_Khong_co (#94)                            ngưỡng tốt nhất <= 0.5  Gain = 0.004668  (1 ngưỡng thử)
+            has_agent (#8)                                     ngưỡng tốt nhất <= 0.5  Gain = 0.004668  (1 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.004239  (2 ngưỡng thử)
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.002996  (1 ngưỡng thử)
+            country_infrequent_sklearn (#27)                   ngưỡng tốt nhất <= 0.5  Gain = 0.002992  (1 ngưỡng thử)
+          Bước 3: CHIA theo has_agent (#8) <= 0.5  (Gain = 0.004668, (n_nút/n)·Gain = 0.000204) -> nút trái #55: 423 mẫu, nút phải #56: 2,249 mẫu
+    
+    [+    4.196s] • Nút #55 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent <= 0.5): 423 mẫu; phân bố lớp [0: 403, 1: 20]; gini = 0.090092
+          Bước 2: đã xét 96 thuộc tính, 26 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 29.5  Gain = 0.000313  (2 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 110.22  Gain = 0.000107  (11 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 68.5  Gain = 0.000100  (12 ngưỡng thử)
+            arrival_dow (#11)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000021  (1 ngưỡng thử)
+          Bước 3: CHIA theo arrival_date_week_number (#13) <= 29.5  (Gain = 0.000313, (n_nút/n)·Gain = 0.000002) -> nút trái #57: 204 mẫu, nút phải #58: 219 mẫu
+    
+    [+    4.202s] • Nút #57 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent <= 0.5 > arrival_date_week_number <= 29.5): 204 mẫu; phân bố lớp [0: 197, 1: 7]; gini = 0.066273
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9657
+    
+    [+    4.202s] • Nút #58 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent <= 0.5 > arrival_date_week_number > 29.5): 219 mẫu; phân bố lớp [0: 206, 1: 13]; gini = 0.111674
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9406
+    
+    [+    4.202s] • Nút #56 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent > 0.5): 2,249 mẫu; phân bố lớp [0: 1845, 1: 404]; gini = 0.294733
+          Bước 2: đã xét 96 thuộc tính, 1,109 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.003833  (2 ngưỡng thử)
+            country_infrequent_sklearn (#27)                   ngưỡng tốt nhất <= 0.5  Gain = 0.003046  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 202.5  Gain = 0.000897  (183 ngưỡng thử)
+            meal_HB (#64)                                      ngưỡng tốt nhất <= 0.5  Gain = 0.000862  (1 ngưỡng thử)
+            total_guests (#6)                                  ngưỡng tốt nhất <= 1.5  Gain = 0.000849  (3 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.003833, (n_nút/n)·Gain = 0.000141) -> nút trái #59: 1,334 mẫu, nút phải #60: 915 mẫu
+    
+    [+    4.218s] • Nút #59 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent > 0.5 > total_of_special_requests <= 0.5): 1,334 mẫu; phân bố lớp [0: 1046, 1: 288]; gini = 0.338565
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7841
+    
+    [+    4.218s] • Nút #60 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT <= 0.5 > market_segment_Direct > 0.5 > has_agent > 0.5 > total_of_special_requests > 0.5): 915 mẫu; phân bố lớp [0: 799, 1: 116]; gini = 0.221408
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.8732
+    
+    [+    4.218s] • Nút #46 (độ sâu 3, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5): 5,902 mẫu; phân bố lớp [0: 3159, 1: 2743]; gini = 0.497516
+          Bước 2: đã xét 96 thuộc tính, 1,822 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            deposit_type_Non Refund (#29)                      ngưỡng tốt nhất <= 0.5  Gain = 0.066387  (1 ngưỡng thử)
+            deposit_type_No Deposit (#28)                      ngưỡng tốt nhất <= 0.5  Gain = 0.065255  (1 ngưỡng thử)
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.292857  Gain = 0.035532  (35 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 196.5  Gain = 0.030126  (338 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.029709  (2 ngưỡng thử)
+          Bước 3: CHIA theo deposit_type_Non Refund (#29) <= 0.5  (Gain = 0.066387, (n_nút/n)·Gain = 0.006418) -> nút trái #61: 5,240 mẫu, nút phải #62: 662 mẫu
+    
+    [+    4.252s] • Nút #61 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund <= 0.5): 5,240 mẫu; phân bố lớp [0: 3144, 1: 2096]; gini = 0.480000
+          Bước 2: đã xét 96 thuộc tính, 1,764 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.292857  Gain = 0.030104  (34 ngưỡng thử)
+            previous_cancellations (#3)                        ngưỡng tốt nhất <= 0.5  Gain = 0.018527  (1 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.015912  (2 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.014262  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 215.5  Gain = 0.012516  (288 ngưỡng thử)
+          Bước 3: CHIA theo previous_cancel_rate (#16) <= 0.292857  (Gain = 0.030104, (n_nút/n)·Gain = 0.002584) -> nút trái #63: 5,014 mẫu, nút phải #64: 226 mẫu
+    
+    [+    4.286s] • Nút #63 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund <= 0.5 > previous_cancel_rate <= 0.2929): 5,014 mẫu; phân bố lớp [0: 3139, 1: 1875]; gini = 0.468224
+          Bước 2: đã xét 96 thuộc tính, 1,687 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.015178  (2 ngưỡng thử)
+            distribution_channel_TA/TO (#42)                   ngưỡng tốt nhất <= 0.5  Gain = 0.012352  (1 ngưỡng thử)
+            previous_bookings (#15)                            ngưỡng tốt nhất <= 0.5  Gain = 0.012281  (1 ngưỡng thử)
+            previous_bookings_not_canceled (#4)                ngưỡng tốt nhất <= 0.5  Gain = 0.012281  (1 ngưỡng thử)
+            market_segment_Offline TA/TO (#36)                 ngưỡng tốt nhất <= 0.5  Gain = 0.010687  (1 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.015178, (n_nút/n)·Gain = 0.001247) -> nút trái #65: 3,422 mẫu, nút phải #66: 1,592 mẫu
+    
+    [+    4.317s] • Nút #65 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund <= 0.5 > previous_cancel_rate <= 0.2929 > total_of_special_requests <= 0.5): 3,422 mẫu; phân bố lớp [0: 1939, 1: 1483]; gini = 0.491121
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.5666
+    
+    [+    4.317s] • Nút #66 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund <= 0.5 > previous_cancel_rate <= 0.2929 > total_of_special_requests > 0.5): 1,592 mẫu; phân bố lớp [0: 1200, 1: 392]; gini = 0.371203
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7538
+    
+    [+    4.317s] • Nút #64 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund <= 0.5 > previous_cancel_rate > 0.2929): 226 mẫu; phân bố lớp [0: 5, 1: 221]; gini = 0.043269
+          -> LÁ (226 < 2 × min_samples_leaf = 400); dự đoán 1, xác suất = 0.9779
+    
+    [+    4.317s] • Nút #62 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund > 0.5): 662 mẫu; phân bố lớp [0: 15, 1: 647]; gini = 0.044290
+          Bước 2: đã xét 96 thuộc tính, 179 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            lead_time (#0)                                     ngưỡng tốt nhất <= 185.5  Gain = 0.001224  (118 ngưỡng thử)
+            market_segment_Groups (#35)                        ngưỡng tốt nhất <= 0.5  Gain = 0.000695  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 100.4  Gain = 0.000647  (34 ngưỡng thử)
+            arrival_dow (#11)                                  ngưỡng tốt nhất <= 2.5  Gain = 0.000570  (2 ngưỡng thử)
+            agent_id_infrequent_sklearn (#95)                  ngưỡng tốt nhất <= 0.5  Gain = 0.000303  (1 ngưỡng thử)
+          Bước 3: CHIA theo lead_time (#0) <= 185.5  (Gain = 0.001224, (n_nút/n)·Gain = 0.000013) -> nút trái #67: 302 mẫu, nút phải #68: 360 mẫu
+    
+    [+    4.321s] • Nút #67 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund > 0.5 > lead_time <= 185.5): 302 mẫu; phân bố lớp [0: 15, 1: 287]; gini = 0.094404
+          -> LÁ (302 < 2 × min_samples_leaf = 400); dự đoán 1, xác suất = 0.9503
+    
+    [+    4.321s] • Nút #68 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA <= 0.5 > country_PRT > 0.5 > deposit_type_Non Refund > 0.5 > lead_time > 185.5): 360 mẫu; phân bố lớp [0: 0, 1: 360]; gini = 0.000000
+          -> LÁ (nút đã thuần khiết); dự đoán 1, xác suất = 1.0000
+    
+    [+    4.321s] • Nút #44 (độ sâu 2, lead_time > 14.5 > market_segment_Online TA > 0.5): 27,919 mẫu; phân bố lớp [0: 16285, 1: 11634]; gini = 0.486124
+          Bước 2: đã xét 96 thuộc tính, 5,448 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 0.5  Gain = 0.049179  (3 ngưỡng thử)
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.011183  (1 ngưỡng thử)
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.010723  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.010536  (1 ngưỡng thử)
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.010119  (1 ngưỡng thử)
+          Bước 3: CHIA theo total_of_special_requests (#5) <= 0.5  (Gain = 0.049179, (n_nút/n)·Gain = 0.022490) -> nút trái #69: 10,084 mẫu, nút phải #70: 17,835 mẫu
+    
+    [+    4.479s] • Nút #69 (độ sâu 3, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5): 10,084 mẫu; phân bố lớp [0: 3779, 1: 6305]; gini = 0.468626
+          Bước 2: đã xét 96 thuộc tính, 2,845 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.018238  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.017158  (1 ngưỡng thử)
+            agent_id_infrequent_sklearn (#95)                  ngưỡng tốt nhất <= 0.5  Gain = 0.016892  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.010876  (1 ngưỡng thử)
+            agent_id_314 (#86)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.006815  (1 ngưỡng thử)
+          Bước 3: CHIA theo customer_type_Transient (#46) <= 0.5  (Gain = 0.018238, (n_nút/n)·Gain = 0.003012) -> nút trái #71: 579 mẫu, nút phải #72: 9,505 mẫu
+    
+    [+    4.535s] • Nút #71 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient <= 0.5): 579 mẫu; phân bố lớp [0: 441, 1: 138]; gini = 0.363070
+          Bước 2: đã xét 96 thuộc tính, 181 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            lead_time (#0)                                     ngưỡng tốt nhất <= 101.5  Gain = 0.008582  (61 ngưỡng thử)
+            reserved_room_type_A (#66)                         ngưỡng tốt nhất <= 0.5  Gain = 0.007673  (1 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 31.5  Gain = 0.006748  (12 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 98.525  Gain = 0.002651  (98 ngưỡng thử)
+            stays_in_weekend_nights (#14)                      ngưỡng tốt nhất <= 0.5  Gain = 0.001673  (2 ngưỡng thử)
+          Bước 3: CHIA theo lead_time (#0) <= 101.5  (Gain = 0.008582, (n_nút/n)·Gain = 0.000081) -> nút trái #73: 306 mẫu, nút phải #74: 273 mẫu
+    
+    [+    4.541s] • Nút #73 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient <= 0.5 > lead_time <= 101.5): 306 mẫu; phân bố lớp [0: 252, 1: 54]; gini = 0.290657
+          -> LÁ (306 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.8235
+    
+    [+    4.541s] • Nút #74 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient <= 0.5 > lead_time > 101.5): 273 mẫu; phân bố lớp [0: 189, 1: 84]; gini = 0.426036
+          -> LÁ (273 < 2 × min_samples_leaf = 400); dự đoán 0, xác suất = 0.6923
+    
+    [+    4.541s] • Nút #72 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5): 9,505 mẫu; phân bố lớp [0: 3338, 1: 6167]; gini = 0.455707
+          Bước 2: đã xét 96 thuộc tính, 2,734 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_infrequent_sklearn (#95)                  ngưỡng tốt nhất <= 0.5  Gain = 0.018568  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.012358  (1 ngưỡng thử)
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.005751  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 96.15  Gain = 0.005513  (2342 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 228.5  Gain = 0.005088  (278 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_infrequent_sklearn (#95) <= 0.5  (Gain = 0.018568, (n_nút/n)·Gain = 0.002891) -> nút trái #75: 8,902 mẫu, nút phải #76: 603 mẫu
+    
+    [+    4.591s] • Nút #75 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn <= 0.5): 8,902 mẫu; phân bố lớp [0: 2903, 1: 5999]; gini = 0.439522
+          Bước 2: đã xét 96 thuộc tính, 2,458 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.007322  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.005358  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 232.5  Gain = 0.004658  (272 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 105.04  Gain = 0.002517  (2074 ngưỡng thử)
+            country_DEU (#19)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.002483  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_7 (#89) <= 0.5  (Gain = 0.007322, (n_nút/n)·Gain = 0.001068) -> nút trái #77: 8,558 mẫu, nút phải #78: 344 mẫu
+    
+    [+    4.658s] • Nút #77 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn <= 0.5 > agent_id_7 <= 0.5): 8,558 mẫu; phân bố lớp [0: 2687, 1: 5871]; gini = 0.430790
+          -> LÁ (đạt max_depth = 6); dự đoán 1, xác suất = 0.6860
+    
+    [+    4.658s] • Nút #78 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn <= 0.5 > agent_id_7 > 0.5): 344 mẫu; phân bố lớp [0: 216, 1: 128]; gini = 0.467280
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.6279
+    
+    [+    4.658s] • Nút #76 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn > 0.5): 603 mẫu; phân bố lớp [0: 435, 1: 168]; gini = 0.401970
+          Bước 2: đã xét 96 thuộc tính, 226 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.197282  (1 ngưỡng thử)
+            adr (#1)                                           ngưỡng tốt nhất <= 98.82  Gain = 0.016669  (143 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.012498  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.012498  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 101.5  Gain = 0.006989  (60 ngưỡng thử)
+          Bước 3: CHIA theo country_PRT (#26) <= 0.5  (Gain = 0.197282, (n_nút/n)·Gain = 0.001949) -> nút trái #79: 376 mẫu, nút phải #80: 227 mẫu
+    
+    [+    4.663s] • Nút #79 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn > 0.5 > country_PRT <= 0.5): 376 mẫu; phân bố lớp [0: 363, 1: 13]; gini = 0.066758
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9654
+    
+    [+    4.663s] • Nút #80 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests <= 0.5 > customer_type_Transient > 0.5 > agent_id_infrequent_sklearn > 0.5 > country_PRT > 0.5): 227 mẫu; phân bố lớp [0: 72, 1: 155]; gini = 0.433154
+          -> LÁ (đạt max_depth = 6); dự đoán 1, xác suất = 0.6828
+    
+    [+    4.663s] • Nút #70 (độ sâu 3, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5): 17,835 mẫu; phân bố lớp [0: 12506, 1: 5329]; gini = 0.419033
+          Bước 2: đã xét 96 thuộc tính, 4,193 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            country_PRT (#26)                                  ngưỡng tốt nhất <= 0.5  Gain = 0.018410  (1 ngưỡng thử)
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.258333  Gain = 0.010837  (9 ngưỡng thử)
+            previous_cancellations (#3)                        ngưỡng tốt nhất <= 0.5  Gain = 0.010366  (1 ngưỡng thử)
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.008377  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.006455  (1 ngưỡng thử)
+          Bước 3: CHIA theo country_PRT (#26) <= 0.5  (Gain = 0.018410, (n_nút/n)·Gain = 0.005378) -> nút trái #81: 14,531 mẫu, nút phải #82: 3,304 mẫu
+    
+    [+    4.786s] • Nút #81 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5): 14,531 mẫu; phân bố lớp [0: 10854, 1: 3677]; gini = 0.378027
+          Bước 2: đã xét 96 thuộc tính, 3,696 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_7 (#89)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.010848  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.010189  (1 ngưỡng thử)
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.008044  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.005375  (1 ngưỡng thử)
+            agent_id_241 (#79)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.005305  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_7 (#89) <= 0.5  (Gain = 0.010848, (n_nút/n)·Gain = 0.002582) -> nút trái #83: 13,353 mẫu, nút phải #84: 1,178 mẫu
+    
+    [+    4.902s] • Nút #83 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 <= 0.5): 13,353 mẫu; phân bố lớp [0: 9682, 1: 3671]; gini = 0.398678
+          Bước 2: đã xét 96 thuộc tính, 3,216 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            customer_type_Transient (#46)                      ngưỡng tốt nhất <= 0.5  Gain = 0.010543  (1 ngưỡng thử)
+            customer_type_Transient-Party (#47)                ngưỡng tốt nhất <= 0.5  Gain = 0.007174  (1 ngưỡng thử)
+            agent_id_241 (#79)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.006839  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 221.5  Gain = 0.005450  (299 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.004791  (1 ngưỡng thử)
+          Bước 3: CHIA theo customer_type_Transient (#46) <= 0.5  (Gain = 0.010543, (n_nút/n)·Gain = 0.002306) -> nút trái #85: 1,143 mẫu, nút phải #86: 12,210 mẫu
+    
+    [+    4.991s] • Nút #85 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 <= 0.5 > customer_type_Transient <= 0.5): 1,143 mẫu; phân bố lớp [0: 1100, 1: 43]; gini = 0.072410
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9624
+    
+    [+    4.991s] • Nút #86 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 <= 0.5 > customer_type_Transient > 0.5): 12,210 mẫu; phân bố lớp [0: 8582, 1: 3628]; gini = 0.417690
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7029
+    
+    [+    4.991s] • Nút #84 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 > 0.5): 1,178 mẫu; phân bố lớp [0: 1172, 1: 6]; gini = 0.010135
+          Bước 2: đã xét 96 thuộc tính, 601 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            adr (#1)                                           ngưỡng tốt nhất <= 97.005  Gain = 0.000052  (419 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 3.5  Gain = 0.000052  (3 ngưỡng thử)
+            total_of_special_requests (#5)                     ngưỡng tốt nhất <= 1.5  Gain = 0.000033  (1 ngưỡng thử)
+            lead_time (#0)                                     ngưỡng tốt nhất <= 96.5  Gain = 0.000024  (130 ngưỡng thử)
+            arrival_date_week_number (#13)                     ngưỡng tốt nhất <= 35.5  Gain = 0.000023  (31 ngưỡng thử)
+          Bước 3: CHIA theo adr (#1) <= 97.005  (Gain = 0.000052, (n_nút/n)·Gain = 0.000001) -> nút trái #87: 761 mẫu, nút phải #88: 417 mẫu
+    
+    [+    4.997s] • Nút #87 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 > 0.5 > adr <= 97): 761 mẫu; phân bố lớp [0: 760, 1: 1]; gini = 0.002625
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9987
+    
+    [+    4.998s] • Nút #88 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT <= 0.5 > agent_id_7 > 0.5 > adr > 97): 417 mẫu; phân bố lớp [0: 412, 1: 5]; gini = 0.023693
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.9880
+    
+    [+    4.998s] • Nút #82 (độ sâu 4, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT > 0.5): 3,304 mẫu; phân bố lớp [0: 1652, 1: 1652]; gini = 0.500000
+          Bước 2: đã xét 96 thuộc tính, 1,421 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            previous_cancel_rate (#16)                         ngưỡng tốt nhất <= 0.233032  Gain = 0.031112  (8 ngưỡng thử)
+            previous_cancellations (#3)                        ngưỡng tốt nhất <= 0.5  Gain = 0.029052  (1 ngưỡng thử)
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.017770  (1 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 4.5  Gain = 0.015137  (7 ngưỡng thử)
+            previous_bookings (#15)                            ngưỡng tốt nhất <= 0.5  Gain = 0.013897  (1 ngưỡng thử)
+          Bước 3: CHIA theo previous_cancel_rate (#16) <= 0.233032  (Gain = 0.031112, (n_nút/n)·Gain = 0.001684) -> nút trái #89: 3,103 mẫu, nút phải #90: 201 mẫu
+    
+    [+    5.019s] • Nút #89 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT > 0.5 > previous_cancel_rate <= 0.233): 3,103 mẫu; phân bố lớp [0: 1650, 1: 1453]; gini = 0.497985
+          Bước 2: đã xét 96 thuộc tính, 1,369 ngưỡng; 5 thuộc tính có Gain lớn nhất:
+            agent_id_9 (#93)                                   ngưỡng tốt nhất <= 0.5  Gain = 0.030991  (1 ngưỡng thử)
+            total_nights (#2)                                  ngưỡng tốt nhất <= 6.5  Gain = 0.017385  (7 ngưỡng thử)
+            hotel_Resort Hotel (#49)                           ngưỡng tốt nhất <= 0.5  Gain = 0.016962  (1 ngưỡng thử)
+            hotel_City Hotel (#48)                             ngưỡng tốt nhất <= 0.5  Gain = 0.016962  (1 ngưỡng thử)
+            agent_id_240 (#78)                                 ngưỡng tốt nhất <= 0.5  Gain = 0.014758  (1 ngưỡng thử)
+          Bước 3: CHIA theo agent_id_9 (#93) <= 0.5  (Gain = 0.030991, (n_nút/n)·Gain = 0.001575) -> nút trái #91: 2,245 mẫu, nút phải #92: 858 mẫu
+    
+    [+    5.039s] • Nút #91 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT > 0.5 > previous_cancel_rate <= 0.233 > agent_id_9 <= 0.5): 2,245 mẫu; phân bố lớp [0: 1021, 1: 1224]; gini = 0.495912
+          -> LÁ (đạt max_depth = 6); dự đoán 1, xác suất = 0.5452
+    
+    [+    5.040s] • Nút #92 (độ sâu 6, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT > 0.5 > previous_cancel_rate <= 0.233 > agent_id_9 > 0.5): 858 mẫu; phân bố lớp [0: 629, 1: 229]; gini = 0.391329
+          -> LÁ (đạt max_depth = 6); dự đoán 0, xác suất = 0.7331
+    
+    [+    5.040s] • Nút #90 (độ sâu 5, lead_time > 14.5 > market_segment_Online TA > 0.5 > total_of_special_requests > 0.5 > country_PRT > 0.5 > previous_cancel_rate > 0.233): 201 mẫu; phân bố lớp [0: 2, 1: 199]; gini = 0.019702
+          -> LÁ (201 < 2 × min_samples_leaf = 400); dự đoán 1, xác suất = 0.9900
+    
+    [+    5.040s] • Kết thúc dựng cây: 93 nút, 47 lá, độ sâu 6
+        Độ quan trọng thuộc tính (tổng (n_nút/n)·Gain tại các nút chia theo thuộc tính đó, chuẩn hóa tổng = 1):
+          country_PRT (#26)                                  0.2451
+          total_of_special_requests (#5)                     0.2107
+          lead_time (#0)                                     0.1805
+          market_segment_Online TA (#37)                     0.1292
+          deposit_type_Non Refund (#29)                      0.0528
+          customer_type_Transient (#46)                      0.0437
+          previous_cancel_rate (#16)                         0.0384
+          agent_id_7 (#89)                                   0.0300
+          agent_id_9 (#93)                                   0.0252
+          agent_id_infrequent_sklearn (#95)                  0.0238
+          market_segment_Direct (#34)                        0.0122
+          previous_bookings_not_canceled (#4)                0.0023
+          adr (#1)                                           0.0018
+          has_agent (#8)                                     0.0017
+          agent_id_240 (#78)                                 0.0007
+          distribution_channel_TA/TO (#42)                   0.0005
+          distribution_channel_Direct (#40)                  0.0005
+          arrival_dow (#11)                                  0.0003
+          agent_id_14 (#76)                                  0.0002
+          stays_in_weekend_nights (#14)                      0.0002
+          hotel_City Hotel (#48)                             0.0001
+          country_ITA (#24)                                  0.0000
+          arrival_date_week_number (#13)                     0.0000
+    (xong sau 2.501s)
+[+    5.043s] [Bước 5] Chấm chỉ số trên chính tập train
+    (xong sau 0.317s)
+[+    7.881s] [Bước 6] Tính thông tin bổ sung: leaf_actions
+
+==============================================================================================================
+4. KẾT QUẢ HUẤN LUYỆN
+==============================================================================================================
+  thời gian fit : 3.935s
+  số mẫu train  : 61,051
+  n_features    : 96
+  depth         : 6
+  n_leaves      : 47
+  node_count    : 93
+
+==============================================================================================================
+5. CHỈ SỐ TRÊN TẬP TRAIN
+==============================================================================================================
+  f1                      : 0.583776
+  f1_macro                : 0.725922
+  precision               : 0.68101
+  recall                  : 0.510838
+  specificity             : 0.909216
+  accuracy                : 0.799643
+  balanced_accuracy       : 0.710027
+  roc_auc                 : 0.838958
+  pr_auc                  : 0.624477
+  brier                   : 0.138584
+  log_loss                : 0.418835
+  positive_rate           : 0.275049
+  predicted_positive_rate : 0.206319
+  n                       : 61,051
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |      0 |     1
+  ------------+--------+------
+            0 | 40,241 | 4,018
+            1 |  8,214 | 8,578
+
+==============================================================================================================
+6. DIỄN GIẢI MÔ HÌNH
+==============================================================================================================
+**Độ quan trọng đặc trưng (khác 0)**
+| muc | importance |
+|---|---|
+| country_PRT | 0.245 |
+| total_of_special_requests | 0.211 |
+| lead_time | 0.180 |
+| market_segment_Online TA | 0.129 |
+| deposit_type_Non Refund | 0.053 |
+| customer_type_Transient | 0.044 |
+| previous_cancel_rate | 0.038 |
+| agent_id_7 | 0.030 |
+| agent_id_9 | 0.025 |
+| agent_id_infrequent_sklearn | 0.024 |
+| market_segment_Direct | 0.012 |
+| previous_bookings_not_canceled | 0.002 |
+| adr | 0.002 |
+| has_agent | 0.002 |
+| agent_id_240 | 0.001 |
+| distribution_channel_TA/TO | 0.001 |
+| distribution_channel_Direct | 0.000 |
+| arrival_dow | 0.000 |
+| agent_id_14 | 0.000 |
+| stays_in_weekend_nights | 0.000 |
+| hotel_City Hotel | 0.000 |
+| country_ITA | 0.000 |
+| arrival_date_week_number | 0.000 |
+
+**Luật cây (độ sâu 6, 47 lá)**
+```
+|--- lead_time <= 14.500
+|   |--- lead_time <= 7.500
+|   |   |--- previous_cancel_rate <= 0.160
+|   |   |   |--- country_PRT <= 0.500
+|   |   |   |   |--- agent_id_9 <= 0.500
+|   |   |   |   |   |--- agent_id_14 <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 3992, p = 0.979)
+|   |   |   |   |   |--- agent_id_14 >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 294, p = 0.922)
+|   |   |   |   |--- agent_id_9 >  0.500
+|   |   |   |   |   |--- total_of_special_requests <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 673, p = 0.773)
+|   |   |   |   |   |--- total_of_special_requests >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 1123, p = 0.938)
+|   |   |   |--- country_PRT >  0.500
+|   |   |   |   |--- previous_bookings_not_canceled <= 0.500
+|   |   |   |   |   |--- lead_time <= 1.500
+|   |   |   |   |   |   |--- class: 0 (n = 2807, p = 0.907)
+|   |   |   |   |   |--- lead_time >  1.500
+|   |   |   |   |   |   |--- class: 0 (n = 2313, p = 0.848)
+|   |   |   |   |--- previous_bookings_not_canceled >  0.500
+|   |   |   |   |   |--- hotel_City Hotel <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 695, p = 0.987)
+|   |   |   |   |   |--- hotel_City Hotel >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 547, p = 0.956)
+|   |   |--- previous_cancel_rate >  0.160
+|   |   |   |--- class: 0 (n = 200, p = 0.670)
+|   |--- lead_time >  7.500
+|   |   |--- agent_id_9 <= 0.500
+|   |   |   |--- country_PRT <= 0.500
+|   |   |   |   |--- agent_id_240 <= 0.500
+|   |   |   |   |   |--- distribution_channel_Direct <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 898, p = 0.988)
+|   |   |   |   |   |--- distribution_channel_Direct >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 326, p = 0.902)
+|   |   |   |   |--- agent_id_240 >  0.500
+|   |   |   |   |   |--- class: 0 (n = 387, p = 0.873)
+|   |   |   |--- country_PRT >  0.500
+|   |   |   |   |--- total_of_special_requests <= 0.500
+|   |   |   |   |   |--- adr <= 76.250
+|   |   |   |   |   |   |--- class: 0 (n = 405, p = 0.773)
+|   |   |   |   |   |--- adr >  76.250
+|   |   |   |   |   |   |--- class: 0 (n = 339, p = 0.590)
+|   |   |   |   |--- total_of_special_requests >  0.500
+|   |   |   |   |   |--- distribution_channel_TA/TO <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 246, p = 0.890)
+|   |   |   |   |   |--- distribution_channel_TA/TO >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 309, p = 0.786)
+|   |   |--- agent_id_9 >  0.500
+|   |   |   |--- total_of_special_requests <= 0.500
+|   |   |   |   |--- arrival_dow <= 3.500
+|   |   |   |   |   |--- class: 0 (n = 246, p = 0.500)
+|   |   |   |   |--- arrival_dow >  3.500
+|   |   |   |   |   |--- class: 1 (n = 231, p = 0.597)
+|   |   |   |--- total_of_special_requests >  0.500
+|   |   |   |   |--- total_of_special_requests <= 1.500
+|   |   |   |   |   |--- adr <= 137.650
+|   |   |   |   |   |   |--- class: 0 (n = 395, p = 0.777)
+|   |   |   |   |   |--- adr >  137.650
+|   |   |   |   |   |   |--- class: 0 (n = 217, p = 0.710)
+|   |   |   |   |--- total_of_special_requests >  1.500
+|   |   |   |   |   |--- class: 0 (n = 378, p = 0.823)
+|--- lead_time >  14.500
+|   |--- market_segment_Online TA <= 0.500
+|   |   |--- country_PRT <= 0.500
+|   |   |   |--- market_segment_Direct <= 0.500
+|   |   |   |   |--- distribution_channel_TA/TO <= 0.500
+|   |   |   |   |   |--- stays_in_weekend_nights <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 259, p = 0.923)
+|   |   |   |   |   |--- stays_in_weekend_nights >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 551, p = 0.989)
+|   |   |   |   |--- distribution_channel_TA/TO >  0.500
+|   |   |   |   |   |--- country_ITA <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 6506, p = 0.996)
+|   |   |   |   |   |--- country_ITA >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 221, p = 0.977)
+|   |   |   |--- market_segment_Direct >  0.500
+|   |   |   |   |--- has_agent <= 0.500
+|   |   |   |   |   |--- arrival_date_week_number <= 29.500
+|   |   |   |   |   |   |--- class: 0 (n = 204, p = 0.966)
+|   |   |   |   |   |--- arrival_date_week_number >  29.500
+|   |   |   |   |   |   |--- class: 0 (n = 219, p = 0.941)
+|   |   |   |   |--- has_agent >  0.500
+|   |   |   |   |   |--- total_of_special_requests <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 1334, p = 0.784)
+|   |   |   |   |   |--- total_of_special_requests >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 915, p = 0.873)
+|   |   |--- country_PRT >  0.500
+|   |   |   |--- deposit_type_Non Refund <= 0.500
+|   |   |   |   |--- previous_cancel_rate <= 0.293
+|   |   |   |   |   |--- total_of_special_requests <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 3422, p = 0.567)
+|   |   |   |   |   |--- total_of_special_requests >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 1592, p = 0.754)
+|   |   |   |   |--- previous_cancel_rate >  0.293
+|   |   |   |   |   |--- class: 1 (n = 226, p = 0.978)
+|   |   |   |--- deposit_type_Non Refund >  0.500
+|   |   |   |   |--- lead_time <= 185.500
+|   |   |   |   |   |--- class: 1 (n = 302, p = 0.950)
+|   |   |   |   |--- lead_time >  185.500
+|   |   |   |   |   |--- class: 1 (n = 360, p = 1.000)
+|   |--- market_segment_Online TA >  0.500
+|   |   |--- total_of_special_requests <= 0.500
+|   |   |   |--- customer_type_Transient <= 0.500
+|   |   |   |   |--- lead_time <= 101.500
+|   |   |   |   |   |--- class: 0 (n = 306, p = 0.824)
+|   |   |   |   |--- lead_time >  101.500
+|   |   |   |   |   |--- class: 0 (n = 273, p = 0.692)
+|   |   |   |--- customer_type_Transient >  0.500
+|   |   |   |   |--- agent_id_infrequent_sklearn <= 0.500
+|   |   |   |   |   |--- agent_id_7 <= 0.500
+|   |   |   |   |   |   |--- class: 1 (n = 8558, p = 0.686)
+|   |   |   |   |   |--- agent_id_7 >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 344, p = 0.628)
+|   |   |   |   |--- agent_id_infrequent_sklearn >  0.500
+|   |   |   |   |   |--- country_PRT <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 376, p = 0.965)
+|   |   |   |   |   |--- country_PRT >  0.500
+|   |   |   |   |   |   |--- class: 1 (n = 227, p = 0.683)
+|   |   |--- total_of_special_requests >  0.500
+|   |   |   |--- country_PRT <= 0.500
+|   |   |   |   |--- agent_id_7 <= 0.500
+|   |   |   |   |   |--- customer_type_Transient <= 0.500
+|   |   |   |   |   |   |--- class: 0 (n = 1143, p = 0.962)
+|   |   |   |   |   |--- customer_type_Transient >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 12210, p = 0.703)
+|   |   |   |   |--- agent_id_7 >  0.500
+|   |   |   |   |   |--- adr <= 97.005
+|   |   |   |   |   |   |--- class: 0 (n = 761, p = 0.999)
+|   |   |   |   |   |--- adr >  97.005
+|   |   |   |   |   |   |--- class: 0 (n = 417, p = 0.988)
+|   |   |   |--- country_PRT >  0.500
+|   |   |   |   |--- previous_cancel_rate <= 0.233
+|   |   |   |   |   |--- agent_id_9 <= 0.500
+|   |   |   |   |   |   |--- class: 1 (n = 2245, p = 0.545)
+|   |   |   |   |   |--- agent_id_9 >  0.500
+|   |   |   |   |   |   |--- class: 0 (n = 858, p = 0.733)
+|   |   |   |   |--- previous_cancel_rate >  0.233
+|   |   |   |   |   |--- class: 1 (n = 201, p = 0.990)
+```
+
+Bảng lá -> hành động (tính trên train):
+  lá |      n | cancel_rate | late_rate | share_group | share_no_deposit | lead_time_median |       risk |                                          action
+  ---+--------+-------------+-----------+-------------+------------------+------------------+------------+------------------------------------------------
+  68 |    360 |           1 |   0.01667 |      0.7667 |                0 |              304 |        Cao | Liên hệ trưởng đoàn / đại lý xác nhận danh sách
+  90 |    201 |        0.99 |    0.1343 |     0.06965 |                1 |              122 |        Cao |                         Đề nghị yêu cầu đặt cọc
+  64 |    226 |      0.9779 |    0.1593 |      0.4867 |                1 |              154 |        Cao |                         Đề nghị yêu cầu đặt cọc
+  67 |    302 |      0.9503 |   0.02649 |       0.649 |                0 |              110 |        Cao | Liên hệ trưởng đoàn / đại lý xác nhận danh sách
+  77 |  8,558 |       0.686 |   0.04873 |           0 |           0.9996 |               84 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  80 |    227 |      0.6828 |   0.07489 |           0 |            0.978 |               85 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  38 |    231 |      0.5974 |    0.2511 |     0.06494 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  91 |  2,245 |      0.5452 |   0.05345 |     0.04499 |           0.9996 |               86 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  37 |    246 |         0.5 |    0.2805 |     0.03659 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  65 |  3,422 |      0.4334 |    0.1189 |      0.4445 |           0.9968 |               74 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  32 |    339 |        0.41 |    0.2242 |      0.2537 |           0.9912 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  78 |    344 |      0.3721 |   0.03779 |           0 |                1 |               69 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+   6 |    200 |        0.33 |      0.33 |        0.09 |             0.98 |                2 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  74 |    273 |      0.3077 |   0.04029 |      0.9451 |           0.9963 |              163 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  86 | 12,210 |      0.2971 |   0.03391 |           0 |           0.9998 |               81 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  42 |    217 |      0.2903 |    0.1613 |     0.02765 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  92 |    858 |      0.2669 |   0.05128 |      0.1142 |           0.9988 |               63 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  66 |  1,592 |      0.2462 |   0.07224 |      0.2513 |           0.9987 |               79 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  13 |    673 |      0.2273 |    0.2273 |     0.05795 |                1 |                2 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  31 |    405 |      0.2272 |    0.1531 |      0.2049 |           0.9778 |               10 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  41 |    395 |      0.2228 |    0.1342 |      0.0481 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  59 |  1,334 |      0.2159 |   0.04873 |     0.07346 |           0.9993 |               71 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  34 |    309 |      0.2136 |    0.1068 |     0.08414 |           0.9903 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  40 |    378 |      0.1772 |    0.1005 |     0.01323 |           0.9947 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  73 |    306 |      0.1765 |   0.05882 |      0.8203 |                1 |               43 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  18 |  2,313 |      0.1522 |    0.1522 |      0.1466 |           0.9944 |                4 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  60 |    915 |      0.1268 |   0.03169 |     0.08743 |                1 |               85 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  26 |    387 |      0.1266 |   0.04134 |       0.124 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  33 |    246 |      0.1098 |   0.06098 |      0.0935 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  28 |    326 |     0.09816 |   0.06135 |      0.1012 |                1 |               11 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  17 |  2,807 |     0.09263 |   0.09263 |     0.09049 |           0.9986 |                0 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  12 |    294 |     0.07823 |   0.07823 |     0.05442 |                1 |                3 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  51 |    259 |     0.07722 |   0.03861 |      0.8301 |           0.9305 |               86 | Trung bình |                   Gửi email / SMS nhắc xác nhận
+  14 |  1,123 |     0.06233 |   0.06233 |     0.02671 |           0.9982 |                3 |       Thấp |                             Không cần hành động
+  58 |    219 |     0.05936 |   0.03653 |      0.2055 |                1 |               68 |       Thấp |                             Không cần hành động
+  20 |    547 |     0.04388 |   0.04388 |      0.1115 |           0.9945 |                2 |       Thấp |                             Không cần hành động
+  85 |  1,143 |     0.03762 |  0.006999 |       0.783 |           0.9991 |               93 |       Thấp |                             Không cần hành động
+  79 |    376 |     0.03457 |  0.007979 |           0 |                1 |               58 |       Thấp |                             Không cần hành động
+  57 |    204 |     0.03431 |  0.009804 |      0.2451 |                1 |               82 |       Thấp |                             Không cần hành động
+  54 |    221 |     0.02262 |   0.01357 |       0.733 |                1 |               90 |       Thấp |                             Không cần hành động
+  11 |  3,992 |     0.02104 |   0.02104 |      0.1473 |           0.9987 |                1 |       Thấp |                             Không cần hành động
+  19 |    695 |     0.01295 |   0.01295 |       0.118 |                1 |                1 |       Thấp |                             Không cần hành động
+  27 |    898 |     0.01225 |  0.008909 |      0.1804 |           0.9911 |               11 |       Thấp |                             Không cần hành động
+  88 |    417 |     0.01199 |  0.002398 |    0.004796 |                1 |               52 |       Thấp |                             Không cần hành động
+  52 |    551 |     0.01089 |   0.00363 |      0.8875 |           0.9546 |              131 |       Thấp |                             Không cần hành động
+  53 |  6,506 |    0.003689 | 0.0009222 |       0.324 |           0.9968 |              109 |       Thấp |                             Không cần hành động
+  87 |    761 |    0.001314 |         0 |     0.01314 |                1 |               71 |       Thấp |                             Không cần hành động
+
+==============================================================================================================
+7. CẢNH BÁO
+==============================================================================================================
+không có
+
+==============================================================================================================
+8. LƯU KẾT QUẢ
+==============================================================================================================
+  mô hình       : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\runs\luat_rui_ro_huy\decision_tree_20261229-230102-738643.pkl
+  thông tin run : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\runs\luat_rui_ro_huy\decision_tree_20261229-230102-738643.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 7.898s
+
+==============================================================================================================
+MỤC LỤC: 1 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần | dòng | kết quả |  giây |                                                                                                                               nội dung
+  -----+------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------------
+     1 |   12 |      ok | 7.898 | NHẬT KÝ TRAIN  |  bài luat_rui_ro_huy (Cây luật nhóm rủi ro)  |  thuật toán decision_tree  |  run decision_tree_20261229-230102-738643
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-29 23:01:10, tổng thời gian 8.255s

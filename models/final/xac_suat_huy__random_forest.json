@@ -1,39 +1,39 @@
 {
-  "source_run": "random_forest_20261227-133716-830283",
+  "source_run": "random_forest_20261229-230402-213252",
   "algo": "random_forest",
   "params": {
     "changeable": false,
-    "country_max_categories": 11,
+    "country_max_categories": 31,
     "them_dai_ly": true,
     "them_lich": true,
     "them_gia": false,
     "them_lich_su": false,
-    "agent_max_categories": 21,
+    "agent_max_categories": 51,
     "n_estimators": 100,
     "max_features": 0.33,
-    "criterion": "gini",
+    "criterion": "entropy",
     "max_depth": null,
     "min_samples_split": 2,
-    "min_samples_leaf": 5,
+    "min_samples_leaf": 7,
     "min_impurity_decrease": 0.0,
     "class_weight": "balanced",
-    "voting": "hard",
+    "voting": "soft",
     "random_state": 42
   },
   "val": {
-    "f1": 0.7029096477794793,
-    "f1_macro": 0.7880008334841575,
-    "precision": 0.6501416430594901,
-    "recall": 0.765,
-    "specificity": 0.8438356164383561,
-    "accuracy": 0.8221543162719633,
-    "balanced_accuracy": 0.8044178082191781,
-    "roc_auc": 0.8903826249853648,
-    "pr_auc": 0.7551506902001822,
-    "brier": 0.12534927425515663,
-    "log_loss": 0.3947079823344037,
+    "f1": 0.7013598326359832,
+    "f1_macro": 0.7890567779627142,
+    "precision": 0.6625494071146245,
+    "recall": 0.745,
+    "specificity": 0.856059009483667,
+    "accuracy": 0.8255156608097785,
+    "balanced_accuracy": 0.8005295047418335,
+    "roc_auc": 0.892281758576279,
+    "pr_auc": 0.766041381547316,
+    "brier": 0.12218359118401553,
+    "log_loss": 0.37855532821596455,
     "positive_rate": 0.2750190985485103,
-    "predicted_positive_rate": 0.32360580595874716,
+    "predicted_positive_rate": 0.3092436974789916,
     "n": 13090,
     "threshold": 0.5,
     "labels": [
@@ -42,19 +42,19 @@
     ],
     "confusion": [
       [
-        8008,
-        1482
+        8124,
+        1366
       ],
       [
-        846,
-        2754
+        918,
+        2682
       ]
     ]
   },
   "calibrated": true,
   "risk_thresholds": {
-    "low": 0.25566696438546077,
-    "high": 0.6537590507937371
+    "low": 0.2648438362372976,
+    "high": 0.6456849509219189
   },
-  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261228-110011.log"
+  "log": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261229-230632.log"
 }

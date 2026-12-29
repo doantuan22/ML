@@ -1,0 +1,125 @@
+{
+  "run_id": "random_forest_20261229-230738-089017",
+  "task": "thoi_diem_huy",
+  "algo": "random_forest",
+  "params": {
+    "changeable": false,
+    "country_max_categories": 11,
+    "them_dai_ly": true,
+    "them_lich": false,
+    "them_gia": false,
+    "them_lich_su": false,
+    "agent_max_categories": 31,
+    "n_estimators": 100,
+    "max_features": 0.33,
+    "criterion": "gini",
+    "max_depth": 12,
+    "min_samples_split": 2,
+    "min_samples_leaf": 2,
+    "min_impurity_decrease": 0.0,
+    "class_weight": "balanced",
+    "voting": "soft",
+    "random_state": 42
+  },
+  "created": "2026-12-29 23:07:56",
+  "train_seconds": 17.123069300003408,
+  "n_train": 16792,
+  "fit": {
+    "n_features": 100,
+    "depth": 12,
+    "n_leaves": 62257,
+    "node_count": 124414,
+    "n_trees": 100
+  },
+  "train": {
+    "f1_macro": 0.7893519815286373,
+    "f1_weighted": 0.8133094055885837,
+    "precision_macro": 0.8208058153718413,
+    "recall_macro": 0.769345338415834,
+    "accuracy": 0.8166984278227728,
+    "balanced_accuracy": 0.769345338415834,
+    "log_loss": 0.5399626908811195,
+    "n": 16792,
+    "f1_Som": 0.8736492541247167,
+    "precision_Som": 0.8298618065291408,
+    "recall_Som": 0.9223149693934335,
+    "f1_Vua": 0.7250968771369957,
+    "precision_Vua": 0.7430506890913338,
+    "recall_Vua": 0.707990206988649,
+    "f1_Sat_ngay": 0.7693098133241993,
+    "precision_Sat_ngay": 0.8895049504950495,
+    "recall_Sat_ngay": 0.6777308388654194,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        8287,
+        587,
+        111
+      ],
+      [
+        1144,
+        3181,
+        168
+      ],
+      [
+        555,
+        513,
+        2246
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\thoi_diem_huy\\train__random_forest__20261229-230738.log",
+    "validation": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\thoi_diem_huy\\validation__20261229-230800.log"
+  },
+  "depends_on": null,
+  "val": {
+    "f1_macro": 0.6998784109708418,
+    "f1_weighted": 0.7392668241187549,
+    "precision_macro": 0.7274067698221304,
+    "recall_macro": 0.6833627335834765,
+    "accuracy": 0.7469444444444444,
+    "balanced_accuracy": 0.6833627335834765,
+    "log_loss": 0.6475440321375575,
+    "n": 3600,
+    "f1_Som": 0.838553046856033,
+    "precision_Som": 0.7864298724954463,
+    "recall_Som": 0.8980759230369215,
+    "f1_Vua": 0.5954620918649696,
+    "precision_Vua": 0.6359338061465721,
+    "recall_Vua": 0.5598335067637877,
+    "f1_Sat_ngay": 0.6656200941915228,
+    "precision_Sat_ngay": 0.7598566308243727,
+    "recall_Sat_ngay": 0.5921787709497207,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1727,
+        157,
+        39
+      ],
+      [
+        328,
+        538,
+        95
+      ],
+      [
+        141,
+        151,
+        424
+      ]
+    ]
+  },
+  "validated": "2026-12-29 23:08:01"
+}

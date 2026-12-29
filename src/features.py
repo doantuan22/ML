@@ -10,7 +10,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from src.config import (AGENT_COL, AGENT_MAX_CATEGORIES, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING,
                         EXTRA_GROUPS, IQR_COLS,
@@ -89,9 +89,30 @@ def night_columns(k):
     return [f"otb_{k}", f"otb_{k + 7}", f"otb_{k + 14}", f"exp_cancel_{k}"]
 
 
+NIGHT_DERIVED = ["otb_city", "tang_7", "tang_14", "ty_le_huy_ky_vong", "log_otb", "ty_le_huy_binh_phuong"]
+
+
+def night_numbers(X, k):
+    """Cột số của mốc k, thêm các cột suy ra từ chính chúng (đều biết tại ngày d-k, không học gì từ dữ liệu):
+    otb_city: otb_k riêng của City Hotel (hai khách sạn có tỷ lệ otb -> phòng có khách khác nhau);
+    tang_7, tang_14: số phòng đặt thêm trong 7 / 14 ngày trước mốc k;
+    ty_le_huy_ky_vong = exp_cancel_k / (1 + otb_k) và bình phương của nó; log_otb = log(1 + otb_k)."""
+    now, week1, week2, cancel = (X[c] for c in night_columns(k))
+    ratio = cancel / (1 + now)
+    return X[night_columns(k) + NIGHT_NUM_CAL].assign(
+        otb_city=now * X["hotel"].eq("City Hotel"), tang_7=now - week1, tang_14=now - week2,
+        ty_le_huy_ky_vong=ratio, log_otb=np.log1p(now), ty_le_huy_binh_phuong=ratio ** 2)
+
+
+def _night_names(transformer, columns):
+    return [c for c in columns if c != "hotel"] + NIGHT_DERIVED
+
+
 def night_preprocessor(k):
+    num = Pipeline([("derive", FunctionTransformer(night_numbers, kw_args={"k": k}, feature_names_out=_night_names)),
+                    ("scale", StandardScaler())])
     return ColumnTransformer([
-        ("num", StandardScaler(), night_columns(k) + NIGHT_NUM_CAL),
+        ("num", num, night_columns(k) + NIGHT_NUM_CAL + ["hotel"]),
         ("cat", OneHotEncoder(handle_unknown="ignore"), NIGHT_CAT),
     ], verbose_feature_names_out=False)
 

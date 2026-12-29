@@ -1,0 +1,76 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài thoi_diem_huy  |  tên random_forest  |  run nguồn random_forest_20261229-230738-089017
+==============================================================================================================
+  bắt đầu  : 2026-12-29 23:08:14
+  file log : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\thoi_diem_huy\finalize__random_forest__20261229-230814.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : thoi_diem_huy - Thời điểm hủy (đơn đã hủy)
+  tên khi chốt   : random_forest
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : random_forest_20261229-230738-089017
+  thuật toán     : random_forest
+  log train      : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\thoi_diem_huy\train__random_forest__20261229-230738.log
+  log validation : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\thoi_diem_huy\validation__20261229-230800.log
+Tham số:
+  changeable             : False
+  country_max_categories : 11
+  them_dai_ly            : True
+  them_lich              : False
+  them_gia               : False
+  them_lich_su           : False
+  agent_max_categories   : 31
+  n_estimators           : 100
+  max_features           : 0.33
+  criterion              : gini
+  max_depth              : 12
+  min_samples_split      : 2
+  min_samples_leaf       : 2
+  min_impurity_decrease  : 0
+  class_weight           : balanced
+  voting                 : soft
+  random_state           : 42
+Chỉ số validation của run nguồn:
+  f1_macro           : 0.699878
+  f1_weighted        : 0.739267
+  precision_macro    : 0.727407
+  recall_macro       : 0.683363
+  accuracy           : 0.746944
+  balanced_accuracy  : 0.683363
+  log_loss           : 0.647544
+  n                  : 3,600
+  f1_Som             : 0.838553
+  precision_Som      : 0.78643
+  recall_Som         : 0.898076
+  f1_Vua             : 0.595462
+  precision_Vua      : 0.635934
+  recall_Vua         : 0.559834
+  f1_Sat_ngay        : 0.66562
+  precision_Sat_ngay : 0.759857
+  recall_Sat_ngay    : 0.592179
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |   Som | Vua | Sat_ngay
+  ------------+-------+-----+---------
+          Som | 1,727 | 157 |       39
+          Vua |   328 | 538 |       95
+     Sat_ngay |   141 | 151 |      424
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.039s] [Bước 1] Hiệu chỉnh xác suất (sigmoid) trên validation vì class_weight = balanced; nhãn vẫn lấy từ xác suất thô
+           lớp | tỷ lệ thật | P trung bình trước | P trung bình sau
+      ---------+------------+--------------------+-----------------
+           Som |     0.5342 |             0.4433 |           0.5247
+           Vua |     0.2669 |             0.2992 |           0.2706
+      Sat_ngay |     0.1989 |             0.2575 |           0.2047
+    (xong sau 0.674s)
+[+    0.787s] [Bước 2] Lưu mô hình đã chốt: D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\final\thoi_diem_huy__random_forest.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-29 23:08:15, tổng thời gian 0.787s

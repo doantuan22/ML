@@ -75,8 +75,8 @@ EXTRA_HELP = {
     "them_gia": "thêm giá mỗi khách mỗi đêm và tổng tiền đơn",
     "them_lich_su": "thêm số lần đặt trước đây và tỷ lệ đã hủy trong số đó",
 }
-# Nhóm đặc trưng thêm cho review (cam_xuc, so_sao): vài con số tính trên cả review, ghép cạnh TF-IDF (features.TextFeatures)
-TEXT_EXTRA_TASKS = ("cam_xuc", "so_sao")
+# Nhóm đặc trưng thêm cho review (review_khan, cam_xuc, so_sao): vài con số tính trên cả review, ghép cạnh TF-IDF (features.TextFeatures)
+TEXT_EXTRA_TASKS = ("review_khan", "cam_xuc", "so_sao")
 TEXT_EXTRA_GROUPS = {
     "them_khen_che": ["ty_le_khen", "ty_le_che", "lan_lon_khen_che", "can_bang_khen_che"],
     "them_phu_dinh": ["ty_le_phu_dinh", "ty_le_phu_dinh_tu_khen"],
@@ -88,7 +88,9 @@ TEXT_EXTRA_HELP = {
     "them_do_dai": "thêm độ dài review (log số từ)",
 }
 # Nhóm bật mặc định của từng bài, chọn trên validation (docs/train_12262026.md). Các nhóm còn lại không giúp bài nào.
-EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"], "so_sao": ["them_khen_che"]}
+EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"], "thoi_diem_huy": ["them_dai_ly"],
+                  "luat_rui_ro_huy": ["them_dai_ly", "them_lich", "them_lich_su"],
+                  "review_khan": ["them_khen_che"], "so_sao": ["them_khen_che"]}
 # Cột ghi ở trạng thái cuối của đơn (chưa biết lúc dự đoán): bản chính bỏ, bản _alt dùng để làm mốc.
 CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list", "required_car_parking_spaces"]
 USE_CHANGEABLE = False
@@ -105,7 +107,7 @@ HIGH_RISK_PRECISION = 0.80     # ngưỡng Cao: xác suất nhỏ nhất có pre
 LOW_RISK_CANCEL_RATE = 0.07    # ngưỡng Thấp: xác suất lớn nhất mà dưới đó tỷ lệ hủy thực <= 7%
 
 # ---------------------------------------------------------------- luat_rui_ro_huy: cây luật và bảng lá -> hành động
-RULE_TREE_DEPTH = 4
+RULE_TREE_DEPTH = 6
 RULE_TREE_MIN_LEAF = 200
 # Lá Cao / Thấp dùng cùng thước đo với ngưỡng rủi ro xac_suat_huy. Quy tắc đầu tiên khớp được chọn.
 LEAF_ACTION_RULES = [
@@ -163,7 +165,7 @@ GRIDS = {
 }
 GRID_OVERRIDES = {
     ("lasso", "so_sao"): {"learning_rate": [0.01, 0.1], "alpha": [1e-6, 1e-5, 1e-4]},
-    ("decision_tree", "luat_rui_ro_huy"): {"max_depth": [3, 4], "min_samples_leaf": [200]},
+    ("decision_tree", "luat_rui_ro_huy"): {"max_depth": [4, 5, 6], "min_samples_leaf": [200]},
 }
 
 

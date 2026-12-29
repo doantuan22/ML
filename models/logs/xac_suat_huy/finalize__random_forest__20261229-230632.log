@@ -1,0 +1,77 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài xac_suat_huy  |  tên random_forest  |  run nguồn random_forest_20261229-230402-213252
+==============================================================================================================
+  bắt đầu  : 2026-12-29 23:06:32
+  file log : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\xac_suat_huy\finalize__random_forest__20261229-230632.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : xac_suat_huy - Xác suất hủy
+  tên khi chốt   : random_forest
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : random_forest_20261229-230402-213252
+  thuật toán     : random_forest
+  log train      : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\xac_suat_huy\train__random_forest__20261229-230402.log
+  log validation : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\xac_suat_huy\validation__20261229-230621.log
+Tham số:
+  changeable             : False
+  country_max_categories : 31
+  them_dai_ly            : True
+  them_lich              : True
+  them_gia               : False
+  them_lich_su           : False
+  agent_max_categories   : 51
+  n_estimators           : 100
+  max_features           : 0.33
+  criterion              : entropy
+  max_depth              : None
+  min_samples_split      : 2
+  min_samples_leaf       : 7
+  min_impurity_decrease  : 0
+  class_weight           : balanced
+  voting                 : soft
+  random_state           : 42
+Chỉ số validation của run nguồn:
+  f1                      : 0.70136
+  f1_macro                : 0.789057
+  precision               : 0.662549
+  recall                  : 0.745
+  specificity             : 0.856059
+  accuracy                : 0.825516
+  balanced_accuracy       : 0.80053
+  roc_auc                 : 0.892282
+  pr_auc                  : 0.766041
+  brier                   : 0.122184
+  log_loss                : 0.378555
+  positive_rate           : 0.275019
+  predicted_positive_rate : 0.309244
+  n                       : 13,090
+  threshold               : 0.5
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán |     0 |     1
+  ------------+-------+------
+            0 | 8,124 | 1,366
+            1 |   918 | 2,682
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.032s] [Bước 1] Đọc tập validation để hiệu chỉnh xác suất và chọn ngưỡng rủi ro
+    13,090 đơn, tỷ lệ hủy = 0.2750
+    (xong sau 0.088s)
+[+    0.120s] [Bước 2] Hiệu chỉnh xác suất (sigmoid / Platt) vì class_weight = balanced làm lệch xác suất
+    P(hủy) trung bình: trước 0.3419 -> sau 0.2750 (tỷ lệ hủy thật 0.2750)
+    (xong sau 2.736s)
+[+    3.667s] [Bước 3] Chọn ngưỡng rủi ro trên validation
+    ngưỡng THẤP: P(hủy) lớn nhất mà tỷ lệ hủy thật của nhóm dưới ngưỡng <= 0.07 -> 0.2648438362372976
+    ngưỡng CAO: P(hủy) nhỏ nhất mà precision của nhóm trên ngưỡng >= 0.8 -> 0.6456849509219189
+    (xong sau 0.001s)
+[+    3.772s] [Bước 4] Lưu mô hình đã chốt: D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\final\xac_suat_huy__random_forest.pkl
+[+    3.772s] [Bước 5] Xóa bảng theo đêm đã lưu đệm (du_bao_phong sẽ tính lại exp_cancel_k bằng mô hình vừa chốt)
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-29 23:06:36, tổng thời gian 3.772s
