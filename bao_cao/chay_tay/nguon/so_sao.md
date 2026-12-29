@@ -52,7 +52,7 @@ $$\|u_1\|_2=\sqrt{1{,}1542^2+2{,}6729^2}=2{,}9115,\qquad x_{12}=\frac{2{,}6729}{
 
 **Cân bằng khen, chê.** Nhóm tra từng từ trong từ điển Hu và Liu. Gọi $a$ là số lượt khen, $c$ là số lượt chê. Mẫu số ít nhất bằng 1 để tránh chia cho 0. Nhóm chia `can_bang_khen_che` cho phân vị 99 của trị tuyệt đối trên train rồi cắt về đoạn [−1; 1].
 
-$$r_i=\frac{a_i-c_i}{\max(a_i+c_i,1)},\qquad q=P_{99}(|r|),\qquad x_{i4}=\min(1,\max(-1,r_i/q))$$
+$$r_i=\frac{a_i-c_i}{\max(a_i+c_i;\,1)},\qquad q=P_{99}(|r|),\qquad x_{i4}=\min(1;\,\max(-1;\,r_i/q))$$
 
 D6 có từ khen “great, clean, convenient” và từ chê “loud”. Từ điển vẫn đếm “great” trong “not great”; cột “not” ghi nhận từ phủ định riêng.
 
@@ -132,11 +132,11 @@ $$v_w\leftarrow\mu v_w-\eta\,dw,\qquad u=w+v_w$$
 
 $$v_b\leftarrow\mu v_b-\eta\,db,\qquad b\leftarrow b+v_b$$
 
-$$w_j\leftarrow\mathrm{sign}(u_j)\max(|u_j|-\eta\alpha,0)$$
+$$w_j\leftarrow\mathrm{sign}(u_j)\max(|u_j|-\eta\alpha;\,0)$$
 
 $$v_1=0{,}9\cdot 0{,}0000-0{,}1\cdot (-0{,}1149)=0{,}0115$$
 
-$$u_1=0{,}0000+0{,}0115=0{,}0115,\qquad w_1=\max(0{,}0115-0{,}03,0)=0{,}0000$$
+$$u_1=0{,}0000+0{,}0115=0{,}0115,\qquad w_1=\max(0{,}0115-0{,}03;\,0)=0{,}0000$$
 
 $$v_b=0{,}9\cdot 0{,}0000-0{,}1\cdot 0{,}3721=-0{,}0372$$
 
@@ -173,7 +173,7 @@ $$db=\frac{0{,}8053+(-0{,}6574)+(-1{,}4016)}{3}=-0{,}4179$$
 
 $$v_1=0{,}9\cdot 0{,}0115-0{,}1\cdot (-0{,}2641)=0{,}0368$$
 
-$$u_1=0{,}0000+0{,}0368=0{,}0368,\qquad w_1=\max(0{,}0368-0{,}03,0)=0{,}0068$$
+$$u_1=0{,}0000+0{,}0368=0{,}0368,\qquad w_1=\max(0{,}0368-0{,}03;\,0)=0{,}0068$$
 
 $$v_b=0{,}9\cdot (-0{,}0372)-0{,}1\cdot (-0{,}4179)=0{,}0083$$
 
@@ -280,7 +280,7 @@ $$\hat y=xw^*+b^*=0{,}6536\cdot 0{,}2321+0{,}7568\cdot 1{,}1740+1{,}0000\cdot 0{
 
 $$\hat y=1{,}6438+2{,}7290=4{,}3727$$
 
-$$\hat y_{\text{sao}}=\min(5,\max(1,4{,}3727))=4{,}3727$$
+$$\hat y_{\text{sao}}=\min(5;\,\max(1;\,4{,}3727))=4{,}3727$$
 
 `ClipRegressor` giữ dự đoán trong khoảng từ 1 đến 5 sao. Khách chấm 5 sao, mô hình nhỏ dự đoán thấp hơn 0,6273 sao.
 

@@ -174,7 +174,7 @@ doc.ct(rf"idf_2=1+\ln\frac{{1+{m}}}{{1+{df[cot[1]]}}}={tex(idf[1])},\qquad u_1={
 doc.doan("**Cân bằng khen, chê.** Nhóm tra từng từ trong từ điển Hu và Liu. Gọi $a$ là số lượt khen, "
          "$c$ là số lượt chê. Mẫu số ít nhất bằng 1 để tránh chia cho 0. Nhóm chia `can_bang_khen_che` "
          "cho phân vị 99 của trị tuyệt đối trên train rồi cắt về đoạn [−1; 1].")
-doc.ct(r"r_i=\frac{a_i-c_i}{\max(a_i+c_i,1)},\qquad q=P_{99}(|r|),\qquad x_{i4}=\min(1,\max(-1,r_i/q))")
+doc.ct(r"r_i=\frac{a_i-c_i}{\max(a_i+c_i;\,1)},\qquad q=P_{99}(|r|),\qquad x_{i4}=\min(1;\,\max(-1;\,r_i/q))")
 doc.doan(f"D6 có từ khen “{', '.join(khen[5])}” và từ chê “{', '.join(che[5])}”. "
          "Từ điển vẫn đếm “great” trong “not great”; cột “not” ghi nhận từ phủ định riêng.")
 doc.ct(rf"q=P_{{99}}({vec(sorted(abs(r[:m])),1)})={tex(q,0)}",
@@ -235,9 +235,9 @@ for k, l in enumerate(lich[:2], 1):
                          "Mã nguồn xử lý L1 riêng bằng cách giảm độ lớn của trọng số tạm, không cho vượt qua 0.")
                 doc.ct(r"v_w\leftarrow\mu v_w-\eta\,dw,\qquad u=w+v_w",
                        r"v_b\leftarrow\mu v_b-\eta\,db,\qquad b\leftarrow b+v_b",
-                       r"w_j\leftarrow\mathrm{sign}(u_j)\max(|u_j|-\eta\alpha,0)")
+                       r"w_j\leftarrow\mathrm{sign}(u_j)\max(|u_j|-\eta\alpha;\,0)")
             doc.ct(rf"v_1={tex(mu,1)}\cdot {tex(s.v[0])}-{tex(eta,1)}\cdot {tex(s.g[0],ngoac=True)}={tex(s.moi[0])}",
-                   rf"u_1={tex(s.h[0])}+{tex(s.moi[0])}={tex(s.tam[0])},\qquad w_1=\max({tex(s.tam[0])}-{tex(nguong,2)},0)={tex(s.sau[0])}",
+                   rf"u_1={tex(s.h[0])}+{tex(s.moi[0])}={tex(s.tam[0])},\qquad w_1=\max({tex(s.tam[0])}-{tex(nguong,2)};\,0)={tex(s.sau[0])}",
                    rf"v_b={tex(mu,1)}\cdot {tex(s.v[-1],ngoac=True)}-{tex(eta,1)}\cdot {tex(s.g[-1],ngoac=True)}={tex(s.moi[-1])}",
                    rf"b={tex(s.h[-1])}+{tex(s.moi[-1],ngoac=True)}={tex(s.sau[-1])}")
         else:
@@ -282,7 +282,7 @@ doc.ct(rf"u={vec(u[-1])},\qquad \|u\|_2={tex(norm[-1])}",
        rf"x_4=\frac{{{a[-1]}-{c[-1]}}}{{{a[-1]}+{c[-1]}}}/{tex(q,0)}={tex(x[-1])},\qquad x={vec(x)}",
        rf"\hat y=xw^*+b^*={tong_tich(x,w)}+{tex(b)}",
        rf"\hat y={tex(x@w)}+{tex(b)}={tex(du[-1])}",
-       rf"\hat y_{{\text{{sao}}}}=\min(5,\max(1,{tex(du[-1])}))={tex(sao[-1])}")
+       rf"\hat y_{{\text{{sao}}}}=\min(5;\,\max(1;\,{tex(du[-1])}))={tex(sao[-1])}")
 doc.doan(f"`ClipRegressor` giữ dự đoán trong khoảng từ 1 đến 5 sao. Khách chấm {val.Rating} sao, "
          f"mô hình nhỏ dự đoán {'thấp' if sao[-1]<val.Rating else 'cao'} hơn {so(abs(sao[-1]-val.Rating))} sao.",
          "Nhóm đã đối chiếu với `TextFeatures`, `LassoRegressionGD` và `ClipRegressor`. Ma trận đặc trưng, "

@@ -8,11 +8,11 @@ Nhãn `cancel_timing` do `src/labels.py` tạo từ `cancel_gap` = số ngày t�
 
 $$y = \begin{cases} \text{Sát ngày} & \text{nếu } gap \le 7 \text{ hoặc No-Show} \\ \text{Vừa} & \text{nếu } 8 \le gap \le 30 \\ \text{Sớm} & \text{nếu } gap > 30 \end{cases}$$
 
-Hai mốc lấy từ `src/config.py`: `LATE_DAYS` = 7 và `EARLY_DAYS` = 30. Trong `bookings_clean`, `cancel_gap` đã tính sẵn; `reservation_status_date` bị bỏ vì là cột rò rỉ. Bảng @bang-rf-du-lieu ghi chỉ số dòng và nhãn của 9 đơn. Cả 9 đơn đều theo nhánh `cancel_gap` (không đơn nào là No-Show). Thứ tự ba lớp theo `classes_` của mô hình là `Sat_ngay`, `Som`, `Vua` (xếp theo bảng chữ cái), mọi vector trong tài liệu ghi theo thứ tự này.
+Hai mốc lấy từ `src/config.py`: `LATE_DAYS` = 7 và `EARLY_DAYS` = 30. Trong `bookings_clean`, `cancel_gap` đã tính sẵn; `reservation_status_date` bị bỏ vì là cột rò rỉ. @bang-rf-du-lieu ghi chỉ số dòng và nhãn của 9 đơn. Cả 9 đơn đều theo nhánh `cancel_gap` (không đơn nào là No-Show). Thứ tự ba lớp theo `classes_` của mô hình là `Sat_ngay`, `Som`, `Vua` (xếp theo bảng chữ cái), mọi vector trong tài liệu ghi theo thứ tự này.
 
 Bảng: 9 đơn train và nhãn thời điểm hủy {#bang-rf-du-lieu cot=1,1.8,2,2.6,3.4}
 | Đơn | Dòng trong bảng | `cancel_gap` | `cancel_timing` | `deposit_type` |
-|---|---:|---|---:|---|
+|---|---:|---:|---|---|
 | D1 | 8365 | 128 | Som | No Deposit |
 | D2 | 10108 | 134 | Som | No Deposit |
 | D3 | 12887 | 61 | Som | No Deposit |
@@ -25,7 +25,9 @@ Bảng: 9 đơn train và nhãn thời điểm hủy {#bang-rf-du-lieu cot=1,1.8
 
 Các đơn đi qua đúng bước `prep` của mô hình chốt: cột số giữ nguyên (cây không cần chuẩn hóa), `country` được điền `Unknown` nếu thiếu rồi One-hot Encoding cùng 8 cột phân loại còn lại. Sau biến đổi có 69 đặc trưng; bản chạy tay giữ bảy đặc trưng gồm sáu đặc trưng đứng đầu theo `feature_importances_` của mô hình chốt và `total_guests`: $x_1$ `lead_time`, $x_2$ `adr`, $x_3$ `total_nights`, $x_4$ `distribution_channel_TA/TO`, $x_5$ `total_of_special_requests`, $x_6$ `market_segment_Online TA`, $x_7$ `total_guests`. Với One-hot Encoding:
 
-$$x_4 = \begin{cases} 1 & \text{nếu kênh phân phối là TA/TO} \\ 0 & \text{nếu khác} \end{cases} \qquad x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}$$
+$$x_4 = \begin{cases} 1 & \text{nếu kênh phân phối là TA/TO} \\ 0 & \text{nếu khác} \end{cases}$$
+
+$$x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}$$
 
 Bảng: 9 đơn train và bảy đặc trưng sau tiền xử lý {#bang-rf-dac-trung cot=0.9,1.9,1.3,1.4,1.2,1.35,1.45,1.5,1.8}
 | Đơn | $x_1$ lead_time | $x_2$ adr | $x_3$ số đêm | $x_4$ TA/TO | $x_5$ yêu cầu | $x_6$ Online TA | $x_7$ số khách | $y$ |
@@ -62,7 +64,7 @@ Với mỗi cây thứ $b$, mã nguồn lấy mẫu Bootstrap bằng cách rút 
 
 $$i_r^{(b)} \sim \text{Uniform}\{1, \ldots, N\}, \qquad r = 1, \ldots, N, \quad \text{rút có hoàn lại}$$
 
-Vì lấy có hoàn lại, một đơn có thể xuất hiện nhiều lần, đơn khác không xuất hiện lần nào và bị bỏ khỏi cây đó. Mã nguồn `RandomForest.fit` tạo $B = 3$ bộ sinh số bằng `SeedSequence(20).spawn(3)`; với mỗi cây, `default_rng(seed)` lần lượt gọi `integers(0, 9, size=9)` để có chỉ số dòng 0..8 (tương ứng D1..D9), rồi gọi `integers(2**31)` để lấy `random_state` cho cây. Bảng @bang-rf-bootstrap ghi đủ 9 lần rút, các đơn xuất hiện và các đơn bị bỏ.
+Vì lấy có hoàn lại, một đơn có thể xuất hiện nhiều lần, đơn khác không xuất hiện lần nào và bị bỏ khỏi cây đó. Mã nguồn `RandomForest.fit` tạo $B = 3$ bộ sinh số bằng `SeedSequence(20).spawn(3)`; với mỗi cây, `default_rng(seed)` lần lượt gọi `integers(0, 9, size=9)` để có chỉ số dòng 0..8 (tương ứng D1..D9), rồi gọi `integers(2**31)` để lấy `random_state` cho cây. @bang-rf-bootstrap ghi đủ 9 lần rút, các đơn xuất hiện và các đơn bị bỏ.
 
 Bảng: Ba mẫu Bootstrap của ba cây {#bang-rf-bootstrap cot=1.0,2.4,4.1,3.1,1.85,1.8}
 | Cây | `random_state` cây | 9 lần rút | Đơn xuất hiện (số lần) | Đơn bị bỏ | Tỷ lệ đơn khác nhau |
@@ -102,7 +104,7 @@ $$Gini(S_{1,0}) = 1 - \left(\frac{3}{9}\right)^2 - \left(\frac{3}{9}\right)^2 - 
 
 Rng của cây 1 (hạt giống cây 2077350636) rút được $m = 2$ đặc trưng: $x_6$ Online TA và $x_2$ adr. Mọi ngưỡng hợp lệ của các thuộc tính này được tính theo công thức $GG$ ở trên và ghi ở @bang-rf-cay1-nut0.
 
-Bảng: Cây 1, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay1-nut0 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 1, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay1-nut0 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_6$ Online TA | **0 và 1** | **0,5** | 0 / 3 / 0 | 0,0000 | 3 / 0 / 3 | 0,5000 | **0,3333** |
@@ -131,7 +133,7 @@ $$Gini(S_{1,2}) = 1 - \left(\frac{3}{6}\right)^2 - \left(\frac{0}{6}\right)^2 - 
 
 Rng của cây 1 (hạt giống cây 2077350636) rút được $m = 2$ đặc trưng: $x_2$ adr và $x_3$ total_nights. Mọi ngưỡng hợp lệ của các thuộc tính này được tính theo công thức $GG$ ở trên và ghi ở @bang-rf-cay1-nut2.
 
-Bảng: Cây 1, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay1-nut2 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 1, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay1-nut2 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_2$ adr | **117 và 148,91** | **132,955** | 0 / 0 / 3 | 0,0000 | 3 / 0 / 0 | 0,0000 | **0,5000** |
@@ -153,7 +155,7 @@ Nút 2 chia thành nút 3 ($x_2 \le 132{,}955$) và nút 4 ($x_2 > 132{,}955$).
 
 **Nút 4** là lá: $n = 3$ dòng, $(W_\text{Sat}, W_\text{Som}, W_\text{Vua}) = (3 / 0 / 0)$, $Gini = 0,0000$, xác suất ba lớp $p = [1{,}0000;\; 0{,}0000;\; 0{,}0000]$. Dừng vì Gini = 0, nút đã thuần khiết.
 
-**Cây 2.** Mẫu bootstrap ở Bước 1 gồm D1, D2, D3, D5, D6, D7×3, D8; trọng số lớp $w_\text{Sat} = 1,5$, $w_\text{Som} = 0,5$, $w_\text{Vua} = 3$. Nút gốc của cây 2 có cùng phân bố trọng số $(3, 3, 3)$ như cây 1 nên $Gini = 2/3$; cách tính các ứng viên và $GG$ giống cây 1, bảng @bang-rf-cay2-nut0 ghi đủ mọi ứng viên tại nút gốc.
+**Cây 2.** Mẫu bootstrap ở Bước 1 gồm D1, D2, D3, D5, D6, D7×3, D8; trọng số lớp $w_\text{Sat} = 1,5$, $w_\text{Som} = 0,5$, $w_\text{Vua} = 3$. Nút gốc của cây 2 có cùng phân bố trọng số $(3, 3, 3)$ như cây 1 nên $Gini = 2/3$; cách tính các ứng viên và $GG$ giống cây 1, @bang-rf-cay2-nut0 ghi đủ mọi ứng viên tại nút gốc.
 
 **Nút 0 (gốc, độ sâu 0, $n = 9$)**: $(W_\text{Sat}, W_\text{Som}, W_\text{Vua}) = (3 / 3 / 3)$.
 
@@ -161,7 +163,7 @@ $$Gini(S_{2,0}) = 1 - \left(\frac{3}{9}\right)^2 - \left(\frac{3}{9}\right)^2 - 
 
 Rng của cây 2 (hạt giống cây 610234345) rút được $m = 2$ đặc trưng: $x_5$ yêu cầu và $x_7$ total_guests; các ứng viên và kết quả ở @bang-rf-cay2-nut0.
 
-Bảng: Cây 2, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay2-nut0 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 2, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay2-nut0 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_5$ yêu cầu | 0 và 1 | 0,5 | 1,5 / 1,5 / 0 | 0,5000 | 1,5 / 1,5 / 3 | 0,6250 | 0,0833 |
@@ -179,7 +181,7 @@ Nút 0 chia thành nút 1 ($x_7 \le 1{,}5$) và nút 2 ($x_7 > 1{,}5$).
 
 Rng của cây 2 (hạt giống cây 610234345) rút được $m = 2$ đặc trưng: $x_7$ total_guests và $x_4$ TA/TO; các ứng viên và kết quả ở @bang-rf-cay2-nut2.
 
-Bảng: Cây 2, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay2-nut2 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 2, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay2-nut2 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_4$ TA/TO | **0 và 1** | **0,5** | 0 / 1,5 / 0 | 0,0000 | 0 / 1,5 / 3 | 0,4444 | **0,1667** |
@@ -194,7 +196,7 @@ Nút 2 chia thành nút 3 ($x_4 \le 0{,}5$) và nút 4 ($x_4 > 0{,}5$).
 
 **Nút 4** là lá: $n = 4$ dòng, $(W_\text{Sat}, W_\text{Som}, W_\text{Vua}) = (0 / 1,5 / 3)$, $Gini = 0,4444$, xác suất ba lớp $p = [0{,}0000;\; 0{,}3333;\; 0{,}6667]$. Dừng vì không có ngưỡng hợp lệ.
 
-**Cây 3.** Mẫu bootstrap ở Bước 1 gồm D1×2, D2, D3, D4×2, D6, D8, D9; trọng số lớp $w_\text{Sat} = 3$, $w_\text{Som} = 0,75$, $w_\text{Vua} = 0,75$. Nút gốc của cây 3 có cùng phân bố trọng số $(3, 3, 3)$ như cây 1 nên $Gini = 2/3$; cách tính các ứng viên và $GG$ giống cây 1, bảng @bang-rf-cay3-nut0 ghi đủ mọi ứng viên tại nút gốc.
+**Cây 3.** Mẫu bootstrap ở Bước 1 gồm D1×2, D2, D3, D4×2, D6, D8, D9; trọng số lớp $w_\text{Sat} = 3$, $w_\text{Som} = 0,75$, $w_\text{Vua} = 0,75$. Nút gốc của cây 3 có cùng phân bố trọng số $(3, 3, 3)$ như cây 1 nên $Gini = 2/3$; cách tính các ứng viên và $GG$ giống cây 1, @bang-rf-cay3-nut0 ghi đủ mọi ứng viên tại nút gốc.
 
 **Nút 0 (gốc, độ sâu 0, $n = 9$)**: $(W_\text{Sat}, W_\text{Som}, W_\text{Vua}) = (3 / 3 / 3)$.
 
@@ -202,7 +204,7 @@ $$Gini(S_{3,0}) = 1 - \left(\frac{3}{9}\right)^2 - \left(\frac{3}{9}\right)^2 - 
 
 Rng của cây 3 (hạt giống cây 296773877) rút được $m = 2$ đặc trưng: $x_5$ yêu cầu và $x_1$ lead_time; các ứng viên và kết quả ở @bang-rf-cay3-nut0.
 
-Bảng: Cây 3, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut0 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 3, nút 0: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut0 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_1$ lead_time | **68 và 77** | **72,5** | 3 / 0 / 0,75 | 0,3200 | 0 / 3 / 2,25 | 0,4898 | **0,2476** |
@@ -225,7 +227,7 @@ Nút 0 chia thành nút 1 ($x_1 \le 72{,}5$) và nút 2 ($x_1 > 72{,}5$).
 
 Rng của cây 3 (hạt giống cây 296773877) rút được $m = 2$ đặc trưng: $x_2$ adr và $x_3$ total_nights; các ứng viên và kết quả ở @bang-rf-cay3-nut2.
 
-Bảng: Cây 3, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut2 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 3, nút 2: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut2 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_2$ adr | **64 và 116,1** | **90,05** | 0 / 2,25 / 0 | 0,0000 | 0 / 0,75 / 2,25 | 0,3750 | **0,2755** |
@@ -244,7 +246,7 @@ Nút 2 chia thành nút 3 ($x_2 \le 90{,}05$) và nút 4 ($x_2 > 90{,}05$).
 
 Rng của cây 3 (hạt giống cây 296773877) rút được $m = 2$ đặc trưng: $x_5$ yêu cầu và $x_1$ lead_time; các ứng viên và kết quả ở @bang-rf-cay3-nut4.
 
-Bảng: Cây 3, nút 4: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut4 cot=2.9,1.9,1.7,2.4,1.3,2.4,1.3,1.4}
+Bảng: Cây 3, nút 4: mọi ngưỡng hợp lệ {#bang-rf-cay3-nut4 cot=2.7,1.9,1.6,2.4,1.5,2.4,1.5,1.3}
 | Thuộc tính | Hai giá trị liền kề | $t$ | Trái: Sat / Som / Vua | $Gini_\text{trái}$ | Phải: Sat / Som / Vua | $Gini_\text{phải}$ | $GG$ |
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_1$ lead_time | **77 và 151** | **114** | 0 / 0 / 1,5 | 0,0000 | 0 / 0,75 / 0,75 | 0,5000 | **0,1250** |
@@ -265,7 +267,7 @@ Xác suất ba lớp tại một lá là tổng trọng số của từng lớp 
 
 $$p_c(\text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad p^{(b)} = [p_\text{Sat}^{(b)};\ p_\text{Som}^{(b)};\ p_\text{Vua}^{(b)}], \qquad P_\text{soft} = \frac{1}{B}\sum_{b=1}^{B} p^{(b)}$$
 
-Nhãn dự đoán của rừng là lớp có $P_\text{soft}$ lớn nhất. Tài liệu (buổi 13) mô tả Hard Voting: mỗi cây chọn một lớp (lớp có xác suất lá lớn nhất), xác suất của lớp bằng số cây chọn lớp đó chia cho số cây. Mã nguồn mặc định `voting = "hard"`, còn mô hình chốt dùng `voting = "soft"` — đây là phần mở rộng của mã nguồn; so sánh hai cách ở Bảng @bang-rf-la và đơn validation bên dưới:
+Nhãn dự đoán của rừng là lớp có $P_\text{soft}$ lớn nhất. Tài liệu (buổi 13) mô tả Hard Voting: mỗi cây chọn một lớp (lớp có xác suất lá lớn nhất), xác suất của lớp bằng số cây chọn lớp đó chia cho số cây. Mã nguồn mặc định `voting = "hard"`, còn mô hình chốt dùng `voting = "soft"` — đây là phần mở rộng của mã nguồn; so sánh hai cách ở @bang-rf-la và đơn validation bên dưới:
 
 $$\hat{y}^{(b)} = \text{argmax}_c\ p_c^{(b)}, \qquad P_\text{hard}(c) = \frac{\text{số cây dự đoán lớp } c}{B}$$
 
@@ -291,7 +293,7 @@ Ba cây có tổng cộng 17 nút: cây 1 có 5 nút, 3 lá, sâu 2; cây 2 có 
 
 Bảng: Các nút của cây 1 {#bang-rf-cay1 cot=1.0,4.0,0.7,2.3,1.2,4.6}
 | Nút | Đường đi từ gốc | $n$ | Trọng số Sat / Som / Vua | Gini | Phép chia / dừng |
-|:---:|---|:---:|---:|---:|---:|
+|:---:|---|:---:|---:|---:|---|
 | 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | $x_6 \le 0{,}5$ (GG 0,3333) |
 | 1 | $x_6 \le 0{,}5$ | 4 | 0 / 3 / 0 | 0,0000 | Lá: Gini = 0, nút đã thuần khiết |
 | 2 | $x_6 > 0{,}5$ | 5 | 3 / 0 / 3 | 0,5000 | $x_2 \le 132{,}955$ (GG 0,5000) |
@@ -300,7 +302,7 @@ Bảng: Các nút của cây 1 {#bang-rf-cay1 cot=1.0,4.0,0.7,2.3,1.2,4.6}
 
 Bảng: Các nút của cây 2 {#bang-rf-cay2 cot=1.0,4.0,0.7,2.3,1.2,4.6}
 | Nút | Đường đi từ gốc | $n$ | Trọng số Sat / Som / Vua | Gini | Phép chia / dừng |
-|:---:|---|:---:|---:|---:|---:|
+|:---:|---|:---:|---:|---:|---|
 | 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | $x_7 \le 1{,}5$ (GG 0,3333) |
 | 1 | $x_7 \le 1{,}5$ | 2 | 3 / 0 / 0 | 0,0000 | Lá: Gini = 0, nút đã thuần khiết |
 | 2 | $x_7 > 1{,}5$ | 7 | 0 / 3 / 3 | 0,5000 | $x_4 \le 0{,}5$ (GG 0,1667) |
@@ -309,7 +311,7 @@ Bảng: Các nút của cây 2 {#bang-rf-cay2 cot=1.0,4.0,0.7,2.3,1.2,4.6}
 
 Bảng: Các nút của cây 3 {#bang-rf-cay3 cot=1.0,4.0,0.7,2.3,1.2,4.6}
 | Nút | Đường đi từ gốc | $n$ | Trọng số Sat / Som / Vua | Gini | Phép chia / dừng |
-|:---:|---|:---:|---:|---:|---:|
+|:---:|---|:---:|---:|---:|---|
 | 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | $x_1 \le 72{,}5$ (GG 0,2476) |
 | 1 | $x_1 \le 72{,}5$ | 2 | 3 / 0 / 0,75 | 0,3200 | Lá: 2 < 2 × `min_samples_leaf` = 4 |
 | 2 | $x_1 > 72{,}5$ | 7 | 0 / 3 / 2,25 | 0,4898 | $x_2 \le 90{,}05$ (GG 0,2755) |
@@ -364,7 +366,7 @@ $$\tilde p_c = \text{clip}(p_c;\ \epsilon,\ 1-\epsilon), \qquad T_c = \ln\frac{\
 
 $$q_c = \frac{1}{1 + e^{a_c T_c + b_c}}, \qquad P^\text{cal}_c = \frac{q_c}{\sum_{c'} q_{c'}}$$
 
-với $\epsilon = 2{,}22 \times 10^{-16}$ là epsilon của số thực 64 bit; ở đơn này mọi $p_c$ nằm trong khoảng $(\epsilon, 1-\epsilon)$ nên không bị cắt. Bảng @bang-rf-hieu-chinh ghi $a_c, b_c$ lưu trong mô hình (theo thứ tự `classes_` = `Sat_ngay`, `Som`, `Vua`), các giá trị trung gian và kết quả; phép chia cho tổng đưa tổng xác suất về 1.
+với $\epsilon = 2{,}22 \times 10^{-16}$ là epsilon của số thực 64 bit; ở đơn này mọi $p_c$ nằm trong khoảng $(\epsilon, 1-\epsilon)$ nên không bị cắt. @bang-rf-hieu-chinh ghi $a_c, b_c$ lưu trong mô hình (theo thứ tự `classes_` = `Sat_ngay`, `Som`, `Vua`), các giá trị trung gian và kết quả; phép chia cho tổng đưa tổng xác suất về 1.
 
 Bảng: Sigmoid Calibration cho đơn validation dòng 69 {#bang-rf-hieu-chinh cot=1.6,1.7,1.7,1.9,1.9,1.7,2.2}
 | Lớp | $a_c$ | $b_c$ | $p_c$ thô | $T_c$ | $q_c$ | $P^\text{cal}_c$ |
@@ -379,7 +381,9 @@ Nhãn `argmax` của xác suất thô là `Vua`, của xác suất hiệu chỉn
 
 **Tiền có thể mất.** Theo `src/revenue.py` (`money_at_risk`), giá trị danh nghĩa của đơn là $adr \times$ số đêm; tiền có thể mất là 0 nếu đơn đặt cọc `Non Refund` (cọc đã thu), còn lại là xác suất hủy nhân xác suất sát ngày khi hủy nhân giá trị đơn:
 
-$$\text{giá trị đơn} = adr \times \text{số đêm}, \qquad \text{tiền có thể mất} = \begin{cases} 0 & \text{nếu loại cọc là Non Refund} \\ P(\text{hủy}) \cdot P(\text{Sát ngày} \mid \text{hủy}) \cdot adr \cdot \text{số đêm} & \text{nếu khác} \end{cases}$$
+$$\text{giá trị đơn} = adr \times \text{số đêm}$$
+
+$$\text{tiền có thể mất} = \begin{cases} 0 & \text{nếu cọc Non Refund} \\ P(\text{hủy}) \cdot P(\text{Sát ngày} \mid \text{hủy}) \cdot adr \cdot \text{số đêm} & \text{nếu khác} \end{cases}$$
 
 Ở đây $P(\text{hủy}) = 0,5605$ lấy từ cột lớp 1 của `predict_proba` ở mô hình xác suất hủy đã chốt (`mo_hinh_chot` với tên `xac_suat_huy__random_forest`); $P(\text{Sát ngày} \mid \text{hủy}) = 0,0391$ là xác suất hiệu chỉnh của lớp `Sat_ngay` từ mô hình thời điểm hủy đã chốt (đúng như `revenue.score_bookings` dùng `predict_proba` của mô hình chốt). Đơn này có `adr` = 82, số đêm = 2, nên giá trị đơn = 82 $\times$ 2 = 164,00 và `deposit_type` = No Deposit nên không phải trường hợp bằng 0:
 
@@ -387,4 +391,4 @@ $$\text{tiền có thể mất} = 0{,}5605 \times 0{,}0391 \times 82{,}00 \times
 
 Giá trị này trùng kết quả của `revenue.money_at_risk`. Với đơn `Non Refund`, công thức cho 0 dù xác suất hủy cao, vì toàn bộ giá trị đơn đã được giữ bằng cọc.
 
-Khi chạy mã nguồn `train_random_forest.py` trên cùng dữ liệu và tham số, số cây, chỉ số Bootstrap, hạt giống từng cây, số nút, đặc trưng chia, ngưỡng chia, phân bố trọng số các lớp ở từng nút, Gini, số đơn mỗi nút, độ sâu, con trái/phải, xác suất lá, xác suất Soft Voting và độ quan trọng thuộc tính đều trùng với kết quả tính tay; xác suất Sigmoid Calibration tính tay trùng `predict_proba` của mô hình chốt và tiền có thể mất trùng `money_at_risk`. Mô hình chốt được tổng hợp từ 100 cây và học từ 61.051 đơn train, 69 đặc trưng, theo đúng ba bước trên.
+Khi chạy mã nguồn `train_random_forest.py` trên cùng dữ liệu và tham số, số cây, chỉ số Bootstrap, hạt giống từng cây, số nút, đặc trưng chia, ngưỡng chia, phân bố trọng số các lớp ở từng nút, Gini, số đơn mỗi nút, độ sâu, con trái/phải, xác suất lá, xác suất Soft Voting và độ quan trọng thuộc tính đều trùng với kết quả tính tay; xác suất Sigmoid Calibration tính tay trùng `predict_proba` của mô hình chốt và tiền có thể mất trùng `money_at_risk`. Mô hình chốt được tổng hợp từ 100 cây và học từ 16.792 đơn đã hủy của tập train, 69 đặc trưng, theo đúng ba bước trên.
