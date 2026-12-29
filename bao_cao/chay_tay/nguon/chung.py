@@ -76,7 +76,7 @@ def vec(v, d=4):
 def mat(A, d=4):
     """Ma trận LaTeX."""
     A = np.atleast_2d(A)
-    return r"\begin{bmatrix}" + r" \\ ".join(" & ".join(tex(x, d) for x in r) for r in A) + r"\end{bmatrix}"
+    return r"\left[\begin{matrix}" + r" \\ ".join(" & ".join(tex(x, d) for x in r) for r in A) + r"\end{matrix}\right]"
 
 
 # ---------------------------------------------------------------- đối chiếu

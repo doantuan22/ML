@@ -39,5 +39,5 @@ Câu cuối: nói đã đối chiếu với mã nguồn và trùng những gì.
     python bao_cao/chay_tay/nguon/<bài>.py
     uv run --no-project --python 3.12 --with python-docx --with latex2mathml --with lxml python bao_cao/chay_tay/nguon/dung.py <bài>
 
-`dung.py ... --pdf <thư mục tạm ngoài repo>` xuất PDF để xem lại. LaTeX dùng được: `\frac \sum \sqrt \begin{bmatrix} \begin{cases} \text \left \right \times \cdot \hat \bar \ln \log \max`; không dùng `\_` trong `\text`.
+`dung.py ... --pdf <thư mục tạm ngoài repo>` xuất PDF để xem lại. LaTeX dùng được: `\frac \sum \sqrt \left[\begin{matrix}...\end{matrix}\right] \begin{cases} \text \left \right \times \cdot \hat \bar \ln \log \max`; không dùng `\_` trong `\text`.
 Công thức dài hơn khoảng 90 ký tự hiển thị thì tách thành nhiều dòng. Ma trận rộng quá 4 cột thì đưa vào bảng.
