@@ -1,14 +1,14 @@
 {
-  "source_run": "random_forest_20261229-230738-089017",
+  "source_run": "random_forest_20261227-143500-938150",
   "algo": "random_forest",
   "params": {
     "changeable": false,
     "country_max_categories": 11,
-    "them_dai_ly": true,
+    "them_dai_ly": false,
     "them_lich": false,
     "them_gia": false,
     "them_lich_su": false,
-    "agent_max_categories": 31,
+    "agent_max_categories": 21,
     "n_estimators": 100,
     "max_features": 0.33,
     "criterion": "gini",
@@ -21,23 +21,23 @@
     "random_state": 42
   },
   "val": {
-    "f1_macro": 0.6998784109708418,
-    "f1_weighted": 0.7392668241187549,
-    "precision_macro": 0.7274067698221304,
-    "recall_macro": 0.6833627335834765,
-    "accuracy": 0.7469444444444444,
-    "balanced_accuracy": 0.6833627335834765,
-    "log_loss": 0.6475440321375575,
+    "f1_macro": 0.698525487545243,
+    "f1_weighted": 0.737940425900311,
+    "precision_macro": 0.728162242860605,
+    "recall_macro": 0.6812260144288967,
+    "accuracy": 0.7463888888888889,
+    "balanced_accuracy": 0.6812260144288967,
+    "log_loss": 0.6506856611373049,
     "n": 3600,
-    "f1_Som": 0.838553046856033,
-    "precision_Som": 0.7864298724954463,
-    "recall_Som": 0.8980759230369215,
-    "f1_Vua": 0.5954620918649696,
-    "precision_Vua": 0.6359338061465721,
-    "recall_Vua": 0.5598335067637877,
-    "f1_Sat_ngay": 0.6656200941915228,
-    "precision_Sat_ngay": 0.7598566308243727,
-    "recall_Sat_ngay": 0.5921787709497207,
+    "f1_Som": 0.8384448200917652,
+    "precision_Som": 0.7826871055004508,
+    "recall_Som": 0.9027561102444098,
+    "f1_Vua": 0.5883668903803132,
+    "precision_Vua": 0.6360338573155986,
+    "recall_Vua": 0.5473465140478668,
+    "f1_Sat_ngay": 0.6687647521636507,
+    "precision_Sat_ngay": 0.7657657657657657,
+    "recall_Sat_ngay": 0.5935754189944135,
     "labels": [
       "Som",
       "Vua",
@@ -45,22 +45,22 @@
     ],
     "confusion": [
       [
-        1727,
-        157,
-        39
+        1736,
+        152,
+        35
       ],
       [
-        328,
-        538,
+        340,
+        526,
         95
       ],
       [
-        141,
-        151,
-        424
+        142,
+        149,
+        425
       ]
     ]
   },
   "calibrated": true,
-  "log": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261229-230814.log"
+  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261228-110016.log"
 }

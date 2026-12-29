@@ -1,0 +1,147 @@
+==============================================================================================================
+NHẬT KÝ VALIDATION  |  bài cam_xuc  |  1 run
+==============================================================================================================
+  bắt đầu  : 2026-12-30 00:20:21
+  file log : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\cam_xuc\validation__20261230-002021.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+
+##############################################################################################################
+PHẦN 1  |  NHẬT KÝ VALIDATION  |  bài cam_xuc (Cảm xúc 3 mức)  |  run softmax_20261230-001512-419377
+##############################################################################################################
+  bắt đầu : 2026-12-30 00:20:21
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài          : cam_xuc - Cảm xúc 3 mức
+  thuật toán   : softmax
+  run_id       : softmax_20261230-001512-419377
+  train lúc    : 2026-12-30 00:20:17
+  log train    : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\cam_xuc\train__softmax__20261230-001512.log
+  chỉ số chính : f1_macro
+Tham số của run:
+  max_features        : 20,000
+  min_df              : 3
+  ngram_max           : 2
+  sublinear_tf        : True
+  them_khen_che       : True
+  them_phu_dinh       : True
+  them_do_dai         : True
+  learning_rate       : 0.5
+  lr_schedule         : adaptive
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.0001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 1e-05
+  l1_ratio            : 0
+  class_weight        : None
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.000s] [Bước 1] Đọc tập validation (các dòng có split = 'val'; không dùng khi train)
+    X: 22,500 văn bản (độ dài tb 834 ký tự)
+    y: Tich_cuc: 16,450 (73.11%), Tieu_cuc: 3,016 (13.40%), Trung_lap: 3,034 (13.48%)
+    (xong sau 0.430s)
+[+    0.430s] [Bước 2] Nạp mô hình đã train
+    D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\runs\cam_xuc\softmax_20261230-001512-419377.pkl: vec (TextFeatures) -> model (SoftmaxRegressionGD)
+    (xong sau 0.159s)
+[+    0.589s] [Bước 3] Biến đổi validation qua các bước tiền xử lý đã fit trên train (không fit lại)
+    sau 'vec': ma trận thưa 22,500 × 20,007, 3,957,298 phần tử khác 0 (mật độ 0.8791%)
+    (xong sau 9.515s)
+[+   10.104s] [Bước 4] Dự đoán 15 mẫu đầu của tập validation
+      mẫu |      thật | dự đoán (ngưỡng 0,5 / lớn nhất) | kết quả | P(Tich_cuc) | P(Tieu_cuc) | P(Trung_lap)
+      ----+-----------+---------------------------------+---------+-------------+-------------+-------------
+        0 | Trung_lap |                        Tich_cuc |     SAI |      0.8426 |     0.02066 |       0.1368
+        1 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9944 |   0.0002614 |     0.005333
+        2 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9719 |    0.006478 |      0.02157
+        3 | Trung_lap |                        Tich_cuc |     SAI |      0.4911 |      0.1718 |       0.3372
+        4 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9271 |    0.004264 |      0.06863
+        5 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9985 |   2.567e-05 |     0.001465
+        6 | Trung_lap |                       Trung_lap |    đúng |      0.3169 |     0.05168 |       0.6314
+        7 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9813 |    0.002822 |      0.01588
+        8 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9875 |   0.0003608 |      0.01209
+        9 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9685 |   0.0003015 |      0.03123
+       10 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9424 |    0.008626 |      0.04894
+       11 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9845 |   0.0004502 |      0.01505
+       12 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9875 |   0.0007775 |      0.01177
+       13 |  Tieu_cuc |                        Tieu_cuc |    đúng |    0.001046 |      0.9471 |       0.0519
+       14 |  Tich_cuc |                        Tich_cuc |    đúng |      0.9662 |    0.007107 |      0.02673
+    (xong sau 0.011s)
+[+   10.115s] [Bước 5] Tính chỉ số trên toàn bộ tập validation
+    (xong sau 10.627s)
+
+==============================================================================================================
+3. CHỈ SỐ TRÊN TẬP VALIDATION
+==============================================================================================================
+  f1_macro            : 0.730521
+  f1_weighted         : 0.854382
+  precision_macro     : 0.759182
+  recall_macro        : 0.714606
+  accuracy            : 0.864711
+  balanced_accuracy   : 0.714606
+  log_loss            : 0.329145
+  n                   : 22,500
+  f1_Tieu_cuc         : 0.78601
+  precision_Tieu_cuc  : 0.78588
+  recall_Tieu_cuc     : 0.786141
+  f1_Trung_lap        : 0.467231
+  precision_Trung_lap : 0.579873
+  recall_Trung_lap    : 0.391233
+  f1_Tich_cuc         : 0.938323
+  precision_Tich_cuc  : 0.911792
+  recall_Tich_cuc     : 0.966444
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán | Tieu_cuc | Trung_lap | Tich_cuc
+  ------------+----------+-----------+---------
+     Tieu_cuc |    2,371 |       435 |      210
+    Trung_lap |      519 |     1,187 |    1,328
+     Tich_cuc |      127 |       425 |   15,898
+
+==============================================================================================================
+4. SO SÁNH TRAIN - VALIDATION
+==============================================================================================================
+               chỉ số |   train | validation | chênh (train - val)
+  --------------------+---------+------------+--------------------
+           f1_macro ★ | 0.80161 |    0.73052 |            0.071092
+          f1_weighted | 0.89115 |    0.85438 |            0.036769
+      precision_macro | 0.83457 |    0.75918 |            0.075389
+         recall_macro | 0.78132 |    0.71461 |            0.066719
+             accuracy | 0.89791 |    0.86471 |            0.033203
+    balanced_accuracy | 0.78132 |    0.71461 |            0.066719
+             log_loss |   0.269 |    0.32915 |           -0.060147
+          f1_Tieu_cuc | 0.84624 |    0.78601 |            0.060228
+   precision_Tieu_cuc | 0.84346 |    0.78588 |            0.057581
+      recall_Tieu_cuc | 0.84903 |    0.78614 |            0.062893
+         f1_Trung_lap | 0.60675 |    0.46723 |             0.13952
+  precision_Trung_lap | 0.73226 |    0.57987 |             0.15238
+     recall_Trung_lap | 0.51797 |    0.39123 |             0.12674
+          f1_Tich_cuc | 0.95185 |    0.93832 |            0.013529
+   precision_Tich_cuc |   0.928 |    0.91179 |            0.016203
+      recall_Tich_cuc | 0.97697 |    0.96644 |            0.010524
+Nhận xét: chênh lệch chỉ số chính = 0.0711 > ngưỡng 0.05 -> có dấu hiệu OVERFIT
+[+   20.744s] [Bước 6] Ghi điểm validation vào D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\runs\cam_xuc\softmax_20261230-001512-419377.json
+
+--------------------------------------------------------------------------------------------------------------
+KẾT THÚC PHẦN 1: thành công, thời gian 20.744s
+
+==============================================================================================================
+MỤC LỤC: 1 PHẦN TRONG FILE (dòng = dòng bắt đầu của phần, tìm 'PHẦN k')
+==============================================================================================================
+  phần | dòng | kết quả |   giây |                                                                                  nội dung
+  -----+------+---------+--------+------------------------------------------------------------------------------------------
+     1 |   12 |      ok | 20.744 | NHẬT KÝ VALIDATION  |  bài cam_xuc (Cảm xúc 3 mức)  |  run softmax_20261230-001512-419377
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-30 00:20:41, tổng thời gian 20.782s

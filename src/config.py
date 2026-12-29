@@ -87,10 +87,11 @@ TEXT_EXTRA_HELP = {
     "them_phu_dinh": "thêm tỷ lệ từ phủ định và tỷ lệ phủ định đứng ngay trước từ khen (not good, not very clean)",
     "them_do_dai": "thêm độ dài review (log số từ)",
 }
-# Nhóm bật mặc định của từng bài, chọn trên validation (docs/train_12262026.md). Các nhóm còn lại không giúp bài nào.
-EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"], "thoi_diem_huy": ["them_dai_ly"],
+# Nhóm bật mặc định của từng bài, chọn trên validation (docs/train_29122026.md)
+EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"],
                   "luat_rui_ro_huy": ["them_dai_ly", "them_lich", "them_lich_su"],
-                  "review_khan": ["them_khen_che"], "so_sao": ["them_khen_che"]}
+                  "cam_xuc": ["them_khen_che", "them_phu_dinh", "them_do_dai"],
+                  "so_sao": ["them_khen_che"]}
 # Cột ghi ở trạng thái cuối của đơn (chưa biết lúc dự đoán): bản chính bỏ, bản _alt dùng để làm mốc.
 CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list", "required_car_parking_spaces"]
 USE_CHANGEABLE = False

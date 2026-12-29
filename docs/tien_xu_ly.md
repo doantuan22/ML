@@ -47,7 +47,7 @@ Bảy cột mới, chỉ tính từ các cột của chính dòng đó và đề
 
 Trong đợt 26/12/2026, với `thoi_diem_huy`, chưa có nhóm nào giúp ích nên tạm giữ đặc trưng cũ. Đến đợt tối ưu 29/12/2026, cấu hình bật mặc định (`EXTRA_DEFAULTS` trong `src/config.py`) được cập nhật như sau:
 - `xac_suat_huy`: bật `them_dai_ly`, `them_lich`.
-- `thoi_diem_huy`: bật `them_dai_ly` (macro-F1 validation 0,6985 → 0,6999, accuracy 0,7464 → 0,7469).
+- `thoi_diem_huy`: thử `them_dai_ly` (macro-F1 validation 0,6985 → 0,6999, accuracy 0,7464 → 0,7469) nhưng mức tăng quá nhỏ nên vẫn tắt.
 - `luat_rui_ro_huy`: bật `them_dai_ly`, `them_lich`, `them_lich_su` (kết hợp nâng `max_depth` lên 6, F1 validation 0,5585 → 0,5743, accuracy 0,7816 → 0,7963).
 - Nhóm `them_gia` không bật mặc định cho bài nào nhưng vẫn có cột trong bảng để lặp lại được phép thử.
 
@@ -65,7 +65,7 @@ Các con số tính trên cả review, ghép cạnh các cột TF-IDF của ba b
 
 Mỗi con số được chia cho phân vị 99% trên train rồi cắt về [−1, 1] để cùng thang với TF-IDF. Các con số được tính lại độc lập cho cả 20.491 review, không review nào lệch.
 
-Đến đợt 29/12/2026, `review_khan` cũng bật mặc định nhóm `them_khen_che` (F1 validation 0,7676 → 0,7715; accuracy 0,9424 → 0,9428; PR-AUC gần như giữ nguyên 0,8698 → 0,8695).
+Đến đợt 29/12/2026, `cam_xuc` bật cả ba nhóm (kết hợp từ điển 20.000 từ và alpha 2e-5, macro-F1 validation 0,7325 → 0,7393); các con số trong bảng trên là của bộ review cũ. Với `review_khan`, nhóm `them_khen_che` đã thử nhưng mức tăng quá nhỏ nên mặc định tắt; `so_sao` giữ nguyên chỉ bật `them_khen_che`. Xem `docs/train_29122026.md`.
 
 ### 2.5. Đặc trưng suy ra cho dự báo phòng (`du_bao_phong`, 29/12/2026)
 
