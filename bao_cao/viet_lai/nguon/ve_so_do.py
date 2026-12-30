@@ -44,40 +44,67 @@ def save(ax, name):
 
 
 def architecture():
-    ax = canvas(13.65)
-    columns = [
-        [("Đơn đặt phòng", "Một dòng cho mỗi đơn"),
-         ("Đặc trưng đơn", "Thông tin đặt phòng,\nlịch, đại lý và lịch sử"),
-         ("Ba mô hình phân loại", "Random Forest: hủy (144),\nthời điểm hủy (69)\nDecision Tree (96), 47 lá"),
-         ("Hiệu chỉnh xác suất", "p = P(hủy)\nq = P(Sát ngày | hủy)"),
-         ("Tiền có thể mất", "p × q × giá trị đơn\nNon Refund: bằng 0"),
-         ("Xử lý đơn", "Ưu tiên liên hệ khách")],
-        [("Bảng theo đêm", "Từ đơn chưa bỏ trùng"),
-         ("Phòng đang giữ", "Theo khách sạn, đêm\nvà thời điểm quan sát"),
-         ("Đặc trưng theo đêm", "Số phòng đang giữ,\nbiến động đặt phòng\nvà thông tin lịch"),
-         ("Số hủy dự kiến", "Cộng p của các đơn\nđang giữ, khách chưa đến"),
-         ("Ba mô hình Ridge", "Mốc 7, 14 và 30 ngày\n33 đặc trưng mỗi mốc"),
-         ("Nhận thêm đơn", "Trừ dự báo và biên an toàn\nkhỏi sức chứa")],
-        [("Đánh giá của khách", "Một dòng cho mỗi bài"),
-         ("Chuẩn hóa văn bản", "Giữ nghĩa phủ định,\nsửa ký tự lỗi"),
-         ("Đặc trưng văn bản", "TF-IDF cho từ và cụm từ;\nbổ sung thống kê theo\ntừng mô hình"),
-         ("Ba mô hình tuyến tính", "Logistic (10.000)\nSoftmax (20.007)\nLasso (10.004)"),
-         ("Xử lý đầu ra", "Ngưỡng khẩn: 0,2016\nGiới hạn sao từ 1 đến 5"),
-         ("Phản hồi khách", "Ưu tiên đánh giá khẩn")],
+    """Sáu tầng từ trên xuống, ba cột theo loại dữ liệu; đường nét đứt là chỗ duy nhất hai cột dùng kết quả của nhau."""
+    w, lanes = 4.1, [3.95, 9.1, 13.85]
+    mid = (lanes[0] + lanes[1]) / 2
+    rows = [
+        ("Dữ liệu\ngốc", 1.05, DATA, None),
+        ("Tiền\nxử lý", 1.45, PREP, [
+            ("Bảng đơn", "Mỗi dòng là một đơn\nvà các đặc trưng"),
+            ("Bảng theo đêm", "Mỗi dòng là một khách sạn\ntrong một đêm"),
+            ("Bảng đánh giá", "Mỗi dòng là một nhận xét\nđã chuẩn hóa chữ")]),
+        ("Biến đổi\nđặc trưng", 1.05, PREP, [
+            ("One-hot Encoding", "Giữ nguyên biến số"),
+            ("Chuẩn hóa z-score", "One-hot Encoding"),
+            ("TF-IDF", "Thêm thống kê khen, chê")]),
+        ("Mô hình", 3.4, MODEL, [
+            [("Xác suất hủy", "Random Forest"), ("Thời điểm hủy", "Random Forest"),
+             ("Cây luật rủi ro", "Decision Tree")],
+            [("Phòng 7 ngày", "Ridge Regression"), ("Phòng 14 ngày", "Ridge Regression"),
+             ("Phòng 30 ngày", "Ridge Regression")],
+            [("Đánh giá khẩn", "Logistic Regression"), ("Cảm xúc", "Softmax Regression"),
+             ("Số sao", "Lasso Regression")]]),
+        ("Hậu\nxử lý", 1.45, PREP, [
+            ("Đánh giá rủi ro", "Mức rủi ro, hành động,\ntiền có thể mất"),
+            ("Tính chỗ còn nhận", "Sức chứa trừ dự báo\nvà biên an toàn"),
+            ("Lọc đánh giá khẩn", "So xác suất khẩn\nvới ngưỡng")]),
+        ("Ứng dụng", 1.45, RESULT, [
+            ("Đơn sắp đến", "Danh sách đơn cần\nliên hệ trước"),
+            ("Dự báo phòng", "Số đơn nhận thêm\ntrong 30 đêm tới"),
+            ("Tổng hợp đánh giá", "Danh sách nhận xét\ncần phản hồi gấp")]),
     ]
-    for i, column in enumerate(columns):
-        x = 2.5 + i * 5.5
-        top = .08
-        for j, ((title, body), h) in enumerate(zip(column, [1.25, 1.65, 2.12, 2.12, 1.7, 1.7])):
-            color = [DATA, PREP, PREP, PREP, PREP, RESULT][j]
-            if (i, j) in {(0, 2), (1, 4), (2, 3)}:
-                color = MODEL
-            if j:
-                arrow(ax, x, top - .58, x, top)
-            box(ax, x, top + h / 2, 4.85, h, color, title, body)
-            if (i, j) == (0, 3):
-                arrow(ax, x + 2.425, top + h / 2, x + 3.075, top + h / 2)
-            top += h + .58
+    pad, gap = .1, .42
+    ax = canvas(sum(r[1] for r in rows) + len(rows) * 2 * pad + (len(rows) - 1) * gap + .1)
+    top, centers = .05, []
+    for i, (name, h, color, cells) in enumerate(rows):
+        bottom = top + h + 2 * pad
+        y = (top + bottom) / 2
+        centers.append(y)
+        ax.add_patch(FancyBboxPatch((.05, top), 15.9, bottom - top, boxstyle="square,pad=0", fc="#F4F6F8", ec="none",
+                                    zorder=0))
+        ax.text(.93, y, name, ha="center", va="center", family="Times New Roman", fontsize=10.5, fontweight="bold",
+                color=INK, linespacing=1.18)
+        if cells is None:
+            box(ax, mid, y, lanes[1] - lanes[0] + w, h, color, "Đơn đặt phòng", "Ngày đến, số đêm, giá, kênh đặt, đặt cọc")
+            box(ax, lanes[2], y, w, h, color, "Đánh giá của khách", "Nội dung nhận xét")
+        for x, item in zip(lanes, cells or []):
+            if isinstance(item, list):
+                ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="square,pad=0", fc="white", ec=INK,
+                                            lw=.8))
+                for j, model in enumerate(item):
+                    box(ax, x, y + (j - 1) * 1.1, w - .3, .98, color, *model)
+            else:
+                box(ax, x, y, w, h, color, *item)
+        if i < len(rows) - 1:
+            for x in lanes:
+                arrow(ax, x, bottom - pad, x, bottom + gap + pad)
+        top = bottom + gap
+    # xác suất hủy của từng đơn đi sang bảng theo đêm
+    start, turn, y = lanes[0] + w / 2 - .15, (lanes[0] + lanes[1]) / 2 + .2, centers[3] - 1.1
+    ax.plot([start, turn, turn], [y, y, centers[1]], color=INK, lw=1.2, ls=(0, (4, 2)))
+    arrow(ax, turn, centers[1], lanes[1] - w / 2, centers[1])
+    ax.text(turn - .27, (centers[1] + y) / 2, "Xác suất hủy", rotation=90, ha="center", va="center",
+            family="Times New Roman", fontsize=10, color=INK)
     save(ax, "kien_truc.png")
 
 
