@@ -6,8 +6,6 @@ Các thuật toán được trình bày theo hai giai đoạn: huấn luyện tr
 
 Đầu vào của giai đoạn này là ma trận đặc trưng $X$ và nhãn $y$ của tập train, sau các bước tiền xử lý ở mục 3.2. @hinh-luu-do tóm tắt hai cách học. Ở lưu đồ (a), một cây trong Random Forest được dựng bằng cách chia nút cho đến khi không còn nút nào cần xét. Ở lưu đồ (b), các hệ số được cập nhật qua nhiều epoch cho đến khi hàm mục tiêu ngừng giảm hoặc đạt số epoch tối đa.
 
-![Lưu đồ huấn luyện: (a) dựng một cây trong Random Forest; (b) Mini-batch Gradient Descent](hinh/luu_do_huan_luyen.png){#hinh-luu-do rong=14.5}
-
 **Dựng một cây trong Random Forest.** Tại mỗi nút, thuật toán tìm đặc trưng $j$ và ngưỡng $t$ chia các mẫu thành hai nhánh đồng nhất hơn về nhãn. Chất lượng của một cách chia được đo bằng mức giảm độ hỗn tạp:
 
 $$G = I(S) - \frac{w_L I(S_L) + w_R I(S_R)}{w_S}$$
@@ -17,6 +15,8 @@ Trong đó, $S$ là tập mẫu tại nút, $S_L$ và $S_R$ là hai tập con sa
 $$I_{\text{Gini}}(S) = 1 - \sum_c p_c^2, \qquad I_{\text{Entropy}}(S) = -\sum_c p_c \log_2 p_c$$
 
 $G$ càng lớn thì cách chia càng tốt.
+
+![Lưu đồ huấn luyện: (a) dựng một cây trong Random Forest; (b) Mini-batch Gradient Descent](hinh/luu_do_huan_luyen.png){#hinh-luu-do rong=14.5}
 
 ```
 Thuật toán 1. Dựng một cây trong Random Forest
@@ -180,7 +180,8 @@ Thuật toán 6. Dự đoán hủy phòng cho một hoặc nhiều đơn
 09      Mức rủi ro ← Cao nếu p ≥ T_cao; Thấp nếu p ≤ T_thấp; còn lại là
         Trung bình.
 10      Nếu rủi ro Thấp: việc nên làm ← không cần hành động.
-11      Nếu rủi ro Trung bình: việc nên làm ← gửi email hoặc SMS nhắc xác nhận.
+11      Nếu rủi ro Trung bình: việc nên làm ← gửi email hoặc SMS
+        nhắc xác nhận.
 12      Nếu rủi ro Cao:
 13          Cọc Non Refund: gọi điện xác nhận, chuẩn bị bán lại phòng.
 14          Ngược lại, nếu thời điểm hủy là Sát ngày: đề nghị đặt cọc,
@@ -197,7 +198,8 @@ Danh sách được xếp theo tiền nguy cơ mất, không theo xác suất h�
 Thuật toán 7. Phân tích một hoặc nhiều đánh giá
 Đầu vào: Các đánh giá tiếng Anh; mô hình của Task 3, Task 4 và Task 5;
          ngưỡng khẩn τ.
-Đầu ra:  Số sao, cảm xúc, mức khẩn, cờ khẩn và lý do mâu thuẫn của từng đánh giá.
+Đầu ra:  Số sao, cảm xúc, mức khẩn, cờ khẩn và lý do mâu thuẫn
+         của từng đánh giá.
 01  Chuẩn hóa văn bản: chuyển về chữ thường, sửa ký tự lỗi, đưa các dạng
     phủ định về "not".
 02  Với mỗi đánh giá:
