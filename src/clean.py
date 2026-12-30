@@ -1,4 +1,4 @@
-"""Làm sạch theo quy tắc (roadmap mục 3.1) và chia cứng train / val / test (mục 4).
+"""Làm sạch theo quy tắc và chia cứng train / val / test.
 Chạy: python -m src.clean  -> data/processed/bookings_clean và reviews_clean, mỗi bảng 2 định dạng:
 .parquet (code train đọc, giữ đúng kiểu dữ liệu) và .csv (mở bằng Excel để xem, code không đọc lại).
 Các bước ở đây không học thống kê nào từ dữ liệu, nên làm trước khi chia tập là hợp lệ."""
@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from src.config import (ADR_MAX, AGENT_COL, AGENT_NONE, BOOKING_CSV, CAT_FEATURES, COUNTRY_COL, COUNTRY_MISSING, DROP_AFTER_LABEL,
-                        MAX_GUESTS, MEAL_ALIASES, NIGHTLY_CACHE, NUM_FEATURES, PROCESSED_DIR, RANDOM_STATE,
+                        MAX_GUESTS, MEAL_ALIASES, NUM_FEATURES, PROCESSED_DIR, RANDOM_STATE,
                         REVIEW_CSV, TEST_SIZE, VAL_SIZE)
 from src.labels import add_cancel_timing, add_review_labels
 
@@ -37,7 +37,7 @@ def week_number(date):
 
 
 def add_derived(df):
-    """Chuẩn hóa mã + cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn, bảng theo đêm và ứng dụng."""
+    """Chuẩn hóa mã + cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn và ứng dụng."""
     df = normalize_categories(df)
     df["arrival_date"] = pd.to_datetime(
         df["arrival_date_year"].astype(str) + "-" + df["arrival_date_month"].astype(str) + "-"
@@ -53,7 +53,7 @@ def add_derived(df):
     df[AGENT_COL] = [AGENT_NONE if pd.isna(a) else str(int(a)) for a in df["agent"]]
     df["arrival_dow"] = df["arrival_date"].dt.day_of_week          # 0 = thứ Hai ... 6 = Chủ nhật
     df["booking_dow"] = df["booking_date"].dt.day_of_week
-    # đơn 0 khách bị odd_mask xóa khỏi bảng sạch; clip chỉ để bảng theo đêm (dùng dữ liệu thô) không chia cho 0
+    # đơn 0 khách bị odd_mask xóa khỏi bảng sạch; clip để đơn nhập trên ứng dụng không chia cho 0
     df["adr_per_guest"] = (df["adr"] / df["total_guests"].clip(lower=1)).round(2)
     df["total_price"] = (df["adr"] * df["total_nights"]).round(2)   # làm tròn để cùng số tiền không thành 2 số thực
     df["previous_bookings"] = df["previous_cancellations"] + df["previous_bookings_not_canceled"]
@@ -96,7 +96,7 @@ def three_way_split(index, strat):
 
 def split_bookings(df):
     """Phân tầng theo nhãn gộp (Khong_huy / Som / Vua / Sat_ngay): giữ tỷ lệ hủy cho xac_suat_huy và tỷ lệ 3 lớp
-    cho thoi_diem_huy cùng lúc. xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy dùng chung lần chia này.
+    cho thoi_diem_huy cùng lúc. Hai task dùng chung lần chia này.
     Các đơn giống hệt nhau ở mọi đặc trưng của mô hình đi cùng một tập: nếu tách ra, mô hình được chấm trên
     đơn nó đã thấy nguyên văn lúc train. Chia trên đơn đại diện (đầu tiên) của mỗi nhóm rồi áp cho cả nhóm."""
     group = df.groupby(NUM_FEATURES + CAT_FEATURES + [COUNTRY_COL], dropna=False, sort=False).ngroup()
@@ -158,7 +158,8 @@ def load_bookings():
 def load_reviews():
     if not REVIEWS_CLEAN.exists():
         main()
-    return pd.read_parquet(REVIEWS_CLEAN)
+    # Nhãn tính lại từ Rating theo quy tắc hiện tại (labels.py), nên đổi định nghĩa nhãn không phải ghi lại dữ liệu.
+    return add_review_labels(pd.read_parquet(REVIEWS_CLEAN))
 
 
 def save_table(df, path):
@@ -169,7 +170,6 @@ def save_table(df, path):
 
 def main():
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    NIGHTLY_CACHE.unlink(missing_ok=True)      # bảng tạm dựng từ dữ liệu cũ không còn đúng
     b, log = clean_bookings(load_bookings_raw(), return_log=True)
     b["split"] = split_bookings(b)
     save_table(b, BOOKINGS_CLEAN)

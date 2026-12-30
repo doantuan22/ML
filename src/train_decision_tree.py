@@ -1,5 +1,5 @@
-"""Huấn luyện Decision Tree trên tập train (xac_suat_huy xác suất hủy, thoi_diem_huy thời điểm hủy, luat_rui_ro_huy cây luật).
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 12. Với luat_rui_ro_huy, lưu kèm bảng lá -> hành động tính trên train.
+"""Decision Tree: cây thành phần của Random Forest (src/train_random_forest.py) trong task xac_suat_huy và thoi_diem_huy.
+Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 12.
 
 Độ hỗn loạn của tập S (p_c: tỷ lệ mẫu có nhãn c trong S, C: số lớp):
     Entropy(S) = - Σ_c p_c · log2(p_c)
@@ -25,7 +25,6 @@ import scipy.sparse as sp
 from sklearn.base import BaseEstimator, ClassifierMixin
 
 from src import fit, tasks
-from src.actions import leaf_table
 from src.log_run.decision_tree import NhatKyCay
 
 ALGO = "decision_tree"
@@ -324,12 +323,8 @@ def build(task, params=None):
     return tasks.pipeline(task, ALGO, DecisionTree(**p), prep)
 
 
-def luat_rui_ro_huy_leaf_actions(model, X):
-    return {"leaf_actions": leaf_table(model, X, tasks.rows("luat_rui_ro_huy", "train")).to_dict(orient="index")}
-
-
 def train(task, **params):
-    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params, luat_rui_ro_huy_leaf_actions if task == "luat_rui_ro_huy" else None)
+    return fit.fit_and_save(task, ALGO, build, DEFAULTS, params)
 
 
 if __name__ == "__main__":

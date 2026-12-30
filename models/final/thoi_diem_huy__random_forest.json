@@ -62,5 +62,46 @@
     ]
   },
   "calibrated": true,
-  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261228-110016.log"
+  "val_ung_dung": {
+    "f1_macro": 0.6878674723036952,
+    "f1_weighted": 0.7309756317924142,
+    "precision_macro": 0.743136103556988,
+    "recall_macro": 0.6637288776963349,
+    "accuracy": 0.7463888888888889,
+    "balanced_accuracy": 0.6637288776963349,
+    "log_loss": 0.6156585304006703,
+    "n": 3600,
+    "f1_Som": 0.8404255319148937,
+    "precision_Som": 0.7567680133277801,
+    "recall_Som": 0.9448777951118045,
+    "f1_Vua": 0.5697115384615384,
+    "precision_Vua": 0.6742532005689901,
+    "recall_Vua": 0.49323621227887615,
+    "f1_Sat_ngay": 0.6534653465346535,
+    "precision_Sat_ngay": 0.7983870967741935,
+    "recall_Sat_ngay": 0.553072625698324,
+    "labels": [
+      "Som",
+      "Vua",
+      "Sat_ngay"
+    ],
+    "confusion": [
+      [
+        1817,
+        85,
+        21
+      ],
+      [
+        408,
+        474,
+        79
+      ],
+      [
+        176,
+        144,
+        396
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\thoi_diem_huy\\finalize__random_forest__20261231-001052.log"
 }

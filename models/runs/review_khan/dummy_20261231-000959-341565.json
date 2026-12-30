@@ -1,0 +1,83 @@
+{
+  "run_id": "dummy_20261231-000959-341565",
+  "task": "review_khan",
+  "algo": "dummy",
+  "params": {
+    "strategy": "auto",
+    "quantile": 0.5
+  },
+  "created": "2026-12-31 00:10:01",
+  "train_seconds": 0.23669630000222242,
+  "n_train": 105000,
+  "fit": {},
+  "train": {
+    "f1": 0.0,
+    "f1_macro": 0.4832804310917546,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "accuracy": 0.9352857142857143,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5,
+    "pr_auc": 0.06471428571428571,
+    "brier": 0.0605263469387755,
+    "log_loss": 0.2397466692506447,
+    "positive_rate": 0.06471428571428571,
+    "predicted_positive_rate": 0.0,
+    "n": 105000,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        98205,
+        0
+      ],
+      [
+        6795,
+        0
+      ]
+    ]
+  },
+  "warnings": [],
+  "history": null,
+  "extra": {},
+  "logs": {
+    "train": "D:\\ML\\models\\logs\\review_khan\\train__dummy__20261231-000959.log",
+    "validation": "D:\\ML\\models\\logs\\review_khan\\validation__20261231-001518.log"
+  },
+  "val": {
+    "f1": 0.0,
+    "f1_macro": 0.48328127870659565,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "accuracy": 0.9352888888888888,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5,
+    "pr_auc": 0.06471111111111111,
+    "brier": 0.06052358321995463,
+    "log_loss": 0.23973819029800036,
+    "positive_rate": 0.06471111111111111,
+    "predicted_positive_rate": 0.0,
+    "n": 22500,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        21044,
+        0
+      ],
+      [
+        1456,
+        0
+      ]
+    ]
+  },
+  "validated": "2026-12-31 00:15:18"
+}

@@ -1,4 +1,4 @@
-"""Danh sách kiểm tra chống rò rỉ (roadmap mục 3.3). Chạy: pytest -q"""
+"""Kiểm tra chống rò rỉ dữ liệu và tiền xử lý. Chạy: pytest -q"""
 import inspect
 
 import numpy as np
@@ -8,7 +8,7 @@ from sklearn.pipeline import Pipeline
 
 from src import config
 from src.clean import clean_bookings, clean_reviews, load_bookings_raw, load_reviews_raw, split_bookings, split_reviews
-from src.features import booking_columns, booking_preprocessor, night_columns
+from src.features import booking_columns, booking_preprocessor
 
 
 @pytest.fixture(scope="module")
@@ -35,9 +35,6 @@ def test_leak_columns_not_in_features():
     feats = set()
     for ch in (False, True):
         feats |= set(sum(booking_columns(ch), []))
-    for k in config.HORIZONS:
-        feats |= set(night_columns(k))
-    feats |= {"hotel", "day_of_week", "month", "is_weekend", "year"}
     assert not feats & set(config.LEAK_COLS + ["is_canceled", "cancel_timing", "cancel_gap"])
 
 
@@ -66,13 +63,12 @@ TRAIN_MODULES = ["dummy", "logistic", "softmax", "decision_tree", "random_forest
 def test_models_are_pipelines():
     import importlib
 
-    from src.features import RatioBaseline
     from src.tasks import TASKS
     for task, spec in TASKS.items():
         for algo in spec["algos"]:
             mod = importlib.import_module(f"src.train_{algo}")
             e = mod.build(task)
-            assert isinstance(e, (Pipeline, RatioBaseline)), (task, algo, type(e))
+            assert isinstance(e, Pipeline), (task, algo, type(e))
             assert set(mod.DEFAULTS) <= set(getattr(mod, "HELP", {})) | {"C"}, (algo, "thiếu giải thích tham số")
     assert set(config.MAIN_ALGO) == set(TASKS)
     assert all(config.MAIN_ALGO[t] in TASKS[t]["algos"] for t in TASKS)
@@ -101,14 +97,6 @@ def test_changeable_variant_exists():
     assert "assigned_room_type" not in alt
 
 
-def test_leaf_risk_matches_xac_suat_huy_thresholds():
-    from src.actions import action_for
-    base = {"share_group": 0.0, "share_no_deposit": 0.0}
-    assert action_for({**base, "cancel_rate": config.HIGH_RISK_PRECISION}) == "Gọi điện xác nhận"
-    assert action_for({**base, "cancel_rate": config.LOW_RISK_CANCEL_RATE}) == "Không cần hành động"
-    assert action_for({**base, "cancel_rate": 0.5}) == "Gửi email / SMS nhắc xác nhận"
-
-
 def test_calibrated_timing_keeps_raw_labels():
     from sklearn.frozen import FrozenEstimator
     from sklearn.linear_model import LogisticRegression
@@ -123,47 +111,7 @@ def test_calibrated_timing_keeps_raw_labels():
     assert np.abs(cal.predict_proba(X).mean(0) - np.bincount(y) / 600).max() < 0.03
 
 
-def test_margin_covers_under_forecast_days():
-    from src.finalize import under_forecast_margin
-    y, pred = np.arange(1, 101, dtype=float), np.zeros(100)
-    pred[:50] = 200                                                      # 50 đêm đoán thừa: không được tính
-    m = under_forecast_margin(y, pred)
-    assert np.mean((y - pred)[50:] <= m) == 0.9
-    assert under_forecast_margin(pred[:50] * 0, pred[:50]) == 0.0
-
-
-# 5-6. du_bao_phong chia theo thời gian: mọi đêm validation sau mọi đêm train, mọi đêm test sau mọi đêm validation
-def test_du_bao_phong_time_split(raw):
-    from src.nightly import build_nightly
-    from src.tasks import time_split
-    n = build_nightly(raw, lags=[7, 14, 21])
-    s = time_split(n.night)
-    tr, va, te = n[s == "train"], n[s == "val"], n[s == "test"]
-    assert tr.night.max() < va.night.min() and va.night.max() < te.night.min()
-    assert va.night.min() == config.DU_BAO_PHONG_VAL_START and te.night.min() == config.DU_BAO_PHONG_TEST_START
-    assert te.night.max() == config.NIGHT_END
-
-
-def test_nightly_built_from_raw_not_dedup(raw):
-    from src.nightly import expand_nights
-    n = expand_nights(raw)
-    assert n.row_id.nunique() == int((raw.stays_in_weekend_nights + raw.stays_in_week_nights > 0).sum())
-
-
-# 7. PCA giảm chiều (src/pca.py): khớp với scikit-learn, trung bình và thành phần chỉ học từ dữ liệu fit
-def test_pca_reduces_dimensions():
-    from sklearn.decomposition import PCA
-
-    from src.pca import PrincipalComponents
-    X = np.random.default_rng(0).normal(size=(200, 10)) @ np.random.default_rng(1).normal(size=(10, 10))
-    ours, ref = PrincipalComponents(n_components=3).fit(X[:150]), PCA(n_components=3).fit(X[:150])
-    Z = ours.transform(X[150:])
-    assert Z.shape == (50, 3)
-    assert np.allclose(np.abs(Z), np.abs(ref.transform(X[150:])))        # dấu của thành phần là tùy ý
-    assert np.allclose(ours.explained_variance_ratio_, ref.explained_variance_ratio_)
-
-
-# 8. xac_suat_huy, thoi_diem_huy dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng
+# 5. xac_suat_huy, thoi_diem_huy dùng chung lần chia; nhãn thời điểm hủy đúng ngưỡng
 def test_shared_split_and_timing_labels(bookings):
     c = bookings[bookings.is_canceled == 1]
     assert c.cancel_timing.notna().all() and bookings.loc[bookings.is_canceled == 0, "cancel_timing"].isna().all()
@@ -213,7 +161,7 @@ def test_csv_written_next_to_parquet(tmp_path):
     pd.testing.assert_frame_equal(pd.read_parquet(tmp_path / "t.parquet"), df)
 
 
-# Đặc trưng thêm (docs/tien_xu_ly.md mục 2.3)
+# Đặc trưng thêm (docs/tien_xu_ly.md)
 def test_extra_features_match_raw(raw, bookings):
     r = raw.loc[bookings.index]
     extra = set(sum(config.EXTRA_GROUPS.values(), []))
@@ -255,7 +203,7 @@ def test_review_stats_and_scaling_from_train_only():
     assert f.transform(["good good good", "???"]).toarray()[:, -1].tolist() == [1.0, 0.0] and (f.scale_ == scale).all()
 
 
-# 9. Mỗi file một vai trò: train chỉ đọc tập train, validate/finalize chỉ đọc validation, test chỉ đọc test
+# 6. Mỗi file một vai trò: train chỉ đọc tập train, validate/finalize chỉ đọc validation, test chỉ đọc test
 def _splits_used(source):
     import re
     return set(re.findall(r"""load\([^,()]+,\s*["'](\w+)["']\)""", source)) | \

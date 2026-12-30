@@ -270,8 +270,6 @@ class TrainApp(tk.Tk):
         self.metric_label = ttk.Label(top)
         self.metric_label.pack(side="left")
 
-        self.dep_label = tk.Label(self, anchor="w", fg="#b00020", justify="left")
-        self.dep_label.pack(fill="x", padx=8)
         self.algo_doc = ttk.Label(self, foreground="#555", padding=(8, 0))
         self.algo_doc.pack(fill="x")
 
@@ -505,7 +503,7 @@ class TrainApp(tk.Tk):
         choices = dict(mod.CHOICES)
         if algo == "dummy":
             kind = tasks.TASKS[task]["kind"]
-            choices["strategy"] = DUMMY_STRATEGIES[kind] + (["ratio"] if task.startswith("du_bao_phong") else [])
+            choices["strategy"] = DUMMY_STRATEGIES[kind]
         spec = {k: (v, choices.get(k), help_.get(k, "")) for k, v in mod.DEFAULTS.items()}
         core = [k for k in CORE_PARAMS.get(algo, []) if k in spec]
         self._param_widgets(self.core_frame, {k: spec[k] for k in core}, 1)
@@ -557,21 +555,6 @@ class TrainApp(tk.Tk):
             if k in self.param_vars:
                 self.param_vars[k][0].set(v if isinstance(v, bool) else str(v))
         self.status.set(f"Đã nạp thông số của {run_id}")
-
-    def dependency(self):
-        task = self.task
-        dep = runs.depends_on(task)
-        if dep is None:
-            return True, ""
-        if not runs.has_final(dep, config.MAIN_ALGO[dep]):
-            return False, (f"{task} cần mô hình chính {dep} ({config.MAIN_ALGO[dep]}) đã chốt. "
-                           f"Hãy train, validate và chốt {dep} trước.")
-        current = runs.dependency(task)
-        stale = [m for m in runs.list_runs(task) if m.get("depends_on") != current]
-        if stale:
-            return True, (f"Cảnh báo: {len(stale)} run của {task} được train với bản {dep} cũ "
-                          f"(trước lần chốt {dep} hiện tại). Nên train lại trước khi chốt.")
-        return True, ""
 
     def run_bg(self, label, fn):
         if self.busy:
@@ -626,10 +609,8 @@ class TrainApp(tk.Tk):
             self.refresh_states()
 
     def refresh_states(self):
-        ok, msg = self.dependency()
-        self.dep_label.config(text=msg, fg="#b00020" if not ok else "#b26a00")
         for b in self.action_buttons[:3]:
-            b.config(state="normal" if ok and not self.busy else "disabled")
+            b.config(state="normal" if not self.busy else "disabled")
 
     def train_one(self, task, algo, params, do_validate):
         t = time.perf_counter()
@@ -695,8 +676,6 @@ class TrainApp(tk.Tk):
 
     def finalize_best(self):
         task = self.task
-        if not self.dependency()[0]:
-            return
         self.run_bg("Đang chốt", lambda: "Đã chốt: " + ("; ".join(
             f"{n} <- {r}" for n, r in finalize_best(task)) or "chưa có run nào được chấm"))
 
@@ -714,8 +693,6 @@ class TrainApp(tk.Tk):
             return
         if "val" not in runs.load_meta(task, run_id):
             messagebox.showinfo("Chưa chấm", "Cần chấm validation trước khi chốt.")
-            return
-        if not self.dependency()[0]:
             return
         self.run_bg(f"Đang chốt {run_id}", lambda: f"Đã chốt {task}__{finalize(task, run_id, name)} <- {run_id}")
 

@@ -40,23 +40,6 @@ def _write_json(path, obj):
     path.write_text(json.dumps(jsonable(obj), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-# Bài phụ thuộc mô hình chính của bài khác: khóa là tiền tố tên bài (du_bao_phong_k7, _k14, _k30 dùng chung một khóa).
-DEPENDS_ON = {"du_bao_phong": "xac_suat_huy"}
-
-
-def depends_on(task):
-    """Tên bài mà `task` cần mô hình chính đã chốt (None nếu không phụ thuộc bài nào)."""
-    return next((dep for prefix, dep in DEPENDS_ON.items() if task.startswith(prefix)), None)
-
-
-def dependency(task):
-    """Run nguồn của mô hình chính mà bài này dựa vào (du_bao_phong dùng P(hủy) của xac_suat_huy)."""
-    dep = depends_on(task)
-    if dep is None or not has_final(dep, config.MAIN_ALGO[dep]):
-        return None
-    return {"task": dep, "run": load_final_meta(dep, config.MAIN_ALGO[dep])["source_run"]}
-
-
 def new_run_id(algo):
     return f"{algo}_{datetime.now():%Y%m%d-%H%M%S-%f}"
 
@@ -76,8 +59,7 @@ def save(task, algo, model, params, seconds, n_train, extra=None, fit=None, trai
                                         "created": f"{datetime.now():%Y-%m-%d %H:%M:%S}",
                                         "train_seconds": seconds, "n_train": n_train, "fit": fit or {},
                                         "train": train or {}, "warnings": warnings or [], "history": history, "extra": extra or {},
-                                        "logs": logs or {},
-                                        "depends_on": dependency(task)})
+                                        "logs": logs or {}})
     return run_id
 
 

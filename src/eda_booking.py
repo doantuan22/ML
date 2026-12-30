@@ -1,9 +1,8 @@
-"""EDA bộ Hotel Booking Demand (roadmap mục 2.3).
+"""EDA bộ Hotel Booking Demand.
 Chạy: python -m src.eda_booking
 Chỉ đếm và mô tả, không fit mô hình. Hai nguyên tắc:
 - Chất lượng dữ liệu (thiếu, trùng, mã lạ) xem trên toàn bộ dữ liệu vì không liên quan đến đáp án.
-- Mọi bảng nối đặc trưng với đáp án (tỷ lệ hủy, thời điểm hủy, số phòng có khách) chỉ dùng phần TRAIN;
-  riêng bảng theo đêm mô tả train + validation. Tập test không được nhìn tới khi ra quyết định.
+- Mọi bảng nối đặc trưng với đáp án (tỷ lệ hủy, thời điểm hủy) chỉ dùng phần TRAIN. Tập test không được nhìn tới khi ra quyết định.
 Kết quả: phần 'booking' trong docs/eda_summary.md + biểu đồ booking_*.png trong reports/figures/."""
 from types import SimpleNamespace
 
@@ -11,17 +10,15 @@ import numpy as np
 import pandas as pd
 
 from src.clean import add_derived, clean_bookings, load_bookings_raw, odd_mask, split_bookings
-from src.config import (ADR_MAX, ANOMALY_RATIO, CAPACITY_QUANTILE, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL,
-                        COUNTRY_MISSING, DU_BAO_PHONG_TEST_START, DU_BAO_PHONG_VAL_START, EARLY_DAYS, IQR_K,
+from src.config import (ADR_MAX, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL,
+                        COUNTRY_MISSING, EARLY_DAYS, IQR_K,
                         LATE_DAYS, MAX_GUESTS, MONTHS, NUM_FEATURES, TIMING_CLASSES)
 from src.labels import cancel_gap, timing_from_gap
-from src.nightly import build_nightly
 from src.report_utils import md_table, pct, plt, save_fig, write_section
 
 IQR_CANDIDATES = ["lead_time", "adr", "total_nights", "days_in_waiting_list"]
 LEAD_BINS = [-1, 7, 30, 90, 180, 365, np.inf]
 LEAD_LABELS = ["0-7", "8-30", "31-90", "91-180", "181-365", ">365"]
-WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 # ---------------------------------------------------------------- Hàm tính dùng chung
@@ -48,19 +45,6 @@ def iqr_row(s, k=IQR_K):
             "ty_le_bi_cat": float(((s < lo) | (s > hi)).mean()), "ty_le_khac_0": float((s != 0).mean())}
 
 
-def anomaly_ranges(night_df, ratio=ANOMALY_RATIO):
-    """Đêm có occupied < ratio × trung vị trượt 29 ngày (căn giữa) -> gom thành các khoảng liên tiếp."""
-    rows = []
-    for hotel, g in night_df.groupby("hotel"):
-        g = g.set_index("night")["occupied_rooms"].sort_index()
-        med = g.rolling(29, center=True, min_periods=10).median()
-        bad = g < ratio * med
-        for _, seg in g[bad].groupby((bad != bad.shift()).cumsum()[bad]):
-            rows.append({"hotel": hotel, "tu": seg.index.min().date(), "den": seg.index.max().date(),
-                         "so_dem": len(seg), "occupied_tb": seg.mean(), "trung_vi_quanh": med[seg.index].mean()})
-    return pd.DataFrame(rows)
-
-
 def load_data():
     """Mọi bảng mà các phần bên dưới dùng, tính đúng một lần."""
     raw = load_bookings_raw()
@@ -73,15 +57,9 @@ def load_data():
     canceled = train[train.is_canceled == 1].join(raw[cols])
     canceled["gap"] = cancel_gap(canceled)
     canceled["no_show"] = canceled.reservation_status.eq("No-Show")
-    before_test = [t[t.night < DU_BAO_PHONG_TEST_START].reset_index(drop=True) for t in
-                   (build_nightly(raw, drop_anomalies=False), build_nightly(dedup, lags=[7], drop_anomalies=False))]
-    night, night_dedup = before_test
-    night_train = night[night.night < DU_BAO_PHONG_VAL_START]
     return SimpleNamespace(raw=raw, dedup=dedup, derived=add_derived(dedup), clean=clean, log=log, train=train,
-                           canceled=canceled, night=night, night_dedup=night_dedup, night_train=night_train,
-                           iqr=pd.DataFrame({c: iqr_row(train[c]) for c in IQR_CANDIDATES}).T,
-                           anomalies=anomaly_ranges(night),
-                           capacity=night_train.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE))
+                           canceled=canceled,
+                           iqr=pd.DataFrame({c: iqr_row(train[c]) for c in IQR_CANDIDATES}).T)
 
 
 # ---------------------------------------------------------------- 1. Chất lượng dữ liệu
@@ -229,38 +207,6 @@ def section_changeable(d):
         "-> bỏ khỏi bản chính, chỉ dùng ở bản _alt."]
 
 
-# ---------------------------------------------------------------- 7. Bảng theo đêm (train + validation)
-def section_nightly(d):
-    n, tr = d.night, d.night_train
-    lag_cols = [c for c in n.columns if c.startswith("otb_")]
-    ratio = d.night_dedup.groupby("hotel").occupied_rooms.mean() / n.groupby("hotel").occupied_rooms.mean()
-    corr = {h: g[lag_cols].corrwith(g.occupied_rooms) for h, g in [("Cả hai", n), *n.groupby("hotel")]}
-    sums = tr.groupby("hotel")[["occupied_rooms", "otb_7"]].sum()
-    show = sums.occupied_rooms / sums.otb_7
-    cap = pd.DataFrame({"suc_chua_p99_train": d.capacity, "max_train": tr.groupby("hotel").occupied_rooms.max(),
-                        "max_train_val": n.groupby("hotel").occupied_rooms.max()})
-    mean_by = lambda col, order: n.groupby(["hotel", col]).occupied_rooms.mean().unstack(0).reindex(order)  # noqa: E731
-    return [
-        "\n### 7. Bảng theo đêm (từ dữ liệu chưa bỏ trùng; chỉ mô tả train + validation)",
-        f"- **{len(n):,}** dòng = 2 khách sạn × {n.night.nunique()} đêm, {n.night.min().date()} đến {n.night.max().date()}: "
-        f"train (trước {DU_BAO_PHONG_VAL_START.date()}) {len(tr):,} dòng, validation {len(n) - len(tr):,} dòng. "
-        f"Test (từ {DU_BAO_PHONG_TEST_START.date()}) không xem. Chưa bỏ các đêm bất thường.",
-        "\n**occupied_rooms theo khách sạn**", md_table(n.groupby("hotel")["occupied_rooms"].describe(), "{:.1f}"),
-        "\n**Nếu dựng từ dữ liệu đã bỏ trùng: occupied trung bình chỉ bằng**",
-        md_table(ratio.rename("ty_le_so_voi_chua_bo_trung"), "{:.3f}"),
-        "\n**Tương quan Pearson otb_k với occupied_rooms**", md_table(pd.DataFrame(corr).T, "{:.3f}"),
-        "\n**Tương quan giữa các cột otb (cả hai khách sạn) -> đa cộng tuyến, lý do dùng Ridge/Lasso**",
-        md_table(n[lag_cols].corr(), "{:.3f}"),
-        f"\n- Tỷ lệ ở thực tế / otb_7 trên train (mốc nghiệp vụ occupied = otb_7 × tỷ lệ): "
-        f"**{sums.occupied_rooms.sum() / sums.otb_7.sum():.3f}**; theo khách sạn: "
-        + ", ".join(f"{h} {v:.3f}" for h, v in show.items()),
-        "\n**occupied_rooms trung bình theo thứ trong tuần**", md_table(mean_by("day_of_week", WEEKDAYS), "{:.1f}"),
-        "\n**occupied_rooms trung bình theo tháng**", md_table(mean_by("month", MONTHS), "{:.1f}"),
-        f"\n**Khoảng đêm bất thường (occupied < {ANOMALY_RATIO:.0%} trung vị trượt 29 ngày)**",
-        md_table(d.anomalies.set_index("hotel"), "{:.1f}") if len(d.anomalies) else "- Không có.",
-        "\n**Sức chứa ước tính C (phân vị 99 occupied_rooms trên train)**", md_table(cap, "{:.1f}")]
-
-
 # ---------------------------------------------------------------- Biểu đồ
 def plot_cancellations(d):
     fig, ax = plt.subplots(figsize=(8, 4))
@@ -299,33 +245,9 @@ def plot_outliers(d):
     save_fig(fig, "booking_iqr_boxplots.png")
 
 
-def plot_nightly(d):
-    fig, axes = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
-    for ax, (h, g) in zip(axes, d.night.groupby("hotel")):
-        ax.plot(g.night, g.occupied_rooms, lw=0.8, label="occupied_rooms")
-        ax.plot(g.night, g.otb_7, lw=0.6, alpha=0.7, label="otb_7")
-        ax.axhline(d.capacity[h], color="crimson", ls="--", lw=1, label=f"C = p99 train = {d.capacity[h]:.0f}")
-        ax.axvline(DU_BAO_PHONG_VAL_START, color="gray", ls=":", lw=1, label="bắt đầu validation")
-        for _, r in d.anomalies[d.anomalies.hotel == h].iterrows():
-            ax.axvspan(pd.Timestamp(r.tu), pd.Timestamp(r.den) + pd.Timedelta(days=1), color="orange", alpha=0.3)
-        ax.set(title=f"{h} (train + validation)", ylabel="số phòng")
-        ax.legend(fontsize=8, loc="lower left")
-    save_fig(fig, "booking_nightly_occupied.png")
-
-    fig, ax = plt.subplots(figsize=(5, 5))
-    for h, g in d.night.groupby("hotel"):
-        ax.scatter(g.otb_7, g.occupied_rooms, s=5, alpha=0.5, label=h)
-    lim = d.night[["otb_7", "occupied_rooms"]].max().max()
-    ax.plot([0, lim], [0, lim], "k--", lw=1)
-    ax.set(xlabel="otb_7 (phòng đã đặt trước 7 ngày)", ylabel="occupied_rooms (phòng có khách)",
-           title="Đặt trước 7 ngày so với thực tế (train + validation)")
-    ax.legend()
-    save_fig(fig, "booking_otb7_vs_occupied.png")
-
-
 SECTIONS = [section_quality, section_labels, section_outliers, section_groups, section_non_refund,
-            section_changeable, section_nightly]
-PLOTS = [plot_cancellations, plot_outliers, plot_nightly]
+            section_changeable]
+PLOTS = [plot_cancellations, plot_outliers]
 
 
 def main():

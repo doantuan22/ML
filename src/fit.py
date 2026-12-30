@@ -42,8 +42,6 @@ def fit_info(model):
                  "node_count": int(est.node_count_)}
     if hasattr(est, "trees_"):
         info["n_trees"] = len(est.trees_)
-    if hasattr(est, "ratio_"):
-        info["ratio"] = float(est.ratio_)
     return info
 
 
@@ -56,7 +54,7 @@ def fit_and_save(task, algo, build, defaults, params, extra_fn=None):
     params = tasks.full_params(task, algo, defaults, params)
     run_id = runs.new_run_id(algo)
     with lan_train.mo(runs.log_path(task, run_id, "train"), task, algo, run_id) as log:
-        lan_train.ghi_thong_tin(log, task, algo, run_id, runs.dependency(task), params, defaults)
+        lan_train.ghi_thong_tin(log, task, algo, run_id, params, defaults)
         with log.block("Đọc tập train (các dòng có split = 'train' của bảng dữ liệu đã làm sạch)"):
             X, y = tasks.load(task, "train")
             log.line(f"X: {lan_train.describe_data(X)}")

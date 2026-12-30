@@ -1,4 +1,4 @@
-"""EDA bộ TripAdvisor Hotel Reviews (roadmap mục 2.3).
+"""EDA bộ TripAdvisor Hotel Reviews.
 Chạy: python -m src.eda_reviews
 Chỉ đếm và mô tả. Chất lượng dữ liệu và phân bố nhãn xem trên toàn bộ; mọi bảng nối nội dung review với số sao
 và thống kê từ vựng (để chọn min_df, max_features) chỉ tính trên phần TRAIN.
@@ -85,7 +85,7 @@ def section_labels(d):
         "\n### 2. Phân bố Rating và nhãn (toàn bộ, chỉ đếm)", table(df.Rating, range(1, 6)),
         f"- Rating trung bình {df.Rating.mean():.3f}, trung vị {df.Rating.median():.0f}, độ lệch chuẩn {df.Rating.std():.3f} "
         f"(mốc DummyRegressor(mean) cho so_sao có MAE ≈ {np.abs(df.Rating - df.Rating.mean()).mean():.3f} sao).",
-        "\n**review_khan urgent (Rating ≤ 2)**", table(df.urgent, [0, 1]),
+        "\n**review_khan urgent (chỉ 1 sao)**", table(df.urgent, [0, 1]),
         "\n**cam_xuc sentiment 3 mức**", table(df.sentiment, SENTIMENT_CLASSES),
         f"- Lớp khẩn chiếm {pct(df.urgent.mean())} -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. "
         "Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ "
