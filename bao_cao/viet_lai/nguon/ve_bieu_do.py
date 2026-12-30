@@ -44,15 +44,11 @@ plt.rcParams.update({
 })
 
 TASK_META = {
-    "xac_suat_huy": {"name": "Mô hình xác suất hủy", "metric": "f1", "label": "F1", "nd": 4},
-    "thoi_diem_huy": {"name": "Mô hình thời điểm hủy", "metric": "f1_macro", "label": "macro-F1", "nd": 4},
-    "luat_rui_ro_huy": {"name": "Cây luật rủi ro", "metric": "f1", "label": "F1", "nd": 4},
-    "du_bao_phong_k7": {"name": "Dự báo phòng, mốc 7 ngày", "metric": "mae", "label": "MAE", "nd": 2},
-    "du_bao_phong_k14": {"name": "Dự báo phòng, mốc 14 ngày", "metric": "mae", "label": "MAE", "nd": 2},
-    "du_bao_phong_k30": {"name": "Dự báo phòng, mốc 30 ngày", "metric": "mae", "label": "MAE", "nd": 2},
-    "review_khan": {"name": "Mô hình đánh giá khẩn", "metric": "pr_auc", "label": "PR-AUC", "nd": 4},
-    "cam_xuc": {"name": "Mô hình cảm xúc", "metric": "f1_macro", "label": "macro-F1", "nd": 4},
-    "so_sao": {"name": "Mô hình số sao", "metric": "mae", "label": "MAE", "nd": 4},
+    "xac_suat_huy": {"name": "Task 1. Có hủy không", "metric": "f1", "label": "F1", "nd": 4},
+    "thoi_diem_huy": {"name": "Task 2. Thời điểm hủy", "metric": "f1_macro", "label": "macro-F1", "nd": 4},
+    "so_sao": {"name": "Task 3. Số sao", "metric": "mae", "label": "MAE", "nd": 4},
+    "cam_xuc": {"name": "Task 4. Cảm xúc", "metric": "f1_macro", "label": "macro-F1", "nd": 4},
+    "review_khan": {"name": "Task 5. Cần phản hồi gấp", "metric": "pr_auc", "label": "PR-AUC", "nd": 4},
 }
 
 
@@ -140,39 +136,31 @@ def draw_pair_bars(ax, tasks, labels, nd, xlim_max, top_vals, bot_vals, top_col,
 
 
 def chart_so_voi_dummy():
-    score_tasks = ["xac_suat_huy", "thoi_diem_huy", "review_khan", "cam_xuc"]
-    room_tasks = ["du_bao_phong_k7", "du_bao_phong_k14", "du_bao_phong_k30"]
+    score_tasks = ["xac_suat_huy", "thoi_diem_huy", "cam_xuc", "review_khan"]
     star_tasks = ["so_sao"]
 
     s_mo = [float(load_final(t)["val"][TASK_META[t]["metric"]]) for t in score_tasks]
     s_du = [dummy_metric(t) for t in score_tasks]
-    r_mo = [float(load_final(t)["val"][TASK_META[t]["metric"]]) for t in room_tasks]
-    r_du = [dummy_metric(t) for t in room_tasks]
     e_mo = [float(load_final(t)["val"][TASK_META[t]["metric"]]) for t in star_tasks]
     e_du = [dummy_metric(t) for t in star_tasks]
 
-    fig = plt.figure(figsize=(W, 4.6), layout="constrained")
-    gs = fig.add_gridspec(2, 2, height_ratios=[4, 3])
-    ax_s = fig.add_subplot(gs[0, :])
-    ax_r = fig.add_subplot(gs[1, 0])
-    ax_e = fig.add_subplot(gs[1, 1])
+    fig = plt.figure(figsize=(W, 3.8), layout="constrained")
+    gs = fig.add_gridspec(2, 1, height_ratios=[4, 1.4])
+    ax_s = fig.add_subplot(gs[0])
+    ax_e = fig.add_subplot(gs[1])
 
     score_labels = [f"{TASK_META[t]['name']} ({TASK_META[t]['label']})" for t in score_tasks]
-    room_labels = [f"Mốc {t.rsplit('k', 1)[1]} ngày" for t in room_tasks]
+    star_labels = [f"{TASK_META[t]['name']} ({TASK_META[t]['label']})" for t in star_tasks]
     draw_pair_bars(ax_s, score_tasks, score_labels, 4, max(1.05, max(s_mo + s_du) * 1.22),
                    s_mo, s_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline",
                    xticks=[0, 0.2, 0.4, 0.6, 0.8, 1.0], xnd=1)
     ax_s.set_title("Điểm phân loại trên validation (cao hơn tốt hơn)", fontsize=10)
     ax_s.set_xlabel("Giá trị")
 
-    draw_pair_bars(ax_r, room_tasks, room_labels, 2, max(r_mo + r_du) * 1.26,
-                   r_mo, r_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline", xnd=1)
-    ax_r.set_title("MAE phòng (thấp hơn tốt hơn)", fontsize=10)
-    ax_r.set_xlabel("MAE (phòng)")
-
-    draw_pair_bars(ax_e, star_tasks, ["Mô hình số sao"], 4, max(e_mo + e_du) * 1.40,
-                   e_mo, e_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline", xnd=2)
-    ax_e.set_title("MAE sao (thấp hơn tốt hơn)", fontsize=10)
+    draw_pair_bars(ax_e, star_tasks, star_labels, 4, max(1.05, max(e_mo + e_du) * 1.22),
+                   e_mo, e_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline",
+                   xticks=[0, 0.2, 0.4, 0.6, 0.8, 1.0], xnd=1)
+    ax_e.set_title("MAE trên validation (thấp hơn tốt hơn)", fontsize=10)
     ax_e.set_xlabel("MAE (sao)")
 
     handles = [Patch(facecolor=BLUE, label="Mô hình đã chốt"), Patch(facecolor="#B0B0B0", label="Baseline")]
@@ -199,19 +187,14 @@ def _draw_cm(ax, cm, labels, title):
 
 
 def chart_ma_tran_nhi_phan():
-    specs = [("xac_suat_huy", {0: "Không hủy", 1: "Hủy"}),
-             ("luat_rui_ro_huy", {0: "Không hủy", 1: "Hủy"}),
-             ("review_khan", {0: "Không khẩn", 1: "Khẩn"})]
-    fig = plt.figure(figsize=(W, 4.4), layout="constrained")
-    gs = fig.add_gridspec(2, 4)
-    positions = [gs[0, 0:2], gs[0, 2:4], gs[1, 1:3]]
-    for pos, (task, class_vn) in zip(positions, specs):
-        ax = fig.add_subplot(pos)
+    specs = [("xac_suat_huy", {0: "Không hủy", 1: "Hủy"}, "xác suất thô, ngưỡng 0,5"),
+             ("review_khan", {0: "Không khẩn", 1: "Khẩn"}, "ngưỡng 0,5")]
+    fig, axes = plt.subplots(1, 2, figsize=(W, 3.1), layout="constrained")
+    for ax, (task, class_vn, subtitle) in zip(axes, specs):
         val = load_final(task)["val"]
         cm = np.asarray(val["confusion"], dtype=float)
         labels = [class_vn[int(x)] for x in val["labels"]]
-        thr = float(val.get("threshold", 0.5))
-        _draw_cm(ax, cm, labels, f"{TASK_META[task]['name']}\nngưỡng {vi(thr, 1)}")
+        _draw_cm(ax, cm, labels, f"{TASK_META[task]['name']}\n{subtitle}")
     fig.supxlabel("Mỗi ô ghi số lượng và tỷ lệ trên tổng hàng thực tế.", fontsize=9)
     save(fig, "ma_tran_nhi_phan")
 
