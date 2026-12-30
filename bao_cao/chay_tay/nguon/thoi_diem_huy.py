@@ -371,173 +371,76 @@ def ten_nut(c, k):
 
 # #### Mô tả dữ liệu đầu vào
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"""Bài toán phân loại một đơn đã hủy (`is_canceled = 1`) sẽ hủy ở thời điểm nào: `Sat_ngay` (sát ngày), `Vua` (vừa)
-hay `Som` (sớm). Dữ liệu chạy tay là {N} đơn thật lấy từ tập train của bảng đã tiền xử lý `bookings_clean`: rút ngẫu nhiên
-{DEM['Sat_ngay']} đơn `Sat_ngay`, {DEM['Som']} đơn `Som`, {DEM['Vua']} đơn `Vua` (`random_state = {HAT_MAU}`).
-Hạt giống lấy mẫu {HAT_MAU} và `random_state` {HAT_RUNG} của rừng được chọn bằng cách duyệt `HAT_MAU` từ 0, với mỗi giá trị
-duyệt `random_state` từ 0, lấy cặp đầu tiên thỏa: mỗi mẫu bootstrap có đủ 3 lớp, mỗi cây có ít nhất 2 nút chia, cả 7
-đặc trưng đều được rút ở ít nhất một nút, và cây sâu nhất đạt `max_depth` = {SAU}.""")
-T.doan(f"""Nhãn `cancel_timing` do `src/labels.py` tạo từ `cancel_gap` = số ngày từ ngày hủy đến ngày đến dự kiến. Với đơn
-`is_canceled = 1`, đặt $gap = \\text{{ngày đến}} - \\text{{ngày hủy}}$ (ngày); trường hợp `reservation_status` là `No-Show`
-được xếp `Sat_ngay`:""")
+T.doan(f"""Bài toán phân loại thời điểm hủy của các đơn đã hủy (`is_canceled = 1`) thành 3 lớp `Sat_ngay`, `Som`, `Vua` dựa trên số ngày hủy trước khi đến (`cancel_gap`). Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({DEM['Sat_ngay']} `Sat_ngay`, {DEM['Som']} `Som`, {DEM['Vua']} `Vua`, `random_state = {HAT_MAU}`), qua One-hot Encoding và giữ 7 đặc trưng: $x_1$ `lead_time`, $x_2$ `adr`, $x_3$ `total_nights`, $x_4$ `distribution_channel_TA/TO`, $x_5$ `total_of_special_requests`, $x_6$ `market_segment_Online TA`, $x_7$ `total_guests`.""")
 T.ct(r"y = \begin{cases} \text{Sát ngày} & \text{nếu } gap \le 7 \text{ hoặc No-Show} \\ "
      r"\text{Vừa} & \text{nếu } 8 \le gap \le 30 \\ \text{Sớm} & \text{nếu } gap > 30 \end{cases}")
-T.doan(f"""Hai mốc lấy từ `src/config.py`: `LATE_DAYS` = {LATE_DAYS} và `EARLY_DAYS` = {EARLY_DAYS}.
-Trong `bookings_clean`, `cancel_gap` đã tính sẵn; `reservation_status_date` bị bỏ vì là cột rò rỉ.
-@bang-rf-du-lieu ghi chỉ số dòng và nhãn của {N} đơn. Cả {N} đơn đều theo nhánh `cancel_gap` (không đơn nào là No-Show).
-Thứ tự ba lớp theo `classes_` của mô hình là `Sat_ngay`, `Som`, `Vua` (xếp theo bảng chữ cái), mọi vector trong tài liệu
-ghi theo thứ tự này.""")
-T.bang(f"{N} đơn train và nhãn thời điểm hủy", "rf-du-lieu",
-       ["Đơn", "Dòng trong bảng", "`cancel_gap`", "`cancel_timing`", "`deposit_type`"],
-       [[D[i], mau.index[i], so_gon(mau.cancel_gap.iloc[i], 2), y[i], mau.deposit_type.iloc[i]] for i in range(N)],
-       rong="1,1.8,2,2.6,3.4", can="lrrll")
-T.doan("""Các đơn đi qua đúng bước `prep` của mô hình chốt: cột số giữ nguyên (cây không cần chuẩn hóa), `country` được điền
-`Unknown` nếu thiếu rồi One-hot Encoding cùng 8 cột phân loại còn lại. Sau biến đổi có 69 đặc trưng; bản chạy tay giữ
-bảy đặc trưng gồm sáu đặc trưng đứng đầu theo `feature_importances_` của mô hình chốt và `total_guests`: $x_1$ `lead_time`,
-$x_2$ `adr`, $x_3$ `total_nights`, $x_4$ `distribution_channel_TA/TO`, $x_5$ `total_of_special_requests`,
-$x_6$ `market_segment_Online TA`, $x_7$ `total_guests`. Với One-hot Encoding:""")
-T.ct(r"x_4 = \begin{cases} 1 & \text{nếu kênh phân phối là TA/TO} \\ 0 & \text{nếu khác} \end{cases}")
-T.ct(r"x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
+T.ct(r"x_4 = \begin{cases} 1 & \text{nếu kênh phân phối là TA/TO} \\ 0 & \text{nếu khác} \end{cases} \qquad "
+     r"x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
 T.bang(f"{N} đơn train và bảy đặc trưng sau tiền xử lý", "rf-dac-trung",
-       ["Đơn", "$x_1$ lead_time", "$x_2$ adr", "$x_3$ số đêm", "$x_4$ TA/TO", "$x_5$ yêu cầu",
-        "$x_6$ Online TA", "$x_7$ số khách", "$y$"],
-       [[D[i], *(so_gon(X[i, j], 2) for j in range(len(COT))), y[i]] for i in range(N)],
-       rong="0.9,1.9,1.3,1.4,1.2,1.35,1.45,1.5,1.8", can="lrrrrrrrl")
-T.bang("Tham số của mô hình đã chốt và của bản chạy tay", "rf-tham-so",
-       ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"], [
-           ["`n_estimators`", "100", str(N_C), "Giảm còn 3 cây để chạy tay"],
-           ["`max_depth`", "12", str(SAU), f"Giảm vì chỉ có {N} đơn"],
-           ["`max_features`", "0,33", "0,33", f"Giữ; $m = \\text{{floor}}(0{{,}}33 \\times 69) = {m_chot}$ ở mô hình chốt, "
-                                              f"$m = \\text{{floor}}(0{{,}}33 \\times 7) = {m_dac_trung}$ ở bản chạy tay"],
-           ["`criterion`", "gini", "gini", "Giữ nguyên (Gini Gain)"],
-           ["`min_samples_split`", "2", str(SPLIT_MIN), "Giữ nguyên"],
-           ["`min_samples_leaf`", "2", str(LA_MIN), "Giữ nguyên"],
-           ["`min_impurity_decrease`", "0,0", "0,0", "Giữ nguyên"],
-           ["`class_weight`", "balanced", "balanced", "Giữ nguyên; trọng số tính trên mẫu bootstrap từng cây"],
-           ["`voting`", "soft", "soft", "Giữ nguyên; Hard Voting của tài liệu nêu ở Bước 3 để so sánh"],
-           ["`random_state`", "42", str(HAT_RUNG), "Chọn để 3 cây chia được và mỗi bootstrap đủ 3 lớp"]],
-       rong="4.8,2.3,2.1,6.8")
-T.doan("""Mọi phép tính dùng số chưa làm tròn, kết quả viết ra làm tròn 4 chữ số thập phân. Nếu nhân lại từ các số đã làm tròn, chữ số cuối có thể lệch 1 đơn vị.""")
+       ["Đơn", "Dòng", "`gap`", "Cọc", "$x_1$", "$x_2$", "$x_3$", "$x_4$", "$x_5$", "$x_6$", "$x_7$", "$y$"],
+       [[D[i], mau.index[i], so_gon(mau.cancel_gap.iloc[i], 2), mau.deposit_type.iloc[i],
+         *(so_gon(X[i, j], 2) for j in range(len(COT))), y[i]] for i in range(N)],
+       rong="0.8,1.3,0.9,1.8,0.9,1.1,0.7,0.7,0.7,0.7,0.7,1.5", can="lrrlrrrrrrrl")
+T.doan(f"""**Tham số** (chốt → chạy tay): `n_estimators`: 100 → {N_C}; `max_depth`: 12 → {SAU}; `max_features = 0,33` ($m={m_chot}\\to {m_dac_trung}$); `criterion = gini`; `min_samples_split = {SPLIT_MIN}`; `min_samples_leaf = {LA_MIN}`; `min_impurity_decrease = 0,0`; `class_weight = balanced`; `voting = soft`; `random_state`: 42 → {HAT_RUNG}. Thứ tự lớp: `Sat_ngay`, `Som`, `Vua`.""")
 
 # #### Bước 1
 T.muc("Bước 1: Tạo mẫu Bootstrap")
-T.doan(f"""Với mỗi cây thứ $b$, mã nguồn lấy mẫu Bootstrap bằng cách rút ngẫu nhiên có hoàn lại đúng $N = {N}$ dòng từ $N$ dòng train:
-lần rút thứ $r$ chọn dòng $i_r^{{(b)}}$ độc lập, mỗi dòng có xác suất $1/N$:""")
 T.ct(r"i_r^{(b)} \sim \text{Uniform}\{1, \ldots, N\}, \qquad r = 1, \ldots, N, \quad \text{rút có hoàn lại}")
-T.doan(f"""Vì lấy có hoàn lại, một đơn có thể xuất hiện nhiều lần, đơn khác không xuất hiện lần nào và bị bỏ khỏi cây đó.
-Mã nguồn `RandomForest.fit` tạo $B = {N_C}$ bộ sinh số bằng `SeedSequence({HAT_RUNG}).spawn({N_C})`; với mỗi cây,
-`default_rng(seed)` lần lượt gọi `integers(0, {N}, size={N})` để có chỉ số dòng 0..{N - 1} (tương ứng D1..D{N}), rồi gọi
-`integers(2**31)` để lấy `random_state` cho cây. @bang-rf-bootstrap ghi đủ 9 lần rút, các đơn xuất hiện và các đơn bị bỏ.""")
 dong_bs = []
 for c in cay:
     duy = sorted(set(int(i) + 1 for i in c["bidx"]))
     bo = [f"D{i}" for i in range(1, N + 1) if i not in duy]
-    dong_bs.append([c["so"], c["tree_seed"], ", ".join(D[int(i)] for i in c["bidx"]), dem_xuat_hien(c["bidx"]),
-                    ", ".join(bo), f"{len(duy)}/{N} = {so(len(duy) / N)}"])
-T.bang("Ba mẫu Bootstrap của ba cây", "rf-bootstrap",
-       ["Cây", "`random_state` cây", f"{N} lần rút", "Đơn xuất hiện (số lần)", "Đơn bị bỏ", "Tỷ lệ đơn khác nhau"],
-       dong_bs, rong="1.0,2.4,4.1,3.1,1.85,1.8", can="clllll")
+    dong_bs.append([c["so"], c["tree_seed"], ", ".join(D[int(i)] for i in c["bidx"]),
+                    ", ".join(bo), f"{len(duy)}/{N} = {so(len(duy) / N)}",
+                    "/".join(str(int(v)) for v in c["mc"]), "/".join(so_gon(v, 2) for v in c["wc"])])
+T.bang("Ba mẫu Bootstrap và trọng số lớp của ba cây", "rf-bootstrap",
+       ["Cây", "Seed", f"{N} lần rút", "Bị bỏ", "Tỷ lệ", "$m_c$", "$w_c$"],
+       dong_bs, rong="0.7,1.8,3.6,1.6,1.8,1.5,2.2", can="cllllcc")
 
 # #### Bước 2
 T.muc("Bước 2: Dựng ba cây độc lập")
-T.doan(f"""**Trọng số lớp.** Mô hình chốt dùng `class_weight = balanced` — đây là phần mở rộng của mã nguồn so với tài liệu
-(bài phân loại của tài liệu dùng trọng số 1 cho mọi mẫu). Với mẫu bootstrap của cây $b$, gọi $m = {N}$ là số dòng bootstrap,
-$K = 3$ là số lớp, $m_c$ là số dòng lớp $c$ trong mẫu bootstrap của cây đó:""")
-T.ct(r"w_c = \frac{m}{K \cdot m_c}")
-T.doan("""Mỗi dòng lớp $c$ có trọng số $w_c$; tổng trọng số của lớp $c$ trong cả cây là $m_c \\cdot w_c = m/K = 3$, nên tổng
-trọng số các lớp bằng nhau và tổng trọng số cả cây $W_\\text{gốc} = m = 9$. Trong một nút $S$, gọi $W_c(S)$ là tổng trọng
-số các dòng lớp $c$ trong $S$ và $W(S)$ là tổng trọng số của nút; tỷ lệ lớp dùng trong Gini là:""")
-T.ct(r"p_c(S) = \frac{W_c(S)}{W(S)}, \qquad Gini(S) = 1 - \sum_{c=1}^{3} p_c(S)^2")
-T.doan("""Thuộc tính liên tục (và cột One-hot 0/1) được chia nhị phân thành $x_j \\le t$ (nhánh trái) và $x_j > t$ (nhánh phải).
-Với thuộc tính $j$ tại nút $S$, sắp các dòng theo $x_j$ tăng dần; chỉ xét điểm cắt làm mỗi nhánh có ít nhất
-`min_samples_leaf` = 2 dòng và hai giá trị liền kề khác nhau $a < b$, đặt $t = (a+b)/2$:""")
+T.ct(r"w_c = \frac{m}{K \cdot m_c}, \qquad p_c(S) = \frac{W_c(S)}{W(S)}, \qquad Gini(S) = 1 - \sum_{c=1}^{3} p_c(S)^2")
 T.ct(r"t = \frac{a + b}{2}, \qquad "
      r"GG(S;\ j, t) = Gini(S) - \frac{W(S_\text{trái})}{W(S)}\,Gini(S_\text{trái}) - \frac{W(S_\text{phải})}{W(S)}\,Gini(S_\text{phải})")
-T.doan(f"""Hai tỷ số $W(S_v)/W(S)$ là trọng số theo tổng trọng số của nhánh, nên nhánh thuần nhưng ít trọng số không lấn át
-nhánh còn lại. Tài liệu (buổi 13) chọn ngẫu nhiên $m$ trong $n$ đặc trưng ở mỗi nút, với bài phân loại thường dùng
-$m \\approx \\sqrt{{n}}$; mô hình chốt dùng `max_features = 0,33`, tức $m = \\text{{floor}}(0{{,}}33 \\cdot 7) = {m_dac_trung}$
-đặc trưng ở bản chạy tay và $m = {m_chot}$ ở mô hình chốt (69 đặc trưng). Mã nguồn tạo một rng cho mỗi cây từ `random_state`
-của cây và gọi `rng.choice(7, 2, replace=False)` tại mỗi nút khi nút được xử lý theo chiều sâu, nhánh trái trước. Mỗi
-nút dừng thành lá khi: $Gini(S) \\le 10^{{-12}}$ (thuần khiết); độ sâu $\\ge$ `max_depth` = {SAU}; số dòng $n <$
-`min_samples_split` = {SPLIT_MIN}; hoặc $n < 2 \\times$ `min_samples_leaf` = {2 * LA_MIN}; sau khi xét ngưỡng, nút cũng
-dừng nếu không có ứng viên nào cho $GG > 10^{{-12}}$ (vì `min_impurity_decrease` = 0). Thuộc tính được rút nhưng không có trong
-bảng ứng viên là thuộc tính không có ngưỡng hợp lệ tại nút đó (mọi giá trị bằng nhau hoặc điểm cắt duy nhất vi phạm
-`min_samples_leaf`).""")
-T.bang("Trọng số lớp của ba cây", "rf-trong-so", ["Cây", "$m_\\text{Sat}, m_\\text{Som}, m_\\text{Vua}$",
-       "$w_\\text{Sat}, w_\\text{Som}, w_\\text{Vua}$", "Tổng trọng số mỗi lớp"],
-       [[c["so"], " / ".join(str(int(v)) for v in c["mc"]), " / ".join(so_gon(v, 2) for v in c["wc"]),
-         " / ".join(so_gon(c["mc"][i] * c["wc"][i], 2) for i in range(3))] for c in cay],
-       rong="0.8,2.6,2.8,2.6", can="clcc")
 
 # Cây 1: thay số đủ từng nút
 c1 = cay[0]
-T.doan(f"""**Cây 1.** Ở Bước 1, cây 1 rút {', '.join(D[int(i)] for i in c1['bidx'])}; trọng số lớp là
-$w_\\text{{Sat}} = {so_gon(c1['wc'][0], 2)}$, $w_\\text{{Som}} = {so_gon(c1['wc'][1], 2)}$,
-$w_\\text{{Vua}} = {so_gon(c1['wc'][2], 2)}$. Dưới đây thay số từng nút theo đúng thứ tự duyệt của mã nguồn.""")
+T.doan(f"**Cây 1** ($w = ({so_gon(c1['wc'][0], 2)}, {so_gon(c1['wc'][1], 2)}, {so_gon(c1['wc'][2], 2)})$):")
 for k, nd in enumerate(c1["nodes"]):
     if nd["chon"] is None:
-        T.doan(f"""**Nút {k}** là lá: $n = {nd['n']}$ dòng, $(W_\\text{{Sat}}, W_\\text{{Som}}, W_\\text{{Vua}}) = ({ds_trong_so(nd['counts'])})$,
-$Gini = {so(nd['gini'])}$, xác suất ba lớp $p = {vec(nd['proba'])}$. Dừng vì {nd['stop']}.""")
+        T.doan(f"**Nút {k}** (lá, {nd['stop']}): $n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$, $p = {vec(nd['proba'])}$.")
         continue
-    T.doan(f"""**Nút {k}** (độ sâu {nd['depth']}, $n = {nd['n']}$ dòng bootstrap, tổng trọng số
-$W = {tex_gon(nd['counts'].sum(), 2)}$, $(W_\\text{{Sat}}, W_\\text{{Som}}, W_\\text{{Vua}}) = ({ds_trong_so(nd['counts'])})$).
-Theo công thức $p_c = W_c/W$ và Gini ba lớp có trọng số:""")
+    T.doan(f"**Nút {k}** (sâu {nd['depth']}, $n = {nd['n']}$, $W = {tex_gon(nd['counts'].sum(), 2)}$: {ds_trong_so(nd['counts'])}; rút {ds_feats(nd['feats'])}):")
     T.ct(ct_gini(f"S_{{{c1['so']},{k}}}", nd["counts"]))
-    T.doan(f"""Rng của cây 1 (hạt giống cây {c1["tree_seed"]}) rút được $m = {m_dac_trung}$ đặc trưng: {ds_feats(nd["feats"])}.
-Mọi ngưỡng hợp lệ của các thuộc tính này được tính theo công thức $GG$ ở trên và ghi ở @bang-rf-cay{c1['so']}-nut{k}.""")
     bang_ung_vien(c1, k)
     u = nd["chon"]
-    them = (" $x_6$ Online TA là cột One-hot chỉ nhận giá trị 0 và 1 nên chỉ có một ngưỡng 0,5."
-            if u["j"] == 5 else "")
-    T.doan(f"""Phép chia được chọn là {ten_feat(u['j'])} $\\le {tex_gon(u['t'], 3)}$ vì có $GG$ lớn nhất ({so(u['gain'])}).{them}
-Hai nhánh có tổng trọng số $W_\\text{{trái}} = {tex_gon(u['left'].sum(), 2)}$ và
-$W_\\text{{phải}} = {tex_gon(u['right'].sum(), 2)}$; Gini từng nhánh:""")
-    T.ct(ct_gini(r"S_\text{trái}", u["left"]), ct_gini(r"S_\text{phải}", u["right"]), ct_gain(f"S_{{{c1['so']},{k}}}", nd, u))
-    if (cung := cau_cung_gain(c1, k)):
-        T.doan(cung.strip())
-    T.doan(f"""Nút {k} chia thành nút {nd['left']} (${KH[u['j']]} \\le {tex_gon(u['t'], 3)}$) và nút {nd['right']}
-(${KH[u['j']]} > {tex_gon(u['t'], 3)}$).""")
+    T.doan(f"Chọn {ten_feat(u['j'])} $\\le {tex_gon(u['t'], 3)}$ → nút {nd['left']}, nút {nd['right']}:")
+    T.ct(ct_gini(r"S_\text{trái}", u["left"]) + r", \qquad " + ct_gini(r"S_\text{phải}", u["right"]),
+         ct_gain(f"S_{{{c1['so']},{k}}}", nd, u))
 
 # Cây 2 và 3
 for c in cay[1:]:
     b = c["so"]
-    T.doan(f"""**Cây {b}.** Mẫu bootstrap ở Bước 1 gồm {dem_xuat_hien(c['bidx'])}; trọng số lớp
-$w_\\text{{Sat}} = {so_gon(c['wc'][0], 2)}$, $w_\\text{{Som}} = {so_gon(c['wc'][1], 2)}$,
-$w_\\text{{Vua}} = {so_gon(c['wc'][2], 2)}$. Nút gốc của cây {b} có cùng phân bố trọng số $(3, 3, 3)$ như cây 1 nên
-$Gini = 2/3$; cách tính các ứng viên và $GG$ giống cây 1, @bang-rf-cay{b}-nut0 ghi đủ mọi ứng viên tại nút gốc.""")
+    T.doan(f"**Cây {b}** ($w = ({so_gon(c['wc'][0], 2)}, {so_gon(c['wc'][1], 2)}, {so_gon(c['wc'][2], 2)})$):")
     for k, nd in enumerate(c["nodes"]):
         if nd["chon"] is None:
-            T.doan(f"""**Nút {k}** là lá: $n = {nd['n']}$ dòng, $(W_\\text{{Sat}}, W_\\text{{Som}}, W_\\text{{Vua}}) = ({ds_trong_so(nd['counts'])})$,
-$Gini = {so(nd['gini'])}$, xác suất ba lớp $p = {vec(nd['proba'])}$. Dừng vì {nd['stop']}.""")
+            T.doan(f"**Nút {k}** (lá, {nd['stop']}): $n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$, $p = {vec(nd['proba'])}$.")
             continue
         if k == 0:
-            T.doan(f"""**Nút 0 (gốc, độ sâu 0, $n = {nd['n']}$)**: $(W_\\text{{Sat}}, W_\\text{{Som}}, W_\\text{{Vua}}) = ({ds_trong_so(nd['counts'])})$.""")
+            T.doan(f"**Nút 0** ($n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$; rút {ds_feats(nd['feats'])}):")
             T.ct(ct_gini(f"S_{{{b},0}}", nd["counts"]))
         else:
-            T.doan(f"""**Nút {k}** (độ sâu {nd['depth']}, $n = {nd['n']}$ dòng, tổng trọng số $W = {tex_gon(nd['counts'].sum(), 2)}$,
-$(W_\\text{{Sat}}, W_\\text{{Som}}, W_\\text{{Vua}}) = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$).""")
-        T.doan(f"""Rng của cây {b} (hạt giống cây {c["tree_seed"]}) rút được $m = {m_dac_trung}$ đặc trưng: {ds_feats(nd["feats"])};
-các ứng viên và kết quả ở @bang-rf-cay{b}-nut{k}.""")
+            T.doan(f"**Nút {k}** (sâu {nd['depth']}, $n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$; rút {ds_feats(nd['feats'])}):")
         bang_ung_vien(c, k)
         u = nd["chon"]
-        T.doan(f"Phép chia được chọn là {ten_feat(u['j'])} $\\le {tex_gon(u['t'], 3)}$ có $GG$ lớn nhất:")
+        T.doan(f"Chọn {ten_feat(u['j'])} $\\le {tex_gon(u['t'], 3)}$ → nút {nd['left']}, nút {nd['right']}:")
         T.ct(ct_gain(f"S_{{{b},{k}}}", nd, u))
-        if (cung := cau_cung_gain(c, k)):
-            T.doan(cung.strip())
-        T.doan(f"""Nút {k} chia thành nút {nd['left']} (${KH[u['j']]} \\le {tex_gon(u['t'], 3)}$) và nút {nd['right']}
-(${KH[u['j']]} > {tex_gon(u['t'], 3)}$).""")
 
 # #### Bước 3
 T.muc("Bước 3: Tổng hợp ba cây theo Soft Voting")
-T.doan("""Xác suất ba lớp tại một lá là tổng trọng số của từng lớp trong lá chia cho tổng trọng số của lá (cùng công thức
-$p_c = W_c/W$ ở Bước 2). Mỗi cây trả về một vector xác suất 3 lớp; Soft Voting là trung bình cộng của ba vector:""")
 T.ct(r"p_c(\text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad "
      r"p^{(b)} = [p_\text{Sat}^{(b)};\ p_\text{Som}^{(b)};\ p_\text{Vua}^{(b)}], \qquad "
      r"P_\text{soft} = \frac{1}{B}\sum_{b=1}^{B} p^{(b)}")
-T.doan(f"""Nhãn dự đoán của rừng là lớp có $P_\\text{{soft}}$ lớn nhất. Tài liệu (buổi 13) mô tả Hard Voting: mỗi cây chọn
-một lớp (lớp có xác suất lá lớn nhất), xác suất của lớp bằng số cây chọn lớp đó chia cho số cây. Mã nguồn mặc định
-`voting = "hard"`, còn mô hình chốt dùng `voting = "soft"` — đây là phần mở rộng của mã nguồn; so sánh hai cách ở
-@bang-rf-la và đơn validation bên dưới:""")
 T.ct(r"\hat{y}^{(b)} = \text{argmax}_c\ p_c^{(b)}, \qquad "
      r"P_\text{hard}(c) = \frac{\text{số cây dự đoán lớp } c}{B}")
 dong_la = []
@@ -547,24 +450,17 @@ for c in cay:
             dong_la.append([c["so"], k, nd["n"], ds_trong_so(nd["counts"]),
                             *(so(nd["proba"][i]) for i in range(3)), LOP[int(nd["proba"].argmax())]])
 T.bang("Xác suất ba lớp tại các lá của ba cây", "rf-la",
-       ["Cây", "Lá", "$n$", "$W$ Sat / Som / Vua", "$p_\\text{Sat}$", "$p_\\text{Som}$", "$p_\\text{Vua}$", "Lớp theo `argmax`"],
-       dong_la, rong="0.7,0.7,0.7,2.2,1.3,1.3,1.3,1.8", can="cccrrrrc")
-T.doan("""Nếu hai lớp có xác suất bằng nhau, `argmax` lấy lớp đứng trước trong `classes_` (ví dụ lá 6 của cây 3 có 0,5 và 0,5, nhãn là `Som`).""")
-
+       ["Cây", "Lá", "$n$", "$W$ Sat/Som/Vua", "$p_\\text{Sat}$", "$p_\\text{Som}$", "$p_\\text{Vua}$", "Lớp"],
+       dong_la, rong="0.7,0.7,0.7,2.2,1.3,1.3,1.3,1.6", can="cccrrrrc")
 
 # #### Kết quả trung gian
 T.muc("Kết quả trung gian: ba cây và độ quan trọng thuộc tính")
-T.doan(f"""Ba cây có tổng cộng {sum(len(c['nodes']) for c in cay)} nút:
-""" + "; ".join(f"cây {c['so']} có {len(c['nodes'])} nút, {sum(1 for nd in c['nodes'] if nd['chon'] is None)} lá, "
-                f"sâu {max(nd['depth'] for nd in c['nodes'])}" for c in cay) + ".")
 for c in cay:
     dong = [[k, dieu_kien(nd), nd["n"], ds_trong_so(nd["counts"]), so(nd["gini"]), cot_ket_qua(nd)]
             for k, nd in enumerate(c["nodes"])]
     T.bang(f"Các nút của cây {c['so']}", f"rf-cay{c['so']}",
-           ["Nút", "Đường đi từ gốc", "$n$", "Trọng số Sat / Som / Vua", "Gini", "Phép chia / dừng"],
-           dong, rong="1.0,4.0,0.7,2.3,1.2,4.6", can="clcrrl")
-T.doan("""**Độ quan trọng của thuộc tính.** Mã nguồn cộng dồn Gain có trọng số ở các nút chia theo thuộc tính $j$ (đúng bằng
-`weighted_gain` = $(W(S)/W_\\text{gốc}) \\times GG(S)$ đã dùng khi chia), chuẩn hóa từng cây rồi lấy trung bình các cây:""")
+           ["Nút", "Đường đi từ gốc", "$n$", "$W$ Sat/Som/Vua", "Gini", "Phép chia / dừng"],
+           dong, rong="0.9,4.0,0.7,2.2,1.2,4.6", can="clcrrl")
 T.ct(r"I_j^{(b)} = \sum_{S \text{ chia bởi } j \text{ trong cây } b} \frac{W(S)}{W_\text{gốc}}\,GG(S), \qquad "
      r"\tilde I_j^{(b)} = \frac{I_j^{(b)}}{\sum_k I_k^{(b)}}, \qquad "
      r"\bar I_j = \frac{1}{B}\sum_{b=1}^{B} \tilde I_j^{(b)}")
@@ -579,76 +475,31 @@ T.bang("Độ quan trọng thuộc tính của ba cây và trung bình", "rf-qua
        [[f"Cây {c['so']}", *(so(c["imp"][j]) for j in range(len(COT)))] for c in cay]
        + [["Trung bình $\\bar I_j$", *[so(np.mean([c["imp"][j] for c in cay])) for j in range(len(COT))]]],
        rong="1.8,1.5,1.5,1.5,1.5,1.5,1.5,1.5", can="lrrrrrrr")
-T.doan("Thuộc tính không được dùng để chia trong cả ba cây có độ quan trọng bằng 0.")
 
 # #### Giải thích cách mô hình tạo ra kết quả đầu ra
 T.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
-T.doan(f"""Lấy một đơn hủy thật của tập validation: dòng {idx_val} của bảng `bookings_clean` (đơn hủy đầu tiên theo thứ tự
-bảng mà nhãn `argmax` của xác suất hiệu chỉnh của mô hình chốt khác nhãn `argmax` của xác suất thô, dùng để minh họa việc
-nhãn vẫn lấy từ xác suất thô). Đơn có `lead_time` = {so_gon(r_val.lead_time)}, `adr` = {so_gon(r_val.adr, 2)},
-`total_nights` = {so_gon(r_val.total_nights)}, `total_guests` = {so_gon(r_val.total_guests)}, `cancel_gap` =
-{so_gon(r_val.cancel_gap)}, `deposit_type` = {r_val.deposit_type}; kênh phân phối là TA/TO, phân khúc là Online TA và có
-{so_gon(r_val.total_of_special_requests)} yêu cầu đặc biệt. Sau tiền xử lý, $x = [{r';\; '.join(tex_gon(v, 3) for v in x_val)}]$.
-Đơn đi từ gốc qua ba cây:""")
+T.doan(f"""Với mỗi đơn mới, Random Forest cho vector đặc trưng $x$ đi qua từng cây để lấy vector xác suất 3 lớp tại lá, rồi tính trung bình (Soft Voting) và chọn lớp lớn nhất. Ở mô hình chốt (100 cây), nhãn giữ theo xác suất thô còn xác suất hiệu chỉnh Sigmoid dùng để ước tính tiền có thể mất. Minh họa trên đơn validation dòng {idx_val} (`cancel_gap` = {so_gon(r_val.cancel_gap)}, `deposit_type` = {r_val.deposit_type}), $x = [{r';\; '.join(tex_gon(v, 3) for v in x_val)}]$:""")
 for b, (c, dd, la) in enumerate(zip(cay, duong_rung, la_rung)):
-    cau = []
-    for (k, f, t, trai) in dd:
-        nd = c["nodes"][k]
-        nxt = nd["left"] if trai else nd["right"]
-        cau.append(f"Nút {k}: ${KH[f]} = {tex_gon(x_val[f], 3)} {'\\le' if trai else '>'} {tex_gon(t, 3)}$ nên sang nhánh "
-                   f"{'trái' if trai else 'phải'}, tới nút {nxt}.")
+    cau = "; ".join(f"Nút {k}: ${KH[f]} = {tex_gon(x_val[f], 3)} {'\\le' if trai else '>'} {tex_gon(t, 3)}$ → {c['nodes'][k]['left'] if trai else c['nodes'][k]['right']}"
+                    for (k, f, t, trai) in dd)
     la_nd = c["nodes"][la]
-    T.y(f"Cây {b + 1}: " + " ".join(cau) + f" Lá {la} có $W$ = ({ds_trong_so(la_nd['counts'])}), nên "
-        f"$p^{{({b + 1})}} = {vec(leaf_xac[b])}$.")
-T.doan("Lấy trung bình ba vector xác suất theo Soft Voting, sau đó chọn lớp có xác suất lớn nhất:")
+    T.y(f"Cây {b + 1}: {cau} (lá {la}, $W = ({ds_trong_so(la_nd['counts'])})$, $p^{{({b + 1})}} = {vec(leaf_xac[b])}$).")
 T.ct(rf"\bar P = \frac{{1}}{{3}}\left({vec(leaf_xac[0])} + {vec(leaf_xac[1])} + {vec(leaf_xac[2])}\right) = {vec(pp_val)}")
 nhan_cay = [LOP[int(p.argmax())] for p in leaf_xac]
 hard = np.array([sum(1 for z in nhan_cay if z == lop) / N_C for lop in LOP])
-T.doan(f"""Nhãn dự đoán của rừng nhỏ là `{LOP[int(pp_val.argmax())]}` (lớp có $P_\\text{{soft}}$ lớn nhất); nhãn thật của đơn
-là `{r_val.cancel_timing}`. Rừng nhỏ dự đoán {'đúng' if LOP[int(pp_val.argmax())] == r_val.cancel_timing else 'sai'}; đây là rừng
-{N_C} cây học từ {N} đơn chỉ để minh họa cách tính, không dùng để đánh giá mô hình. Với Hard Voting (tài liệu), ba cây dự
-đoán lần lượt là `{nhan_cay[0]}`, `{nhan_cay[1]}`, `{nhan_cay[2]}`, nên $P_\\text{{hard}} = {vec(hard)}$ và nhãn Hard Voting
-là `{LOP[int(hard.argmax())]}`; Soft Voting cho phân bố mịn hơn thay vì chỉ ba mức rời rạc.""")
-T.doan(f"""**Hậu xử lý lúc chốt: Sigmoid Calibration và nhãn từ xác suất thô.** Mô hình chốt là `CalibratedKeepLabel` bọc
-`FrozenEstimator(Pipeline)` gồm `prep` và `RandomForest` 100 cây; hệ số hiệu chỉnh Sigmoid được học trên validation cho
-mô hình 100 cây này, nên không áp $a_c, b_c$ vào rừng nhỏ {N_C} cây ở trên.""")
-T.doan(f"""Với đúng đơn validation này, lấy xác suất thô của rừng đã chốt (100 cây) theo thứ tự `Sat_ngay`, `Som`, `Vua`:
-$p = {vec(raw_chot)}$.""")
-T.doan("""Kiểm tra mã `sklearn` 1.10: `_CalibratedClassifier.predict_proba` gọi `_get_calibration_logits`; với đầu vào
-`predict_proba` và `method="sigmoid"`, `_ensure_logits` cắt xác suất vào $[\\epsilon, 1-\\epsilon]$ rồi đổi sang logit
-$T = \\ln(p/(1-p))$.""")
-T.doan("""Sau đó `_SigmoidCalibration.predict(T)` tính $\\text{expit}(-(aT+b))$. Vì vậy tính tay phải đi qua bước logit này:""")
-T.ct(r"\tilde p_c = \text{clip}(p_c;\ \epsilon,\ 1-\epsilon), \qquad T_c = \ln\frac{\tilde p_c}{1-\tilde p_c}")
-T.ct(r"q_c = \frac{1}{1 + e^{a_c T_c + b_c}}, \qquad P^\text{cal}_c = \frac{q_c}{\sum_{c'} q_{c'}}")
-T.doan(f"""với $\\epsilon = {tex(eps * 1e16, 2)} \\times 10^{{-16}}$ là epsilon của số thực 64 bit; ở đơn này
-mọi $p_c$ nằm trong khoảng $(\\epsilon, 1-\\epsilon)$ nên không bị cắt. @bang-rf-hieu-chinh ghi $a_c, b_c$ lưu trong
-mô hình (theo thứ tự `classes_` = `Sat_ngay`, `Som`, `Vua`), các giá trị trung gian và kết quả; phép chia cho tổng đưa tổng
-xác suất về 1.""")
+T.doan(f"Soft Voting → `{LOP[int(pp_val.argmax())]}` (nhãn thật: `{r_val.cancel_timing}`); Hard Voting ({', '.join(nhan_cay)}) → $P_\\text{{hard}} = {vec(hard)}$, nhãn `{LOP[int(hard.argmax())]}`.")
+T.doan(f"**Hậu xử lý (Sigmoid Calibration trên mô hình chốt 100 cây):** $p_\\text{{thô}} = {vec(raw_chot)}$, $\\epsilon = {tex(eps * 1e16, 2)} \\times 10^{{-16}}$:")
+T.ct(r"\tilde p_c = \text{clip}(p_c;\ \epsilon,\ 1-\epsilon), \qquad T_c = \ln\frac{\tilde p_c}{1-\tilde p_c}, \qquad "
+     r"q_c = \frac{1}{1 + e^{a_c T_c + b_c}}, \qquad P^\text{cal}_c = \frac{q_c}{\sum_{c'} q_{c'}}")
 T.bang("Sigmoid Calibration cho đơn validation dòng " + str(idx_val), "rf-hieu-chinh",
        ["Lớp", "$a_c$", "$b_c$", "$p_c$ thô", "$T_c$", "$q_c$", "$P^\\text{cal}_c$"],
        [[LOP[i], so(a_c[i]), so(b_c[i]), so(raw_chot[i]), so(T_c[i]), so(q_c[i]), so(cal_tay[i])] for i in range(3)],
        rong="1.6,1.7,1.7,1.9,1.9,1.7,2.2", can="lrrrrrr")
-T.doan(f"""Kết quả tính tay $P^\\text{{cal}} = {vec(cal_tay)}$ trùng xác suất `predict_proba` của mô hình chốt.""")
-T.doan(f"""Nhãn `argmax` của xác suất thô là `{nhan_tho}`, của xác suất hiệu chỉnh là `{nhan_hieu_chinh}`;
-`CalibratedKeepLabel.predict` trả về `{nhan_chot}` (nhãn của mô hình gốc, tức lấy từ xác suất thô), đúng thiết kế.""")
-T.doan("""**Tiền có thể mất.** Theo `src/revenue.py` (`money_at_risk`), giá trị danh nghĩa của đơn là $adr \\times$ số đêm;
-tiền có thể mất là 0 nếu đơn đặt cọc `Non Refund` (cọc đã thu), còn lại là xác suất hủy nhân xác suất sát ngày khi hủy nhân
-giá trị đơn:""")
-T.ct(r"\text{giá trị đơn} = adr \times \text{số đêm}")
-T.ct(r"\text{tiền có thể mất} = \begin{cases} 0 & \text{nếu cọc Non Refund} \\ "
+T.doan(f"Kết quả $P^\\text{{cal}} = {vec(cal_tay)}$; nhãn từ xác suất thô = `{nhan_tho}` (`CalibratedKeepLabel.predict` = `{nhan_chot}`), từ hiệu chỉnh = `{nhan_hieu_chinh}`.")
+T.doan(f"**Tiền có thể mất** (`adr` = {so_gon(adr_val, 2)}, số đêm = {so_gon(dem_val)}, giá trị = {so(gia_tri_tay, 2)}, $P(\\text{{hủy}}) = {so(p_huy)}$, $P(\\text{{Sát ngày}}|\\text{{hủy}}) = {so(p_sat)}$):")
+T.ct(r"\text{giá trị đơn} = adr \times \text{số đêm}, \qquad "
+     r"\text{tiền có thể mất} = \begin{cases} 0 & \text{nếu cọc Non Refund} \\ "
      r"P(\text{hủy}) \cdot P(\text{Sát ngày} \mid \text{hủy}) \cdot adr \cdot \text{số đêm} & \text{nếu khác} \end{cases}")
-T.doan(f"""Ở đây $P(\\text{{hủy}}) = {so(p_huy)}$ lấy từ cột lớp 1 của `predict_proba` ở mô hình xác suất hủy đã chốt
-(`mo_hinh_chot` với tên `xac_suat_huy__random_forest`); $P(\\text{{Sát ngày}} \\mid \\text{{hủy}}) = {so(p_sat)}$ là xác suất
-hiệu chỉnh của lớp `Sat_ngay` từ mô hình thời điểm hủy đã chốt (đúng như `revenue.score_bookings` dùng `predict_proba`
-của mô hình chốt). Đơn này có `adr` =
-{so_gon(adr_val, 2)}, số đêm = {so_gon(dem_val)}, nên giá trị đơn = {so_gon(adr_val, 2)} $\\times$ {so_gon(dem_val)} =
-{so(gia_tri_tay, 2)} và `deposit_type` = {deposit_val} nên không phải trường hợp bằng 0:""")
 T.ct(rf"\text{{tiền có thể mất}} = {tex(p_huy)} \times {tex(p_sat)} \times {tex(adr_val, 2)} \times {tex_gon(dem_val, 2)} = {tex(tien_mat_tay)}")
-T.doan(f"""Giá trị này trùng kết quả của `revenue.money_at_risk`. Với đơn `Non Refund`, công thức cho 0 dù xác suất hủy cao,
-vì toàn bộ giá trị đơn đã được giữ bằng cọc.""")
-T.doan(f"""Khi chạy mã nguồn `train_random_forest.py` trên cùng dữ liệu và tham số, số cây, chỉ số Bootstrap, hạt giống
-từng cây, số nút, đặc trưng chia, ngưỡng chia, phân bố trọng số các lớp ở từng nút, Gini, số đơn mỗi nút, độ sâu, con
-trái/phải, xác suất lá, xác suất Soft Voting và độ quan trọng thuộc tính đều trùng với kết quả tính tay; xác suất Sigmoid
-Calibration tính tay trùng `predict_proba` của mô hình chốt và tiền có thể mất trùng `money_at_risk`. Mô hình chốt được
-tổng hợp từ 100 cây và học từ {nguyen((train.is_canceled == 1).sum())} đơn đã hủy của tập train, 69 đặc trưng, theo đúng ba bước trên.""")
+T.doan(f"Mọi kết quả khớp `src/train_random_forest.py`, `predict_proba` mô hình chốt ({nguyen((train.is_canceled == 1).sum())} đơn, 69 đặc trưng) và `revenue.money_at_risk`.")
 T.ghi("thoi_diem_huy")

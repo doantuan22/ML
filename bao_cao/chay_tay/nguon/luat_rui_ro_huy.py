@@ -156,69 +156,41 @@ def bang_thu(k, ma):
 
 
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"""Cây luật dự đoán một đơn đặt phòng có bị hủy hay không (`is_canceled`: 1 là hủy, 0 là không hủy), rồi gắn cho mỗi lá
-một hành động. Dữ liệu chạy tay là {N} đơn thật lấy từ tập train của bảng đã tiền xử lý `bookings_clean`, rút ngẫu nhiên
-{MOI_LOP} đơn không hủy và {MOI_LOP} đơn hủy (`random_state = {HAT_GIONG}`). Hạt giống được chọn để {N} đơn đủ cho cây chia hết hai tầng.""")
-T.doan("""Các đơn đi qua đúng phép biến đổi của mô hình đã chốt: cột số giữ nguyên, cột phân loại đổi sang One-hot Encoding.
-Từ 96 đặc trưng sau biến đổi, bản chạy tay giữ bốn đặc trưng có độ quan trọng cao nhất trong mô hình đã chốt. Với One-hot Encoding:""")
+T.doan(f"""Bài toán xây dựng cây luật phân loại đơn đặt phòng bị hủy (`is_canceled`: 1 là hủy, 0 là không hủy) và gắn hành động ứng phó cho từng lá. Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({MOI_LOP} không hủy, {MOI_LOP} hủy, `random_state = {HAT_GIONG}`), qua One-hot Encoding và giữ 4 đặc trưng quan trọng nhất: `lead_time` ($x_1$), `total_of_special_requests` ($x_2$), `country_PRT` ($x_3$), `market_segment_Online TA` ($x_4$).""")
 T.ct(r"x_3 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases} \qquad "
      r"x_4 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
 T.bang(f"{N} đơn train và bốn đặc trưng sau tiền xử lý", "ct-dt-du-lieu",
-       ["Đơn", "Dòng trong bảng", "Quốc gia", "Phân khúc", "$x_1$ số ngày đặt trước", "$x_2$ số yêu cầu đặc biệt", "$x_3$ PRT",
-        "$x_4$ Online TA", "$y$"],
+       ["Đơn", "Dòng", "Quốc gia", "Phân khúc", "$x_1$", "$x_2$", "$x_3$", "$x_4$", "$y$"],
        [[D[i], mau.index[i], mau.country.iloc[i], mau.market_segment.iloc[i], *(so(v, 0) for v in X[i]), y[i]] for i in range(N)],
-       rong="1.1,1.7,1.7,2.6,1.9,2,1.2,1.6,0.9", can="lrllrrrrr")
-T.bang("Tham số của mô hình đã chốt và của bản chạy tay", "ct-dt-tham-so", ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"], [
-    ["`criterion`", "gini", "gini", "Giữ nguyên"],
-    ["`class_weight`", "None", "None", "Mỗi đơn có trọng số 1"],
-    ["`min_samples_split`", "2", "2", "Giữ nguyên"],
-    ["`max_depth`", "6", str(SAU), f"Giảm vì chỉ có {N} đơn"],
-    ["`min_samples_leaf`", "200", str(LA_MIN), f"Giảm vì chỉ có {N} đơn"]], rong="4,3.4,2.6,6")
-T.doan("""Mọi phép tính dùng số chưa làm tròn, kết quả viết ra làm tròn 4 chữ số thập phân. Nếu nhân lại từ các số đã làm tròn, chữ số cuối có thể lệch 1 đơn vị.""")
+       rong="1.0,1.6,1.6,2.4,1.3,1.1,1.0,1.0,0.8", can="lrllrrrrr")
+T.doan(f"""**Tham số** (mô hình chốt → chạy tay): `criterion = gini`, `class_weight = None`, `min_samples_split = 2`; `max_depth`: 6 → {SAU}; `min_samples_leaf`: 200 → {LA_MIN}. Các phép tính dùng số chưa làm tròn, hiển thị 4 chữ số thập phân.""")
 
 T.muc("Bước 1: Tính độ hỗn loạn Gini của nút gốc")
-T.doan("""Gini đo mức lẫn lộn của nhãn trong một nút $S$. Gọi $p_c$ là tỷ lệ đơn có nhãn $c$ trong $S$:""")
 T.ct(r"Gini(S) = 1 - \sum_{c} p_c^2, \qquad p_c = \frac{\text{số đơn nhãn } c \text{ trong } S}{|S|}")
-T.doan(f"""Nút chỉ có một loại nhãn thì Gini bằng 0; hai nhãn chia đôi thì Gini đạt lớn nhất là 0,5. Nút gốc (nút 0) chứa cả {N} đơn,
-gồm {nut[0]['dem'][0]} đơn không hủy và {nut[0]['dem'][1]} đơn hủy:""")
+T.doan(f"Nút gốc (nút 0) có {N} đơn ({nut[0]['dem'][0]} không hủy, {nut[0]['dem'][1]} hủy):")
 T.ct(ct_gini("S_0", nut[0]["dem"]))
 
 T.muc("Bước 2: Tính Gini Gain cho từng thuộc tính tại nút gốc")
-T.doan("""Với mỗi thuộc tính $A$, thuật toán sắp các đơn theo giá trị tăng dần rồi thử chia đôi tại điểm giữa hai giá trị liền kề
-khác nhau $a < b$. Đơn có $x_A \\le t$ sang nhánh trái, còn lại sang nhánh phải:""")
-T.ct(r"t = \frac{a + b}{2}", r"GG(S, A) = Gini(S) - \frac{|S_\text{trái}|}{|S|}\,Gini(S_\text{trái}) - \frac{|S_\text{phải}|}{|S|}\,Gini(S_\text{phải})")
-T.doan("""Hai tỷ số $|S_v|/|S|$ là trọng số theo kích thước nhánh, nên một nhánh rất thuần nhưng ít đơn không lấn át nhánh còn lại.
-$GG$ càng lớn thì phép chia càng làm nhãn bớt lẫn lộn.""")
+T.ct(r"t = \frac{a + b}{2}, \qquad GG(S, A) = Gini(S) - \frac{|S_\text{trái}|}{|S|}\,Gini(S_\text{trái}) - \frac{|S_\text{phải}|}{|S|}\,Gini(S_\text{phải})")
 g0 = nut[0]["chon"]
 xep = sorted(range(N), key=lambda i: X[i, g0["j"]])
-T.doan(f"""Ví dụ với {ten(g0['j'])}. Thứ tự tăng dần là: {', '.join(f'{D[i]} ({so(X[i, g0["j"]], 0)})' for i in xep)}.
-Vì `min_samples_leaf = {LA_MIN}`, hai điểm cắt ngoài cùng (chỉ để lại 1 đơn ở một nhánh) bị bỏ. Xét điểm cắt giữa {so(g0['a'], 0)} và {so(g0['b'], 0)}:""")
-T.ct(rf"t = \frac{{{tex(g0['a'], 0)} + {tex(g0['b'], 0)}}}{{2}} = {tex(g0['t'], 1)}")
-T.doan(f"""Nhánh trái có {sum(g0['trai'])} đơn ({g0['trai'][0]} không hủy, {g0['trai'][1]} hủy), nhánh phải có {sum(g0['phai'])} đơn
-({g0['phai'][0]} không hủy, {g0['phai'][1]} hủy):""")
-T.ct(ct_gini(r"S_\text{trái}", g0["trai"]), ct_gini(r"S_\text{phải}", g0["phai"]), ct_gain("S_0", nut[0], g0))
-T.doan("""Làm tương tự cho mọi điểm cắt còn lại của cả bốn thuộc tính được @bang-ct-dt-nut0. Cột One-hot chỉ có hai giá trị 0 và 1
-nên chỉ có một ngưỡng là 0,5.""")
+T.doan(f"""Xét {ten(g0['j'])} tăng dần: {', '.join(f'{D[i]} ({so(X[i, g0["j"]], 0)})' for i in xep)}. Với `min_samples_leaf = {LA_MIN}`, điểm cắt giữa {so(g0['a'], 0)} và {so(g0['b'], 0)} cho trái {sum(g0['trai'])} đơn ({g0['trai'][0]}/{g0['trai'][1]}), phải {sum(g0['phai'])} đơn ({g0['phai'][0]}/{g0['phai'][1]}):""")
+T.ct(rf"t = \frac{{{tex(g0['a'], 0)} + {tex(g0['b'], 0)}}}{{2}} = {tex(g0['t'], 1)}",
+     ct_gini(r"S_\text{trái}", g0["trai"]) + r", \qquad " + ct_gini(r"S_\text{phải}", g0["phai"]),
+     ct_gain("S_0", nut[0], g0))
 bang_thu(0, "ct-dt-nut0")
 
 T.muc("Bước 3: Chọn phép chia tốt nhất và lặp lại cho nút con")
 c1, c2 = nut[0]["con"]
-T.doan(f"""Gain lớn nhất ở nút gốc là {so(g0['gain'])}, thuộc về {ten(g0['j'])} với ngưỡng {so(g0['t'], 1)}. Nút gốc được chia thành:""")
-T.y(f"Nút {c1} ({nguong(g0['j'], g0['t'])}): {ds_don(nut[c1]['ds'])}.",
-    f"Nút {c2} (${KH[g0['j']]} > {tex(g0['t'], 1)}$): {ds_don(nut[c2]['ds'])}.")
+T.doan(f"""Chọn {ten(g0['j'])} $\\le {so(g0['t'], 1)}$ ($GG = {so(g0['gain'])}$): nút {c1} ({ds_don(nut[c1]['ds'])}) và nút {c2} ({ds_don(nut[c2]['ds'])}).""")
 for k in (c1, c2):
     n, c = nut[k], nut[k]["chon"]
-    T.doan(f"""**Nút {k}** có {n['dem'][0]} đơn không hủy và {n['dem'][1]} đơn hủy. Lặp lại bước 1:""")
+    T.doan(f"**Nút {k}** ({n['dem'][0]} không hủy, {n['dem'][1]} hủy):")
     T.ct(ct_gini(f"S_{k}", n["dem"]))
-    T.doan(f"""Lặp lại bước 2 trên {len(n['ds'])} đơn của nút, được @bang-ct-dt-nut{k}. Thuộc tính không có trong bảng là thuộc tính không còn
-ngưỡng nào để mỗi nhánh đủ {LA_MIN} đơn.""")
     bang_thu(k, f"ct-dt-nut{k}")
-    bang_nhau = [u for u in n["thu"] if u is not c and abs(u["gain"] - c["gain"]) <= 1e-12]
-    T.doan(f"""Gain lớn nhất thuộc về {ten(c['j'])} với ngưỡng {so(c['t'], 1)}{' (ứng viên cùng Gain đứng sau không thay thế ứng viên đứng trước)' if bang_nhau else ''}:""")
+    T.doan(f"Chọn {ten(c['j'])} $\\le {so(c['t'], 1)}$ → nút {n['con'][0]} ({ds_don(nut[n['con'][0]]['ds'])}) và nút {n['con'][1]} ({ds_don(nut[n['con'][1]]['ds'])}):")
     T.ct(ct_gain(f"S_{k}", n, c))
-    T.doan(f"""Nút {k} chia thành nút {n['con'][0]} ({ds_don(nut[n['con'][0]]['ds'])}) và nút {n['con'][1]} ({ds_don(nut[n['con'][1]]['ds'])}).""")
-T.doan("""Bốn nút mới đều dừng và trở thành lá, theo các điều kiện dừng của mã nguồn: """
-       + "; ".join(f"nút {k} vì {nut[k]['dung']}" for k in la) + ".")
+T.doan("Điều kiện dừng (lá): " + "; ".join(f"nút {k}: {nut[k]['dung']}" for k in la) + ".")
 
 T.muc("Kết quả trung gian: cây thu được")
 dk = {0: "Gốc"}
@@ -227,23 +199,20 @@ for k in trong:
     dau = "" if k == 0 else dk[k] + "; "
     dk[nut[k]["con"][0]] = f"{dau}${KH[c['j']]} \\le {tex(c['t'], 1)}$"
     dk[nut[k]["con"][1]] = f"{dau}${KH[c['j']]} > {tex(c['t'], 1)}$"
-T.bang("Các nút của cây chạy tay", "ct-dt-cay", ["Nút", "Điều kiện từ gốc", "Đơn", "Không hủy / hủy", "Gini", "$GG$ khi chia"],
+T.bang("Các nút của cây chạy tay", "ct-dt-cay", ["Nút", "Điều kiện từ gốc", "Đơn", "0 / 1", "Gini", "$GG$"],
        [[k, dk[k], ds_don(n["ds"]) if k else "Cả 10 đơn", f"{n['dem'][0]} / {n['dem'][1]}", so(n["gini"]),
-         so(n["chon"]["gain"]) if n["chon"] else "Lá"] for k, n in enumerate(nut)], rong="1,5,4.4,2.2,1.5,1.9", can="cllcrr")
-T.doan("""**Độ quan trọng của thuộc tính.** Mã nguồn cộng dồn Gain tại các nút dùng thuộc tính $j$, mỗi nút nhân với tỷ trọng số đơn của nút,
-rồi chia cho tổng để các độ quan trọng cộng lại bằng 1:""")
+         so(n["chon"]["gain"]) if n["chon"] else "Lá"] for k, n in enumerate(nut)], rong="1,5,4.4,1.8,1.5,1.8", can="cllcrr")
+T.doan("**Độ quan trọng thuộc tính:**")
 T.ct(r"I_j = \sum_{S \text{ chia theo } j} \frac{|S|}{N}\,GG(S), \qquad \tilde{I}_j = \frac{I_j}{\sum_k I_k}")
-T.ct(*(rf"I_{{{j + 1}}} = " + " + ".join(rf"\frac{{{len(nut[k]['ds'])}}}{{{N}}} \times {tex(nut[k]['chon']['gain'])}" for k in trong if nut[k]["chon"]["j"] == j)
-       + rf" = {tex(dong_gop[j])}" for j in range(len(COT)) if dong_gop[j] > 0))
+T.ct(r", \qquad ".join(
+    rf"I_{{{j + 1}}} = " + " + ".join(rf"\frac{{{len(nut[k]['ds'])}}}{{{N}}} \times {tex(nut[k]['chon']['gain'])}" for k in trong if nut[k]["chon"]["j"] == j)
+    + rf" = {tex(dong_gop[j])}" for j in range(len(COT)) if dong_gop[j] > 0))
 T.ct(r",\qquad ".join(rf"\tilde{{I}}_{{{j + 1}}} = \frac{{{tex(dong_gop[j])}}}{{{tex(dong_gop.sum())}}} = {tex(dong_gop[j] / dong_gop.sum())}"
                       for j in range(len(COT)) if dong_gop[j] > 0))
-T.doan("Thuộc tính không được dùng để chia có độ quan trọng bằng 0.")
 
 T.muc("Bước 4: Dự đoán tại lá và gắn hành động")
-T.doan("""Xác suất của mỗi lớp tại lá là tỷ lệ đơn train của lớp đó trong lá, nhãn dự đoán là lớp có tỷ lệ lớn nhất:""")
 T.ct(r"P(y = 1 \mid \text{lá}) = \frac{\text{số đơn hủy trong lá}}{\text{số đơn trong lá}}")
-T.doan(f"""Sau khi dựng cây, mã nguồn so tỷ lệ hủy của lá với hai mốc: từ {so(HIGH_RISK_PRECISION * 100, 0)}% là mức Cao, không quá
-{so(LOW_RISK_CANCEL_RATE * 100, 0)}% là mức Thấp, còn lại là Trung bình. Với lá mức Cao, hành động còn tùy tỷ lệ đơn đi theo nhóm và tỷ lệ đơn không đặt cọc trong lá.""")
+T.doan(rf"Mức rủi ro: Cao ($\ge {so(HIGH_RISK_PRECISION * 100, 0)}\%$), Thấp ($\le {so(LOW_RISK_CANCEL_RATE * 100, 0)}\%$), còn lại Trung bình.")
 hang, ket = [], {}
 for k in la:
     g = mau.iloc[nut[k]["ds"]]
@@ -254,23 +223,14 @@ for k in la:
     hang.append([k, rf"$\frac{{{nut[k]['dem'][1]}}}{{{len(g)}}} = {tex(tk['cancel_rate'])}$", ket[k][3], so(tk["share_group"], 2),
                  so(tk["share_no_deposit"], 2), muc, ket[k][2]])
 khop("nhãn tại lá", [ket[k][3] for k in la], cay.leaf_proba()[la].argmax(axis=1))
-T.bang("Tỷ lệ hủy, mức rủi ro và hành động của bốn lá", "ct-dt-la", ["Lá", "Tỷ lệ hủy", "Nhãn", "Tỷ lệ đi theo nhóm", "Tỷ lệ không cọc", "Rủi ro", "Hành động"],
-       hang, rong="0.9,2.7,1.2,1.9,1.9,2,5.4", can="ccccccl")
-if any(nut[k]["dem"][0] == nut[k]["dem"][1] for k in la):
-    T.doan("Khi hai lớp bằng nhau, hàm `argmax` lấy lớp đứng trước, nên nhãn là 0.")
+T.bang("Tỷ lệ hủy, mức rủi ro và hành động của bốn lá", "ct-dt-la", ["Lá", "Tỷ lệ hủy", "Nhãn", "Nhóm", "Không cọc", "Rủi ro", "Hành động"],
+       hang, rong="0.9,2.7,1.1,1.6,1.8,2.0,5.4", can="ccccccl")
 
 T.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
 r = moi.iloc[0]
-T.doan(f"""Lấy một đơn chưa dùng để dựng cây, dòng {moi.index[0]} của tập validation: `lead_time` = {so(r.lead_time, 0)}, số yêu cầu đặc biệt = {so(r.total_of_special_requests, 0)},
-`country` = {r.country}, `market_segment` = {r.market_segment}. Sau tiền xử lý, $x = [{';\\; '.join(tex(v, 0) for v in x_moi)}]$. Đơn đi từ gốc:""")
-T.y(*(f"Nút {k}: ${KH[c['j']]} = {tex(x_moi[c['j']], 0)} {'\\le' if trai else '>'} {tex(c['t'], 1)}$ nên sang nhánh {'trái' if trai else 'phải'}, tới nút {nut[k]['con'][0 if trai else 1]}."
-      for k, c, trai in duong_moi))
+duong_txt = "; ".join(f"Nút {k}: ${KH[c['j']]} = {tex(x_moi[c['j']], 0)} {'\\le' if trai else '>'} {tex(c['t'], 1)}$ → nút {nut[k]['con'][0 if trai else 1]}"
+                      for k, c, trai in duong_moi)
 tk, muc, viec, nhan = ket[la_moi]
-T.doan(f"""Lá {la_moi} có {nut[la_moi]['dem'][1]} trong {sum(nut[la_moi]['dem'])} đơn train bị hủy, nên xác suất hủy là {so(tk['cancel_rate'])}, nhãn dự đoán là {nhan}
-({'hủy' if nhan else 'không hủy'}), mức rủi ro {muc} và hành động đề xuất là “{viec}”. Nhãn thật của đơn này là {r.is_canceled} ({'hủy' if r.is_canceled else 'không hủy'}).
-{'Cây dự đoán đúng.' if nhan == r.is_canceled else f'Cây dự đoán sai: cây học từ {N} đơn chỉ để minh họa cách tính, không dùng để đánh giá mô hình.'}""")
-T.doan(f"""Mỗi đường đi từ gốc đến lá đọc được thành một luật, ví dụ với lá {la_moi}: nếu {dk[la_moi].replace('; ', ' và ')} thì tỷ lệ hủy là {so(tk['cancel_rate'] * 100, 0)}%.
-Đây là lý do dự án dùng Decision Tree cho bài toán này. Cây đã chốt được dựng bằng đúng các bước trên, chỉ khác là học từ {nguyen(len(train))} đơn train và 96 đặc trưng.""")
-T.doan("""Khi chạy mã nguồn huấn luyện của dự án (`train_decision_tree.py`) trên cùng dữ liệu và tham số, số đơn, Gini, cột chia, ngưỡng, độ quan trọng
-và lá của từng đơn đều trùng với kết quả tính tay.""")
+T.doan(f"""Mô hình đưa đơn mới đi từ nút gốc theo từng điều kiện rẽ nhánh cho tới khi rơi vào một lá; tỷ lệ hủy tại lá đó quyết định nhãn dự đoán, mức rủi ro và hành động đề xuất (mỗi đường đi từ gốc đến lá là một luật dễ đọc). Minh họa trên đơn validation dòng {moi.index[0]} (`lead_time` = {so(r.lead_time, 0)}, yêu cầu = {so(r.total_of_special_requests, 0)}, `country` = {r.country}, `market_segment` = {r.market_segment}), $x = [{';\\; '.join(tex(v, 0) for v in x_moi)}]$: {duong_txt}.""")
+T.doan(f"""Kết quả tại lá {la_moi}: $P(y=1) = {so(tk['cancel_rate'])}$, nhãn dự đoán = {nhan}, rủi ro {muc}, hành động “{viec}” (nhãn thật: {r.is_canceled}). Mọi kết quả khớp với `src/train_decision_tree.py` (mô hình chốt học trên {nguyen(len(train))} đơn, 96 đặc trưng).""")
 T.ghi("luat_rui_ro_huy")

@@ -357,260 +357,108 @@ def bce_mini_ct(b):
 T = TaiLieu("Nhận diện đánh giá khẩn với Logistic Regression")
 
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"""Bài toán dự đoán một đánh giá khách sạn có cần phản hồi gấp hay không: nhãn nhị phân `urgent`, bằng 1 khi
-`Rating ≤ 2` (theo `URGENT_MAX_RATING = 2` trong `src/config.py`) và bằng 0 khi ngược lại. Mô hình biến mỗi đánh giá
-thành vector TF-IDF theo `tfidf_vectorizer` của dự án rồi phân loại bằng Logistic Regression.""")
-T.doan(f"""Dữ liệu chạy tay là {N} đánh giá thật lấy từ tập train của bảng đã tiền xử lý `reviews_clean` (`doc_bang('reviews')`),
-ở các dòng {", ".join(str(i) for i in DONG)}. Cách chọn: lọc các đánh giá tiếng Anh ngắn (khoảng {MIN_TU}–{MAX_TU} từ) của tập train
-có cả hai nhãn `urgent`, rồi chọn thủ công {N_U} đánh giá khẩn (chứa `dirty`, `not`, `old`) và {N_K} đánh giá không khẩn (chứa
-`great`) sao cho khi gọi `tfidf_vectorizer(min_df=2, max_features=4, ngram_max=2, sublinear_tf=True)` trên đúng
-{N} đánh giá này, sau bước lọc `min_df = {MIN_DF}` chỉ còn các từ mang nghĩa `dirty`, `great`, `not`, `old` (không từ dừng nào
-và không cụm 2 từ nào xuất hiện trong từ {MIN_DF} đánh giá trở lên). Vì vậy `max_features = {MAXF}` giữ đúng {NF} từ đó, không
-phải cắt từ nào và cũng không có chỗ hòa tần suất ở biên. Đây là cách chọn có chủ đích để minh họa, không phải rút ngẫu nhiên.""")
+T.doan(f"Bài toán nhận diện đánh giá khách sạn cần phản hồi gấp (nhãn nhị phân `urgent`: 1 khi `Rating ≤ 2`, 0 khi ngược lại) bằng Logistic Regression trên đặc trưng TF-IDF. Dữ liệu chạy tay gồm {N} đánh giá tiếng Anh thật lấy từ tập train của `reviews_clean` (3 khẩn, 3 không khẩn) để giữ 4 từ mang nghĩa sau bước lọc `min_df = {MIN_DF}`:")
 T.bang(f"{N} đánh giá train dùng cho bản chạy tay", "ct-lr-du-lieu",
-       ["Mã", "Dòng trong bảng", "Review (nguyên văn)", "Số từ", "`Rating`", "`urgent`"],
+       ["Mã", "Dòng", "Review (nguyên văn)", "Từ", "`Rating`", "`urgent`"],
        [[D[i], MAU.index[i], MAU.Review.iloc[i], so(so_tu.iloc[i], 0), MAU.Rating.iloc[i], Y[i]] for i in range(N)],
-       rong="1.15,1.5,9.3,1.05,1.5,1.5", can="cllrcc")
-T.doan("""Mỗi đánh giá đi qua đúng phép biến đổi TF-IDF của mô hình đã chốt: `ngram_max = 2` (từ đơn và cụm 2 từ),
-`min_df = 2`, `max_features = 4`, `sublinear_tf = True`. Mã nguồn không đặt `stop_words`, nên các từ phủ định như `not`
-được giữ lại. Bảng tham số dưới đây lấy cột “Mô hình đã chốt” từ `models/final/review_khan__logistic.json`; bản chạy
-tay khác mô hình đã chốt ở `max_features` (giảm còn 4 vì chỉ có 6 đánh giá) và `batch_size` (giảm còn 3 để chia
-6 đánh giá thành 2 mini-batch).""")
-CAC_TS = ["max_features", "min_df", "ngram_max", "sublinear_tf", "learning_rate", "lr_schedule", "power_t",
-          "epochs", "batch_size", "momentum", "early_stopping", "validation_fraction", "n_iter_no_change", "tol",
-          "fit_intercept", "shuffle", "random_state", "alpha", "l1_ratio", "class_weight"]
-GHI_CHU_TS = {
-    "max_features": f"Giảm còn {MAXF} vì chỉ có {N} đánh giá, giữ đủ 4 từ mang nghĩa",
-    "min_df": None, "ngram_max": "Giữ nguyên: từ đơn và cụm 2 từ",
-    "sublinear_tf": "Giữ nguyên: tf thay bằng 1 + ln(tf)",
-    "learning_rate": None, "lr_schedule": "Giữ nguyên: chia η cho 5 khi J ngừng giảm",
-    "power_t": "Không dùng vì `lr_schedule = adaptive`",
-    "epochs": f"Giữ nguyên; mã nguồn dừng sớm ở epoch {TL['n_iter_']}",
-    "batch_size": f"Giảm còn {BATCH}; {N} đánh giá chia thành {N // BATCH} mini-batch",
-    "momentum": None, "early_stopping": "Giữ nguyên: không tách holdout",
-    "validation_fraction": "Không dùng vì `early_stopping = false`",
-    "n_iter_no_change": None, "tol": None, "fit_intercept": "Giữ nguyên: có học hệ số chặn b",
-    "shuffle": "Giữ nguyên: xáo trộn đầu mỗi epoch", "random_state": "Hạt giống của `np.random.default_rng`",
-    "alpha": "Giữ nguyên: phạt L2, J thêm (α/2)Σw²", "l1_ratio": "Giữ nguyên: chỉ L2, không soft-threshold",
-    "class_weight": "Mỗi đánh giá có trọng số 1",
-}
-dong_ts = []
-for k in CAC_TS:
-    model_v = gt_text(P[k])
-    if k == "max_features":
-        model_v, tay_v = nguyen(P[k]), str(MAXF)
-    elif k == "batch_size":
-        model_v, tay_v = nguyen(P[k]), str(BATCH)
-    else:
-        tay_v = model_v
-    if k == "alpha":
-        model_v = tay_v = so(P[k], 5)
-    elif k == "tol":
-        model_v = tay_v = so(P[k], 4)
-    elif k == "learning_rate":
-        model_v = tay_v = so(P[k], 1)
-    elif k == "momentum":
-        model_v = tay_v = so(P[k], 1)
-    elif k == "power_t":
-        model_v = tay_v = so(P[k], 1)
-    elif k == "validation_fraction":
-        model_v = tay_v = so(P[k], 1)
-    elif k == "l1_ratio":
-        model_v = tay_v = so(P[k], 0)
-    dong_ts.append([f"`{k}`", model_v, tay_v, GHI_CHU_TS[k] or "Giữ nguyên"])
-T.bang("Tham số của mô hình đã chốt và của bản chạy tay", "ct-lr-tham-so",
-       ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"], dong_ts, rong="4.2,2.6,2.2,6.6", can="lccc")
-T.doan("""Mọi phép tính dùng số chưa làm tròn; kết quả viết ra bốn chữ số thập phân (riêng loss và J viết sáu chữ số
-vì các giá trị này nhỏ). Nếu nhân lại từ các số đã làm tròn, chữ số cuối có thể lệch 1 đơn vị.""")
+       rong="1.0,1.4,9.6,0.9,1.2,1.2", can="cllrcc")
+T.doan(f"**Tham số** (chốt → chạy tay): `max_features`: {nguyen(P['max_features'])} → {MAXF}; `min_df = {MIN_DF}`; `ngram_max = {NGRAM_MAX}`; `sublinear_tf = true`; `learning_rate` $\\eta={so(LR,1)}$; `lr_schedule = {SCHEDULE}`; `power_t = {so(P['power_t'],1)}`; `epochs = {EPOCHS}` (dừng ở {TL['n_iter_']}); `batch_size`: {nguyen(P['batch_size'])} → {BATCH}; `momentum` $\\mu={so(MU,1)}$; `early_stopping = false`; `validation_fraction = {so(P['validation_fraction'],1)}`; `n_iter_no_change = {NI}`; `tol = {so(TOL,4)}`; `fit_intercept = true`; `shuffle = true`; `random_state = {RS}`; `alpha` $\\alpha={so(ALPHA,5)}$; `l1_ratio = 0`; `class_weight = None`.")
 
 # ---------------------------------------------------------------- Tiền xử lý TF-IDF
 T.muc("Tiền xử lý: TF-IDF")
-T.doan(f"""`tfidf_vectorizer` gọi `TfidfVectorizer` của scikit-learn với `min_df = {MIN_DF}`, `max_features = {MAXF}`,
-`ngram_range = (1, {NGRAM_MAX})`, `sublinear_tf = {str(SUBLINEAR).lower()}`, giữ mặc định `smooth_idf = True`,
-`norm = 'l2'`, `use_idf = True`. Mặc định của sklearn tách chữ thường theo mẫu `(?u)\\b\\w\\w+\\b` (token có ít nhất
-2 ký tự chữ/số), rồi ghép các cặp từ liền nhau thành cụm {NGRAM_MAX} từ. Gọi $m = {N}$ là số đánh giá, $df_t$ là số đánh giá chứa
-từ hoặc cụm $t$, và $tf_{{t,d}}$ là số lần $t$ xuất hiện trong đánh giá $d$:""")
-T.ct(r"tf_{t,d} = \text{số lần } t \text{ xuất hiện trong đánh giá } d")
-T.ct(r"\bar{tf}_{t,d} = \begin{cases} 1 + \ln(tf_{t,d}) & \text{nếu } tf_{t,d} > 0 \\ 0 & \text{nếu } tf_{t,d} = 0 \end{cases}")
-T.ct(r"idf_t = \ln\left(\frac{1 + m}{1 + df_t}\right) + 1")
-T.ct(r"x_{t,d} = \frac{\bar{tf}_{t,d} \cdot idf_t}{\sqrt{\sum_{k} \left(\bar{tf}_{k,d} \cdot idf_k\right)^2}}")
-T.doan(f"""Ở đây $\\bar{{tf}}_{{t,d}} = 1 + \\ln(tf_{{t,d}})$ là công thức `sublinear_tf = True`: số lần xuất hiện tăng theo
-logarit nên một từ lặp {int(TF6)} lần (như `great` ở {D[TD6]}) không mạnh gấp {int(TF6)} lần từ lặp 1 lần. Công thức $idf_t$ có dạng
-smooth của sklearn (`smooth_idf = True`): thêm 1 vào tử và mẫu để không chia cho 0, cộng thêm 1 ở ngoài để từ xuất hiện
-trong mọi đánh giá vẫn có $idf = 1$ thay vì 0. Mẫu số của $x_{{t,d}}$ là chuẩn L2 của vector trong đánh giá $d$:
-chia cho chuẩn làm các đánh giá có độ dài khác nhau nằm trên cùng thang, để tổng bình phương các thành phần bằng 1.""")
-T.doan(f"""Tách từ và cụm {NGRAM_MAX} từ trên {N} đánh giá cho {nguyen(len(DF))} từ/cụm khác nhau. Bước `min_df = {MIN_DF}`
-loại các từ/cụm chỉ xuất hiện trong 1 đánh giá (ví dụ `the`, `hotel`, `was`, `and`, `small`, `for`, `is`, `has`); không
-có cụm 2 từ nào xuất hiện trong từ {MIN_DF} đánh giá trở lên. Còn lại đúng {NF} từ, nên `max_features = {MAXF}` giữ
-hết cả {NF} từ (nếu còn nhiều hơn {MAXF}, sklearn giữ {MAXF} từ có tổng $tf$ thô lớn nhất):""")
+T.ct(r"tf_{t,d} = \text{số lần } t \text{ xuất hiện trong đánh giá } d, \qquad "
+     r"\bar{tf}_{t,d} = \begin{cases} 1 + \ln(tf_{t,d}) & \text{nếu } tf_{t,d} > 0 \\ 0 & \text{nếu } tf_{t,d} = 0 \end{cases}")
+T.ct(r"idf_t = \ln\left(\frac{1 + m}{1 + df_t}\right) + 1, \qquad "
+     r"x_{t,d} = \frac{\bar{tf}_{t,d} \cdot idf_t}{\sqrt{\sum_{k} \left(\bar{tf}_{k,d} \cdot idf_k\right)^2}}")
 T.bang("Từ vựng còn lại sau `min_df = 2`", "ct-lr-tu-vung",
-       ["Từ", "df", "Xuất hiện trong", "Tổng tf thô", "idf"],
+       ["Từ", "df", "Xuất hiện trong", "Tổng tf", "idf"],
        [[f"`{t}`", DF[t], ", ".join(D[i] for i in range(N) if DEM[i].get(t, 0) > 0),
          sum(DEM[i].get(t, 0) for i in range(N)), so(IDF[j])] for j, t in enumerate(VOCAB)],
        rong="2.2,1.1,4.2,2.0,2.2", can="lclrr")
-T.bang("Ma trận TF-IDF của 6 đánh giá (thứ tự cột theo từ vựng)", "ct-lr-tfidf",
-       ["Đánh giá"] + [f"`{t}`" for t in VOCAB] + ["`urgent`"],
+T.bang("Ma trận TF-IDF của 6 đánh giá", "ct-lr-tfidf",
+       ["Mã"] + [f"`{t}`" for t in VOCAB] + ["`urgent`"],
        [[D[i]] + [so(X_tay[i, j]) for j in range(len(VOCAB))] + [Y[i]] for i in range(N)],
        rong="1.2,1.6,1.6,1.6,1.6,1.4", can="crrrrc")
-T.doan(f"""Ví dụ tính đầy đủ cho **{D[TD]}** ({MAU.index[TD]}, đánh giá khẩn). Sau khi tách từ, đánh giá này chứa
-`dirty`, `not`, `old` mỗi từ 1 lần và không có `great`; không có cụm 2 từ nào thuộc từ vựng. Ba từ `dirty`, `not`, `old` cùng có
-$df = {DF['dirty']}$ nên cùng $idf$; từ `great` có $df = {DF['great']}$:""")
+T.doan(f"Ví dụ **{D[TD]}** ({MAU.index[TD]}) và **{D[TD6]}** ($tf_{{great}} = {int(TF6)}$):")
 T.ct(r",\quad ".join(rf"tf_{{{t},\text{{{D[TD]}}}}} = {int(TD_TF[j])}" for j, t in enumerate(VOCAB)),
-     rf"idf_{{dirty}} = idf_{{not}} = idf_{{old}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['dirty']}}}\right) + 1 = {tex(IDF[0])}",
-     rf"\|x_{{\cdot,\text{{{D[TD]}}}}}\|_2 = \sqrt{{{TD_KHAC_0}}} \times {tex(IDF[0])} = {tex(TD_NORM)}")
-T.ct(r"x_{\cdot,\text{" + D[TD] + r"}} = \frac{1}{" + tex(TD_NORM) + r"}\," + vec(TD_RAW)
-     + r" = " + vec(X_tay[TD]))
-T.doan(f"""Cột thứ tự là [`dirty`, `great`, `not`, `old`]. Với $tf = 1$ thì $\\bar{{tf}} = 1 + \\ln 1 = 1$. Từ `great` có
-$idf = \\ln(7/4) + 1 = {tex(IDF_GREAT)}$. Ở **{D[TD6]}**, `great` lặp $tf = {int(TF6)}$ lần nên $\\bar{{tf}} = 1 + \\ln {int(TF6)} = {tex(GREAT_SUB)}$:
-đây là đặc trưng duy nhất khác 0 của {D[TD6]} nên sau khi chia cho chuẩn L2, giá trị bằng 1:""")
-T.ct(rf"\bar{{tf}}_{{great,\text{{{D[TD6]}}}}} = 1 + \ln {int(TF6)} = {tex(GREAT_SUB)}",
+     rf"idf_{{dirty}} = idf_{{not}} = idf_{{old}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['dirty']}}}\right) + 1 = {tex(IDF[0])}, \quad "
+     rf"\|x_{{\cdot,\text{{{D[TD]}}}}}\|_2 = \sqrt{{{TD_KHAC_0}}} \times {tex(IDF[0])} = {tex(TD_NORM)}",
+     r"x_{\cdot,\text{" + D[TD] + r"}} = \frac{1}{" + tex(TD_NORM) + r"}\," + vec(TD_RAW) + r" = " + vec(X_tay[TD]),
+     rf"\bar{{tf}}_{{great,\text{{{D[TD6]}}}}} = 1 + \ln {int(TF6)} = {tex(GREAT_SUB)}, \quad "
      rf"x_{{great,\text{{{D[TD6]}}}}} = \frac{{{tex(GREAT_SUB)} \times {tex(IDF_GREAT)}}}{{{tex(GREAT_SUB)} \times {tex(IDF_GREAT)}}} = {tex(X_tay[TD6, TERM.index('great')])}")
-T.doan(f"""{N_K} đánh giá không khẩn ({", ".join(D[i] for i in K_KHONG)}) chỉ có `great` là thành phần khác 0 (dù $tf$ thô lần lượt là
-{", ".join(so(DEM[i].get('great', 0), 0) for i in K_KHONG)}), nên sau chuẩn hóa L2 cả {N_K} đều có `great` bằng 1; {D[TD3]} chỉ có `not` bằng 1;
-{D[TD5]} có `dirty` và `old` cùng bằng {so(X_tay[TD5, 0])} vì hai cột này giống nhau trên cả {N} đánh giá; {D[TD]} có `dirty`, `not`, `old` cùng bằng {so(X_tay[TD, 0])}. Ma trận trên tính khớp với `tfidf_vectorizer` (từ vựng, `idf_` và ma trận `transform` đều trùng).""")
 
 # ---------------------------------------------------------------- Bước 1
 T.muc("Bước 1: Khởi tạo tham số")
-T.doan(f"""Mã nguồn tạo $n = {NF}$ trọng số, một hệ số chặn $b$, hai vận tốc Momentum khởi tạo bằng 0, và dùng
-$\\eta = {so(LR, 1)}$, $\\mu = {so(MU, 1)}$, $\\alpha = {so(ALPHA, 5)}$, `tol` $= {so(TOL, 4)}$,
-`n_iter_no_change` $= {NI}$, `batch_size` $= {BATCH}$, `epochs` tối đa $= {EPOCHS}$:""")
-T.ct(r"w^{(0)} = " + vec(W0, 0) + r",\qquad b^{(0)} = 0")
-T.ct(r"v_w^{(0)} = " + vec(V0, 0) + r",\qquad v_b^{(0)} = 0")
-T.doan(f"""Bốn trọng số $w_{{{VOCAB[0]}}}, w_{{{VOCAB[1]}}}, w_{{{VOCAB[2]}}}, w_{{{VOCAB[3]}}}$ ứng với bốn từ trong
-thứ tự từ vựng; $b$ là hệ số chặn. $v_w, v_b$ là vận tốc momentum (mở rộng so với công thức gốc của tài liệu: khi
-$\\mu = 0$ chúng bằng đúng bước cập nhật gradient thường). Mã nguồn cũng tạo `rng = np.random.default_rng({RS})`
-một lần ở đây; ở đầu mỗi epoch nó gọi `order = rng.permutation({N})`. Hai lần gọi đầu tiên cho:""")
-T.y(f"Epoch 1: `order` = {vec_math(VONG[0]['order'], 0)} (chỉ số 0-based) → {ds_ten(VONG[0]['order'])};",
-    f"Epoch 2: `order` = {vec_math(VONG[1]['order'], 0)} → {ds_ten(VONG[1]['order'])}.")
-T.doan(f"""Với `batch_size = {BATCH}`, epoch 1 cắt `order` thành {N // BATCH} mini-batch: mini-batch 1 gồm {ds_ten(B1_1['idx'])}
-(nhãn $y = {vec(B1_1['y'], 0)}$) và mini-batch 2 gồm {ds_ten(B1_2['idx'])} (nhãn $y = {vec(B1_2['y'], 0)}$);
-epoch 2 có mini-batch 1 gồm {ds_ten(B2_1['idx'])} (nhãn $y = {vec(B2_1['y'], 0)}$) và mini-batch 2 gồm
-{ds_ten(B2_2['idx'])} (nhãn $y = {vec(B2_2['y'], 0)}$).""")
+T.ct(r"w^{(0)} = " + vec(W0, 0) + r",\quad b^{(0)} = 0,\qquad v_w^{(0)} = " + vec(V0, 0) + r",\quad v_b^{(0)} = 0")
+T.doan(f"Hoán vị (`default_rng({RS})`): Epoch 1 = {vec_math(VONG[0]['order'], 0)} (MB1: {ds_ten(B1_1['idx'])}; MB2: {ds_ten(B1_2['idx'])}); Epoch 2 = {vec_math(VONG[1]['order'], 0)} (MB1: {ds_ten(B2_1['idx'])}; MB2: {ds_ten(B2_2['idx'])}).")
 
 # ---------------------------------------------------------------- Bước 2
 T.muc("Bước 2: Tính z và xác suất dự đoán bằng Sigmoid")
-T.doan(f"""Với mỗi hàng $x_i$ (một đánh giá) trong mini-batch hiện tại, mã nguồn tính điểm logit $z_i$ rồi đưa qua
-hàm Sigmoid để được xác suất dự đoán lớp 1 ($\\hat{{y}}_i$ là xác suất `urgent = 1`):""")
-T.ct(rf"z_i = x_i \cdot w + b = \sum_{{j=1}}^{{{NF}}} x_{{i,j}} w_j + b")
-T.ct(r"\hat{y}_i = \sigma(z_i) = \frac{1}{1 + e^{-z_i}}")
-T.doan(f"""Mã nguồn cắt $z$ về $[-35; 35]$ trước khi lấy mũ để tránh tràn số; ở ví dụ này $|z|$ nhỏ nên không bị cắt.
-Với mini-batch có $m_b = {B1_1['mb']}$ hàng, công thức áp dụng cho từng hàng và cho vector $z, \\hat{{y}}$ có $m_b$ phần tử.""")
-T.doan(f"""**Epoch 1, mini-batch 1** ({ds_ten(B1_1['idx'])}). Ba hàng đầu vào lần lượt là
-{vec_math(B1_1['x'][0])}, {vec_math(B1_1['x'][1])}, {vec_math(B1_1['x'][2])}. Vì $w^{{(0)}} = {vec(W0, 0)}$ và $b^{{(0)}} = 0$,
-mọi $z_i = 0$ và mọi $\\hat{{y}}_i = \\sigma(0) = 0{{,}}5$:""")
-T.ct(r"z = X_b w^{(0)} + b^{(0)} = " + vec(B1_1['z']),
-     r"\hat{y} = \sigma(z) = " + vec(B1_1['p']))
-T.doan(f"""**Epoch 1, mini-batch 2** ({ds_ten(B1_2['idx'])}). Lúc này $w, b$ là kết quả sau khi cập nhật của mini-batch 1
-(xem Bước 5 ở dưới): $w = {vec(B1_2['w_truoc'])}$, $b = {tex(B1_2['b_truoc'])}$. Ba hàng lần lượt là
-{vec_math(B1_2['x'][0])}, {vec_math(B1_2['x'][1])}, {vec_math(B1_2['x'][2])}; thay từng hàng vào $z_i = x_i \\cdot w + b$
-(xem ví dụ {D[TD]}: ${tex(B1_2['x'][1][2])} \\times {tex(B1_2['w_truoc'][2])} + ({tex(B1_2['b_truoc'])}) = {tex(B1_2['z'][1])}$) được:""")
-T.ct(r"z = X_b w + b = " + vec(B1_2['z']),
-     r"\hat{y} = \sigma(z) = " + vec(B1_2['p']))
+T.ct(rf"z_i = x_i \cdot w + b = \sum_{{j=1}}^{{{NF}}} x_{{i,j}} w_j + b, \qquad \hat{{y}}_i = \sigma(z_i) = \frac{{1}}{{1 + e^{{-z_i}}}}")
+T.doan(f"**Epoch 1, MB1** ({ds_ten(B1_1['idx'])}):")
+T.ct(r"z = X_b w^{(0)} + b^{(0)} = " + vec(B1_1['z']) + r", \qquad \hat{y} = \sigma(z) = " + vec(B1_1['p']))
+T.doan(f"**Epoch 1, MB2** ({ds_ten(B1_2['idx'])}; $w = {vec(B1_2['w_truoc'])}$, $b = {tex(B1_2['b_truoc'])}$):")
+T.ct(r"z = X_b w + b = " + vec(B1_2['z']) + r", \qquad \hat{y} = \sigma(z) = " + vec(B1_2['p']))
 
 # ---------------------------------------------------------------- Bước 3
 T.muc("Bước 3: Hàm mất mát BCE")
-T.doan("""Hàm mất mát Binary Cross-entropy đo độ lệch giữa xác suất dự đoán $\\hat{y}_i$ và nhãn thật
-$y_i \\in \\{0, 1\\}$. Mã nguồn kẹp $\\hat{y}$ trong $[10^{-15}; 1 - 10^{-15}]$ trước khi lấy log để $\\ln$ không âm vô cùng:""")
 T.ct(r"BCE = -\frac{1}{m_b}\sum_{i=1}^{m_b}\left[y_i \ln \hat{y}_i + (1 - y_i)\ln(1 - \hat{y}_i)\right]")
-T.doan(f"""Trong từng mini-batch, $m = m_b = {B1_1['mb']}$ (BCE của mini-batch được tính thêm để dễ theo dõi; mã nguồn chỉ cần đạo hàm ở Bước 4 để cập nhật, còn
-`loss_train` của mỗi epoch được tính trên cả {N} đánh giá ở Bước 6).""")
-T.doan(f"""**Epoch 1, mini-batch 1**: $\\hat{{y}} = {vec(B1_1['p'])}$, $y = {vec(B1_1['y'], 0)}$:""")
-T.ct(bce_mini_ct(B1_1))
-T.doan(f"""**Epoch 1, mini-batch 2**: $\\hat{{y}} = {vec(B1_2['p'])}$, $y = {vec(B1_2['y'], 0)}$:""")
-T.ct(bce_mini_ct(B1_2))
+T.doan(f"**Epoch 1, MB1** ($y = {vec(B1_1['y'], 0)}$) và **MB2** ($y = {vec(B1_2['y'], 0)}$):")
+T.ct(bce_mini_ct(B1_1), bce_mini_ct(B1_2))
 
 # ---------------------------------------------------------------- Bước 4
 T.muc("Bước 4: Đạo hàm dw, db (có Regularization L2)")
-T.doan("""Đặt $e_i = \\hat{y}_i - y_i$ là sai số xác suất. Với `class_weight = None`, mỗi đánh giá có trọng số 1, nên đạo
-hàm trung bình trên mini-batch $m_b$ hàng và cộng thêm phần phạt L2 của $\\alpha$ (mã nguồn viết
-`alpha * (1 - l1_ratio) * w`; ở đây `l1_ratio = 0` nên phần L1 bằng 0 và không có bước soft-threshold):""")
 T.ct(r"dw = \frac{1}{m_b} X_b^{\top} e + \alpha w, \qquad db = \frac{1}{m_b}\sum_{i=1}^{m_b} e_i")
-T.doan("""Vì sao có dạng này: đạo hàm của BCE theo $z_i$ là $\\hat{y}_i - y_i$, nên đạo hàm theo từng trọng số là trung
-bình của $x_{i,j} e_i$; đạo hàm của số hạng phạt $(\\alpha/2) w_j^2$ là $\\alpha w_j$. Khi $w = 0$ thì
-$\\alpha w = 0$; khi $w \\ne 0$ thì phần $\\alpha w$ được giữ nguyên trong code.""")
 XTE1 = B1_1['x'].T @ B1_1['e']
 XTE2 = B1_2['x'].T @ B1_2['e']
 AW1 = ALPHA * B1_1['w_truoc']
 AW2 = ALPHA * B1_2['w_truoc']
-T.doan(f"""**Epoch 1, mini-batch 1**: $e = \\hat{{y}} - y = {vec(B1_1['e'])}$. Nhân $X_b^{{\\top}} e$ (các cột là bốn từ):""")
-T.ct(r"X_b^{\top} e = " + vec(XTE1) + r",\qquad \alpha w^{(0)} = " + vec(AW1, 0))
-T.doan(f"""Chia {B1_1['mb']} rồi cộng phần phạt (bằng 0 vì $w^{{(0)}} = 0$):""")
-T.ct(r"dw = \frac{1}{" + str(B1_1['mb']) + r"}\, " + vec(XTE1) + r" + \alpha w = " + vec(B1_1['dw']),
+T.doan(f"**Epoch 1, MB1** ($e = {vec(B1_1['e'])}$):")
+T.ct(r"X_b^{\top} e = " + vec(XTE1) + r",\qquad \alpha w^{(0)} = " + vec(AW1, 0),
+     r"dw = \frac{1}{" + str(B1_1['mb']) + r"}\, " + vec(XTE1) + r" + \alpha w = " + vec(B1_1['dw']),
      r"db = \frac{1}{" + str(B1_1['mb']) + r"}\left(" + tex(B1_1['e'][0]) + " + " + tex(B1_1['e'][1], ngoac=True) + " + "
      + tex(B1_1['e'][2]) + r"\right) = " + tex(B1_1['db']))
-T.doan(f"""**Epoch 1, mini-batch 2**: $e = \\hat{{y}} - y = {vec(B1_2['e'])}$. Nhân $X_b^{{\\top}} e$:""")
-T.ct(r"X_b^{\top} e = " + vec(XTE2))
-T.doan(f"""Chia {B1_2['mb']} được $X_b^{{\\top}} e / {B1_2['mb']}$; phần phạt L2 lúc này khác 0 vì $w$ đã cập nhật ở
-mini-batch 1 (rất nhỏ, nhưng mã nguồn vẫn cộng vào trước khi làm tròn):""")
-T.ct(r"\frac{1}{" + str(B1_2['mb']) + r"}\, X_b^{\top} e = " + vec(XTE2 / B1_2['mb']),
-     r"\alpha w = " + vec(AW2, 6))
-T.doan("Cộng hai số hạng rồi tính $db$:")
-T.ct(r"dw = \frac{1}{" + str(B1_2['mb']) + r"}\, " + vec(XTE2) + r" + \alpha w = " + vec(B1_2['dw']),
+T.doan(f"**Epoch 1, MB2** ($e = {vec(B1_2['e'])}$):")
+T.ct(r"X_b^{\top} e = " + vec(XTE2) + r",\qquad \frac{1}{" + str(B1_2['mb']) + r"}\, X_b^{\top} e = " + vec(XTE2 / B1_2['mb'])
+     + r",\qquad \alpha w = " + vec(AW2, 6),
+     r"dw = \frac{1}{" + str(B1_2['mb']) + r"}\, " + vec(XTE2) + r" + \alpha w = " + vec(B1_2['dw']),
      r"db = \frac{1}{" + str(B1_2['mb']) + r"}\left(" + tex(B1_2['e'][0], ngoac=True) + " + " + tex(B1_2['e'][1], ngoac=True) + " + "
      + tex(B1_2['e'][2]) + r"\right) = " + tex(B1_2['db']))
 
 # ---------------------------------------------------------------- Bước 5
 T.muc("Bước 5: Cập nhật tham số với Momentum")
-T.doan("""Mã nguồn dùng Momentum (mở rộng so với công thức tài liệu $w \\leftarrow w - \\eta\\,dw$, $b \\leftarrow b - \\eta\\,db$;
-khi $\\mu = 0$ thì hai công thức trùng nhau). Vận tốc cộng dồn hướng của các bước trước với hệ số $\\mu$ rồi mới cộng
-vào tham số; vì `fit_intercept = True` nên hệ số chặn $b$ cũng được cập nhật theo cùng cách:""")
-T.ct(r"v_w \leftarrow \mu\, v_w - \eta\, dw, \qquad w \leftarrow w + v_w")
-T.ct(r"v_b \leftarrow \mu\, v_b - \eta\, db, \qquad b \leftarrow b + v_b")
-T.doan(f"""Các bước giữa hai mini-batch dùng cùng $\\eta = {so(LR, 1)}$ và $\\mu = {so(MU, 1)}$; `l1_ratio = 0` nên
-không có bước soft-threshold.""")
-T.doan(f"""**Epoch 1, mini-batch 1**: dùng $dw$ và $db$ ở Bước 4, vận tốc trước bằng 0:""")
+T.ct(r"v_w \leftarrow \mu\, v_w - \eta\, dw,\quad w \leftarrow w + v_w, \qquad v_b \leftarrow \mu\, v_b - \eta\, db,\quad b \leftarrow b + v_b")
+T.doan("**Epoch 1, MB1:**")
 T.ct(r"v_w = " + tex(MU, 1) + r" \cdot " + vec(B1_1['vw_truoc']) + r" - " + tex(LR, 1) + r" \cdot " + vec(B1_1['dw'])
      + r" = " + vec(B1_1['vw']),
      r"w = " + vec(B1_1['w_truoc']) + r" + v_w = " + vec(B1_1['w']),
      r"v_b = " + tex(MU, 1) + r" \cdot 0 - " + tex(LR, 1) + r" \cdot " + tex(B1_1['db'])
-     + r" = " + tex(B1_1['vb']),
-     r"b = 0 + " + tex(B1_1['vb'], ngoac=True) + r" = " + tex(B1_1['b']))
-T.doan(f"""**Epoch 1, mini-batch 2**: dùng $w, b$ vừa có ở trên và $dw, db$ của mini-batch 2 ở Bước 4:""")
+     + r" = " + tex(B1_1['vb']) + r",\qquad b = 0 + " + tex(B1_1['vb'], ngoac=True) + r" = " + tex(B1_1['b']))
+T.doan("**Epoch 1, MB2:**")
 T.ct(r"v_w = " + tex(MU, 1) + r" \cdot " + vec(B1_2['vw_truoc']) + r" - " + tex(LR, 1) + r" \cdot " + vec(B1_2['dw'])
      + r" = " + vec(B1_2['vw']),
      r"w = " + vec(B1_2['w_truoc']) + r" + v_w = " + vec(B1_2['w']),
      r"v_b = " + tex(MU, 1) + r" \cdot " + tex(B1_2['vb_truoc'], ngoac=True) + r" - " + tex(LR, 1) + r" \cdot "
-     + tex(B1_2['db'], ngoac=True) + r" = " + tex(B1_2['vb']),
-     r"b = " + tex(B1_2['b_truoc']) + r" + " + tex(B1_2['vb']) + r" = " + tex(B1_2['b']))
-T.doan(f"""Hết epoch 1, tham số là $w = {vec(B1_2['w'])}$, $b = {tex(B1_2['b'])}$.""")
+     + tex(B1_2['db'], ngoac=True) + r" = " + tex(B1_2['vb']) + r",\qquad b = " + tex(B1_2['b_truoc']) + r" + " + tex(B1_2['vb']) + r" = " + tex(B1_2['b']))
 
-# ---------------------------------------------------------------- Bước 6: giới thiệu
+# ---------------------------------------------------------------- Bước 6
 T.muc("Bước 6: Loss sau epoch, hàm mục tiêu J và quy tắc adaptive")
-T.doan(f"""Sau khi duyệt hết {N} đánh giá của một epoch, mã nguồn tính `loss_train` = BCE trên toàn bộ {N} đánh giá
-với $(w, b)$ cuối epoch (không phải BCE trung bình các mini-batch), rồi cộng số hạng Regularization L2. Ở đây
-`l1_ratio = 0` nên hàm mục tiêu là:""")
-T.ct(rf"BCE = -\frac{{1}}{{m}}\sum_{{i=1}}^{{m}}\left[y_i \ln \hat{{y}}_i + (1 - y_i)\ln(1 - \hat{{y}}_i)\right], \qquad m = {N}")
-T.ct(rf"J = BCE + \frac{{\alpha}}{{2}}\sum_{{j=1}}^{{{NF}}} w_j^2")
-T.doan(f"""Vì `early_stopping = false`, mã nguồn so $J$ với số tốt nhất `best` đã ghi (khởi tạo $+\\infty$) theo điều kiện
-cải thiện $J < \\text{{best}} - \\text{{tol}}$, với `tol` $= {so(TOL, 4)}$. Nếu cải thiện thì `best` $\\leftarrow J$ và
-`no_improve` $\\leftarrow 0$; nếu không thì `no_improve` tăng thêm 1. Khi `no_improve` đạt `n_iter_no_change` $= {NI}$,
-mã nguồn xét `lr_schedule = {SCHEDULE}`: nếu $\\eta / 5 > 10^{{-6}}$ thì giảm $\\eta \\leftarrow \\eta / 5$, đặt lại
-`no_improve` $\\leftarrow 0$ rồi chạy tiếp; nếu $\\eta / 5 \\le 10^{{-6}}$ thì đặt `converged_ = True` và dừng. (Nhánh
-`invscaling` của mã nguồn không dùng ở đây; `power_t` vì vậy không ảnh hưởng.) Nếu $J$ không hữu hạn hoặc
-$J > 10^{{12}}$ thì mô hình bị coi là phân kỳ và dừng.""")
-T.doan(f"""**Epoch 1**: sau hai mini-batch $w = {vec(B1_2['w'])}$, $b = {tex(B1_2['b'])}$. Với cả {N} hàng của ma trận TF-IDF:""")
-T.ct(r"z = " + vec(E1['z_all']), r"\hat{y} = " + vec(E1['p_all']))
-T.doan(f"""Nhãn $y = {vec(E1['y'], 0)}$. Thay vào BCE được `loss_train` $= {tex(E1['loss'], 6)}$; số hạng phạt
-$\\alpha/2 \\sum w_j^2 = {tex(E1['reg'], 6)}$ nên""")
-T.ct(r"J = " + tex(E1['loss'], 6) + r" + " + tex(E1['reg'], 6) + r" = " + tex(E1['obj'], 6))
-T.doan(f"""Vì $J < +\\infty - \\text{{tol}}$, epoch 1 cải thiện: `best` $\\leftarrow {tex(E1['best'], 6)}$, `no_improve` $= 0$.""")
-T.doan(f"""**Epoch 2**: tham số sau epoch 2 là $w = {vec(E2['w'])}$, $b = {tex(E2['b'])}$. Với cả {N} hàng của ma trận TF-IDF:""")
-T.ct(r"z = " + vec(E2['z_all']), r"\hat{y} = " + vec(E2['p_all']))
-T.doan(f"""Thay vào BCE được `loss_train` $= {tex(E2['loss'], 6)}$, số hạng phạt $= {tex(E2['reg'], 6)}$:""")
-T.ct(r"J = " + tex(E2['loss'], 6) + r" + " + tex(E2['reg'], 6) + r" = " + tex(E2['obj'], 6))
-T.doan(f"""$J = {tex(E2['obj'], 6)} < \\text{{best}} - \\text{{tol}} = {tex(E1['obj'] - TOL, 6)}$ nên epoch 2 cũng cải thiện:
-`best` $\\leftarrow {tex(E2['best'], 6)}$, `no_improve` $= 0$.""")
-
-T.doan("""Bảng dưới đây ghi đủ kết quả hai mini-batch của epoch 2 theo thứ tự tính của mã nguồn: trước hết là
-$z_i, \\hat{y}_i, e_i$ cho từng đánh giá, kế đến là BCE, $dw$, $db$ của từng mini-batch, và cuối cùng là giá trị trước,
-vận tốc, đạo hàm, vận tốc sau, giá trị sau của từng tham số trong Bước 5.""")
+T.ct(rf"BCE = -\frac{{1}}{{m}}\sum_{{i=1}}^{{m}}\left[y_i \ln \hat{{y}}_i + (1 - y_i)\ln(1 - \hat{{y}}_i)\right]\ (m = {N}), \qquad "
+     rf"J = BCE + \frac{{\alpha}}{{2}}\sum_{{j=1}}^{{{NF}}} w_j^2")
+T.doan(f"Cải thiện khi $J < \\text{{best}} - \\text{{tol}}$ (`tol` $= {so(TOL, 4)}$); sau {NI} epoch không cải thiện, chia $\\eta$ cho 5 nếu $\\eta/5 > 10^{{-6}}$, ngược lại dừng.")
+T.doan(f"**Epoch 1** ($y = {vec(E1['y'], 0)}$; `best` $\\leftarrow {tex(E1['best'], 6)}$, `no_improve` $= 0$):")
+T.ct(r"z = " + vec(E1['z_all']), r"\hat{y} = " + vec(E1['p_all']),
+     r"J = " + tex(E1['loss'], 6) + r" + " + tex(E1['reg'], 6) + r" = " + tex(E1['obj'], 6))
+T.doan(f"**Epoch 2** ($w = {vec(E2['w'])}$, $b = {tex(E2['b'])}$; `best` $\\leftarrow {tex(E2['best'], 6)}$, `no_improve` $= 0$):")
+T.ct(r"z = " + vec(E2['z_all']), r"\hat{y} = " + vec(E2['p_all']),
+     r"J = " + tex(E2['loss'], 6) + r" + " + tex(E2['reg'], 6) + r" = " + tex(E2['obj'], 6))
 T.bang("Epoch 2: $z$, xác suất và sai số của từng đánh giá", "ct-lr-e2-mau",
-       ["Mini-batch", "Đánh giá", "$y_i$", "$z_i$", "$\\hat{y}_i$", "$e_i$"],
+       ["MB", "Mã", "$y_i$", "$z_i$", "$\\hat{y}_i$", "$e_i$"],
        [[f"MB {bi + 1}", D[int(b['idx'][k])], so(b['y'][k], 0), so(b['z'][k]), so(b['p'][k]), so(b['e'][k])]
         for bi, b in enumerate(V2) for k in range(len(b['idx']))],
-       rong="1.5,1.6,1.1,1.6,1.6,1.6", can="cccrrr")
+       rong="1.3,1.2,1.0,1.6,1.6,1.6", can="cccrrr")
 T.bang("Epoch 2: BCE, đạo hàm $dw$ và $db$ của hai mini-batch", "ct-lr-e2-dh",
-       ["Mini-batch", "BCE", "$dw$ `dirty`", "$dw$ `great`", "$dw$ `not`", "$dw$ `old`", "$db$"],
+       ["Mini-batch", "BCE", "$dw_{dirty}$", "$dw_{great}$", "$dw_{not}$", "$dw_{old}$", "$db$"],
        [[f"MB {bi + 1} ({ds_ten(b['idx'])})", so(b['bce'])] + [so(b['dw'][j]) for j in range(4)] + [so(b['db'])]
         for bi, b in enumerate(V2)],
        rong="3.2,1.5,1.5,1.5,1.5,1.5,1.5", can="lrrrrrr")
@@ -620,97 +468,45 @@ for bi, b in enumerate(V2):
         dong_up.append([f"`{t}`", so(b['w_truoc'][j]), so(b['vw_truoc'][j]), so(b['dw'][j]),
                         so(b['vw'][j]), so(b['w'][j])])
     dong_up.append(["`b`", so(b['b_truoc']), so(b['vb_truoc']), so(b['db']), so(b['vb']), so(b['b'])])
-    T.bang(f"Epoch 2, mini-batch {bi + 1}: cập nhật theo Momentum", f"ct-lr-e2-capnhat{bi + 1}",
-           ["Tham số", "giá trị trước", "$v$ trước", "$dw$ / $db$", "$v$ sau", "giá trị sau"], dong_up,
-           rong="1.8,2.4,2.3,2.3,2.3,2.4", can="lrrrrr")
+    T.bang(f"Epoch 2, mini-batch {bi + 1}: cập nhật Momentum", f"ct-lr-e2-capnhat{bi + 1}",
+           ["Tham số", "Trước", "$v$ trước", "$dw$ / $db$", "$v$ sau", "Sau"], dong_up,
+           rong="1.8,2.2,2.2,2.2,2.2,2.2", can="lrrrrr")
 
 # ---------------------------------------------------------------- Kết quả trung gian
-T.muc("Kết quả trung gian: chạy tiếp tới khi mã nguồn dừng")
-T.doan(f"""Sau epoch 2, mã nguồn chạy tiếp và dừng ở epoch {TL['n_iter_']} (chưa dùng hết `epochs = {EPOCHS}` vì
-luật adaptive dừng sớm). Các mốc thay đổi $\\eta$, đổi `best`, epoch dừng và kết quả $J$, loss, $w$, $b$ ở những mốc đó:""")
+T.muc("Kết quả trung gian đến khi dừng")
 MOC = {1, 2, TL['best_epoch_'], TL['n_iter_']}
 for e in VONG:
     if e['giam_lr']:
         MOC.add(e['epoch'])
-dong_moc_a, dong_moc_w = [], []
+dong_moc = []
 for e in VONG:
     if e['epoch'] not in MOC or e['epoch'] == 3:
         continue
     if e['dung']:
-        ghi = "dừng (η/5 $\\le 10^{-6}$)"
+        ghi = "Dừng"
     elif e['giam_lr']:
-        ghi = f"`no_improve = {e['no_improve']}` → $\\eta$ sau $= {so_lr(e['lr_after'])}$"
+        ghi = f"Giảm η → {so_lr(e['lr_after'])}"
     elif e['epoch'] == TL['best_epoch_']:
-        ghi = "J < best − tol → best = J (lần cuối J giảm quá tol)"
-    elif e['epoch'] in (1, 2):
-        ghi = "minh họa đầy đủ ở trên"
+        ghi = "Best cuối"
     else:
-        ghi = ""
-    dong_moc_a.append([e['epoch'], so_lr(e['lr']), so(e['loss'], 6), so(e['obj'], 6), ghi])
-    dong_moc_w.append([e['epoch'], so(e['w'][0]), so(e['w'][1]), so(e['w'][2]), so(e['w'][3]), so(e['b'])])
-T.bang("Các mốc giảm η, đổi best và lần dừng", "ct-lr-moc",
-       ["Epoch", "$\\eta$", "loss", "J", "Diễn biến"], dong_moc_a,
-       rong="1.45,2.2,1.85,1.85,8.0", can="crrrl")
-T.bang("Trọng số và hệ số chặn tại các mốc", "ct-lr-moc-w",
-       ["Epoch", "$w_{dirty}$", "$w_{great}$", "$w_{not}$", "$w_{old}$", "$b$"], dong_moc_w,
-       rong="1.45,2.3,2.3,2.3,2.3,2.3", can="crrrrr")
-T.doan("""Sau epoch 37, $J$ vẫn giảm nhưng tổng mức giảm so với `best` không vượt quá `tol`, nên `best_epoch_` dừng ở 37. Vì
-`early_stopping = false`, mã nguồn trả về tham số của epoch cuối cùng, không quay lại epoch 37.""")
-T.doan(f"""Kết quả cuối của bản chạy tay sau khi mã nguồn dừng:
-$w = {vec(TL['w'])}$, $b = {tex(TL['b'])}$, `n_iter_` $= {TL['n_iter_']}$, `best_epoch_` $= {TL['best_epoch_']}$,
-`converged_` $= {str(bool(TL['converged_'])).lower()}$. Các giá trị `loss_train`, `objective`, `lr` của mọi epoch và
-`coef_`, `intercept_`, `n_iter_` đều khớp với `LogisticRegressionGD` trong `src/train_logistic.py` (cũng khớp cho
-`epochs = 1` và `epochs = 2`).""")
+        ghi = "Cải thiện"
+    dong_moc.append([e['epoch'], so_lr(e['lr']), so(e['loss'], 6), so(e['obj'], 6),
+                     so(e['w'][0]), so(e['w'][1]), so(e['w'][2]), so(e['w'][3]), so(e['b']), ghi])
+T.bang("Các mốc thay đổi η, best, dừng và tham số", "ct-lr-moc",
+       ["Ep", "$\\eta$", "loss", "J", "$w_1$", "$w_2$", "$w_3$", "$w_4$", "$b$", "Ghi chú"], dong_moc,
+       rong="0.8,1.6,1.6,1.6,1.3,1.3,1.3,1.3,1.3,2.3", can="crrrrrrrrl")
+T.doan(f"Dừng ở epoch {TL['n_iter_']} (`best_epoch_` $= {TL['best_epoch_']}$, `converged_` $= {str(bool(TL['converged_'])).lower()}$): $w = {vec(TL['w'])}$, $b = {tex(TL['b'])}$.")
 
 # ---------------------------------------------------------------- Giải thích đầu ra
 T.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
 DEM_VAL = dem_tu(R_VAL.Review, NGRAM_MAX)
 TF_VAL_NOT = DEM_VAL.get("not", 0)
-T.doan(f"""Lấy một đánh giá validation thật, ngắn, chưa hề dùng để học: dòng {HANG_VAL} của tập validation, nguyên văn
-“{R_VAL.Review}”. Đánh giá có `Rating` $= {int(R_VAL.Rating)}$ nên nhãn thật `urgent` $= {int(R_VAL.urgent)}$. Tách từ
-đánh giá này chỉ có `not` nằm trong {NF} từ của từ vựng (xuất hiện {so(TF_VAL_NOT, 0)} lần); `dirty`, `great`, `old` không có nên bằng 0.
-Dùng đúng $idf$ đã học ở trên cho `not`:""")
-T.ct(rf"idf_{{not}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['not']}}}\right) + 1 = {tex(IDF[TERM.index('not')])}")
-T.doan("""Đánh giá này chỉ có một thành phần khác 0 nên sau chuẩn hóa L2:""")
-T.ct(r"x_{\text{validation}} = " + vec(X_VAL_TAY[0]) + r" \qquad \text{(cột: dirty, great, not, old)}")
-T.doan("Thay vào Bước 2 với tham số cuối cùng:")
-T.ct(r"w = " + vec(TL['w']) + r",\qquad b = " + tex(TL['b']))
-T.ct(r"z = " + vec(X_VAL_TAY[0]) + r" \cdot " + vec(TL['w']) + r" + (" + tex(TL['b']) + r") = " + tex(z_val))
-T.ct(r"\hat{y} = \sigma(z) = \frac{1}{1 + e^{-" + tex(z_val) + r"}} = " + tex(p_val))
-T.doan(f"""Hàm `predict` của mô hình nhỏ so $\\hat{{y}} = {so(p_val)}$ với ngưỡng $0{{,}}5$: vì ${so(p_val)} \\ge 0{{,}}5$ nên
-dự đoán `urgent = {nhan_val}`. Nhãn thật là {int(R_VAL.urgent)} nên mô hình nhỏ dự đoán {'đúng' if nhan_val == R_VAL.urgent else 'sai'}.
-Nếu đánh giá chứa `great` mà không có từ khẩn nào khác, $z = {tex(TL['w'][VOCAB.index('great')])} + {tex(TL['b'])} =
-{tex(TL['w'][VOCAB.index('great')] + TL['b'])}$ và Sigmoid cho xác suất rất nhỏ, tức mô hình đẩy về `urgent = 0`.""")
-N_NOT = int(sum(1 for i in range(N) if DEM[i].get("not", 0) > 0))
-T.doan(f"""**Giải thích dấu của $w$.** Các trọng số có dấu phản ánh từ nào đi với lớp nào trong {N} đánh giá đã học:
-$w_{{{VOCAB[0]}}} = {tex(TL['w'][0])}$ và $w_{{{VOCAB[3]}}} = {tex(TL['w'][3])}$ dương, bằng nhau (vì `dirty` và `old` cùng xuất hiện ở
-các đánh giá khẩn {co_tu('dirty')}, với cùng $tf = {so(DEM[TD]['dirty'], 0)}$ nên hai cột đầu vào giống nhau; gradient và momentum cho hai trọng số
-giống nhau từ đầu); $w_{{great}} = {tex(TL['w'][1])}$ âm vì `great` chỉ có trong {N_K} đánh giá không khẩn ({co_tu('great')});
-$w_{{not}} = {tex(TL['w'][2])}$ dương vì `not` chỉ có trong {N_NOT} đánh giá khẩn ({co_tu('not')}). Hệ số chặn
-$b = {tex(TL['b'])}$ dương: khi mọi đặc trưng bằng 0 thì $z = b$ nghiêng về lớp 1; khi có `great` thì
-$w_{{great}}$ kéo $z$ xuống mạnh, còn khi có `dirty`/`not`/`old` thì các trọng số dương kéo $z$ lên.""")
-T.doan(f"""**So với mô hình đã chốt.** Đưa nguyên văn đánh giá dòng {HANG_VAL} qua `mo_hinh_chot('review_khan__logistic')`
-(Pipeline TF-IDF {nguyen(P['max_features'])} đặc trưng + Logistic RegressionGD đã huấn luyện trên tập train đầy đủ):
-xác suất lớp khẩn là ${so(P_CHOT, 6)}$. Ngưỡng lưu trong `models/final/review_khan__logistic.json` là
-`threshold` $= {so(NGUONG_CHOT, 6)}$ (viết gọn {so(NGUONG_CHOT)}), được chọn trên validation bởi `threshold_for_recall`
-trong `src/finalize.py` với `URGENT_RECALL` $= {so(URGENT_RECALL, 2)}$: sắp xác suất của các đánh giá `urgent = 1` trên
-validation giảm dần, lấy $k = \\text{{ceil}}({so(URGENT_RECALL, 2)} \\times {N1_VAL}) = {K_VAL}$ (trên {nguyen(VAL_JSON['n'])}
-đánh giá validation có {so(VAL_JSON['positive_rate'] * 100, 2)}% là khẩn), ngưỡng là xác suất thứ $k$. Vì vậy với ngưỡng
-{so(NGUONG_CHOT)}, xác suất ${so(P_CHOT, 6)}$ của đánh giá này ${'\\ge' if P_CHOT >= NGUONG_CHOT else '<'}$
-{so(NGUONG_CHOT)} nên mô hình đã chốt gắn cờ `urgent = {'1' if P_CHOT >= NGUONG_CHOT else '0'}`;
-tại ngưỡng mặc định $0{{,}}5$ của `predict` thì ${so(P_CHOT, 6)} < 0{{,}}5$ nên `predict` trả về {NHAN_CHOT}
-({'bỏ sót' if NHAN_CHOT != R_VAL.urgent else 'đúng'}). Đây là vai trò của ngưỡng thấp hơn $0{{,}}5$: đánh đổi precision để
-recall lớp khẩn đạt mục tiêu (trong json, recall validation tại ngưỡng $0{{,}}5$ là {so(VAL_JSON['recall'])}).""")
-T.doan(f"""**Không áp ngưỡng {so(NGUONG_CHOT)} cho mô hình nhỏ.** Bản chạy tay chỉ so $\\hat{{y}}$ với ngưỡng $0{{,}}5$
-của hàm `predict`, không so với {so(NGUONG_CHOT)} và không dùng {so(NGUONG_CHOT)} làm ngưỡng cho mô hình {NF} đặc trưng.
-Lý do: ngưỡng {so(NGUONG_CHOT)} được chọn trên validation cho mô hình đã chốt có {nguyen(P['max_features'])} đặc trưng học từ
-{nguyen(len(TRAIN))} đánh giá train, gắn với phân bố xác suất của chính mô hình đó và mục tiêu recall $\\ge {so(URGENT_RECALL, 2)}$
-trên validation; mô hình nhỏ chỉ có {NF} đặc trưng học từ {N} đánh giá, không có cùng thang xác suất nên một ngưỡng chép
-sang không còn bảo đảm recall. Hơn nữa xác suất của hai mô hình không so sánh trực tiếp được: ở đánh giá này mô hình nhỏ cho
-{so(p_val)} còn mô hình đã chốt cho {so(P_CHOT, 6)}.""")
-
-T.doan("""Khi chạy mã nguồn huấn luyện của dự án (`src/train_logistic.py`) trên cùng dữ liệu và tham số, ma trận TF-IDF, từ
-vựng, `idf_`, `loss_train`, `objective`, `lr` từng epoch, `coef_`, `intercept_`, `n_iter_`, `predict_proba` (cả `epochs = 1`,
-`epochs = 2` và lần chạy đủ tới epoch dừng) đều trùng với kết quả tính tay.""")
+T.doan(f"Khi dự đoán một đánh giá mới, mô hình chuyển văn bản sang vector TF-IDF theo từ vựng đã học, tính điểm tuyến tính $z = x\\cdot w + b$ (từ tiêu cực có trọng số dương đẩy $z$ tăng, từ tích cực có trọng số âm kéo $z$ giảm), đưa qua hàm Sigmoid ra xác suất $\\hat{{y}}$ rồi so với ngưỡng quyết định. Minh họa trên dòng {HANG_VAL}: “{R_VAL.Review}” (`Rating` $= {int(R_VAL.Rating)}$, `urgent` $= {int(R_VAL.urgent)}$; chỉ có `not` xuất hiện {so(TF_VAL_NOT, 0)} lần):")
+T.ct(rf"idf_{{not}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['not']}}}\right) + 1 = {tex(IDF[TERM.index('not')])}, \qquad "
+     r"x_{\text{validation}} = " + vec(X_VAL_TAY[0]) + r" \quad \text{(dirty, great, not, old)}",
+     r"w = " + vec(TL['w']) + r",\qquad b = " + tex(TL['b']),
+     r"z = " + vec(X_VAL_TAY[0]) + r" \cdot " + vec(TL['w']) + r" + (" + tex(TL['b']) + r") = " + tex(z_val) + r",\qquad "
+     r"\hat{y} = \sigma(z) = \frac{1}{1 + e^{-" + tex(z_val) + r"}} = " + tex(p_val))
+T.doan(f"Mô hình nhỏ (ngưỡng 0,5): $\\hat{{y}} = {so(p_val)} \\ge 0{{,}}5 \\to$ `urgent = {nhan_val}` (nhãn thật: {int(R_VAL.urgent)}). Mô hình đã chốt ({nguyen(P['max_features'])} đặc trưng, {nguyen(len(TRAIN))} mẫu train): xác suất $= {so(P_CHOT, 6)}$, ngưỡng recall $\\ge {so(URGENT_RECALL, 2)}$ là {so(NGUONG_CHOT, 6)} ({so(NGUONG_CHOT)}) → gắn cờ `urgent = {'1' if P_CHOT >= NGUONG_CHOT else '0'}` (tại ngưỡng 0,5 là {NHAN_CHOT}). Khớp `src/train_logistic.py`.")
 
 T.ghi("review_khan")

@@ -143,140 +143,74 @@ def binh(a):
 
 tl = TaiLieu("Dự báo số phòng có khách với Ridge Regression")
 tl.muc("Mô tả dữ liệu đầu vào")
-tl.doan(f"Trước đêm lưu trú 7 ngày, khách sạn cần dự báo số phòng sẽ có khách trong đêm đó "
-        f"($y$, cột `occupied_rooms`). Nhóm rút ngẫu nhiên {m} dòng không hoàn lại từ tập train "
-        f"của bảng `nightly` đã tiền xử lý (`random_state = {seed}`), rồi sắp theo chỉ số dòng. "
-        "Hạt giống này cho mẫu có cả hai khách sạn, có đêm trong và ngoài tháng 8. "
-        "Cột `otb_7` đếm số phòng đang được giữ cho đêm đó tại thời điểm dự báo.")
+tl.doan(f"Bài toán dự báo số phòng có khách (`occupied_rooms`, $y$) trước đêm lưu trú 7 ngày bằng Ridge Regression. Dữ liệu chạy tay gồm {m} đêm thật rút từ tập train của bảng `nightly` (`random_state = {seed}`), giữ 3 đặc trưng tiêu biểu: số phòng đang giữ `otb_7` ($a$, hệ số chốt {so(he_so[cot[0]])}), `log_otb` ($L$, {so(he_so[cot[1]])}) và biến chỉ thị tháng 8 `month_August` ($x_3$, {so(he_so[cot[2]])}).")
 tl.bang("Các đêm train theo chỉ số gốc", "ct-r-du-lieu",
         ["$i$", "Dòng", "Khách sạn", "Đêm", "`otb_7`", "$y$"],
         [[i, j, a.hotel, a.night.strftime("%d/%m/%Y"), int(a.otb_7), int(a.occupied_rooms)]
          for i, (j, a) in enumerate(mau.iterrows())], "1,2,4,4,2.5,1.5", "rrllrr")
-tl.doan(f"Trong {len(he_so)} đặc trưng của mô hình đã chốt, nhóm giữ hai cột số có hệ số lớn nhất "
-        f"về trị tuyệt đối (`otb_7`: {so(he_so[cot[0]])}; `log_otb`: {so(he_so[cot[1]])}) và cột "
-        f"One-hot có hệ số lớn nhất về trị tuyệt đối (`month_August`: {so(he_so[cot[2]])}). "
-        "Nhóm học lại các hệ số trên mẫu nhỏ.")
-tham_so = [
-    ("learning_rate", so(eta, 2), "Giữ cố định qua các epoch"),
-    ("momentum", so(mu, 1), "Giữ một phần bước trước"),
-    ("alpha", so(alpha, 2), "Độ mạnh Regularization L2"),
-    ("batch_size", p["batch_size"], "Chia thành hai nhóm"),
-    ("epochs", nguyen(p["epochs"]), "Số epoch tối đa"),
-    ("random_state", p["random_state"], "Xáo trộn mỗi epoch"),
-    ("tol", so(tol, 6), "Ngưỡng cải thiện"),
-    ("n_iter_no_change", p["n_iter_no_change"], "Số epoch chờ"),
-    ("early_stopping", p["early_stopping"], "Không tách tập giữ lại")]
-tl.bang("Tham số của mô hình đã chốt và của bản chạy tay", "ct-r-tham-so",
-        ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"],
-        [[f"`{k}`", v, size if k == "batch_size" else v, note] for k, v, note in tham_so], "4.5,3,2.5,6")
-tl.doan("Các phép tính dùng số chưa làm tròn. Kết quả hiển thị 4 chữ số thập phân, hoặc 6 khi cần "
-        "phân biệt các số gần nhau. Nếu tính lại từ số đã làm tròn, chữ số cuối có thể lệch 1 đơn vị.")
+tl.doan(f"**Tham số** (chốt → chạy tay): `learning_rate` $\\eta={so(eta,2)}$, `momentum` $\\mu={so(mu,1)}$, `alpha` $\\alpha={so(alpha,2)}$, `batch_size`: {p['batch_size']} → {size}, `epochs = {nguyen(p['epochs'])}`, `random_state = {p['random_state']}`, `tol = {so(tol,6)}`, `n_iter_no_change = {p['n_iter_no_change']}`, `early_stopping = {p['early_stopping']}`.")
 
 tl.muc("Tiền xử lý")
-tl.doan("Đặt $a$ là `otb_7`. Cột `log_otb` dùng logarit tự nhiên để thu hẹp khoảng cách giữa các "
-        "giá trị lớn. Cộng 1 để tính được cả khi chưa có phòng nào được giữ. One-hot Encoding cho "
-        "$x_3=1$ nếu đêm thuộc tháng 8, bằng 0 nếu khác. Với dòng đầu:")
-tl.ct(rf"L=\ln(1+a)=\ln(1+{int(A[0,0])})={tex(A[0,1])},\qquad x_3={int(X[0,2])}")
-tl.doan(f"StandardScaler tính riêng cho từng cột số $u$ trên $m={m}$ đêm train. "
-        "Hai cột sau chuẩn hóa là $x_1=z(a)$ và $x_2=z(L)$. Cột One-hot giữ nguyên.")
-tl.ct(r"\mu_u=\frac{\sum_i u_i}{m},\quad \sigma_u=\sqrt{\frac{\sum_i(u_i-\mu_u)^2}{m}},"
-      r"\quad z(u_i)=\frac{u_i-\mu_u}{\sigma_u}")
+tl.ct(rf"L=\ln(1+a)=\ln(1+{int(A[0,0])})={tex(A[0,1])},\qquad x_3={int(X[0,2])}",
+      r"\mu_u=\frac{\sum_i u_i}{m},\quad \sigma_u=\sqrt{\frac{\sum_i(u_i-\mu_u)^2}{m}},\quad z(u_i)=\frac{u_i-\mu_u}{\sigma_u}")
 for j, u in enumerate(("a", "L")):
-    tl.ct(rf"\mu_{u}=\frac{{{cong(A[:,j], 4 if j else 0)}}}{{{m}}}={tex(trung[j])}",
-          rf"\sigma_{u}=\sqrt{{\frac{{{tex(np.sum((A[:,j]-trung[j])**2))}}}{{{m}}}}}={tex(lech[j])},"
-          rf"\quad x_{j+1}=\frac{{{tex(A[0,j])}-{tex(trung[j])}}}{{{tex(lech[j])}}}={tex(X[0,j])}")
-tl.doan("Ridge chuẩn hóa cả nhãn để learning rate không phụ thuộc vào đơn vị phòng. "
-        "Với trung bình và độ lệch chuẩn cũng tính trên sáu đêm, nhãn đầu tiên trở thành:")
+    tl.ct(rf"\mu_{u}=\frac{{{cong(A[:,j], 4 if j else 0)}}}{{{m}}}={tex(trung[j])},\quad "
+          rf"\sigma_{u}=\sqrt{{\frac{{{tex(np.sum((A[:,j]-trung[j])**2))}}}{{{m}}}}}={tex(lech[j])},\quad "
+          rf"x_{j+1}=\frac{{{tex(A[0,j])}-{tex(trung[j])}}}{{{tex(lech[j])}}}={tex(X[0,j])}")
 tl.ct(rf"\bar y=\frac{{{cong(y,0)}}}{{{m}}}={tex(yb,0)},\quad "
-      rf"\sigma_y=\sqrt{{\frac{{{tex(np.sum((y-yb)**2))}}}{{{m}}}}}={tex(sy)}",
+      rf"\sigma_y=\sqrt{{\frac{{{tex(np.sum((y-yb)**2))}}}{{{m}}}}}={tex(sy)},\quad "
       rf"y'_0=\frac{{y_0-\bar y}}{{\sigma_y}}=\frac{{{int(y[0])}-{tex(yb)}}}{{{tex(sy)}}}={tex(z[0])}")
 tl.bang("Đầu vào sau biến đổi và nhãn chuẩn hóa", "ct-r-x",
         ["$i$", "$L$", "$x_1$", "$x_2$", "$x_3$", "$y'$"],
         [[i, so(A[i,1]), so(x[0]), so(x[1]), int(x[2]), so(z[i])] for i, x in enumerate(X)], can="rrrrrr")
 
 tl.muc("Bước 1: Khởi tạo tham số")
-tl.doan("Ba đặc trưng cần ba trọng số. Hệ số chặn $b$ (`fit_intercept = True`) và các vận tốc của Momentum bắt đầu "
-        "từ 0. Vì vậy dự báo ban đầu trên thang phòng chính là trung bình của sáu nhãn.")
 tl.ct(rf"w=v_w={vec(np.zeros(n),0)},\quad b=v_b=0,\quad \eta={tex(eta,2)},\quad \alpha={tex(alpha,2)}")
-tl.doan(f"Mã nguồn mở rộng Gradient Descent bằng cách xáo trộn mỗi epoch, dùng Mini-batch Gradient Descent "
-        f"và Momentum. Khởi tạo `np.random.default_rng({p['random_state']})` một lần, rồi gọi "
-        f"`permutation({m})` ở đầu mỗi epoch. Epoch 1 cho thứ tự ${vec(mot.order,0)}$. "
-        f"Chạy bước 2 đến 5 trên {size} dòng đầu, rồi dùng ngay tham số mới cho {size} dòng sau.")
+tl.doan(f"Hoán vị epoch 1 (`default_rng({p['random_state']})`): ${vec(mot.order,0)}$, chia thành 2 mini-batch cỡ {size}.")
 
 for k, a in enumerate(mot.nhom, 1):
     if k == 1:
         tl.muc("Bước 2: Tính giá trị dự đoán")
-        tl.doan("Mỗi hàng của $X_B$ là một đêm trong nhóm $B$. Nhân từng đặc trưng với trọng số "
-                "tương ứng, cộng lại rồi cộng hệ số chặn. Ký hiệu $p$ là dự báo trên thang chuẩn hóa.")
         tl.ct(r"p=X_Bw+b,\qquad p_i=x_{i1}w_1+x_{i2}w_2+x_{i3}w_3+b")
     else:
         tl.muc("Lặp bước 2 đến 5 cho nhóm thứ hai")
-        tl.doan("**Bước 2.** Trọng số đã khác 0 nên các đêm có thể nhận dự báo khác nhau.")
     tl.ct(rf"B_{k}={vec(a.i,0)},\qquad y'_B={vec(z[a.i])}",
           rf"p={mat(X[a.i])}{mat(a.w[:,None])}+{tex(a.b,ngoac=True)}={mat(a.du[:,None])}")
     if k == 1:
         tl.muc("Bước 3: Tính sai số, MSE và hàm mục tiêu")
-        tl.doan("Sai số dương nghĩa là dự báo cao hơn thực tế. Với $q$ đêm trong nhóm, MSE lấy "
-                "trung bình bình phương sai số để các sai số trái dấu không triệt tiêu nhau. "
-                "Ridge cộng thêm Regularization L2 để hạn chế trọng số lớn.")
         tl.ct(r"e=p-y'_B,\quad MSE=\frac{1}{q}\sum_{i\in B}e_i^2,\quad "
               r"J=\frac{1}{2}MSE+\frac{\alpha}{2}\sum_{j=1}^3 w_j^2")
-        tl.doan(r"Với $\lambda=\alpha$, $J$ bằng một nửa Loss trong tài liệu buổi 6. "
-                "Nhân cả hàm với 1/2 giữ nguyên điểm cực tiểu và triệt tiêu hệ số 2 khi lấy đạo hàm. "
-                r"Ở đây $\eta$ là learning rate, còn $\alpha$ là độ mạnh Regularization.")
-    else:
-        tl.doan("**Bước 3.** Lần này phần L2 cũng khác 0.")
-    tl.ct(rf"e={vec(a.du)}-{vec(z[a.i])}",
-          rf"e={vec(a.e)}",
-          rf"MSE=\frac{{{binh(a.e)}}}{{{size}}}={tex(a.mse)}",
+    tl.ct(rf"e={vec(a.du)}-{vec(z[a.i])}={vec(a.e)}",
+          rf"MSE=\frac{{{binh(a.e)}}}{{{size}}}={tex(a.mse)},\quad "
           rf"J=\frac{{{tex(a.mse)}}}{{2}}+\frac{{{tex(alpha,2)}}}{{2}}({binh(a.w)})={tex(a.J,6)}")
     if k == 1:
         tl.muc("Bước 4: Tính đạo hàm")
-        tl.doan(r"Mỗi $dw_j$ lấy trung bình tích của đặc trưng thứ $j$ với sai số, rồi cộng "
-                r"đạo hàm $\alpha w_j$ của phần L2. Hệ số chặn tác động như nhau lên mọi đêm "
-                "và không chịu Regularization nên $db$ chỉ là sai số trung bình.")
         tl.ct(r"g=\frac{X_B^Te}{q},\quad dw=g+\alpha w,\qquad db=\frac{\sum_{i\in B}e_i}{q}")
-    else:
-        tl.doan(r"**Bước 4.** Dùng trọng số cuối nhóm thứ nhất trong số hạng $\alpha w$.")
     for j in range(n):
-        tl.ct(rf"g_{j+1}=\frac{{{nhan_cong(X[a.i,j],a.e)}}}{{{size}}}",
+        tl.ct(rf"g_{j+1}=\frac{{{nhan_cong(X[a.i,j],a.e)}}}{{{size}}}={tex(X[a.i,j]@a.e/size,6)},\quad "
               rf"dw_{j+1}={tex(X[a.i,j]@a.e/size,6)}+{tex(alpha,2)}\cdot "
               rf"{tex(a.w[j],6 if k==2 else 0,True)}={tex(a.dw[j])}")
     tl.ct(rf"db=\frac{{{cong(a.e)}}}{{{size}}}={tex(a.db)}")
     if k == 1:
         tl.muc("Bước 5: Cập nhật tham số với Momentum")
-        tl.doan(rf"Momentum giữ lại phần $\mu={tex(mu,1)}$ của vận tốc cũ rồi trừ gradient nhân "
-                r"với learning rate. Khi $\mu=0$, ta thu được đúng bước cập nhật trong tài liệu buổi 4.")
         tl.ct(r"v'_w=\mu v_w-\eta\,dw,\quad w'=w+v'_w,\qquad v'_b=\mu v_b-\eta\,db,\quad b'=b+v'_b")
-    else:
-        tl.doan("**Bước 5.** Vận tốc từ nhóm thứ nhất tiếp tục góp vào lần cập nhật này.")
-    tl.ct(rf"v'_w={tex(mu,1)}\cdot {vec(a.vw)}-{tex(eta,2)}\cdot {vec(a.dw)}",
-          rf"v'_w={vec(a.uw,6)}",
-          rf"v'_b={tex(mu,1)}\cdot {tex(a.vb,ngoac=True)}"
-          rf"-{tex(eta,2)}\cdot {tex(a.db,ngoac=True)}={tex(a.ub,6)}",
-          rf"w'={vec(a.w)}+{vec(a.uw)}", rf"w'={vec(a.w+a.uw)}",
-          rf"b'={tex(a.b,6)}+{tex(a.ub,6,True)}={tex(a.b+a.ub,6)}")
+    tl.ct(rf"v'_w={tex(mu,1)}\cdot {vec(a.vw)}-{tex(eta,2)}\cdot {vec(a.dw)}={vec(a.uw,6)}",
+          rf"v'_b={tex(mu,1)}\cdot {tex(a.vb,ngoac=True)}-{tex(eta,2)}\cdot {tex(a.db,ngoac=True)}={tex(a.ub,6)},\quad "
+          rf"b'={tex(a.b,6)}+{tex(a.ub,6,True)}={tex(a.b+a.ub,6)}",
+          rf"w'={vec(a.w)}+{vec(a.uw)}={vec(a.w+a.uw)}")
 
 tl.muc("Bước 6: Tính loss sau mỗi epoch và xét điều kiện dừng")
-tl.doan("Sau cả hai lần cập nhật, nhóm dự báo lại toàn bộ mẫu bằng cùng một bộ hệ số. "
-        "Không lấy trung bình hai MSE của hai nhóm vì chúng dùng hai bộ hệ số khác nhau.")
 tl.ct(rf"p_0={nhan_cong(X[0],mot.w)}+{tex(mot.b,ngoac=True)}={tex(mot.du[0])}")
 tl.bang("Sai số cuối epoch 1 theo thứ tự ban đầu", "ct-r-e",
         ["$i$", "$p_i$", "$y'_i$", "$e_i$", "$e_i^2$"],
         [[i, so(mot.du[i]), so(z[i]), so(e), so(e**2)] for i,e in enumerate(mot.e)], can="rrrrr")
-tl.ct(rf"MSE_1=\frac{{{cong(mot.e**2)}}}{{{m}}}={tex(mot.mse)}",
-      rf"J_1=\frac{{{tex(mot.mse)}}}{{2}}+\frac{{{tex(alpha,2)}}}{{2}}({binh(mot.w)})={tex(mot.J,6)}")
-tl.doan("Mã nguồn ghi MSE vào `loss_train`, nhưng khi `early_stopping = False` lại so sánh "
-        "$J$ với giá trị tốt nhất đã ghi nhận. Nếu bất đẳng thức sau đúng, thay giá trị tốt nhất "
-        f"bằng $J_t$ và đặt bộ đếm về 0. Nếu sai, tăng bộ đếm lên 1. Dừng khi bộ đếm đạt "
-        f"{p['n_iter_no_change']} hoặc hết số epoch cho phép.")
-tl.ct(rf"J_t<J_{{\min}}-\mathrm{{tol}},\qquad {tex(mot.J,6)}<+\infty-{tex(tol,6)}")
-tl.doan(f"Epoch 1 thỏa điều kiện cải thiện nên giá trị tốt nhất là {so(mot.tot,6)} và bộ đếm bằng 0.")
+tl.ct(rf"MSE_1=\frac{{{cong(mot.e**2)}}}{{{m}}}={tex(mot.mse)},\quad "
+      rf"J_1=\frac{{{tex(mot.mse)}}}{{2}}+\frac{{{tex(alpha,2)}}}{{2}}({binh(mot.w)})={tex(mot.J,6)}",
+      rf"J_t<J_{{\min}}-\mathrm{{tol}},\qquad {tex(mot.J,6)}<+\infty-{tex(tol,6)}")
+tl.doan(f"Epoch 1 cải thiện ($J_{{\\min}}={so(mot.tot,6)}$, bộ đếm = 0; dừng khi bộ đếm đạt {p['n_iter_no_change']}).")
 
 tl.muc("Kết quả trung gian")
-tl.doan(f"Epoch 2 xáo trộn thành ${vec(hai.order,0)}$. Hai nhóm tiếp tục dùng trọng số và vận tốc "
-        "từ lần cập nhật liền trước. Các bộ ba dự báo và sai số theo thứ tự dòng trong nhóm; "
-        "các bộ ba liên quan đến trọng số theo thứ tự đặc trưng.")
+tl.doan(f"Epoch 2 xáo trộn thành ${vec(hai.order,0)}$:")
 hang = [("Chỉ số dòng $i$", lambda a: "; ".join(map(str,a.i))),
         ("$y'_B$", lambda a: day(z[a.i])), ("$p$", lambda a: day(a.du)), ("$e$", lambda a: day(a.e)),
         ("MSE", lambda a: so(a.mse)), ("$J$", lambda a: so(a.J,6)),
@@ -292,47 +226,22 @@ tl.bang("Các mốc cuối epoch trên sáu đêm train", "ct-r-lich",
         ["Epoch", "MSE", "$J$", "$w_1$", "$w_2$", "$w_3$", "$b$", "Đếm"],
         [[r.t, so(r.mse,6), so(r.J,8), *map(so,r.w), so(r.b), r.doi] for r in lich if r.t in moc],
         "1.5,2.3,2.8,2,2,2,2,1.5", "rrrrrrrr")
-tl.doan(f"Ở epoch {cuoi.t}, $J$ bằng {so(cuoi.J,10)}, không thấp hơn ngưỡng "
-        f"${tex(cuoi.cu,10)}-{tex(tol,6)}={tex(cuoi.cu-tol,10)}$. Bộ đếm đạt {cuoi.doi} nên dừng. "
-        "Vì `early_stopping = False` và quá trình học không phân kỳ, mã nguồn dùng hệ số của epoch cuối.")
-tl.doan("Để trả dự báo về đơn vị phòng, nhân với độ lệch chuẩn của nhãn rồi cộng trung bình. "
-        "Các đặc trưng đầu vào vẫn dùng thang đo ở bước tiền xử lý.")
+tl.doan(f"Dừng ở epoch {cuoi.t}: $J={so(cuoi.J,10)} \\ge {tex(cuoi.cu,10)}-{tex(tol,6)}={tex(cuoi.cu-tol,10)}$ (bộ đếm = {cuoi.doi}). Quy đổi về đơn vị phòng:")
 tl.ct(r"\hat y=\sigma_y(Xw+b)+\bar y=Xc+d,\quad c=\sigma_y w,\quad d=\sigma_y b+\bar y",
-      rf"c={tex(sy)}\cdot {vec(cuoi.w,6)}={vec(coef)}",
-      rf"d={tex(sy)}\cdot {tex(cuoi.b,6,True)}+{tex(yb)}={tex(bias)}")
-tl.doan("Mô hình lưu $c$ vào `coef_` và $d$ vào `intercept_`.")
+      rf"c={tex(sy)}\cdot {vec(cuoi.w,6)}={vec(coef)},\quad d={tex(sy)}\cdot {tex(cuoi.b,6,True)}+{tex(yb)}={tex(bias)}")
 
 tl.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
-tl.doan(f"Nhóm chọn dòng đầu tiên trong tập validation mà mô hình đã chốt cho phép nhận thêm ít nhất "
-        f"một đơn: dòng {dong.name}, {dong.hotel}, đêm "
-        f"{dong.night:%d/%m/%Y}. Trước đó 7 ngày có {int(dong.otb_7)} phòng đang được giữ. "
-        "Dùng lại trung bình và độ lệch chuẩn của sáu đêm train:")
+tl.doan(f"Mô hình chuẩn hóa các đặc trưng đầu vào bằng trung bình và độ lệch chuẩn của tập train, tính tổ hợp tuyến tính $\\hat y = x\\cdot c + d$ để ra số phòng dự báo, rồi trừ vào sức chứa $C$ và biên an toàn $s$ để quyết định số đơn có thể nhận thêm. Minh họa trên dòng {dong.name} ({dong.hotel}, {dong.night:%d/%m/%Y}, `otb_7` = {int(dong.otb_7)}, thực tế = {int(dong.occupied_rooms)} phòng):")
 tl.ct(rf"x_1=\frac{{{int(dong.otb_7)}-{tex(trung[0])}}}{{{tex(lech[0])}}}={tex(xv[0,0])},\quad "
       rf"x_2=\frac{{\ln(1+{int(dong.otb_7)})-{tex(trung[1])}}}{{{tex(lech[1])}}}={tex(xv[0,1])},\quad x_3={int(xv[0,2])}",
-      rf"\hat y={nhan_cong(xv[0],coef)}+{tex(bias)}",
-      rf"\hat y={cong(xv[0]*coef)}+{tex(bias)}={tex(du)}")
-tl.doan(f"Thực tế có {int(dong.occupied_rooms)} phòng có khách. Mô hình nhỏ dự báo "
-        f"{'thừa' if du > dong.occupied_rooms else 'thiếu'} {so(abs(du-dong.occupied_rooms))} phòng.",
-        f"Để quyết định nhận thêm đơn cho chính đêm này, nhóm dùng dự báo {so(bao)} phòng của "
-        "mô hình đã chốt ở mốc 7 ngày. Biên an toàn được tính từ sai số của mô hình đó nên không "
-        "áp dụng cho dự báo của mẫu nhỏ. Sức chứa $C$ là phân vị "
-        f"{so(CAPACITY_QUANTILE*100,0)}% của số phòng có khách trên tập train theo từng khách sạn. "
-        f"Biên $s$ là phân vị {so(MARGIN_QUANTILE*100,0)}% của phần thiếu trên các đêm validation "
-        "mà mô hình dự báo thấp hơn thực tế.")
-tl.ct(rf"F=C-\hat y_{{\text{{chốt}}}}={tex(C,0)}-{tex(bao)}={tex(trong)}",
+      rf"\hat y={nhan_cong(xv[0],coef)}+{tex(bias)}={cong(xv[0]*coef)}+{tex(bias)}={tex(du)}")
+tl.doan(f"Mô hình nhỏ dự báo {'thừa' if du > dong.occupied_rooms else 'thiếu'} {so(abs(du-dong.occupied_rooms))} phòng. Với dự báo mô hình chốt $\\hat y_{{\\text{{chốt}}}}={so(bao)}$, sức chứa $C={int(C)}$ ($P_{{{so(CAPACITY_QUANTILE*100,0)}}}$), biên $s={so(bien)}$ ($P_{{{so(MARGIN_QUANTILE*100,0)}}}$):")
+tl.ct(rf"F=C-\hat y_{{\text{{chốt}}}}={tex(C,0)}-{tex(bao)}={tex(trong)},\qquad "
       rf"N=\max(0,\lfloor F-s\rfloor)=\max(0,\lfloor {tex(trong)}-{tex(bien)}\rfloor)={nhan}")
-tl.doan(f"Sau khi trừ biên còn {so(trong-bien)} phòng. Làm tròn xuống để chỉ nhận trọn phòng, "
-        f"khách sạn có thể nhận thêm {nhan} đơn một phòng. Nếu phần còn lại âm, số đơn nhận thêm bằng 0.",
-        "Ở mốc 14 và 30 ngày, Ridge vẫn chạy sáu bước trên. Với mốc $k$, ba cột số phòng đang "
-        "được giữ lấy tại các mốc $k$, $k+7$, $k+14$ ngày trước đêm lưu trú. Cột số đơn hủy kỳ vọng "
-        "lấy tại mốc $k$. Mỗi mô hình dùng các cột tương ứng để tính lại đặc trưng, học hệ số riêng "
-        "và có biên an toàn riêng.")
 tl.bang("Cấu hình và biên an toàn của ba mô hình đã chốt", "ct-r-moc",
         ["$k$", "Mốc `otb`", "Cột hủy kỳ vọng", r"$\alpha$", "$C$ City", "$C$ Resort", "Biên"],
         [[k, "; ".join(map(str,(k,k+7,k+14))), f"`exp_cancel_{k}`", so(info["params"]["alpha"],2),
           int(info["capacity"]["City Hotel"]), int(info["capacity"]["Resort Hotel"]), so(info["margin"])]
          for k,info in meta.items()], "1,3,4,1.5,1.8,2,2.2", "rllrrrr")
-tl.doan("Nhóm đã đối chiếu với mã nguồn. Đặc trưng sau tiền xử lý và số đơn nhận thêm đều khớp. "
-        "Khi giới hạn ở 1 epoch, 2 epoch và khi chạy đến lúc dừng, MSE và $J$ từng epoch, số epoch, "
-        "hệ số, hệ số chặn và dự báo validation đều khớp với `RidgeRegressionGD`.")
+tl.doan("Toàn bộ đặc trưng, MSE, $J$, trọng số, dự báo và số đơn nhận thêm khớp `RidgeRegressionGD`.")
 tl.ghi("du_bao_phong")
