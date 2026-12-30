@@ -2,66 +2,72 @@
 
 ## Kiến thức nền tảng
 
-### One-hot Encoding và chuẩn hóa z-score
+### One-hot Encoding
 
-One-hot Encoding biểu diễn mỗi giá trị của một thuộc tính phân loại bằng một cột nhị phân. Cách mã hóa này tránh gán thứ tự số cho các giá trị như tên khách sạn hay kênh đặt phòng.
+One-hot Encoding biểu diễn các giá trị của một thuộc tính phân loại bằng các cột nhị phân. Cách mã hóa này cho phép Random Forest kiểm tra từng loại khách sạn hoặc kênh đặt phòng mà không gán thứ tự cho các giá trị đó.
 
 $$x_j=\mathbf{1}(c=c_j)$$
 
-Với giá trị quan sát $c$, cột $x_j$ nhận 1 nếu $c$ trùng với giá trị $c_j$ và nhận 0 nếu khác. Nhóm dùng cách mã hóa này cho các mô hình cây trên dữ liệu đơn và cho Ridge Regression trên dữ liệu theo đêm.
+Với giá trị quan sát $c$, cột $x_j$ nhận 1 nếu $c$ trùng với giá trị $c_j$ và nhận 0 nếu khác. Bộ mã hóa xác định danh sách cột trên tập train và giữ nguyên danh sách này khi xử lý đơn mới.
 
-Các cột số của Ridge có đơn vị khác nhau. Chẳng hạn, số phòng đang giữ là số đếm, còn tỷ lệ hủy kỳ vọng là một tỷ số. Nhóm chuẩn hóa từng cột theo z-score để thang đo ban đầu ít ảnh hưởng đến mức phạt trên hệ số.
-
-$$z=\frac{x-\mu}{\sigma}$$
-
-Trong đó, $x$ là giá trị gốc, $\mu$ và $\sigma$ là trung bình và độ lệch chuẩn của cột trên tập train. Nhóm giữ nguyên hai tham số này khi biến đổi dữ liệu mới. Với cột có phương sai bằng 0, nhóm dùng mẫu số bằng 1.
+Cả hai bài toán về đơn đặt phòng đều gộp các quốc gia ít gặp vào một cột chung. Task 1 (Có hủy không) áp dụng cách gộp tương tự cho mã đại lý. Task 2 (Thời điểm hủy) không dùng mã đại lý. Các cột số như số ngày đặt trước và tổng số đêm lưu trú giữ nguyên giá trị khi đưa vào cây.
 
 ### TF-IDF
 
-TF-IDF gán trọng số cao cho từ hoặc cụm từ xuất hiện nhiều trong một nhận xét nhưng ít gặp trong toàn bộ tập nhận xét. Nhóm xét cả từ đơn và cặp từ liên tiếp để phân biệt các cách diễn đạt như “clean” và “not clean”.
+TF-IDF biểu diễn mỗi đánh giá bằng một vectơ trọng số của các từ đơn và cặp từ liên tiếp. Chẳng hạn, “clean” và “not clean” có thể nhận hai hệ số riêng. Từ vựng và tần suất xuất hiện của từng từ trong tập văn bản được xác định trên tập train.
+
+Gọi $f_{td}$ là số lần từ hoặc cụm từ $t$ xuất hiện trong đánh giá $d$. Khi $f_{td}>0$, Lasso Regression dùng $\mathrm{tf}_{td}=f_{td}$. Softmax Regression và Logistic Regression dùng $\mathrm{tf}_{td}=1+\ln f_{td}$ để giảm ảnh hưởng của việc lặp từ. Khi $f_{td}=0$, cả ba mô hình đều đặt $\mathrm{tf}_{td}=0$.
+
+Trong $N$ đánh giá của tập train, có $n_t$ đánh giá chứa $t$. Với cùng số lần xuất hiện trong một đánh giá, từ càng phổ biến trên tập train càng có trọng số $u_{td}$ thấp. Mỗi phần tử của vectơ trọng số khác 0 được chia cho chuẩn L2 của vectơ để thu được đặc trưng $x_{td}$:
 
 $$u_{td}=\mathrm{tf}_{td}\left(1+\ln\frac{1+N}{1+n_t}\right),\qquad x_{td}=\frac{u_{td}}{\sqrt{\sum_j u_{jd}^2}}$$
 
-Với nhận xét $d$, $u_{td}$ là trọng số của từ hoặc cụm từ $t$ trước khi chuẩn hóa. Trong $N$ nhận xét của tập train, có $n_t$ nhận xét chứa $t$. Mẫu số của $x_{td}$ là độ dài của vectơ trọng số trên toàn bộ từ vựng. Nếu không có từ nào thuộc từ vựng, vectơ vẫn bằng 0.
+Tổng ở mẫu số tính trên toàn bộ từ vựng. Nếu đánh giá không chứa từ hoặc cụm từ nào thuộc từ vựng, vectơ TF-IDF vẫn bằng 0.
 
-Gọi $f$ là số lần $t$ xuất hiện trong $d$. Khi $f>0$, Logistic Regression và Softmax Regression dùng $\mathrm{tf}_{td}=1+\ln f$ để giảm ảnh hưởng của từ lặp lại. Lasso Regression dùng $\mathrm{tf}_{td}=f$. Khi $f=0$, cả ba mô hình đều gán trọng số bằng 0.
+Lasso và Softmax ghép thêm bốn đặc trưng tính theo từ điển khen, chê [3], [4]. Gọi $L$ là số từ trong đánh giá, $n=\max(L,1)$, $a$ và $b$ lần lượt là số lần xuất hiện của từ khen và từ chê. Hai tỷ lệ $a/n$ và $b/n$ đo tần suất khen và chê. Hai đặc trưng còn lại đo mức độ xuất hiện đồng thời và độ chênh lệch tương đối giữa hai loại từ:
+
+$$r=\frac{\min(a,b)}{n},\qquad h=\frac{a-b}{\max(a+b,1)}$$
+
+Softmax bổ sung hai đặc trưng phủ định và một đặc trưng độ dài. Đặc trưng thứ nhất là số lần xuất hiện của “not”, “no” hoặc “never” chia cho $n$. Đặc trưng thứ hai chỉ đếm những lần có ít nhất một từ khen trong hai từ kế tiếp rồi chia cho $n$. Cách đếm này bao quát cả “not good” và “not very clean”. Đặc trưng độ dài là $\ln(1+L)$.
+
+Mỗi cột bổ sung có một hệ số tỷ lệ riêng bằng phân vị thứ 99 của giá trị tuyệt đối trên tập train. Nếu phân vị này bằng 0, hệ số tỷ lệ nhận giá trị 1. Với giá trị gốc $v$ và hệ số tỷ lệ $s$, giá trị đưa vào mô hình nằm trong đoạn $[-1,1]$:
+
+$$v'=\max(-1,\min(1,v/s))$$
+
+Logistic chỉ nhận vectơ TF-IDF.
 
 ### Hàm mất mát và Regularization L1/L2
 
-Hàm mất mát đo mức chênh lệch giữa dự đoán và nhãn thật trên từng mẫu. Với giá trị thực $y_i$ và dự đoán $\hat{y}_i$, Ridge và Lasso dùng một nửa bình phương sai số. Với lớp đúng $y_i$ có xác suất dự đoán $p_{i,y_i}$, Logistic và Softmax dùng Cross-entropy [7].
+Hàm mất mát đo sai lệch giữa dự đoán và nhãn thật. Lasso tính bình phương sai số trên thang nhãn dùng khi huấn luyện. Softmax và Logistic dùng Cross-entropy, tức logarit âm của xác suất gán cho lớp đúng [7]. Với mẫu $i$, hai dạng mất mát là:
 
-$$\ell_i^{\mathrm{reg}}=\frac{1}{2}(\hat{y}_i-y_i)^2,\qquad \ell_i^{\mathrm{cls}}=-\ln p_{i,y_i}$$
+$$\ell_i^{\mathrm{reg}}=(\hat{y}_i-y_i)^2,\qquad \ell_i^{\mathrm{cls}}=-\ln p_{i,y_i}$$
 
-Nhóm cộng mức phạt lên hệ số vào mất mát trung bình để hạn chế overfitting. Với $m$ mẫu, trọng số mẫu $s_i$ và tập hệ số $w$, hàm mục tiêu là:
+Hàm mục tiêu của Lasso cộng mức phạt L1 vào một nửa sai số bình phương trung bình. Softmax và Logistic cộng mức phạt L2 vào Cross-entropy trung bình. Softmax tính trung bình có trọng số để tăng ảnh hưởng của các lớp ít mẫu. Logistic gán trọng số như nhau cho mọi mẫu.
 
-$$J=\frac{\sum_{i=1}^{m}s_i\ell_i}{\sum_{i=1}^{m}s_i}+R(w)$$
-
-Softmax dùng trọng số theo lớp để tăng ảnh hưởng của lớp ít mẫu. Ba mô hình còn lại trong nhóm tuyến tính dùng $s_i=1$. Hệ số chặn không chịu phạt. Với $\alpha$ là cường độ phạt, hai dạng Regularization là:
+Với cường độ phạt $\alpha$ và các hệ số $w_j$, hai dạng Regularization là:
 
 $$R_1(w)=\alpha\sum_j |w_j|,\qquad R_2(w)=\frac{\alpha}{2}\sum_j w_j^2$$
 
-Lasso dùng L1 để đưa một số hệ số về 0 [6]. Ridge, Logistic và Softmax dùng L2 để thu nhỏ các hệ số có độ lớn cao [5], [7]. Với Softmax, tổng trải trên hệ số của tất cả các lớp.
+L1 có thể đưa hệ số về đúng 0 [6]. L2 phạt theo bình phương độ lớn của hệ số [7]. Với Softmax, tổng bình phương bao gồm hệ số của tất cả các lớp. Cả ba mô hình đều không phạt hệ số chặn.
 
 ### Mini-batch Gradient Descent và Momentum
 
-Ridge, Lasso, Logistic và Softmax cập nhật tham số sau mỗi batch thay vì đợi xử lý hết tập train. Momentum giữ lại một phần bước cập nhật trước, giúp mô hình tiến nhanh hơn khi các batch liên tiếp cho cùng hướng giảm.
+Lasso, Softmax và Logistic cập nhật tham số sau mỗi batch. Một epoch kết thúc khi mô hình đã xử lý hết các batch của tập train. Momentum giữ lại một phần bước cập nhật trước để tích lũy các bước cùng hướng.
 
 $$v_t=\beta v_{t-1}-\eta_t g_t,\qquad \theta'_t=\theta_{t-1}+v_t$$
 
-Ở bước $t$, $g_t$ là gradient của phần khả vi trong hàm mục tiêu trên batch hiện tại, $\eta_t$ là learning rate và $\beta$ là hệ số Momentum. Vectơ $v_t$ biểu diễn bước cập nhật, với $v_0=0$. Tham số $\theta$ gồm hệ số và hệ số chặn.
+Ở bước $t$, $\theta$ gồm các hệ số và hệ số chặn, $g_t$ là gradient của phần khả vi trong hàm mục tiêu trên batch hiện tại. Đại lượng $\eta_t$ là learning rate, $\beta$ là hệ số Momentum và $v_0=0$.
 
-Ridge, Logistic và Softmax dùng trực tiếp $\theta'_t$. Riêng Lasso còn áp dụng Soft-thresholding cho các hệ số để xử lý phần phạt L1 như trình bày ở mục 2.2.
+Với Softmax và Logistic, $g_t$ đã bao gồm gradient của mức phạt L2. Hai mô hình dùng trực tiếp $\theta'_t$ làm tham số mới. Với Lasso, $g_t$ chỉ phụ thuộc vào sai số dự đoán và dữ liệu của batch. Bước Soft-thresholding ở mục 2.2 xử lý riêng mức phạt L1.
 
 ### Sigmoid Calibration
 
-Khi Random Forest dùng trọng số để cân bằng lớp, xác suất thô có thể lệch khỏi tỷ lệ hủy quan sát được. Nhóm giữ cố định mô hình đã huấn luyện và dùng tập validation để ước lượng hai hệ số $a$, $b$ của phép hiệu chỉnh:
+Khi Random Forest cân bằng lớp bằng trọng số, tỷ trọng của một lớp tại lá có thể khác tần suất quan sát của lớp đó. Sigmoid Calibration giữ cố định các cây và ước lượng hai tham số $a$, $b$ trên tập validation. Với điểm đầu vào $s$ của lớp cần hiệu chỉnh, hàm Sigmoid trả về xác suất:
 
-$$s=\ln\frac{p}{1-p},\qquad q(s)=\frac{1}{1+\exp(as+b)}$$
+$$q(s)=\frac{1}{1+\exp(as+b)}$$
 
-Trong đó, $p$ là xác suất thô đã được giới hạn cách hai đầu 0 và 1 một lượng dương rất nhỏ để logit $s$ hữu hạn. Nhóm dùng xác suất hủy sau hiệu chỉnh $q(s)$ để phân mức rủi ro.
-
-Với mô hình thời điểm hủy, nhóm hiệu chỉnh riêng từng lớp theo cách phân biệt lớp đó với các lớp còn lại. Gọi $q_k$ là kết quả của lớp $k$. Nhóm chuẩn hóa để các xác suất có tổng bằng 1:
+Ở Task 1, ứng dụng dùng xác suất hủy đã hiệu chỉnh để kết luận có hủy hay không và phân mức rủi ro. Ở Task 2, mỗi lớp có một hàm Sigmoid riêng để phân biệt lớp đó với hai lớp còn lại. Gọi $q_k$ là đầu ra của hàm thứ $k$. Phép chuẩn hóa sau đây bảo đảm tổng ba xác suất bằng 1:
 
 $$p_k=\frac{q_k}{\sum_{j=1}^{3}q_j}$$
 
-Nhóm dùng xác suất đã hiệu chỉnh để ước tính khoản tiền có thể mất khi khách hủy sát ngày. Nhãn thời điểm hủy vẫn lấy theo lớp có xác suất thô cao nhất.
+Ứng dụng lấy lớp có xác suất đã hiệu chỉnh $p_k$ cao nhất làm nhãn thời điểm hủy.

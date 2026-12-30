@@ -2,30 +2,36 @@
 
 ### Các mô hình liên quan đến đề tài như thế nào?
 
-Đơn đặt phòng, đêm lưu trú và nhận xét của khách là ba đơn vị phân tích khác nhau. Một đơn có thể giữ phòng trong nhiều đêm. Ngược lại, số phòng có khách trong một đêm phụ thuộc vào nhiều đơn, kể cả những đơn chưa phát sinh tại thời điểm dự báo. Vì vậy, nhóm tách mô hình rủi ro của từng đơn khỏi mô hình dự báo theo đêm.
+Hệ thống sử dụng bốn mô hình cho hai chức năng. Chức năng dự đoán hủy phòng phân tích từng đơn đặt phòng. Chức năng phân tích đánh giá nhận văn bản tiếng Anh của khách.
 
-Với nhận xét của khách, cùng một văn bản có thể phục vụ hai nhu cầu: ưu tiên phản hồi và tổng hợp mức độ hài lòng. Nhu cầu đầu cần một quyết định có hoặc không. Nhu cầu sau cần phân biệt các nhóm cảm xúc và ước lượng mức sao.
+Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) với hai nhãn và hai cấu hình khác nhau. Task 1 học nhãn `is_canceled` trên cả đơn hủy và đơn không hủy. Task 2 chỉ học nhãn `cancel_timing` trên đơn đã hủy. Đơn không hủy không có thời điểm hủy để làm nhãn cho Task 2.
+
+Ba bài toán về đánh giá đều có nhãn huấn luyện bắt nguồn từ số sao khách đã cho. Ở Task 3 (Số sao), Lasso Regression ước lượng `Rating`. Ở Task 4 (Cảm xúc), Softmax Regression dự đoán nhãn `sentiment`. Ở Task 5 (Cần phản hồi gấp), Logistic Regression ước lượng xác suất đánh giá thuộc lớp khẩn (`urgent` bằng 1). Mỗi mô hình nhận cùng một văn bản, không dùng kết quả của mô hình khác làm đầu vào.
 
 ### Vì sao nhóm chọn các mô hình này?
 
-**Đơn đặt phòng.** Ảnh hưởng của thời gian đặt trước đến khả năng hủy có thể khác nhau giữa khách đặt qua đại lý và khách đặt trực tiếp. Random Forest cho phép xét các điều kiện kết hợp như vậy. Nhóm chọn thêm Decision Tree vì nhân viên cần đọc được luật áp dụng cho từng đơn. Cây luật được học riêng từ dữ liệu, không phải bản diễn giải của Random Forest.
+**Đơn đặt phòng.** Trên tập train, tỷ lệ hủy thay đổi theo số ngày đặt trước. Trung vị số ngày đặt trước cũng khác nhau giữa các lớp Sớm, Vừa và Sát ngày. Random Forest có thể chia đơn theo nhiều ngưỡng của `lead_time` và xét tiếp điều kiện đặt cọc hoặc giá phòng trên từng nhánh. Mô hình không áp đặt một mức thay đổi xác suất cố định cho mỗi ngày đặt trước.
 
-**Dữ liệu theo đêm.** Số phòng đang giữ và số phòng đặt thêm trong thời gian gần đây đều bắt nguồn từ cùng lịch sử đặt phòng. Nhóm chọn Ridge để dùng đồng thời mức đặt hiện tại và tốc độ thay đổi mà không phải loại trước một trong hai nguồn thông tin.
+Hai cấu hình phản ánh sự khác biệt về dữ liệu huấn luyện. Task 1 dùng thêm mã đại lý và đặc trưng lịch. Task 2 có ít mẫu hơn, dùng tập đặc trưng cơ bản và giới hạn độ sâu của cây. Giới hạn này ràng buộc số điều kiện liên tiếp mà một đơn phải thỏa mãn để đi đến lá.
 
-**Đánh giá của khách.** Phần lớn từ trong từ vựng không xuất hiện trong một nhận xét cụ thể. Các mô hình tuyến tính có thể tính điểm từ những phần tử khác 0 của vectơ TF-IDF. Nhóm chọn Logistic cho quyết định gắn cờ, Softmax cho ba lớp cảm xúc và Lasso để ước lượng số sao trên một thang có thứ tự.
+**Đánh giá của khách.** Ma trận TF-IDF có nhiều cột nhưng mỗi đánh giá chỉ chứa một phần từ vựng. Ba mô hình tuyến tính có thể xử lý trực tiếp ma trận thưa này. Các phần tử bằng 0 không đóng góp vào điểm dự đoán.
+
+Lasso giữ được khoảng cách giữa các mức sao trong hàm mất mát. Softmax học đồng thời ba lớp cảm xúc, trong đó Trung lập có bộ hệ số riêng. Logistic tách quyết định gắn cờ khỏi việc tính xác suất. Ngưỡng phản hồi gấp có thể thay đổi mà không cần huấn luyện lại mô hình.
 
 ### Các mô hình đáp ứng yêu cầu bài toán như thế nào?
 
-Để ưu tiên liên hệ, nhóm kết hợp xác suất hủy với xác suất hủy sát ngày nếu đơn bị hủy. Khi tính thêm giá phòng, số đêm và điều kiện hoàn tiền, nhân viên có thể phân biệt hai đơn có rủi ro hủy tương đương nhưng mức thiệt hại dự kiến khác nhau.
+**Dự đoán hủy phòng.** Xác suất hủy của Task 1 là căn cứ phân mức rủi ro. Task 2 trả lời câu hỏi về thời điểm với giả định khách sẽ hủy. Tích của xác suất hủy và xác suất Sát ngày có điều kiện cho biết khả năng một đơn bất kỳ bị hủy sát ngày. Hai đơn có cùng xác suất hủy vẫn có thể khác nhau về khả năng hủy sát ngày.
 
-Để cân nhắc nhận thêm đơn, khách sạn đối chiếu số phòng dự báo với sức chứa ước tính và trừ một biên an toàn cho trường hợp dự báo thiếu. Với đơn ở nhiều đêm, nhân viên cần kiểm tra từng đêm trong kỳ lưu trú.
+Ứng dụng kết hợp mức rủi ro, điều kiện đặt cọc và nhãn thời điểm hủy để đề xuất cách liên hệ với khách. Trong danh sách đơn sắp đến, thứ tự ưu tiên dựa trên tiền có nguy cơ mất, tính từ khả năng hủy sát ngày, giá mỗi đêm, số đêm và điều kiện hoàn cọc.
 
-Đối với phản hồi của khách, ngưỡng gắn cờ cho phép điều chỉnh số nhận xét cần đọc trước. Nhãn cảm xúc và số sao ước lượng vẫn được tính trên toàn bộ nhận xét để tránh chỉ phản ánh ý kiến của nhóm khách không hài lòng. Chương 4 đối chiếu kết quả trên tập validation với các mục tiêu đã nêu ở Chương 1.
+**Phân tích đánh giá.** Đánh giá 1 sao và 2 sao đều mang nhãn Tiêu cực, nhưng chỉ đánh giá 1 sao mang nhãn khẩn. Xác suất khẩn cho phép sắp xếp danh sách cần đọc trước. Ngưỡng gắn cờ là ngưỡng cao nhất trên tập validation vẫn đáp ứng yêu cầu về recall.
+
+Ứng dụng đối chiếu ba kết quả để cảnh báo khi chúng mâu thuẫn. Chẳng hạn, một đánh giá có thể được gắn cờ khẩn trong khi Softmax dự đoán Tích cực. Ứng dụng giữ nguyên các dự đoán để nhân viên đối chiếu với văn bản gốc.
 
 ### Những hạn chế nào cần cải thiện?
 
-Ngưỡng rủi ro và ngưỡng khẩn được chọn trên chính tập validation. Nhóm cần kiểm tra lại các ngưỡng trên dữ liệu độc lập trước khi áp dụng. Với nhóm khách thay đổi theo mùa, cần theo dõi thêm chênh lệch giữa xác suất dự đoán và tỷ lệ hủy thực tế.
+**Độ tin cậy của ngưỡng quyết định.** Tập validation được dùng để chọn cấu hình, hiệu chỉnh xác suất và xác định ngưỡng. Cần kiểm tra trên dữ liệu độc lập để đánh giá mức chênh lệch giữa xác suất dự đoán và tỷ lệ hủy thực tế, cũng như khả năng phát hiện đánh giá khẩn ở ngưỡng đã chọn.
 
-Sức chứa suy ra từ số phòng từng có khách có thể khác số phòng đang mở bán. Để quyết định nhận thêm đơn, khách sạn cần cập nhật số phòng ngừng khai thác và kiểm tra mức dự báo thiếu theo từng mốc thời gian.
+**Thông tin tại thời điểm đặt phòng.** Dữ liệu không cho phép xác minh liệu `country` có được cập nhật khi khách nhận phòng hay không. Cần đối chiếu với thông tin ghi nhận lúc đặt phòng để xác định giá trị nào thực sự có sẵn khi dự đoán.
 
-Với văn bản, cụm hai từ chưa thể hiện đầy đủ ý của câu có cả khen và chê. Nhóm cần xem riêng những nhận xét này, nhất là các trường hợp mô hình nhầm cảm xúc trung lập với hai lớp còn lại.
+**Nhãn và ngữ cảnh đánh giá.** Nhãn khẩn được suy ra từ số sao, không phản ánh trực tiếp quyết định ưu tiên của nhân viên. Cần đối chiếu cờ khẩn với các trường hợp thực tế cần xử lý gấp. Với đánh giá vừa khen vừa chê, các tỷ lệ từ và cụm hai từ chưa thể hiện đầy đủ quan hệ giữa các vế câu. Phân tích riêng những trường hợp này có thể làm rõ nguyên nhân nhầm lẫn giữa Trung lập và hai lớp còn lại.

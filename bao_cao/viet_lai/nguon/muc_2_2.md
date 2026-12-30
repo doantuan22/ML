@@ -1,99 +1,75 @@
 ## Các mô hình/phương pháp liên quan
 
-### Decision Tree
-
-**Nguyên lý hoạt động.** Decision Tree chia tập mẫu thành các nhóm ngày càng đồng nhất về nhãn [8]. Tại nút chứa tập đơn $S$, gọi $p_c$ là tỷ lệ đơn thuộc lớp $c$. Chỉ số Gini bằng 0 khi tất cả đơn tại nút cùng lớp:
-
-$$G(S)=1-\sum_c p_c^2$$
-
-Mỗi phép chia theo một đặc trưng và một ngưỡng tạo ra hai tập con $L$ và $R$. Cây chọn phép chia hợp lệ làm giảm Gini nhiều nhất. Với $n$, $n_L$ và $n_R$ lần lượt là số mẫu ở nút cha, nút trái và nút phải, mức giảm là:
-
-$$\Delta G=G(S)-\frac{n_L}{n}G(L)-\frac{n_R}{n}G(R)$$
-
-**Kiến trúc tổng quát.** Nút gốc chứa toàn bộ mẫu train. Mỗi nút trong kiểm tra một điều kiện, chẳng hạn thời gian đặt trước có vượt một ngưỡng hay không. Một đơn mới đi theo đúng một nhánh ở mỗi nút cho đến khi gặp lá. Lá lưu phân bố lớp của các đơn thỏa mãn toàn bộ điều kiện trên đường đi.
-
-**Ưu điểm và hạn chế.** Nhân viên có thể đối chiếu từng điều kiện với thông tin trên đơn. Tuy nhiên, một thay đổi nhỏ trong dữ liệu có thể làm đổi phép chia gần gốc và các luật bên dưới. Cây quá sâu còn dễ tạo ra các luật chỉ đúng với vài đơn.
-
-**Khả năng áp dụng vào bài toán.** Nhóm giới hạn cây luật rủi ro ở độ sâu 6 và yêu cầu mỗi lá có ít nhất 200 đơn. Tỷ lệ hủy tại lá là căn cứ để gợi ý cách xử lý cho các đơn cùng thỏa mãn một luật, chẳng hạn gửi nhắc xác nhận hoặc liên hệ với đại lý.
-
 ### Random Forest
 
-**Nguyên lý hoạt động.** Random Forest kết hợp nhiều cây được huấn luyện trên các mẫu Bootstrap [9]. Mỗi mẫu Bootstrap được tạo bằng cách lấy mẫu có hoàn lại từ tập train. Tại mỗi nút, cây chỉ xét một tập con đặc trưng chọn ngẫu nhiên. Hai nguồn ngẫu nhiên này giúp các cây ít phụ thuộc vào cùng một đặc trưng.
+**Nguyên lý hoạt động.** Random Forest kết hợp nhiều cây phân loại [8], [9]. Mỗi cây học trên một mẫu Bootstrap tạo bằng cách lấy ngẫu nhiên có hoàn lại $m$ đơn từ tập train gồm $m$ đơn. Một đơn có thể xuất hiện nhiều lần trong mẫu của cây này nhưng không xuất hiện trong mẫu của cây khác. Tại mỗi nút, cây chọn ngẫu nhiên một tập con đặc trưng để tìm phép chia.
 
-Ngoài Gini, cây có thể dùng Entropy để đo mức độ pha trộn các lớp tại nút. Với $p_c$ là tỷ trọng của lớp $c$ sau khi tính trọng số mẫu, Entropy có dạng:
+Mỗi cây tính trọng số lớp trên mẫu Bootstrap của chính cây đó. Với $K$ lớp và $m_c$ đơn thuộc lớp $c$ trong mẫu, mỗi đơn của lớp này có trọng số $m/(K m_c)$. Gọi $W(S)$ là tổng trọng số tại nút $S$ và $p_c$ là tỷ trọng của lớp $c$ trong tổng đó. Hai độ đo mức độ pha trộn các lớp là Gini và Entropy:
 
-$$H(S)=-\sum_{c:p_c>0}p_c\log_2 p_c$$
+$$G(S)=1-\sum_c p_c^2,\qquad H(S)=-\sum_{c:p_c>0}p_c\log_2 p_c$$
 
-**Kiến trúc tổng quát.** Mỗi cây nhận cùng một đơn $x$ khi dự đoán. Gọi $p_{tc}(x)$ là xác suất lớp $c$ tại lá mà đơn đi tới trong cây thứ $t$. Với $T$ cây, Soft Voting lấy trung bình các xác suất theo từng lớp:
+Cả hai độ đo đều bằng 0 khi mọi đơn tại nút thuộc cùng một lớp. Với độ đo $I$ là Gini hoặc Entropy, mức giảm khi chia $S$ thành hai nút con $L$ và $R$ là:
+
+$$\Delta I=I(S)-\frac{W(L)}{W(S)}I(L)-\frac{W(R)}{W(S)}I(R)$$
+
+Cây xét các ngưỡng giữa hai giá trị liên tiếp khác nhau của từng đặc trưng đã chọn. Trong các phép chia bảo đảm số mẫu tối thiểu ở mỗi lá, cây tìm phép chia có $\Delta I$ lớn nhất. Nút trở thành lá khi chỉ còn một lớp, đạt giới hạn độ sâu, không đủ mẫu hoặc không có phép chia hợp lệ làm giảm độ pha trộn.
+
+**Kiến trúc tổng quát.** Mỗi cây nhận cùng một đơn $x$ khi dự đoán. Tại mỗi nút trong, đơn đi sang trái nếu giá trị đặc trưng không vượt ngưỡng và sang phải nếu vượt ngưỡng. Lá trả về tỷ trọng có trọng số $p_{tc}(x)$ của từng lớp $c$ trong cây thứ $t$. Với $T$ cây, Soft Voting lấy trung bình các xác suất theo từng lớp:
 
 $$\hat{p}_c(x)=\frac{1}{T}\sum_{t=1}^{T}p_{tc}(x)$$
 
-**Ưu điểm và hạn chế.** Khi các cây mắc lỗi khác nhau, lấy trung bình giúp dự đoán ít biến động hơn so với dùng một cây. Đổi lại, mô hình cần lưu nhiều nút và phải duyệt tất cả các cây cho mỗi đơn. Một đường đi riêng lẻ không giải thích được toàn bộ dự đoán.
+**Ưu điểm và hạn chế.** Các phép chia liên tiếp cho phép cây biểu diễn quan hệ giữa nhiều đặc trưng. Khi các cây không cùng mắc một sai số, phép lấy trung bình có thể giảm biến động của dự đoán. Chi phí lưu trữ và dự đoán tăng theo số cây. Đường đi của một đơn trong một cây chỉ giải thích được phần đóng góp của cây đó.
 
-**Khả năng áp dụng vào bài toán.** Nhóm dùng Entropy để dự đoán xác suất hủy trên toàn bộ tập đơn và Gini để phân loại thời điểm hủy trên các đơn đã hủy. Mỗi mô hình gồm 100 cây. Mô hình thứ hai ước lượng xác suất có điều kiện, nên tỷ lệ Sát ngày chỉ có ý nghĩa khi giả định khách sẽ hủy.
-
-### Ridge Regression
-
-**Nguyên lý hoạt động.** Ridge Regression tìm hàm dự báo tuyến tính có sai số bình phương nhỏ, đồng thời hạn chế độ lớn của các hệ số bằng Regularization L2 [5]. Với mẫu $i$, dự báo và sai số được tính như sau:
-
-$$\hat{y}_i=b+\sum_{j=1}^{d}w_j x_{ij},\qquad e_i=\hat{y}_i-y_i$$
-
-Trong đó, $x_{ij}$ là giá trị đặc trưng thứ $j$, $w_j$ là hệ số tương ứng, $b$ là hệ số chặn và $y_i$ là số phòng có khách thực tế. Trên $m$ mẫu và $d$ đặc trưng, mô hình cực tiểu hóa:
-
-$$J=\frac{1}{2m}\sum_{i=1}^{m}e_i^2+\frac{\alpha}{2}\sum_{j=1}^{d}w_j^2$$
-
-**Kiến trúc tổng quát.** Một dòng đầu vào biểu diễn một khách sạn trong một đêm. Mỗi đặc trưng đóng góp một lượng $w_j x_{ij}$ vào dự báo. Mô hình cộng các phần đóng góp với hệ số chặn để trả về một giá trị thực. Nhóm huấn luyện riêng bộ hệ số cho từng khoảng thời gian dự báo.
-
-**Ưu điểm và hạn chế.** Khi nhiều cột mang thông tin gần giống nhau, các bộ hệ số rất khác nhau có thể cho dự báo tương tự. Với $\alpha>0$, Ridge ưu tiên bộ hệ số có tổng bình phương nhỏ hơn nếu sai số bằng nhau. Tuy nhiên, mô hình không tự học được quan hệ phi tuyến từ các cột gốc.
-
-**Khả năng áp dụng vào bài toán.** Số phòng đang giữ cho cùng một đêm ở các lần thống kê gần nhau thường biến động cùng chiều. Ridge cho phép giữ các cột này để dự báo số phòng có khách. Nhóm bổ sung logarit của số phòng đang giữ sau khi cộng 1 và bình phương tỷ lệ hủy kỳ vọng để biểu diễn quan hệ phi tuyến.
+**Khả năng áp dụng vào bài toán.** Random Forest của Task 1 (Có hủy không) dùng Entropy để phân biệt đơn hủy và đơn không hủy. Random Forest của Task 2 (Thời điểm hủy) dùng Gini trên các đơn đã hủy để ước lượng xác suất của ba lớp Sớm, Vừa và Sát ngày. Các xác suất của Task 2 có điều kiện là đơn bị hủy.
 
 ### Lasso Regression
 
-**Nguyên lý hoạt động.** Lasso Regression dùng Regularization L1 để chọn đặc trưng trong quá trình ước lượng hệ số [6]. Gọi $e_i$ là chênh lệch giữa số sao dự đoán và số sao thực tế của nhận xét thứ $i$. Với $m$ nhận xét, $d$ đặc trưng và cường độ phạt $\alpha$, hàm mục tiêu là:
+**Nguyên lý hoạt động.** Lasso Regression ước lượng một hàm tuyến tính với mức phạt L1 [6]. Gọi $y_i$ là số sao thực tế, $\mu$ và $\sigma$ là trung bình và độ lệch chuẩn của số sao trên tập train. Mô hình tính sai số $e_i$ trên thang nhãn đã chuẩn hóa. Với vectơ đặc trưng $x_i$, bộ hệ số $w$ và hệ số chặn $b$, sai số và hàm mục tiêu trên $m$ đánh giá là:
 
-$$J=\frac{1}{2m}\sum_{i=1}^{m}e_i^2+\alpha\sum_{j=1}^{d}|w_j|$$
+$$e_i=b+w^\top x_i-\frac{y_i-\mu}{\sigma},\qquad J=\frac{1}{2m}\sum_{i=1}^{m}e_i^2+\alpha\sum_j|w_j|$$
 
-Sau bước cập nhật bằng Momentum, nhóm áp dụng Soft-thresholding cho từng hệ số tạm thời $u_j$. Với learning rate $\eta$, hệ số mới là:
+Sau bước Momentum, Soft-thresholding biến đổi từng hệ số tạm thời $u_j$ theo learning rate $\eta$ và cường độ phạt $\alpha$:
 
 $$w_j=\mathrm{sign}(u_j)\max(|u_j|-\eta\alpha,0)$$
 
-Phép biến đổi giữ dấu của hệ số có độ lớn vượt $\eta\alpha$ và đưa các hệ số còn lại về 0. Hệ số chặn không qua bước này.
+Hệ số có độ lớn không vượt $\eta\alpha$ trở về 0. Các hệ số khác giữ nguyên dấu và giảm độ lớn một lượng $\eta\alpha$. Hệ số chặn không qua bước này.
 
-**Kiến trúc tổng quát.** Mô hình ghép vectơ TF-IDF với bốn đặc trưng từ điển khen, chê [3], [4]. Tổng có trọng số của các đặc trưng cộng với hệ số chặn cho mức sao ước lượng. Khi dự đoán, nhóm giới hạn giá trị này trong đoạn từ 1 đến 5.
+**Kiến trúc tổng quát.** Đầu vào gồm 10.000 đặc trưng TF-IDF và bốn đặc trưng khen, chê. Sau huấn luyện, mô hình quy đổi các hệ số về đơn vị sao. Dự đoán cuối cùng tương đương với việc đổi thang và giới hạn kết quả trong đoạn từ 1 đến 5:
 
-**Ưu điểm và hạn chế.** Chỉ các đặc trưng có hệ số khác 0 mới đóng góp vào dự đoán. Điều này giúp thu hẹp danh sách từ cần xem xét. Nếu nhiều cụm từ gần nghĩa thường xuất hiện cùng nhau, mô hình có thể giữ một cụm và loại các cụm còn lại. Hệ số bằng 0 vì thế chưa đủ để kết luận một từ không mang thông tin.
+$$\hat{y}=\max(1,\min(5,\mu+\sigma(b+w^\top x)))$$
 
-**Khả năng áp dụng vào bài toán.** Lasso cho phép ước lượng mức sao từ văn bản mà không cần làm tròn thành nhãn nguyên. Hàm mất mát phạt nặng hơn khi dự đoán cách xa mức sao khách đã chọn. Cường độ phạt được chọn cho dữ liệu này rất nhỏ nên các hệ số chỉ bị thu nhỏ, chưa bị đưa về 0. Tác dụng của L1 trong mô hình vì vậy là hạn chế overfitting, không phải rút gọn danh sách từ.
+**Ưu điểm và hạn chế.** Trước khi giới hạn kết quả, đóng góp của đặc trưng thứ $j$ vào số sao là $\sigma w_j x_j$. Dấu của tích này cho biết đặc trưng làm tăng hay giảm số sao ước lượng. L1 có khả năng loại đặc trưng, nhưng với $\alpha=0{,}000001$, cả 10.004 hệ số của Lasso trong ứng dụng đều khác 0.
 
-### Logistic Regression
-
-**Nguyên lý hoạt động.** Logistic Regression mô hình hóa xác suất của một trong hai lớp [7]. Với vectơ đặc trưng $x$, bộ hệ số $w$ và hệ số chặn $b$, hàm Sigmoid biến điểm tuyến tính $z$ thành xác suất khẩn $p$:
-
-$$z=b+w^\top x,\qquad p=\frac{1}{1+\exp(-z)}$$
-
-Nhãn $y$ bằng 1 nếu đánh giá thuộc lớp khẩn và bằng 0 trong trường hợp còn lại. Cross-entropy cho một mẫu là:
-
-$$\ell=-y\ln p-(1-y)\ln(1-p)$$
-
-Khi đánh giá thuộc lớp khẩn, mất mát tăng nếu $p$ tiến về 0. Với lớp còn lại, mất mát tăng nếu $p$ tiến về 1.
-
-**Kiến trúc tổng quát.** Mô hình nhận vectơ TF-IDF gồm 10.000 đặc trưng. Mỗi từ hoặc cụm từ có một hệ số. Sau bước tính xác suất, ứng dụng gắn cờ khi $p$ lớn hơn hoặc bằng ngưỡng $\tau$ đã chọn trên tập validation.
-
-**Ưu điểm và hạn chế.** Với mỗi nhận xét, tích $w_jx_j$ cho biết đặc trưng thứ $j$ làm tăng hay giảm điểm $z$ và đóng góp bao nhiêu. Tuy nhiên, mô hình cộng các đóng góp độc lập nên khó nhận ra một lời khen mang ý mỉa mai hoặc một phủ định nằm xa từ được bổ nghĩa.
-
-**Khả năng áp dụng vào bài toán.** Khi cần ưu tiên phát hiện đánh giá khẩn, nhóm có thể hạ ngưỡng $\tau$ mà không phải huấn luyện lại. Cách này giảm nguy cơ bỏ sót nhưng có thể làm tăng số đánh giá thông thường mà nhân viên phải đọc.
+**Khả năng áp dụng vào bài toán.** Task 3 (Số sao) cần một ước lượng trên thang có thứ tự. Khi độ lệch tuyệt đối tăng gấp đôi, bình phương sai số tăng gấp bốn. Ứng dụng giữ giá trị dự đoán liên tục và hiển thị các từ hoặc đặc điểm có đóng góp lớn nhất vào số sao.
 
 ### Softmax Regression
 
-**Nguyên lý hoạt động.** Softmax Regression tính đồng thời xác suất của các lớp loại trừ nhau [7]. Mỗi lớp $k$ có vectơ hệ số $w_k$ và hệ số chặn $b_k$. Với cùng một nhận xét $x$, mô hình tính điểm $z_k$ và xác suất $p_k$ cho từng lớp:
+**Nguyên lý hoạt động.** Softmax Regression tính đồng thời xác suất của $K$ lớp loại trừ nhau [7]. Mỗi lớp $k$ có vectơ hệ số $w_k$ và hệ số chặn $b_k$. Với đánh giá thứ $i$, điểm tuyến tính $z_{ik}$ và xác suất $p_{ik}$ của lớp $k$ là:
 
-$$z_k=b_k+w_k^\top x,\qquad p_k=\frac{\exp(z_k)}{\sum_{j=1}^{K}\exp(z_j)}$$
+$$z_{ik}=b_k+w_k^\top x_i,\qquad p_{ik}=\frac{\exp(z_{ik})}{\sum_{r=1}^{K}\exp(z_{ir})}$$
 
-Trong đó, $K$ là số lớp. Mẫu số chung đảm bảo tổng các xác suất bằng 1. Mô hình chọn lớp có xác suất cao nhất và dùng Cross-entropy của lớp đúng để học các hệ số.
+Gọi $y_i$ là lớp đúng và $m_{y_i}$ là số mẫu thuộc lớp đó trong tập train gồm $m$ mẫu. Trọng số $s_i=m/(K m_{y_i})$ làm cho các lớp có tổng trọng số bằng nhau trên tập train. Hàm mục tiêu kết hợp Cross-entropy có trọng số với mức phạt L2:
 
-**Kiến trúc tổng quát.** Nhóm ghép 20.000 đặc trưng TF-IDF với bảy đặc trưng về từ khen, từ chê, phủ định và độ dài nhận xét. Ba bộ hệ số cùng nhận vectơ này và lần lượt cho điểm của các lớp Tiêu cực, Trung lập và Tích cực. Mô hình dùng trọng số lớp khi tính mất mát và dùng Regularization L2 cho cả ba bộ hệ số.
+$$J=-\frac{\sum_i s_i\ln p_{i,y_i}}{\sum_i s_i}+\frac{\alpha}{2}\sum_{k=1}^{K}\sum_j w_{kj}^2$$
 
-**Ưu điểm và hạn chế.** Một cụm từ có thể làm tăng điểm của lớp này nhưng giảm điểm của lớp khác. Tuy nhiên, hàm mất mát chỉ xét xác suất của lớp đúng. Với cùng xác suất gán cho lớp Tiêu cực trên một mẫu tiêu cực, mô hình chịu cùng mức phạt dù phần xác suất còn lại nghiêng về Trung lập hay Tích cực.
+**Kiến trúc tổng quát.** Ba bộ hệ số cùng nhận một vectơ gồm 20.000 đặc trưng TF-IDF và bảy đặc trưng về khen, chê, phủ định và độ dài. Mẫu số chung trong công thức Softmax bảo đảm tổng xác suất của ba lớp bằng 1. Ứng dụng chọn lớp có xác suất cao nhất.
 
-**Khả năng áp dụng vào bài toán.** Với ba nhãn cảm xúc, khách sạn có thể theo dõi riêng tỷ trọng lời khen và nhận xét trung lập. Chẳng hạn, tỷ trọng đánh giá tiêu cực có thể giữ nguyên trong khi nhiều khách chuyển từ hài lòng sang trung lập. Chỉ theo dõi số đánh giá khẩn sẽ khó nhận ra thay đổi này.
+**Ưu điểm và hạn chế.** Một cụm từ có thể làm tăng điểm của lớp này nhưng giảm điểm của lớp khác. Cross-entropy không xét thứ tự giữa các lớp. Với một đánh giá tiêu cực, nếu xác suất của lớp đúng giữ nguyên thì mất mát không đổi dù phần xác suất còn lại nghiêng về Trung lập hay Tích cực.
+
+**Khả năng áp dụng vào bài toán.** Task 4 (Cảm xúc) phân biệt Tiêu cực, Trung lập và Tích cực. Mỗi đánh giá có đúng một nhãn. Lớp Tích cực chiếm đa số trong tập train. Trọng số theo lớp làm tăng ảnh hưởng của từng mẫu Tiêu cực và Trung lập khi cập nhật hệ số.
+
+### Logistic Regression
+
+**Nguyên lý hoạt động.** Logistic Regression dùng hàm Sigmoid để biến điểm tuyến tính $z_i$ thành xác suất $p_i$ của lớp dương [7]. Với vectơ đặc trưng $x_i$, bộ hệ số $w$ và hệ số chặn $b$, mô hình tính:
+
+$$z_i=b+w^\top x_i,\qquad p_i=\frac{1}{1+\exp(-z_i)}$$
+
+Nhãn $y_i$ bằng 1 nếu đánh giá cần phản hồi gấp và bằng 0 trong trường hợp còn lại. Mỗi đánh giá trong $m$ mẫu có cùng trọng số. Hàm mục tiêu gồm Cross-entropy nhị phân trung bình và mức phạt L2:
+
+$$J=-\frac{1}{m}\sum_{i=1}^{m}\left[y_i\ln p_i+(1-y_i)\ln(1-p_i)\right]+\frac{\alpha}{2}\sum_j w_j^2$$
+
+**Kiến trúc tổng quát.** Mô hình nhận 20.000 đặc trưng TF-IDF và trả về một xác suất khẩn cho mỗi đánh giá. Ứng dụng gắn cờ khi $p_i\geq\tau$, với $\tau$ là ngưỡng xác định trên tập validation.
+
+**Ưu điểm và hạn chế.** Tích $w_jx_{ij}$ cho biết đặc trưng thứ $j$ đóng góp bao nhiêu vào điểm $z_i$. Các đóng góp được cộng tuyến tính. Nếu một từ phủ định đứng cách xa từ được bổ nghĩa, đặc trưng từ đơn và cặp từ liên tiếp không biểu diễn trực tiếp quan hệ giữa hai từ đó.
+
+**Khả năng áp dụng vào bài toán.** Task 5 (Cần phản hồi gấp) dùng đánh giá 1 sao làm lớp dương. Xác suất khẩn cho phép xếp thứ tự ưu tiên ngay cả khi nhiều đánh giá cùng được gắn cờ. Hạ ngưỡng $\tau$ có thể giảm số đánh giá khẩn bị bỏ sót nhưng làm tăng số cảnh báo sai.
