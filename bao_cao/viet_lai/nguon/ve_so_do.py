@@ -1,4 +1,4 @@
-"""Vẽ hai hình Chương 3 ở đúng khổ in 16 cm."""
+"""Vẽ các sơ đồ Chương 3 ở đúng khổ in 16 cm."""
 from pathlib import Path
 
 import matplotlib
@@ -192,6 +192,82 @@ def workflow():
     save(ax, "vong_doi.png")
 
 
+def training():
+    """Lưu đồ huấn luyện: (a) dựng cây, (b) gradient descent. Hình thoi là điều kiện, ô bo tròn là đầu vào và kết quả."""
+    from matplotlib.patches import Polygon
+    ax = canvas(15.9)
+
+    def text(x, y, body, **kw):
+        return ax.text(x, y, body, ha="center", va="center", family="Times New Roman", fontsize=10, color=INK,
+                       linespacing=1.18, **kw)
+
+    def step(x, y, w, h, body, color=PREP):
+        shape = "square,pad=0" if color == PREP else "round,pad=0,rounding_size=0.3"
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=shape, fc=color, ec=INK,
+                                    lw=1.4 if color == RESULT else .8))
+        text(x, y, body)
+
+    def ask(x, y, w, h, body):
+        ax.add_patch(Polygon([(x, y - h / 2), (x + w / 2, y), (x, y + h / 2), (x - w / 2, y)], fc="white", ec=INK, lw=.8))
+        text(x, y, body)
+
+    def route(*pts):
+        """Đường gấp khúc, đoạn cuối có mũi tên."""
+        if len(pts) > 2:
+            ax.plot(*zip(*pts[:-1]), color=INK, lw=1)
+        arrow(ax, *pts[-2], *pts[-1])
+
+    ax.plot([7.75, 7.75], [.1, 15.8], color="#B8C4CE", lw=.8, ls=(0, (4, 3)))
+    text(3.7, .3, "(a) Decision Tree", fontweight="bold")
+    text(12, .3, "(b) Mini-batch Gradient Descent", fontweight="bold")
+
+    # (a) cột chính x = 3, lá ở x = 6.7, vòng lặp bên trái x = .3
+    x, leaf = 3.0, 6.7
+    step(x, 1.3, 4.4, 1.0, "Tập train tại nút gốc", DATA)
+    step(x, 3.0, 4.4, 1.0, "Lấy một nút chưa xét")
+    ask(x, 5.05, 4.6, 2.1, "Thuần nhất hoặc\nchạm giới hạn?")
+    step(x, 7.2, 4.4, 1.2, "Thử các cách chia (j, t),\ntính mức giảm G")
+    ask(x, 9.25, 4.0, 1.9, "Có cách chia\ncho G > 0?")
+    step(x, 11.35, 4.4, 1.2, "Chia theo G lớn nhất,\nthêm hai nút con")
+    ask(x, 13.2, 4.0, 1.5, "Còn nút?")
+    step(x, 14.95, 4.4, .9, "Cây đã huấn luyện", RESULT)
+    step(leaf, 9.25, 1.5, 1.2, "Giữ nút\nlàm lá")
+    for a, b in [(1.8, 2.5), (3.5, 4.0), (6.1, 6.6), (7.8, 8.3), (10.2, 10.75), (11.95, 12.45), (13.95, 14.5)]:
+        arrow(ax, x, a, x, b)
+    route((x + 2.3, 5.05), (leaf, 5.05), (leaf, 8.65))
+    route((x + 2.0, 9.25), (leaf - .75, 9.25))
+    route((leaf, 9.85), (leaf, 13.2), (x + 2.0, 13.2))
+    route((x - 2.0, 13.2), (.3, 13.2), (.3, 3.0), (x - 2.2, 3.0))
+    for tx, ty, t in [(5.75, 4.8, "Có"), (3.65, 6.33, "Không"), (5.35, 8.95, "Không"), (3.45, 10.45, "Có"),
+                      (.72, 12.95, "Có"), (3.65, 14.2, "Không")]:
+        text(tx, ty, t, fontstyle="italic")
+
+    # (b) cột chính x = 11.3, vòng lặp bên phải x = 15.7, kết thúc bên trái x = 8.15
+    x, back, end = 11.3, 15.7, 8.15
+    step(x, 1.2, 4.8, 1.0, "Tập train; W, b bằng 0", DATA)
+    ask(x, 2.85, 4.0, 1.4, "Còn epoch?")
+    step(x, 4.65, 4.8, 1.2, "Xáo trộn tập train,\nchia thành các batch")
+    step(x, 6.4, 4.8, 1.2, "Với mỗi batch: tính đạo hàm,\ncập nhật W và b")
+    step(x, 7.95, 4.8, .9, "Tính hàm mục tiêu J")
+    ask(x, 9.55, 4.8, 1.5, "J giảm hơn ε?")
+    ask(x, 11.55, 4.8, 1.5, "Đã chờ đủ r epoch?")
+    ask(x, 13.55, 4.8, 1.5, "Còn giảm được η?")
+    step(x, 15.35, 4.8, .9, "W, b đã huấn luyện", RESULT)
+    for a, b in [(1.7, 2.15), (3.55, 4.05), (5.25, 5.8), (7.0, 7.5), (8.4, 8.8), (10.3, 10.8), (12.3, 12.8), (14.3, 14.9)]:
+        arrow(ax, x, a, x, b)
+    return_to = [(back, 2.85), (x + 2.0, 2.85)]
+    ax.plot([x + 2.4, back], [9.55, 9.55], color=INK, lw=1)
+    ax.plot([x + 2.4, back], [11.55, 11.55], color=INK, lw=1)
+    route((x + 2.4, 13.55), (back, 13.55), *return_to)
+    route((x - 2.0, 2.85), (end, 2.85), (end, 15.35), (x - 2.4, 15.35))
+    for tx, ty, t in [(11.75, 3.78, "Có"), (8.75, 2.6, "Không"), (14.3, 9.3, "Có"), (11.95, 10.53, "Không"),
+                      (14.5, 11.3, "Không"), (11.75, 12.53, "Có"), (14.7, 13.28, "Có, η ← η/5"),
+                      (11.95, 14.58, "Không")]:
+        text(tx, ty, t, fontstyle="italic")
+    save(ax, "luu_do_huan_luyen.png")
+
+
 if __name__ == "__main__":
     architecture()
     workflow()
+    training()

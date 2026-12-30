@@ -97,6 +97,17 @@ def dung(ten, khoi, so_bang, so_hinh, registry, math_conv):
             p.paragraph_format.line_spacing = 1.3
         if p.style.name == "Heading 1" and p.text.startswith("PHỤ LỤC B"):      # phụ lục B chỉ một dòng: không sang trang
             p.paragraph_format.page_break_before = False
+    for p in doc.paragraphs:                       # giả mã: in đậm tên thuật toán, nhãn đầu vào, đầu ra và tên nhóm bước
+        if len(p.runs) == 1 and p.runs[0].font.name == "Consolas":
+            r, chu = p.runs[0], p.text
+            nhan = next((n for n in ("Đầu vào:", "Đầu ra:") if chu.startswith(n)), None)
+            if nhan:
+                sau = copy.deepcopy(r._r)
+                r._r.addnext(sau)
+                r.text, r.bold = nhan, True
+                p.runs[1].text = chu[len(nhan):]
+            elif not chu[:1].isdigit() and not p.paragraph_format.left_indent:
+                r.bold = True
     for t in doc.tables:                           # bảng ngắn không bị cắt qua hai trang
         if 1 < len(t.rows) <= 14:
             for r in t.rows[:-1]:
