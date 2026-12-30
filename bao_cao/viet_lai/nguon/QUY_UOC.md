@@ -17,7 +17,7 @@ Người đọc là giảng viên môn Machine Learning. Bản cũ (`bao_cao/ngu
 | muc_2_2 | `## Các mô hình/phương pháp liên quan`; mỗi thuật toán một `###`, trong đó 4 ý in đậm đầu đoạn: Nguyên lý hoạt động, Kiến trúc tổng quát, Ưu điểm và hạn chế, Khả năng áp dụng vào bài toán | 7 |
 | muc_2_3 | `## Lựa chọn mô hình/phương pháp`; bốn `###` ứng với bốn câu hỏi của template | 3 |
 | muc_3_1 | `# Mô hình triển khai / đề xuất`; `## Kiến trúc tổng thể`; `###` Sơ đồ kiến trúc, Các thành phần chính, Luồng dữ liệu, Mối quan hệ giữa các thành phần | 4 |
-| muc_3_2 | `## Các bước triển khai`; mỗi bước một `### Bước n: ...` (6 đến 8 bước), một lưu đồ | 5 |
+| muc_3_2 | `## Các bước triển khai`; mỗi bước một `### Bước n: ...` (10 bước, đủ EDA; tạo đặc trưng nằm trong tiền xử lý, trước khi chia tập; phép biến đổi phải học thì sau khi chia tập), một lưu đồ | 9 |
 | muc_3_4 | `## Thuật toán (Algorithm)`; `###` Thuật toán huấn luyện, Thuật toán dự đoán cho dữ liệu mới; mỗi thuật toán là giả mã | 6 |
 | muc_4_1 | `# Thực nghiệm và đánh giá`; `## Dữ liệu thực nghiệm`; `###` Nguồn dữ liệu, Mô tả dữ liệu, Đặc điểm và quy mô dữ liệu, Tiền xử lý dữ liệu, Phương pháp chia tập dữ liệu | 5 |
 | muc_4_2 | `## Cấu hình mô hình và môi trường thực nghiệm`; `###` Tham số và siêu tham số, Cách lựa chọn tham số, Ngôn ngữ, công cụ và thư viện, Cấu hình phần cứng và phần mềm | 4 |
