@@ -30,9 +30,13 @@ Bảng: Tham số mô hình đã chốt và mô hình chạy tay {#bang-ct-rf-th
 | `min_impurity_decrease` | 0,0 | 0,0 | Giữ nguyên |
 | `class_weight` | balanced | balanced | Giữ nguyên |
 | `voting` | soft | soft | Giữ nguyên; mô hình chốt dùng Soft Voting |
-| `random_state` | 42 | 28 | Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu ≥ 3 tầng; bộ đầu tiên thỏa hai điều kiện đầu là 0, 24 bộ nhỏ hơn có cây 1 sâu tối đa 2 |
+| `random_state` | 42 | 28 | Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu từ 3 tầng; 28 là giá trị nhỏ nhất thỏa cả ba điều kiện |
 | Tập cột | 144 đặc trưng sau tiền xử lý | 7 đặc trưng: `lead_time`, `country_PRT`, `adr`, `total_of_special_requests`, `arrival_date_week_number`, `market_segment_Online TA`, `total_nights` | Giữ 7 cột để tính tay; tiền xử lý và One-hot dùng đúng `prep` của mô hình chốt |
 | Tiền xử lý | `changeable = false`, `country_max_categories = 31`, `agent_max_categories = 51`, `them_dai_ly = true`, `them_lich = true`, `them_gia = false`, `them_lich_su = false` | Như mô hình chốt | Không đổi |
+
+Các phép tính dùng số chưa làm tròn. Khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị.
+
+So với tài liệu môn học, mã nguồn mở rộng bằng trọng số lớp `class_weight = balanced`, tỷ lệ đặc trưng xét ở mỗi nút 0,33 thay cho $\sqrt{n}$, Soft Voting và Sigmoid Calibration ở mô hình đã chốt.
 
 #### Bước 1: Tạo mẫu bootstrap
 
@@ -57,7 +61,7 @@ $$t = \frac{a + b}{2}, \qquad IG(S, A) = H(S) - \frac{W_{\text{trái}}}{W(S)} H(
 
 $$w_0 = \frac{8}{2 \times 5} = 0{,}8000, \qquad w_1 = \frac{8}{2 \times 3} = 1{,}3333$$
 
-**Nút 0** (Gốc, sâu 0): D1, D2, D3, D4, D5, D6×2, D7 ($W_0/W_1 = 4,0000/4,0000$, $W = 8,0000$). Rút `total_of_special_requests`, `country_PRT`:
+**Nút 0** (Gốc, sâu 0): D1, D2, D3, D4, D5, D6×2, D7 ($W_0/W_1 = 4{,}0000/4{,}0000$, $W = 8{,}0000$). Rút `total_of_special_requests`, `country_PRT`:
 
 $$H(S_0) = -0{,}5000 \log_2 0{,}5000 - 0{,}5000 \log_2 0{,}5000 = 1{,}0000$$
 
@@ -67,11 +71,11 @@ Bảng: Mọi ngưỡng hợp lệ tại nút 0 của cây 1 {#bang-ct-rf-c1-nut
 | $x_4$ | 0 và 1 | 0,5 | 0,8000 / 1,3333 | 0,9544 | 3,2000 / 2,6667 | 0,9940 | 0,0165 |
 | $x_2$ | **0 và 1** | **0,5** | 2,4000 / 4,0000 | 0,9544 | 1,6000 / 0,0000 | 0,0000 | **0,2365** |
 
-Chọn `country_PRT` $\le 0,5$ → nút 1 (D1, D4, D5, D6×2, D7), nút 2 (D2, D3):
+Chọn `country_PRT` $\le 0{,}5$ → nút 1 (D1, D4, D5, D6×2, D7), nút 2 (D2, D3):
 
 $$IG(S_0;\ x_2 \le 0{,}5) = 1{,}0000 - \frac{6{,}4000}{8{,}0000} \times 0{,}9544 - \frac{1{,}6000}{8{,}0000} \times 0{,}0000 = 0{,}2365$$
 
-**Nút 1** ($x_2 \le 0{,}5$, sâu 1): D1, D4, D5, D6×2, D7 ($W_0/W_1 = 2,4000/4,0000$, $W = 6,4000$). Rút `lead_time`, `total_nights`:
+**Nút 1** ($x_2 \le 0{,}5$, sâu 1): D1, D4, D5, D6×2, D7 ($W_0/W_1 = 2{,}4000/4{,}0000$, $W = 6{,}4000$). Rút `lead_time`, `total_nights`:
 
 $$H(S_1) = -0{,}3750 \log_2 0{,}3750 - 0{,}6250 \log_2 0{,}6250 = 0{,}9544$$
 
@@ -84,19 +88,19 @@ Bảng: Mọi ngưỡng hợp lệ tại nút 1 của cây 1 {#bang-ct-rf-c1-nut
 | $x_7$ | 1 và 2 | 1,5 | 1,6000 / 1,3333 | 0,9940 | 0,8000 / 2,6667 | 0,7793 | 0,0767 |
 | $x_7$ | 2 và 3 | 2,5 | 2,4000 / 1,3333 | 0,9403 | 0,0000 / 2,6667 | 0,0000 | 0,4059 |
 
-Chọn `lead_time` $\le 5,0$ → nút 3 (D6×2), nút 4 (D1, D4, D5, D7):
+Chọn `lead_time` $\le 5{,}0$ → nút 3 (D6×2), nút 4 (D1, D4, D5, D7):
 
 $$IG(S_1;\ x_1 \le 5{,}0) = 0{,}9544 - \frac{1{,}6000}{6{,}4000} \times 0{,}0000 - \frac{4{,}8000}{6{,}4000} \times 0{,}6500 = 0{,}4669$$
 
-**Nút 2** ($x_2 > 0{,}5$, sâu 1): D2, D3 ($W_0/W_1 = 1,6000/0,0000$, $W = 1,6000$). Lá (nút đã thuần khiết):
+**Nút 2** ($x_2 > 0{,}5$, sâu 1): D2, D3 ($W_0/W_1 = 1{,}6000/0{,}0000$, $W = 1{,}6000$). Lá (nút đã thuần khiết):
 
 $$H(S_2) = 0{,}0000, \qquad p_0 = \frac{1{,}6000}{1{,}6000} = 1{,}0000, \qquad p_1 = \frac{0{,}0000}{1{,}6000} = 0{,}0000$$
 
-**Nút 3** ($x_2 \le 0{,}5$; $x_1 \le 5{,}0$, sâu 2): D6×2 ($W_0/W_1 = 1,6000/0,0000$, $W = 1,6000$). Lá (nút đã thuần khiết):
+**Nút 3** ($x_2 \le 0{,}5$; $x_1 \le 5{,}0$, sâu 2): D6×2 ($W_0/W_1 = 1{,}6000/0{,}0000$, $W = 1{,}6000$). Lá (nút đã thuần khiết):
 
 $$H(S_3) = 0{,}0000, \qquad p_0 = \frac{1{,}6000}{1{,}6000} = 1{,}0000, \qquad p_1 = \frac{0{,}0000}{1{,}6000} = 0{,}0000$$
 
-**Nút 4** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$, sâu 2): D1, D4, D5, D7 ($W_0/W_1 = 0,8000/4,0000$, $W = 4,8000$). Rút `lead_time`, `total_of_special_requests`:
+**Nút 4** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$, sâu 2): D1, D4, D5, D7 ($W_0/W_1 = 0{,}8000/4{,}0000$, $W = 4{,}8000$). Rút `lead_time`, `total_of_special_requests`:
 
 $$H(S_4) = -0{,}1667 \log_2 0{,}1667 - 0{,}8333 \log_2 0{,}8333 = 0{,}6500$$
 
@@ -105,15 +109,15 @@ Bảng: Mọi ngưỡng hợp lệ tại nút 4 của cây 1 {#bang-ct-rf-c1-nut
 |---|:---:|---:|:---:|---:|:---:|---:|---:|
 | $x_1$ | **13 và 98** | **55,5** | 0,8000 / 1,3333 | 0,9544 | 0,0000 / 2,6667 | 0,0000 | **0,2258** |
 
-Chọn `lead_time` $\le 55,5$ → nút 5 (D1, D7), nút 6 (D4, D5):
+Chọn `lead_time` $\le 55{,}5$ → nút 5 (D1, D7), nút 6 (D4, D5):
 
 $$IG(S_4;\ x_1 \le 55{,}5) = 0{,}6500 - \frac{2{,}1333}{4{,}8000} \times 0{,}9544 - \frac{2{,}6667}{4{,}8000} \times 0{,}0000 = 0{,}2258$$
 
-**Nút 5** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$; $x_1 \le 55{,}5$, sâu 3): D1, D7 ($W_0/W_1 = 0,8000/1,3333$, $W = 2,1333$). Lá (2 < 2 × min_samples_leaf = 4):
+**Nút 5** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$; $x_1 \le 55{,}5$, sâu 3): D1, D7 ($W_0/W_1 = 0{,}8000/1{,}3333$, $W = 2{,}1333$). Lá (2 < 2 × min_samples_leaf = 4):
 
 $$H(S_5) = -0{,}3750 \log_2 0{,}3750 - 0{,}6250 \log_2 0{,}6250 = 0{,}9544, \qquad p_0 = \frac{0{,}8000}{2{,}1333} = 0{,}3750, \qquad p_1 = \frac{1{,}3333}{2{,}1333} = 0{,}6250$$
 
-**Nút 6** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$; $x_1 > 55{,}5$, sâu 3): D4, D5 ($W_0/W_1 = 0,0000/2,6667$, $W = 2,6667$). Lá (nút đã thuần khiết):
+**Nút 6** ($x_2 \le 0{,}5$; $x_1 > 5{,}0$; $x_1 > 55{,}5$, sâu 3): D4, D5 ($W_0/W_1 = 0{,}0000/2{,}6667$, $W = 2{,}6667$). Lá (nút đã thuần khiết):
 
 $$H(S_6) = 0{,}0000, \qquad p_0 = \frac{0{,}0000}{2{,}6667} = 0{,}0000, \qquad p_1 = \frac{2{,}6667}{2{,}6667} = 1{,}0000$$
 
@@ -124,9 +128,9 @@ $$w_0 = \frac{8}{2 \times 4} = 1{,}0000, \qquad w_1 = \frac{8}{2 \times 4} = 1{,
 Bảng: Các nút của cây 2 {#bang-ct-rf-c2-nut cot=0.9,3.3,2.3,1.8,1.3,1.5,3.8}
 | Nút | Điều kiện từ gốc | Lượt rút | $W_0 / W_1$ | $H$ | Rút | Kết quả |
 |:---:|---|---|:---:|:---:|:---:|---|
-| 0 | Gốc | D1, D2×2, D3, D4×2, D5, D7 | 4,0000 / 4,0000 | 1,0000 | $x_7$, $x_3$ | Chọn $x_3 \le 59,65$ (IG = 0,3113) |
+| 0 | Gốc | D1, D2×2, D3, D4×2, D5, D7 | 4,0000 / 4,0000 | 1,0000 | $x_7$, $x_3$ | Chọn $x_3 \le 59{,}65$ (IG = 0,3113) |
 | 1 | $x_3 \le 59{,}65$ | D2×2 | 2,0000 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
-| 2 | $x_3 > 59{,}65$ | D1, D3, D4×2, D5, D7 | 2,0000 / 4,0000 | 0,9183 | $x_3$, $x_6$ | Chọn $x_3 \le 124,525$ (IG = 0,9183) |
+| 2 | $x_3 > 59{,}65$ | D1, D3, D4×2, D5, D7 | 2,0000 / 4,0000 | 0,9183 | $x_3$, $x_6$ | Chọn $x_3 \le 124{,}525$ (IG = 0,9183) |
 | 3 | $x_3 > 59{,}65$; $x_3 \le 124{,}525$ | D1, D4×2, D5 | 0,0000 / 4,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
 | 4 | $x_3 > 59{,}65$; $x_3 > 124{,}525$ | D3, D7 | 2,0000 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
 
@@ -149,7 +153,7 @@ $$w_0 = \frac{8}{2 \times 7} = 0{,}5714, \qquad w_1 = \frac{8}{2 \times 1} = 4{,
 Bảng: Các nút của cây 3 {#bang-ct-rf-c3-nut cot=0.9,3.3,2.3,1.8,1.3,1.5,3.8}
 | Nút | Điều kiện từ gốc | Lượt rút | $W_0 / W_1$ | $H$ | Rút | Kết quả |
 |:---:|---|---|:---:|:---:|:---:|---|
-| 0 | Gốc | D1, D2×2, D3, D7×2, D8×2 | 4,0000 / 4,0000 | 1,0000 | $x_6$, $x_2$ | Chọn $x_6 \le 0,5$ (IG = 0,6894) |
+| 0 | Gốc | D1, D2×2, D3, D7×2, D8×2 | 4,0000 / 4,0000 | 1,0000 | $x_6$, $x_2$ | Chọn $x_6 \le 0{,}5$ (IG = 0,6894) |
 | 1 | $x_6 \le 0{,}5$ | D1, D3 | 0,5714 / 4,0000 | 0,5436 | — | Lá — 2 < 2 × min_samples_leaf = 4 |
 | 2 | $x_6 > 0{,}5$ | D2×2, D7×2, D8×2 | 3,4286 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
 
@@ -224,11 +228,11 @@ Bảng: Xác suất lá và tổng hợp của ba cây trên 8 đơn train {#ban
 
 Khi nhận một đơn mới, mô hình đưa vector đặc trưng $x$ đi từ gốc đến một lá trên từng cây để lấy xác suất hủy có trọng số $p_t(1\mid\text{lá})$, rồi lấy trung bình cộng (Soft Voting) để ra xác suất dự đoán. Ở mô hình chốt (100 cây), xác suất thô tiếp tục qua Sigmoid Calibration; kết luận có hủy khi xác suất đã hiệu chỉnh từ $0{,}5$ trở lên và mức rủi ro theo hai ngưỡng `low`/`high`. Minh họa trên đơn validation dòng 69: $x = [63;\; 1;\; 82;\; 2;\; 27;\; 1;\; 2]$ (`country` = PRT, `market_segment` = Online TA, `is_canceled` = 1).
 
-**Cây 1:** Nút 0: $x_2 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 1,6000/0,0000$, $p_0 = 1,0000$, $p_1 = 0,0000$).
+**Cây 1:** Nút 0: $x_2 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 1{,}6000/0{,}0000$, $p_0 = 1{,}0000$, $p_1 = 0{,}0000$).
 
-**Cây 2:** Nút 0: $x_3 = 82 > 59{,}65$ → nút 2; Nút 2: $x_3 = 82 \le 124{,}525$ → nút 3 (lá 3, $W_0/W_1 = 0,0000/4,0000$, $p_0 = 0,0000$, $p_1 = 1,0000$).
+**Cây 2:** Nút 0: $x_3 = 82 > 59{,}65$ → nút 2; Nút 2: $x_3 = 82 \le 124{,}525$ → nút 3 (lá 3, $W_0/W_1 = 0{,}0000/4{,}0000$, $p_0 = 0{,}0000$, $p_1 = 1{,}0000$).
 
-**Cây 3:** Nút 0: $x_6 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 3,4286/0,0000$, $p_0 = 1,0000$, $p_1 = 0,0000$).
+**Cây 3:** Nút 0: $x_6 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 3{,}4286/0{,}0000$, $p_0 = 1{,}0000$, $p_1 = 0{,}0000$).
 
 $$\hat p^S(1 \mid x) = \frac{0{,}0000 + 1{,}0000 + 0{,}0000}{3} = 0{,}3333, \qquad \hat p^S(0 \mid x) = 1 - 0{,}3333 = 0{,}6667$$
 

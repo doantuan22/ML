@@ -418,7 +418,7 @@ def ten_nut(c, k):
 # #### Mô tả dữ liệu đầu vào
 TEN_LOP = {"Sat_ngay": "Sát ngày", "Som": "Sớm", "Vua": "Vừa"}
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"""Task 2 (Thời điểm hủy) phân loại các đơn đã hủy (`is_canceled = 1`) thành 3 lớp **Sát ngày** (`Sat_ngay`), **Sớm** (`Som`), **Vừa** (`Vua`) dựa trên số ngày hủy trước khi đến (`cancel_gap`). Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({DEM['Sat_ngay']} Sát ngày, {DEM['Som']} Sớm, {DEM['Vua']} Vừa, `random_state = {HAT_MAU}`), qua tiền xử lý của mô hình chốt (One-hot Encoding cho cột phân loại, giữ nguyên cột số) và giữ 7 đặc trưng: $x_1$ `lead_time`, $x_2$ `adr`, $x_3$ `total_nights`, $x_4$ `distribution_channel_TA/TO`, $x_5$ `total_of_special_requests`, $x_6$ `market_segment_Online TA`, $x_7$ `total_guests`.""")
+T.doan(f"""Task 2 (Thời điểm hủy) phân loại các đơn đã hủy (`is_canceled = 1`) thành 3 lớp **Sát ngày** (`Sat_ngay`), **Sớm** (`Som`), **Vừa** (`Vua`); nhãn được xác định từ số ngày hủy trước khi đến (`cancel_gap`), cột này không thuộc các đặc trưng đầu vào. Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({DEM['Sat_ngay']} Sát ngày, {DEM['Som']} Sớm, {DEM['Vua']} Vừa, `random_state = {HAT_MAU}`), qua tiền xử lý của mô hình chốt (One-hot Encoding cho cột phân loại, giữ nguyên cột số) và giữ 7 đặc trưng: $x_1$ `lead_time`, $x_2$ `adr`, $x_3$ `total_nights`, $x_4$ `distribution_channel_TA/TO`, $x_5$ `total_of_special_requests`, $x_6$ `market_segment_Online TA`, $x_7$ `total_guests`.""")
 T.ct(r"y = \begin{cases} \text{Sát ngày} & \text{nếu } gap \le 7 \text{ hoặc No-Show} \\ "
      r"\text{Vừa} & \text{nếu } 8 \le gap \le 30 \\ \text{Sớm} & \text{nếu } gap > 30 \end{cases}")
 T.ct(r"x_4 = \begin{cases} 1 & \text{nếu kênh phân phối là TA/TO} \\ 0 & \text{nếu khác} \end{cases} \qquad "
@@ -454,6 +454,8 @@ T.bang("Tham số mô hình đã chốt và mô hình chạy tay", "rf-tham-so",
        rong="1.3,2.6,2.3,4.8", can="llll")
 
 # #### Bước 1
+T.doan("Các phép tính dùng số chưa làm tròn. Khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị.")
+T.doan("So với tài liệu môn học, mã nguồn mở rộng bằng trọng số lớp `class_weight = balanced`, tỷ lệ đặc trưng xét ở mỗi nút 0,33 thay cho $\\sqrt{n}$, Soft Voting và Sigmoid Calibration ở mô hình đã chốt.")
 T.muc("Bước 1: Tạo mẫu Bootstrap")
 T.ct(r"i_r^{(b)} \sim \text{Uniform}\{1, \ldots, N\}, \qquad r = 1, \ldots, N, \quad \text{rút có hoàn lại}")
 dong_bs = []
@@ -558,9 +560,9 @@ nhan_that = str(r_val.cancel_timing)
 T.doan(f"Mô hình nhỏ Soft Voting → **{TEN_LOP[nhan_nho]}** (`{nhan_nho}`); nhãn thật: **{TEN_LOP[nhan_that]}** (`{nhan_that}`); mô hình nhỏ dự đoán {'đúng' if nhan_nho == nhan_that else 'sai'}.")
 T.doan(f"**Kết quả mô hình chốt (Sigmoid Calibration trên {params_chot['n_estimators']} cây):** $p_\\text{{thô}} = {vec(raw_chot)}$, $\\epsilon = {tex(eps * 1e16, 2)} \\times 10^{{-16}}$:")
 T.ct(r"\tilde p_c = \text{clip}(p_c;\ \epsilon,\ 1-\epsilon), \qquad T_c = \ln\frac{\tilde p_c}{1-\tilde p_c}, \qquad "
-     r"q_c = \frac{1}{1 + e^{a_c T_c + b_c}}, \qquad P^\text{cal}_c = \frac{q_c}{\sum_{c'} q_{c'}}")
+     r"r_c = \frac{1}{1 + e^{a_c T_c + b_c}}, \qquad P^\text{cal}_c = \frac{r_c}{\sum_{c'} r_{c'}}")
 T.bang("Sigmoid Calibration cho đơn validation dòng " + str(idx_val), "rf-hieu-chinh",
-       ["Lớp", "$a_c$", "$b_c$", "$p_c$ thô", "$T_c$", "$q_c$", "$P^\\text{cal}_c$"],
+       ["Lớp", "$a_c$", "$b_c$", "$p_c$ thô", "$T_c$", "$r_c$", "$P^\\text{cal}_c$"],
        [[TEN_LOP[LOP[i]], so(a_c[i]), so(b_c[i]), so(raw_chot[i]), so(T_c[i]), so(q_c[i]), so(cal_tay[i])] for i in range(3)],
        rong="1.6,1.7,1.7,1.9,1.9,1.7,2.2", can="lrrrrrr")
 T.doan(f"Kết quả $P^\\text{{cal}} = {vec(cal_tay)}$; lớp có xác suất đã hiệu chỉnh lớn nhất là **{TEN_LOP[nhan_hieu_chinh]}**, nên kết luận của mô hình chốt theo `src/huy_phong.py` là **{TEN_LOP[nhan_hieu_chinh]}**. Lớp có xác suất thô lớn nhất là **{TEN_LOP[nhan_tho]}**; `CalibratedKeepLabel.predict` trả nhãn theo xác suất thô, còn `predict_bookings` dùng xác suất đã hiệu chỉnh. Nhãn thật: **{TEN_LOP[nhan_that]}** (`{nhan_that}`).")
@@ -573,7 +575,7 @@ T.doan("**Kết luận có hủy** theo `CANCEL_THRESHOLD`:")
 T.ct(rf"\text{{có hủy}} = \begin{{cases}} \text{{có}} & p \ge {tex(CANCEL_THRESHOLD, 1)} \\ \text{{không}} & p < {tex(CANCEL_THRESHOLD, 1)} \end{{cases}}, \qquad p = {tex(p_huy)} {'\\ge' if will_cancel_tay else '<'} {tex(CANCEL_THRESHOLD, 1)}")
 T.doan(f"$p = {tex(p_huy)} {'\\ge' if will_cancel_tay else '<'} {tex(CANCEL_THRESHOLD, 1)}$ → **{'có hủy' if will_cancel_tay else 'không hủy'}**.")
 T.doan("**Thời điểm hủy** là lớp có xác suất đã hiệu chỉnh lớn nhất:")
-T.ct(rf"q_\text{{Sát ngày}} = {tex(p_sat)}, \qquad q_\text{{Sớm}} = {tex(q_som)}, \qquad q_\text{{Vừa}} = {tex(q_vua)}, \qquad \max_c q_c = \text{{{TEN_LOP[timing_tay]}}}")
+T.ct(rf"q_\text{{Sát ngày}} = {tex(p_sat)}, \qquad q_\text{{Sớm}} = {tex(q_som)}, \qquad q_\text{{Vừa}} = {tex(q_vua)}, \qquad \arg\max_c q_c = \text{{{TEN_LOP[timing_tay]}}}")
 T.doan("**Khả năng hủy sát ngày** là tích xác suất hủy của Task 1 và xác suất Sát ngày có điều kiện của Task 2:")
 T.ct(r"p_\text{late} = P(\text{hủy}) \cdot P(\text{Sát ngày} \mid \text{hủy})")
 T.ct(rf"p_\text{{late}} = {tex(p_huy)} \times {tex(p_sat)} = {tex(p_late_tay)}")

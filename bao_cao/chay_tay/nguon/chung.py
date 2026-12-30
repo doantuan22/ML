@@ -2,6 +2,7 @@
 Mỗi bản chạy tay là một file .py cùng thư mục: tự tính từng bước theo công thức, so với lớp mô hình trong src/,
 chỉ khi khớp mới ghi ra file .md. dung.py đổi .md thành Word."""
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -122,5 +123,7 @@ class TaiLieu:
 
     def ghi(self, ten):
         f = NGUON / f"{ten}.md"
+        # dấu phẩy thập phân trong công thức viết {,} để Word không chèn khoảng trắng sau dấu phẩy
+        self.dong = [re.sub(r"\$[^$]+\$", lambda k: re.sub(r"(?<=\d),(?=\d)", "{,}", k[0]), d) for d in self.dong]
         f.write_text("\n".join(self.dong).rstrip() + "\n", encoding="utf-8", newline="\n")
         print(f"Đã ghi {f.relative_to(GOC)}")

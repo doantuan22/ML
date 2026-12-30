@@ -399,7 +399,7 @@ T.bang("Tham số mô hình đã chốt và mô hình chạy tay", "ct-rf-tham-s
         ["`class_weight`", str(params_chot["class_weight"]), str(params_so["class_weight"]), "Giữ nguyên"],
         ["`voting`", str(params_chot["voting"]), str(params_chot["voting"]), "Giữ nguyên; mô hình chốt dùng Soft Voting"],
         ["`random_state`", str(params_chot["random_state"]), str(RS),
-         f"Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu ≥ 3 tầng; bộ đầu tiên thỏa hai điều kiện đầu là {DAU_TIEN}, {SO_TRUOC} bộ nhỏ hơn có cây 1 sâu tối đa {SAU_TRUOC}"],
+         f"Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu từ 3 tầng; {RS} là giá trị nhỏ nhất thỏa cả ba điều kiện"],
         ["Tập cột", f"{len(ten_cot)} đặc trưng sau tiền xử lý", "7 đặc trưng: " + ", ".join(ten(j) for j in range(SO_COT)),
          "Giữ 7 cột để tính tay; tiền xử lý và One-hot dùng đúng `prep` của mô hình chốt"],
         ["Tiền xử lý",
@@ -411,6 +411,8 @@ T.bang("Tham số mô hình đã chốt và mô hình chạy tay", "ct-rf-tham-s
        rong="1.3,2.6,2.3,4.8", can="llll")
 
 # ---------------------------------------------------------------- Bước 1
+T.doan("Các phép tính dùng số chưa làm tròn. Khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị.")
+T.doan("So với tài liệu môn học, mã nguồn mở rộng bằng trọng số lớp `class_weight = balanced`, tỷ lệ đặc trưng xét ở mỗi nút 0,33 thay cho $\\sqrt{n}$, Soft Voting và Sigmoid Calibration ở mô hình đã chốt.")
 T.muc("Bước 1: Tạo mẫu bootstrap")
 rows_boot = []
 for ti, (idx, seed) in enumerate(boots):

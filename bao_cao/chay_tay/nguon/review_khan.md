@@ -36,10 +36,14 @@ Bảng: Cấu hình huấn luyện {#bang-ct-lr-tham-so cot=2.2,2.4,2.4,4.6}
 | `fit_intercept` | true | true | giữ nguyên |
 | `shuffle` | true | true | giữ nguyên |
 | `random_state` | 42 | 42 | giữ nguyên |
-| `alpha` $\alpha$ | 0,00001 | 0,00001 | giữ nguyên; điều chuẩn L2 vì `l1_ratio = 0` |
-| `l1_ratio` | 0 | 0 | điều chuẩn L2 |
+| `alpha` $\alpha$ | 0,00001 | 0,00001 | giữ nguyên; Regularization L2 vì `l1_ratio = 0` |
+| `l1_ratio` | 0 | 0 | Regularization L2 |
 | `class_weight` | None | None | giữ nguyên |
 | `threshold` | 0,13664835300496603 | 0,13664835300496603 | gắn cờ khẩn khi xác suất ≥ `threshold`; chọn trên validation để recall lớp khẩn ≥ 0,90 |
+
+Các phép tính dùng số chưa làm tròn. Khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị.
+
+Ký hiệu $\eta$ chỉ learning rate, $\alpha$ chỉ độ mạnh Regularization. So với tài liệu môn học, mã nguồn mở rộng bằng Mini-batch Gradient Descent, xáo trộn trước mỗi epoch, Momentum, Regularization L2 và lịch adaptive.
 
 #### Tiền xử lý: TF-IDF
 
@@ -69,7 +73,7 @@ Ví dụ **Đ2** (55150) và **Đ6** ($tf_{great} = 3$):
 
 $$tf_{great,\text{Đ2}} = 0,\quad tf_{hotel,\text{Đ2}} = 1,\quad tf_{is,\text{Đ2}} = 0,\quad tf_{not,\text{Đ2}} = 1$$
 
-$$idf_{hotel} = \ln\left(\frac{1 + 6}{1 + 3}\right) + 1 = 1{,}5596,\quad idf_{not} = \ln\left(\frac{1 + 6}{1 + 3}\right) + 1 = 1{,}5596, \quad \|x_{\cdot,\text{Đ2}}\|_2 = \sqrt{(1 \times 1{,}5596)^2 + (1 \times 1{,}5596)^2} = 2{,}2056$$
+$$idf_{hotel} = \ln\left(\frac{1 + 6}{1 + 3}\right) + 1 = 1{,}5596,\quad idf_{not} = \ln\left(\frac{1 + 6}{1 + 3}\right) + 1 = 1{,}5596, \quad \|x_{\cdot,\text{Đ2}}\|_2 = \sqrt{(1{,}0000 \times 1{,}5596)^2 + (1{,}0000 \times 1{,}5596)^2} = 2{,}2056$$
 
 $$x_{\cdot,\text{Đ2}} = \frac{1}{2{,}2056}\,[0{,}0000;\; 1{,}5596;\; 0{,}0000;\; 1{,}5596] = [0{,}0000;\; 0{,}7071;\; 0{,}0000;\; 0{,}7071]$$
 

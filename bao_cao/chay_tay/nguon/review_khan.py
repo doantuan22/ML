@@ -390,13 +390,15 @@ T.bang("Cấu hình huấn luyện", "ct-lr-tham-so",
         ["`fit_intercept`", gt_text(FIT_INTERCEPT), gt_text(FIT_INTERCEPT), "giữ nguyên"],
         ["`shuffle`", gt_text(SHUFFLE), gt_text(SHUFFLE), "giữ nguyên"],
         ["`random_state`", str(RS), str(RS), "giữ nguyên"],
-        ["`alpha` $\\alpha$", so(ALPHA, 5), so(ALPHA, 5), "giữ nguyên; điều chuẩn L2 vì `l1_ratio = 0`"],
-        ["`l1_ratio`", "0", "0", "điều chuẩn L2"],
+        ["`alpha` $\\alpha$", so(ALPHA, 5), so(ALPHA, 5), "giữ nguyên; Regularization L2 vì `l1_ratio = 0`"],
+        ["`l1_ratio`", "0", "0", "Regularization L2"],
         ["`class_weight`", "None", "None", "giữ nguyên"],
         ["`threshold`", thr_text, thr_text, "gắn cờ khẩn khi xác suất ≥ `threshold`; chọn trên validation để recall lớp khẩn ≥ 0,90"]],
        rong="2.2,2.4,2.4,4.6", can="llll")
 
 # ---------------------------------------------------------------- Tiền xử lý TF-IDF
+T.doan("Các phép tính dùng số chưa làm tròn. Khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị.")
+T.doan("Ký hiệu $\\eta$ chỉ learning rate, $\\alpha$ chỉ độ mạnh Regularization. So với tài liệu môn học, mã nguồn mở rộng bằng Mini-batch Gradient Descent, xáo trộn trước mỗi epoch, Momentum, Regularization L2 và lịch adaptive.")
 T.muc("Tiền xử lý: TF-IDF")
 T.ct(r"tf_{t,d} = \text{số lần } t \text{ xuất hiện trong đánh giá } d, \qquad "
      r"\bar{tf}_{t,d} = \begin{cases} 1 + \ln(tf_{t,d}) & \text{nếu } tf_{t,d} > 0 \\ 0 & \text{nếu } tf_{t,d} = 0 \end{cases}")
@@ -416,7 +418,7 @@ idf_td = r",\quad ".join(
     rf"idf_{{{t}}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF[t]}}}\right) + 1 = {tex(IDF[TERM.index(t)])}"
     for t in TD_CO_TU)
 norm_ct = r"\sqrt{" + " + ".join(
-    f"({int(TD_TF[TERM.index(t)])} \\times {tex(IDF[TERM.index(t)])})^2" for t in TD_CO_TU) + r"}"
+    f"({tex(1 + np.log(TD_TF[TERM.index(t)]))} \\times {tex(IDF[TERM.index(t)])})^2" for t in TD_CO_TU) + r"}"
 T.ct(r",\quad ".join(rf"tf_{{{t},\text{{{D[TD]}}}}} = {int(TD_TF[j])}" for j, t in enumerate(VOCAB)),
      idf_td + rf", \quad \|x_{{\cdot,\text{{{D[TD]}}}}}\|_2 = {norm_ct} = {tex(TD_NORM)}",
      r"x_{\cdot,\text{" + D[TD] + r"}} = \frac{1}{" + tex(TD_NORM) + r"}\," + vec(TD_RAW) + r" = " + vec(X_tay[TD]),
