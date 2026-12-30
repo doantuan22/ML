@@ -61,7 +61,7 @@ Chỉ lấy từ `SO_LIEU.md` cùng thư mục, `models/final/*.json`, `models/r
 
 ## 6. Cú pháp và dựng Word
 
-Cú pháp theo `bao_cao/nguon/QUY_UOC.md` mục 4 (bảng, hình, `$...$`, `@bang-`, `@hinh-`, `@muc-`). Bảng và hình tự đánh số liên tục trong chương. Trích dẫn `[n]` theo mục 7 của file đó. Chỉ tham chiếu chéo trong cùng chương; sang chương khác thì viết "Chương 4", "mục 4.4".
+Cú pháp theo `bao_cao/nguon/QUY_UOC.md` mục 4 (bảng, hình, `$...$`, `@bang-`, `@hinh-`, `@muc-`). Bảng và hình tự đánh số liên tục trong chương. Trích dẫn `[n]` theo mục 7 của file đó. Riêng [5] nay là bộ dữ liệu đánh giá (Kaggle, Hotel Reviews), dẫn ở Chương 1 và mục 4.1; không dùng [5] cho phạt L2. Chỉ tham chiếu chéo trong cùng chương; sang chương khác thì viết "Chương 4", "mục 4.4".
 Hình đặt trong `bao_cao/viet_lai/nguon/hinh/`, viết `![Tên hình](hinh/ten.png){#hinh-ten rong=16}`. Hình EDA: `../../../reports/figures/ten.png`. Chữ trong hình Times New Roman, không nhỏ hơn 9 pt khi in rộng 16 cm; màu: dữ liệu vàng nhạt, xử lý xanh dương nhạt, mô hình xanh lá nhạt, kết quả trắng viền đậm.
 
     uv run --no-project --python 3.12 --with python-docx --with latex2mathml --with lxml python bao_cao/viet_lai/nguon/dung.py muc_2_1 --pdf <thư mục tạm ngoài repo>
