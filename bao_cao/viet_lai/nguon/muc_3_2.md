@@ -36,7 +36,9 @@ Sau mỗi lần huấn luyện, nhóm lưu pipeline, cấu hình và nhật ký 
 
 ### Bước 5: Đánh giá trên tập validation và chọn cấu hình
 
-Nhóm so sánh các cấu hình của cùng thuật toán trên cùng tập validation. Với xác suất hủy và cây luật, nhóm chọn F1 cao nhất để cân đối precision và recall. Với thời điểm hủy và cảm xúc, nhóm dùng macro-F1 để mỗi lớp có vai trò ngang nhau. Với đánh giá khẩn, nhóm chọn PR-AUC cao nhất vì lớp khẩn chiếm tỷ lệ nhỏ. Với số phòng và số sao, nhóm chọn MAE thấp nhất để giảm sai số theo đơn vị của nhãn.
+Nhóm so sánh các cấu hình của cùng thuật toán trên cùng tập validation. Mỗi bài toán có một chỉ số chính. Với xác suất hủy và cây luật, nhóm dùng F1 để cân đối precision và recall. Với thời điểm hủy và cảm xúc, nhóm dùng macro-F1 để mỗi lớp có vai trò ngang nhau. Với đánh giá khẩn, nhóm dùng PR-AUC vì lớp khẩn chiếm tỷ lệ nhỏ. Với số phòng và số sao, nhóm dùng MAE để đọc sai số theo đúng đơn vị của nhãn.
+
+Khi hai cấu hình có chỉ số chính gần bằng nhau, nhóm xét thêm các chỉ số phụ và mức chênh giữa train và validation để hạn chế overfitting. Vì vậy, cấu hình được chốt không nhất thiết có chỉ số chính cao nhất.
 
 ### Bước 6: Hậu xử lý và chốt mô hình
 

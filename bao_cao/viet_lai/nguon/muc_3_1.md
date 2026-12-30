@@ -18,9 +18,9 @@ Bảng: Đầu vào, nhãn và vai trò của từng mô hình {#bang-kien-truc 
 | Xác suất hủy | Random Forest | 144 | Hủy hoặc không hủy | Phân mức rủi ro, tính số hủy dự kiến |
 | Thời điểm hủy | Random Forest | 69 | Sớm, Vừa, Sát ngày | Ước tính nguy cơ hủy sát ngày |
 | Cây luật rủi ro | Decision Tree | 96 | Hủy hoặc không hủy | Tra hành động theo lá |
-| Phòng 7 ngày | Ridge Regression | 33 | Số phòng có khách | Ước tính số đơn nhận thêm ở mốc 7 ngày |
-| Phòng 14 ngày | Ridge | 33 | Số phòng có khách | Tính số đơn nhận thêm ở mốc 14 ngày |
-| Phòng 30 ngày | Ridge | 33 | Số phòng có khách | Tính số đơn nhận thêm ở mốc 30 ngày |
+| Phòng 7 ngày | Ridge Regression | 33 | Số phòng có khách | Tính số đơn nhận thêm ở mốc 7 ngày |
+| Phòng 14 ngày | Ridge Regression | 33 | Số phòng có khách | Tính số đơn nhận thêm ở mốc 14 ngày |
+| Phòng 30 ngày | Ridge Regression | 33 | Số phòng có khách | Tính số đơn nhận thêm ở mốc 30 ngày |
 | Đánh giá khẩn | Logistic Regression | 10.000 | Khẩn hoặc không khẩn | Lập danh sách cần phản hồi gấp |
 | Cảm xúc | Softmax Regression | 20.007 | Tiêu cực, Trung lập, Tích cực | Thống kê tỷ lệ từng nhóm cảm xúc |
 | Số sao | Lasso Regression | 10.004 | Từ 1 đến 5 sao | Ước tính mức hài lòng từ lời nhận xét |
