@@ -26,7 +26,7 @@ Người đọc là giảng viên môn Machine Learning. Mỗi mục một file,
 | muc_4_5 | `## Phân tích và so sánh`; `###` So sánh với mô hình cơ sở (Baseline), So sánh với phương pháp khác, So sánh các cấu hình mô hình | 4 |
 | muc_4_6 | `## Thảo luận`; năm `###` ứng với năm câu hỏi của template (giữ tiêu đề cũ) | 3 |
 | muc_5 | `# Kết luận và hướng phát triển`; bốn `##` ứng với bốn ý của template (giữ tiêu đề cũ) | 2 |
-| phu_luc | `# TÀI LIỆU THAM KHẢO`; `# PHỤ LỤC A. SOURCE CODE`; `# PHỤ LỤC B. LINK GITHUB`; `# PHỤ LỤC C. HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI`; `# PHỤ LỤC D. KẾT QUẢ THỰC NGHIỆM BỔ SUNG` | 6 |
+| phu_luc | `# TÀI LIỆU THAM KHẢO`; `# PHỤ LỤC A. SOURCE CODE`; `# PHỤ LỤC B. LINK GITHUB`; `# PHỤ LỤC C. HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI`; `# PHỤ LỤC D. KẾT QUẢ THỰC NGHIỆM BỔ SUNG` | 7 |
 
 ## 3. Phạm vi và tên gọi
 

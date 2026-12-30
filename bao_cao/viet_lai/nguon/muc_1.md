@@ -26,7 +26,7 @@ Trong ứng dụng, người dùng nhập một đơn hoặc một đánh giá, 
 
 Hai chức năng được chia thành năm task, mỗi task có một nhãn riêng. @bang-bai-toan tóm tắt các task và bốn mô hình được sử dụng. Random Forest được huấn luyện riêng cho Task 1 và Task 2, với hai nhãn và hai cấu hình khác nhau.
 
-Bảng: Nhãn, đầu ra và mô hình của năm task {#bang-bai-toan cot=2.6,3,2.5,2.7,3.6,2.6}
+Bảng: Nhãn, đầu ra và mô hình của năm task {#bang-bai-toan cot=2.3,2.8,3.1,2.4,3.1,2.3}
 | Chức năng | Task | Nhãn | Loại bài toán | Đầu ra | Mô hình |
 |---|---|---|---|---|---|
 | Dự đoán hủy phòng | 1. Có hủy không | `is_canceled` | Phân loại 2 lớp | Có hoặc Không, xác suất hủy | Random Forest |

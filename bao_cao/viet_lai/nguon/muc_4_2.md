@@ -40,7 +40,7 @@ Bảng: Cấu hình của ba mô hình dùng cho đánh giá {#bang-cau-hinh-tuy
 | Số epoch chờ | 5 | 5 | 5 |
 | Cân bằng lớp (`class_weight`) | Không áp dụng | Có | Không |
 
-Ba mô hình này dùng Mini-batch Gradient Descent và theo dõi hàm mục tiêu $J$ trên tập train sau mỗi epoch. Khi $J$ không giảm thêm quá `tol` trong 5 epoch liên tiếp, Task 3 dừng huấn luyện, còn Task 4 và Task 5 chia learning rate cho 5 rồi chạy tiếp cho đến khi learning rate xuống mức tối thiểu $10^{-6}$. Ba lần huấn luyện dừng sau 37, 84 và 104 epoch, và mô hình giữ trọng số của epoch cuối.
+Ba mô hình này dùng Mini-batch Gradient Descent và theo dõi hàm mục tiêu $J$ trên tập train sau mỗi epoch. Khi $J$ không giảm thêm quá `tol` trong 5 epoch liên tiếp, Task 3 dừng huấn luyện, còn Task 4 và Task 5 chia learning rate cho 5 rồi chạy tiếp và chỉ dừng khi learning rate sau phép chia không còn lớn hơn $10^{-6}$. Ba lần huấn luyện dừng sau 37, 84 và 104 epoch, và mô hình giữ trọng số của epoch cuối.
 
 ### Cách lựa chọn tham số
 

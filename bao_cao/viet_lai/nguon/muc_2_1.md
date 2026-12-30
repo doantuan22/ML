@@ -62,9 +62,9 @@ Với Softmax và Logistic, $g_t$ đã bao gồm gradient của mức phạt L2.
 
 ### Sigmoid Calibration
 
-Khi Random Forest cân bằng lớp bằng trọng số, tỷ trọng của một lớp tại lá có thể khác tần suất quan sát của lớp đó. Sigmoid Calibration giữ cố định các cây và ước lượng hai tham số $a$, $b$ trên tập validation. Với điểm đầu vào $s$ của lớp cần hiệu chỉnh, hàm Sigmoid trả về xác suất:
+Khi Random Forest cân bằng lớp bằng trọng số, tỷ trọng của một lớp tại lá có thể khác tần suất quan sát của lớp đó. Sigmoid Calibration giữ cố định các cây và ước lượng hai tham số $a$, $b$ trên tập validation. Gọi $p_0$ là xác suất thô của lớp cần hiệu chỉnh và $s$ là logit của $p_0$. Xác suất sau hiệu chỉnh là:
 
-$$q(s)=\frac{1}{1+\exp(as+b)}$$
+$$s=\ln\frac{p_0}{1-p_0},\qquad q(s)=\frac{1}{1+\exp(as+b)}$$
 
 Ở Task 1, ứng dụng dùng xác suất hủy đã hiệu chỉnh để kết luận có hủy hay không và phân mức rủi ro. Ở Task 2, mỗi lớp có một hàm Sigmoid riêng để phân biệt lớp đó với hai lớp còn lại. Gọi $q_k$ là đầu ra của hàm thứ $k$. Phép chuẩn hóa sau đây bảo đảm tổng ba xác suất bằng 1:
 

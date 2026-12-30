@@ -22,7 +22,7 @@ Trên tập validation, cả năm task đều tốt hơn baseline, nhưng mức 
 
 - Hai mô hình Random Forest còn overfitting, thể hiện ở mức chênh lệch 0,1584 của Task 1 và 0,0930 của Task 2.
 - Tập validation vừa dùng để chọn cấu hình, vừa dùng để hiệu chỉnh xác suất và chọn ngưỡng. Các kết quả phụ thuộc ngưỡng, như tỷ lệ hủy của nhóm rủi ro và recall 0,9004 của Task 5, có thể kém hơn trên dữ liệu mới. Các mô hình đã chốt chưa được chấm trên tập test.
-- Cột quốc gia có thể được cập nhật khi khách nhận phòng. Nếu điều này xảy ra, kết quả của Task 1 và Task 2 cao hơn thực tế, nhưng dữ liệu không cho cách kiểm chứng.
+- Cột quốc gia có thể được cập nhật khi khách nhận phòng. Nếu điều này xảy ra, kết quả của Task 1 và Task 2 có thể cao hơn thực tế, nhưng dữ liệu không cho cách kiểm chứng.
 - Với hệ số phạt đã chọn, cả 10.004 hệ số của Lasso đều khác 0. Mô hình chưa tận dụng được khả năng loại đặc trưng của phạt L1.
 
 ### Nguyên nhân của kết quả
