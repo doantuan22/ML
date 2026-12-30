@@ -2,7 +2,7 @@
 
 #### Mô tả dữ liệu đầu vào
 
-Bài toán nhận diện đánh giá khách sạn cần phản hồi gấp (nhãn nhị phân `urgent`: 1 khi `Rating = 1`, 0 khi `Rating ≥ 2`; đánh giá 2 sao là không khẩn) bằng Logistic Regression trên đặc trưng TF-IDF. Dữ liệu chạy tay gồm 6 đánh giá tiếng Anh thật lấy thủ công (không dùng `random_state`) từ tập train của `reviews_clean`: 3 đánh giá 1 sao (`urgent = 1`) và 3 đánh giá 4–5 sao (`urgent = 0`), mỗi đánh giá từ 5 đến 15 từ, chọn để sau `min_df = 3` còn đúng 4 từ (`great`, `hotel`, `is`, `not`) và `max_features` thu nhỏ còn 4 giữ đủ 4 từ:
+Task 5 (Cần phản hồi gấp) nhận diện đánh giá khách sạn cần phản hồi gấp (nhãn nhị phân `urgent`: 1 khi `Rating = 1`, 0 khi `Rating ≥ 2`; đánh giá 2 sao là không khẩn) bằng Logistic Regression trên đặc trưng TF-IDF. Dữ liệu chạy tay gồm 6 đánh giá được chọn theo chỉ số dòng trong tập train của `reviews_clean`: 3 đánh giá 1 sao (`urgent = 1`) và 3 đánh giá 4–5 sao (`urgent = 0`), mỗi đánh giá từ 5 đến 15 từ, chọn để sau `min_df = 3` còn đúng 4 từ (`great`, `hotel`, `is`, `not`) và `max_features` thu nhỏ còn 4 giữ đủ 4 từ:
 
 Bảng: 6 đánh giá train dùng cho bản chạy tay {#bang-ct-lr-du-lieu cot=1.0,1.4,9.6,0.9,1.2,1.2}
 | Mã | Dòng | Review (nguyên văn) | Từ | `Rating` | `urgent` |
@@ -14,7 +14,7 @@ Bảng: 6 đánh giá train dùng cho bản chạy tay {#bang-ct-lr-du-lieu cot=
 | Đ5 | 137415 | staff is nice, but completely incompetent. would not recommend this hotel. | 11 | 1 | 1 |
 | Đ6 | 137991 | great location has a starbucks bar has great drinks great service loved it!! | 13 | 4 | 0 |
 
-Bảng: Tham số: Mô hình đã chốt / Chạy tay / Ghi chú {#bang-ct-lr-tham-so cot=2.2,2.4,2.4,4.6}
+Bảng: Cấu hình huấn luyện {#bang-ct-lr-tham-so cot=2.2,2.4,2.4,4.6}
 | Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
 |---|---|---|---|
 | Số đánh giá train | 105.000 | 6 | thu nhỏ mẫu để chạy tay; chọn thủ công 3 đánh giá 1 sao và 3 đánh giá 4–5 sao |
@@ -95,19 +95,19 @@ $$z = X_b w + b = [-0{,}0493;\; 0{,}0000;\; -0{,}2064], \qquad \hat{y} = \sigma(
 
 #### Bước 3: Hàm mất mát BCE
 
-$$BCE = -\frac{1}{m_b}\sum_{i=1}^{m_b}\left[y_i \ln \hat{y}_i + (1 - y_i)\ln(1 - \hat{y}_i)\right]$$
+Mã nguồn tính BCE trên toàn bộ $m$ đánh giá train sau mỗi epoch (thay số ở Bước 6). Xác suất được chặn trong đoạn $[10^{-15};\; 1-10^{-15}]$ trước khi lấy logarit để tránh $\ln 0$.
 
-**Epoch 1, MB1** ($y = [0;\; 1;\; 0]$) và **MB2** ($y = [1;\; 1;\; 0]$):
-
-$$BCE = -\frac{1}{3}\left[\ln(1 - 0{,}5000) + \ln 0{,}5000 + \ln(1 - 0{,}5000)\right] = 0{,}6931$$
-
-$$BCE = -\frac{1}{3}\left[\ln 0{,}4877 + \ln 0{,}5000 + \ln(1 - 0{,}4486)\right] = 0{,}6688$$
+$$p_i = \min\left(1-10^{-15};\ \max(10^{-15};\ \hat{y}_i)\right), \qquad BCE = -\frac{1}{m}\sum_{i=1}^{m}\left[y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\right]$$
 
 #### Bước 4: Đạo hàm dw, db (có Regularization L2)
 
-$$dw = \frac{1}{m_b} X_b^{\top} e + \alpha w, \qquad db = \frac{1}{m_b}\sum_{i=1}^{m_b} e_i$$
+Mỗi mini-batch có $m_b$ đánh giá. Regularization L2 chỉ tác động lên $w$, không tác động lên $b$.
 
-**Epoch 1, MB1** ($e = [0{,}5000;\; -0{,}5000;\; 0{,}5000]$):
+$$e_i = \hat{y}_i - y_i, \qquad dw = \frac{1}{m_b} X_b^{\top} e + \alpha w, \qquad db = \frac{1}{m_b}\sum_{i=1}^{m_b} e_i$$
+
+**Epoch 1, MB1:**
+
+$$e = \hat{y} - y = [0{,}5000;\; 0{,}5000;\; 0{,}5000] - [0;\; 1;\; 0] = [0{,}5000;\; -0{,}5000;\; 0{,}5000]$$
 
 $$X_b^{\top} e = [0{,}8536;\; -0{,}3536;\; 0{,}3536;\; -0{,}3536],\qquad \alpha w^{(0)} = [0;\; 0;\; 0;\; 0]$$
 
@@ -115,7 +115,9 @@ $$dw = \frac{1}{3}\, [0{,}8536;\; -0{,}3536;\; 0{,}3536;\; -0{,}3536] + \alpha w
 
 $$db = \frac{1}{3}\left(0{,}5000 + (-0{,}5000) + 0{,}5000\right) = 0{,}1667$$
 
-**Epoch 1, MB2** ($e = [-0{,}5123;\; -0{,}5000;\; 0{,}4486]$):
+**Epoch 1, MB2:**
+
+$$e = \hat{y} - y = [0{,}4877;\; 0{,}5000;\; 0{,}4486] - [1;\; 1;\; 0] = [-0{,}5123;\; -0{,}5000;\; 0{,}4486]$$
 
 $$X_b^{\top} e = [0{,}2281;\; -0{,}6493;\; 0{,}0905;\; -0{,}6493],\qquad \frac{1}{3}\, X_b^{\top} e = [0{,}0760;\; -0{,}2164;\; 0{,}0302;\; -0{,}2164],\qquad \alpha w = [-0{,}000001;\; 0{,}000001;\; -0{,}000001;\; 0{,}000001]$$
 
@@ -145,23 +147,27 @@ $$v_b = 0{,}9 \cdot (-0{,}0833) - 0{,}5 \cdot (-0{,}1879) = 0{,}0190,\qquad b = 
 
 #### Bước 6: Loss sau epoch, hàm mục tiêu J và quy tắc adaptive
 
-$$BCE = -\frac{1}{m}\sum_{i=1}^{m}\left[y_i \ln \hat{y}_i + (1 - y_i)\ln(1 - \hat{y}_i)\right]\ (m = 6), \qquad J = BCE + \frac{\alpha}{2}\sum_{j=1}^{4} w_j^2$$
+$$J = BCE + \frac{\alpha}{2}\sum_{j=1}^{4} w_j^2$$
 
-Cải thiện khi $J < \text{best} - \text{tol}$ (`tol` $= 0,0001$); sau 5 epoch không cải thiện, chia $\eta$ cho 5 nếu $\eta/5 > 10^{-6}$, ngược lại dừng.
+$J$ được coi là cải thiện khi $J < J_{best} - tol$ với $tol = 0{,}0001$. Sau 5 epoch liên tiếp không cải thiện, chia $\eta$ cho 5 nếu $\eta/5 > 10^{-6}$, ngược lại dừng. Bộ đếm trở về 0 khi $J$ cải thiện hoặc khi $\eta$ giảm.
 
-**Epoch 1** ($y = [0;\; 1;\; 1;\; 0;\; 1;\; 0]$; `best` $\leftarrow 0{,}563480$, `no_improve` $= 0$):
+**Epoch 1** ($y = [0;\; 1;\; 1;\; 0;\; 1;\; 0]$; $J_{best} = 0{,}563480$, bộ đếm bằng 0):
 
 $$z = [-0{,}3305;\; 0{,}2470;\; 0{,}2470;\; -0{,}3722;\; 0{,}1165;\; -0{,}3727]$$
 
 $$\hat{y} = [0{,}4181;\; 0{,}5614;\; 0{,}5614;\; 0{,}4080;\; 0{,}5291;\; 0{,}4079]$$
 
+$$BCE = -\frac{1}{6}\left[\ln(1 - 0{,}4181) + \ln 0{,}5614 + \ln 0{,}5614 + \ln(1 - 0{,}4080) + \ln 0{,}5291 + \ln(1 - 0{,}4079)\right] = 0{,}563479$$
+
 $$J = 0{,}563479 + 0{,}000001 = 0{,}563480$$
 
-**Epoch 2** ($w = [-0{,}7698;\; 0{,}7196;\; -0{,}3171;\; 0{,}7196]$, $b = 0{,}0502$; `best` $\leftarrow 0{,}370179$, `no_improve` $= 0$):
+**Epoch 2** ($w = [-0{,}7698;\; 0{,}7196;\; -0{,}3171;\; 0{,}7196]$, $b = 0{,}0502$; $J_{best} = 0{,}370179$, bộ đếm bằng 0):
 
 $$z = [-0{,}6143;\; 1{,}0679;\; 1{,}0679;\; -0{,}7183;\; 0{,}6981;\; -0{,}7196]$$
 
 $$\hat{y} = [0{,}3511;\; 0{,}7442;\; 0{,}7442;\; 0{,}3278;\; 0{,}6678;\; 0{,}3275]$$
+
+$$BCE = -\frac{1}{6}\left[\ln(1 - 0{,}3511) + \ln 0{,}7442 + \ln 0{,}7442 + \ln(1 - 0{,}3278) + \ln 0{,}6678 + \ln(1 - 0{,}3275)\right] = 0{,}370170$$
 
 $$J = 0{,}370170 + 0{,}000009 = 0{,}370179$$
 
@@ -175,11 +181,11 @@ Bảng: Epoch 2: $z$, xác suất và sai số của từng đánh giá {#bang-c
 | MB 2 | Đ4 | 0 | −0,4577 | 0,3875 | 0,3875 |
 | MB 2 | Đ6 | 0 | −0,4586 | 0,3873 | 0,3873 |
 
-Bảng: Epoch 2: BCE, đạo hàm $dw$ và $db$ của hai mini-batch {#bang-ct-lr-e2-dh cot=3.2,1.5,1.5,1.5,1.5,1.5,1.5}
-| Mini-batch | BCE | $dw_{great}$ | $dw_{hotel}$ | $dw_{is}$ | $dw_{not}$ | $db$ |
-|---|---:|---:|---:|---:|---:|---:|
-| MB 1 (Đ3, Đ5, Đ1) | 0,5851 | 0,0709 | −0,1940 | 0,0294 | −0,1940 | −0,1638 |
-| MB 2 (Đ2, Đ4, Đ6) | 0,4624 | 0,2204 | −0,0788 | 0,0913 | −0,0788 | 0,1468 |
+Bảng: Epoch 2: đạo hàm $dw$ và $db$ của hai mini-batch {#bang-ct-lr-e2-dh cot=3.2,1.5,1.5,1.5,1.5,1.5}
+| Mini-batch | $dw_{great}$ | $dw_{hotel}$ | $dw_{is}$ | $dw_{not}$ | $db$ |
+|---|---:|---:|---:|---:|---:|
+| MB 1 (Đ3, Đ5, Đ1) | 0,0709 | −0,1940 | 0,0294 | −0,1940 | −0,1638 |
+| MB 2 (Đ2, Đ4, Đ6) | 0,2204 | −0,0788 | 0,0913 | −0,0788 | 0,1468 |
 
 Bảng: Epoch 2, mini-batch 1: cập nhật Momentum {#bang-ct-lr-e2-capnhat1 cot=1.8,2.2,2.2,2.2,2.2,2.2}
 | Tham số | Trước | $v$ trước | $dw$ / $db$ | $v$ sau | Sau |
@@ -201,8 +207,8 @@ Bảng: Epoch 2, mini-batch 2: cập nhật Momentum {#bang-ct-lr-e2-capnhat2 co
 
 #### Kết quả trung gian đến khi dừng
 
-Bảng: Lịch sử từng epoch {#bang-ct-lr-lichsu cot=0.8,1.6,1.6,1.6,1.6,1.4,2.6}
-| Ep | $\eta$ | loss | J | best | no_improve | Ghi chú |
+Bảng: Lịch sử từng epoch {#bang-ct-lr-lichsu cot=1.1,1.6,1.6,1.6,1.6,1.3,3.0}
+| Epoch | $\eta$ | BCE | J | J tốt nhất | Bộ đếm | Ghi chú |
 |:---:|---:|---:|---:|---:|---:|---|
 | 1 | 0,5 | 0,563479 | 0,563480 | 0,563480 | 0 | Cải thiện |
 | 2 | 0,5 | 0,370170 | 0,370179 | 0,370179 | 0 | Cải thiện |
@@ -251,7 +257,7 @@ Bảng: Lịch sử từng epoch {#bang-ct-lr-lichsu cot=0.8,1.6,1.6,1.6,1.6,1.4
 | 45 | 0,5 | 0,002726 | 0,003260 | 0,003320 | 3 | Không cải thiện |
 | 46 | 0,5 | 0,002705 | 0,003241 | 0,003320 | 4 | Không cải thiện |
 | 47 | 0,5 | 0,002685 | 0,003223 | 0,003320 | 5 | Giảm η → 0,1 |
-| 48 | 0,1 | 0,002667 | 0,003206 | 0,003206 | 0 | Best cuối |
+| 48 | 0,1 | 0,002667 | 0,003206 | 0,003206 | 0 | Cải thiện (J tốt nhất) |
 | 49 | 0,1 | 0,002652 | 0,003192 | 0,003206 | 1 | Không cải thiện |
 | 50 | 0,1 | 0,002639 | 0,003180 | 0,003206 | 2 | Không cải thiện |
 | 51 | 0,1 | 0,002628 | 0,003169 | 0,003206 | 3 | Không cải thiện |
@@ -293,13 +299,13 @@ Bảng: Lịch sử từng epoch {#bang-ct-lr-lichsu cot=0.8,1.6,1.6,1.6,1.6,1.4
 | 87 | 0,00000128 | 0,002569 | 0,003115 | 0,003206 | 4 | Không cải thiện |
 | 88 | 0,00000128 | 0,002569 | 0,003115 | 0,003206 | 5 | Dừng |
 
-Bảng: Các mốc thay đổi η, best, dừng và tham số {#bang-ct-lr-moc cot=0.8,1.6,1.6,1.6,1.3,1.3,1.3,1.3,1.3,2.3}
-| Ep | $\eta$ | loss | J | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $b$ | Ghi chú |
+Bảng: Tham số tại các mốc giảm η và khi dừng {#bang-ct-lr-moc cot=1.1,1.6,1.6,1.6,1.3,1.3,1.3,1.3,1.3,2.3}
+| Epoch | $\eta$ | BCE | J | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $b$ | Ghi chú |
 |:---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | 0,5 | 0,563479 | 0,563480 | −0,3083 | 0,2202 | −0,1270 | 0,2202 | −0,0644 | Cải thiện |
 | 2 | 0,5 | 0,370170 | 0,370179 | −0,7698 | 0,7196 | −0,3171 | 0,7196 | 0,0502 | Cải thiện |
 | 47 | 0,5 | 0,002685 | 0,003223 | −6,3465 | 5,5549 | −2,3441 | 5,5549 | −0,1254 | Giảm η → 0,1 |
-| 48 | 0,1 | 0,002667 | 0,003206 | −6,3540 | 5,5621 | −2,3454 | 5,5621 | −0,1248 | Best cuối |
+| 48 | 0,1 | 0,002667 | 0,003206 | −6,3540 | 5,5621 | −2,3454 | 5,5621 | −0,1248 | Cải thiện (J tốt nhất) |
 | 53 | 0,1 | 0,002610 | 0,003153 | −6,3783 | 5,5851 | −2,3503 | 5,5851 | −0,1238 | Giảm η → 0,02 |
 | 58 | 0,02 | 0,002584 | 0,003129 | −6,3894 | 5,5953 | −2,3526 | 5,5953 | −0,1237 | Giảm η → 0,004 |
 | 63 | 0,004 | 0,002574 | 0,003120 | −6,3938 | 5,5993 | −2,3536 | 5,5993 | −0,1236 | Giảm η → 0,0008 |
@@ -309,7 +315,7 @@ Bảng: Các mốc thay đổi η, best, dừng và tham số {#bang-ct-lr-moc c
 | 83 | 0,0000064 | 0,002569 | 0,003115 | −6,3962 | 5,6016 | −2,3541 | 5,6016 | −0,1236 | Giảm η → 0,00000128 |
 | 88 | 0,00000128 | 0,002569 | 0,003115 | −6,3963 | 5,6016 | −2,3541 | 5,6016 | −0,1236 | Dừng |
 
-Dừng ở epoch 88 (`best_epoch_` $= 48$, `converged_` $= true$): $w = [-6{,}3963;\; 5{,}6016;\; -2{,}3541;\; 5{,}6016]$, $b = -0{,}1236$.
+Dừng ở epoch 88 vì bộ đếm bằng 5 và $\eta/5 \le 10^{-6}$. Không tách holdout và không xảy ra phân kỳ nên mô hình dùng $w$, $b$ sau epoch cuối, không khôi phục tham số của epoch có $J$ tốt nhất: $w = [-6{,}3963;\; 5{,}6016;\; -2{,}3541;\; 5{,}6016]$, $b = -0{,}1236$.
 
 #### Giải thích cách mô hình tạo ra kết quả đầu ra
 
@@ -321,18 +327,21 @@ $$w = [-6{,}3963;\; 5{,}6016;\; -2{,}3541;\; 5{,}6016],\qquad b = -0{,}1236$$
 
 $$z = [1{,}0000;\; 0{,}0000;\; 0{,}0000;\; 0{,}0000] \cdot [-6{,}3963;\; 5{,}6016;\; -2{,}3541;\; 5{,}6016] + (-0{,}1236) = -6{,}5199,\qquad \hat{y} = \sigma(z) = \frac{1}{1 + e^{6{,}5199}} = 0{,}0015$$
 
-Mô hình nhỏ (ngưỡng 0,5): $\hat{y} = 0,0015$ nhỏ hơn 0,5 → `urgent = 0` (nhãn thật: 0). Mô hình đã chốt (`max_features = 20.000`, `min_df = 3`, `sublinear_tf = true`, 105.000 mẫu train): xác suất $= 0,006906$, ngưỡng recall $\ge 0,90$ là 0,136648; 0,006906 nhỏ hơn 0,136648 → gắn cờ `urgent = 0` (tại ngưỡng 0,5 là 0). Khớp `src/train_logistic.py`.
+Ứng dụng gắn cờ khẩn khi xác suất đạt `threshold`, bằng 0,1366 sau làm tròn. Mô hình nhỏ cho $0{,}0015 < 0{,}1366$, kết luận không khẩn (đúng so với nhãn thật). Mô hình đã chốt `review_khan__logistic` trên cùng dòng cho $0{,}006906 < 0{,}1366$, kết luận không khẩn (đúng so với nhãn thật).
 
 #### Ghép Task 3 (Số sao), Task 4 (Cảm xúc) và Task 5 (Cần phản hồi gấp) trên dòng 10537
 
-Ba mô hình đã chốt dự đoán trên đúng đánh giá validation dòng 10537. Task 3 (Số sao) dùng Lasso: số sao $= 4,5974$ (cắt về [1, 5]). Task 4 (Cảm xúc) dùng Softmax: xác suất Tiêu cực $= 0,0016$, Trung lập $= 0,0592$, Tích cực $= 0,9391$, lớp có xác suất lớn nhất là Tích cực. Task 5 (Cần phản hồi gấp) dùng Logistic: xác suất khẩn $= 0,006906$, `threshold` $= 0,136648$, 0,006906 nhỏ hơn 0,136648 nên `urgent = 0` (không khẩn).
+Ba mô hình đã chốt dự đoán trên đúng đánh giá validation dòng 10537. Task 3 (Số sao) dùng Lasso: số sao 4,5974 (cắt về [1, 5]). Task 4 (Cảm xúc) dùng Softmax: xác suất Tiêu cực 0,0016, Trung lập 0,0592, Tích cực 0,9391, lớp có xác suất lớn nhất là Tích cực. Task 5 (Cần phản hồi gấp) dùng Logistic: $0{,}006906 < 0{,}1366$ nên `urgent = 0` (không khẩn).
 
 Ba điều kiện mâu thuẫn trong `find_conflict` (`src/danh_gia.py`) xét lần lượt:
 
-- Điều kiện 1: cảm xúc Tiêu cực và số sao $\ge 3,5$. Cảm xúc dự đoán là Tích cực (không phải Tiêu cực) và số sao 4,5974 ≥ 3,5 → điều kiện sai.
-- Điều kiện 2: cảm xúc Tích cực và số sao $< 2,5$. Cảm xúc dự đoán là Tích cực (đúng là Tích cực) và số sao 4,5974 lớn hơn hoặc bằng 2,5 → điều kiện sai.
-- Điều kiện 3: khẩn (`urgent = 1`) và cảm xúc Tích cực. `urgent = 0` (không thỏa điều kiện khẩn vì 0,006906 nhỏ hơn 0,136648) và cảm xúc dự đoán là Tích cực (đúng là Tích cực) → điều kiện sai.
+Bảng: Ba điều kiện mâu thuẫn trên dòng 10537 {#bang-ct-lr-mau-thuan cot=5.6,3.6,3.6,2.0}
+| Điều kiện | Vế thứ nhất | Vế thứ hai | Kết quả |
+|---|---|---|:---:|
+| Cảm xúc Tiêu cực và số sao từ 3,5 trở lên | Tích cực: sai | 4,5974 ≥ 3,5: đúng | Sai |
+| Cảm xúc Tích cực và số sao dưới 2,5 | Tích cực: đúng | 4,5974 < 2,5: sai | Sai |
+| Cờ khẩn và cảm xúc Tích cực | `urgent = 0`: sai | Tích cực: đúng | Sai |
 
-Kết quả ghép: không có mâu thuẫn (chuỗi rỗng). Tính tay theo ba điều kiện, `find_conflict` và `predict_reviews` đều cho cùng kết quả; `predict_reviews` trả về `stars` $= 4,5974$, `sentiment` = Tích cực (`Tich_cuc`), `p_urgent` $= 0,006906$, `urgent` = false, `conflict` = chuỗi rỗng.
+Kết quả ghép: ba dự đoán không mâu thuẫn. Kết quả này trùng với `find_conflict` và `predict_reviews`.
 
 Đã đối chiếu với `src/train_logistic.py`: các đại lượng TF-IDF, trọng số, bias, loss từng epoch, hàm mục tiêu, dự đoán và nhãn `urgent` trùng với mô hình tính tay; phần ghép trùng `src/danh_gia.py` (`find_conflict`, `predict_reviews`).
