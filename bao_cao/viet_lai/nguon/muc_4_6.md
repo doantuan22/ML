@@ -2,46 +2,55 @@
 
 ### Mô hình hoạt động tốt đến mức nào?
 
-Trên tập validation, năm task đều vượt xa baseline và đạt mức hiệu năng hữu ích cho công việc hỗ trợ vận hành. Task 5 (Cần phản hồi gấp) đạt khả năng xếp hạng mạnh nhất với ROC-AUC 0,9789 và PR-AUC 0,7847 trong điều kiện lớp khẩn chỉ chiếm 6,5% dữ liệu. Task 3 (Số sao) đạt MAE 0,4805 sao và R² 0,7114, giảm gần một nửa sai số so với baseline.
+Trên tập validation, cả năm task đều tốt hơn baseline, nhưng mức độ tin cậy khác nhau.
 
-Ba bài toán phân loại còn lại đạt mức khá. Task 4 (Cảm xúc) đạt macro-F1 0,7393 và accuracy 0,8286, tách tốt hai lớp cực nhưng gặp khó ở lớp Trung lập. Task 1 (Có hủy không) đạt F1 0,7014 và ROC-AUC 0,8923 ở ngưỡng $0{,}5$ với xác suất thô, còn Task 2 (Thời điểm hủy) đạt macro-F1 0,6985 và accuracy 0,7464.
+- **Task 5 (Cần phản hồi gấp)** xếp hạng tốt: ROC-AUC 0,9789 và PR-AUC 0,7847, trong khi lớp khẩn chỉ chiếm 6,5%.
+- **Task 3 (Số sao)** có MAE 0,4805 sao và R² 0,7114, phù hợp để ước lượng mức hài lòng chung.
+- **Task 4 (Cảm xúc)** nhận diện tốt lớp Tích cực và khá tốt lớp Tiêu cực, còn kết luận Trung lập có precision dưới 0,5.
+- **Task 1 (Có hủy không)** có ROC-AUC 0,8923 nhưng F1 chỉ đạt 0,7014. Mô hình phù hợp để xếp thứ tự ưu tiên hơn là kết luận chắc chắn cho từng đơn.
+- **Task 2 (Thời điểm hủy)** đạt macro-F1 0,6985. Lớp Sớm đáng tin cậy hơn hai lớp còn lại.
 
 ### Ưu điểm và hạn chế
 
-**Ưu điểm.** Mỗi mô hình trả lời một bài toán cụ thể, sau đó kết quả được ghép theo từng chức năng để tính chỉ số tác nghiệp (khả năng hủy sát ngày, tiền nguy cơ mất, mức rủi ro, việc nên làm ở chức năng dự đoán hủy phòng; đối chiếu mâu thuẫn ở chức năng phân tích đánh giá). Bốn mô hình đều giải thích được kết quả thông qua độ quan trọng đặc trưng của Random Forest và hệ số trọng số của Lasso, Softmax, Logistic. Toàn bộ bước tiền xử lý như `One-hot Encoding`, `TF-IDF` và đặc trưng từ điển đều đóng gói trong pipeline đã lưu, bảo đảm dữ liệu mới đi qua cùng phép biến đổi như tập train.
+**Ưu điểm:**
 
-**Hạn chế.**
+- Mỗi task trả lời một câu hỏi riêng, sau đó các kết quả được ghép thành thông tin dùng được ngay như số tiền nguy cơ mất và việc nên làm.
+- Kết quả giải thích được qua độ quan trọng của đặc trưng (Random Forest) và hệ số của từng từ (ba mô hình còn lại).
+- Các phép biến đổi được lưu cùng mô hình, nên dữ liệu mới được xử lý giống hệt dữ liệu huấn luyện.
 
-- Task 1 vẫn còn overfitting khi F1 giảm từ 0,8598 trên train xuống 0,7014 trên validation (chênh 0,1584).
-- Tập validation được dùng đồng thời để chọn cấu hình, hiệu chỉnh xác suất (Task 1 và Task 2), chọn ngưỡng rủi ro (Task 1) và chọn ngưỡng khẩn (Task 5), trong khi tập test chưa được đánh giá. Các chỉ số đo sau bước chọn ngưỡng như tỷ lệ hủy 6,99% ở nhóm Thấp, 80,0% ở nhóm Cao của Task 1 và recall 0,9004 tại ngưỡng 0,1366 của Task 5 được tính trên chính tập validation đã dùng để chọn ngưỡng, nên có thể cao hơn mức đạt được trên dữ liệu mới.
-- Ở khía cạnh dữ liệu, cột `country` trong bộ đơn đặt phòng có thể được cập nhật lúc khách nhận phòng nhưng dữ liệu tĩnh không cho phép kiểm chứng, và hai bộ dữ liệu đơn đặt phòng với đánh giá khách sạn không có khóa liên kết chung. Ngoài ra, Task 3 sử dụng Lasso với `alpha` bằng 0,000001 nên toàn bộ 10.004 trên 10.004 hệ số đều khác 0 và mô hình chưa loại bỏ đặc trưng dư thừa.
+**Hạn chế:**
+
+- Hai mô hình Random Forest còn overfitting, thể hiện ở mức chênh lệch 0,1584 của Task 1 và 0,0930 của Task 2.
+- Tập validation vừa dùng để chọn cấu hình, vừa dùng để hiệu chỉnh xác suất và chọn ngưỡng. Các kết quả phụ thuộc ngưỡng, như tỷ lệ hủy của nhóm rủi ro và recall 0,9004 của Task 5, có thể kém hơn trên dữ liệu mới. Các mô hình đã chốt chưa được chấm trên tập test.
+- Cột quốc gia có thể được cập nhật khi khách nhận phòng. Nếu điều này xảy ra, kết quả của Task 1 và Task 2 cao hơn thực tế, nhưng dữ liệu không cho cách kiểm chứng.
+- Với hệ số phạt đã chọn, cả 10.004 hệ số của Lasso đều khác 0. Mô hình chưa tận dụng được khả năng loại đặc trưng của phạt L1.
 
 ### Nguyên nhân của kết quả
 
-**Task 1 phụ thuộc nhiều tín hiệu phân tán và thiếu lý do hủy ngoài hệ thống.** Năm đặc trưng quan trọng nhất của Random Forest ở Task 1 là `lead_time` (0,1625), quốc gia PRT (0,1026), `adr` (0,0835), `total_of_special_requests` (0,0661) và tuần đến (0,0607). Mặt khác, tập dữ liệu có 5.650 đơn (6,5%) trùng nhau hoàn toàn trên mọi đặc trưng cơ bản và không ghi nhận yếu tố bên ngoài (như khách thay đổi kế hoạch cá nhân), khiến mô hình khó phân tách triệt để mọi trường hợp hủy.
+**Task 1.** Độ quan trọng phân tán trên nhiều đặc trưng: `lead_time` 0,1625, quốc gia PRT 0,1026, `adr` 0,0835, số yêu cầu đặc biệt 0,0661 và tuần đến 0,0607. Dữ liệu không ghi lý do hủy, chẳng hạn khách đổi kế hoạch, nên hai đơn có thông tin giống nhau vẫn có thể có kết quả khác nhau.
 
-**Task 2 chịu chi phối mạnh từ `lead_time`.** Đặc trưng `lead_time` chiếm 0,5224 tổng độ quan trọng của mô hình, vượt xa `adr` (0,0684) và `total_nights` (0,0562). Đơn đặt trước ngắn ngày không thể bị hủy trước ngày đến hơn 30 ngày, giúp loại bỏ lớp Sớm khá chắc chắn. Ngược lại, đơn đặt trước rất lâu (trung vị `lead_time` của lớp Sớm là 130 ngày, Vừa là 35 ngày, Sát ngày là 18 ngày) có thể bị hủy ở mọi khoảng thời gian trước ngày nhận phòng, dẫn đến 340 trong 961 đơn lớp Vừa bị nhầm sang lớp Sớm.
+**Task 2.** Số ngày đặt trước chiếm 0,5224 tổng độ quan trọng. Đơn đặt trước không quá 30 ngày không thể thuộc lớp Sớm, nên đặc trưng này loại được một lớp. Đơn đặt trước nhiều ngày có thể bị hủy ở bất kỳ thời điểm nào, và mô hình nghiêng về lớp Sớm là lớp đông nhất. Đây là một lý do khiến 340 trong 961 đơn Vừa bị xếp sang lớp Sớm.
 
-**Các mô hình văn bản phân tách rõ hai cực nhưng gặp khó ở đánh giá trung dung.** Trong Task 5, Logistic Regression gán trọng số dương lớn cho các từ mang nghĩa tiêu cực rõ như “dirty” (7,06), “worst” (6,32), “rude” (6,01), “never” (5,42) và trọng số âm lớn cho “great” (−8,10), “nice” (−5,74), “comfortable” (−5,02), “clean” (−4,99). Ở Task 3, Lasso gán trọng số kéo điểm lên cho “not disappointed” (2,03), “minor” (1,67), “excellent” (1,58) và kéo xuống cho “refund” (−2,79), “worst” (−2,61), “not recommend” (−2,56). Với Task 4, Softmax nhận diện lớp Trung lập qua các từ chuyển ý như “average” (4,63), “however” (2,76), “but” (2,50), nhưng đánh giá 3 sao thường xen lẫn cả khen lẫn chê trong khi `TF-IDF` từ đơn và cụm hai từ chưa nắm bắt trọn vẹn sắc thái cả đoạn văn, dẫn đến 2.000 đánh giá Tích cực bị nhầm sang Trung lập.
+**Các task về đánh giá.** Mô hình dựa nhiều vào những từ có sắc thái rõ. Ở Task 5, hệ số lớn nhất thuộc về “dirty” (7,06), “worst” (6,32) và “rude” (6,01), hệ số nhỏ nhất thuộc về “great” (−8,10). Ở Task 4, lớp Trung lập gắn với “average” (4,63), “however” (2,76) và “but” (2,50). Các từ chuyển ý này cũng có thể xuất hiện trong đánh giá Tích cực có kèm một lời chê. TF-IDF chỉ dùng từ đơn và cụm hai từ, không biểu diễn được quan hệ giữa các ý trong cả đoạn.
 
 ### Những trường hợp mô hình hoạt động tốt và chưa tốt
 
-@bang-tot-chua-tot tóm tắt các vùng hoạt động hiệu quả và các điểm còn hạn chế của từng task trên tập validation.
+@bang-tot-chua-tot tóm tắt các trường hợp tiêu biểu trên tập validation.
 
-Bảng: Trường hợp mô hình hoạt động tốt và chưa tốt trên tập validation {#bang-tot-chua-tot cot=3.8,6.1,6.1}
+Bảng: Trường hợp mô hình hoạt động tốt và chưa tốt {#bang-tot-chua-tot cot=3.4,5.8,6.8}
 | Task | Hoạt động tốt | Chưa tốt |
 |---|---|---|
-| Task 1 (Có hủy không) | Nhóm rủi ro Cao: 80,0% đơn bị hủy thực tế | Nhóm Trung bình: tỷ lệ hủy 45,0%, khó kết luận từng đơn |
-| Task 2 (Thời điểm hủy) | Lớp Sớm: recall 0,9028, F1 0,8384 | Lớp Vừa: recall 0,5473, 340 trong 961 đơn nhầm sang Sớm |
-| Task 3 (Số sao) | Đánh giá 4 và 5 sao: MAE 0,4360 và 0,3917 sao | Đánh giá 1 sao: MAE 0,8886 sao; sai số tối đa 3,6590 sao |
-| Task 4 (Cảm xúc) | Lớp Tích cực: F1 0,9115, precision 0,9644 | Lớp Trung lập: F1 0,5260, precision 0,4397 |
-| Task 5 (Cần phản hồi gấp) | Xếp hạng ưu tiên: ROC-AUC 0,9789 | Bỏ sót ở ngưỡng $0{,}5$ (recall 0,5398); báo nhầm ở ngưỡng 0,1366 (precision 0,5219) |
+| 1. Có hủy không | Nhóm rủi ro Cao: 80,0% đơn bị hủy | Nhóm Trung bình: 45,0% đơn bị hủy, khó kết luận từng đơn |
+| 2. Thời điểm hủy | Lớp Sớm: recall 0,9028 | Lớp Vừa: recall 0,5473 |
+| 3. Số sao | Đánh giá 5 sao: MAE 0,3917 sao | Đánh giá 1 sao: MAE 0,8886 sao; sai số lớn nhất 3,6590 sao |
+| 4. Cảm xúc | Lớp Tích cực: F1 0,9115 | Lớp Trung lập: F1 0,5260 |
+| 5. Cần phản hồi gấp | Ngưỡng 0,1366: phát hiện 1.311 trong 1.456 đánh giá khẩn | 1.201 đánh giá bị gắn cờ nhầm, trong đó 761 đánh giá 2 sao |
 
 ### Khả năng áp dụng thực tế
 
-Hệ thống phù hợp làm công cụ hỗ trợ ra quyết định cho nhân viên khách sạn, chưa phù hợp để tự động hủy đơn hay tự động phản hồi khách hàng.
+Hệ thống phù hợp để hỗ trợ nhân viên sắp thứ tự công việc, chưa phù hợp để tự động hủy đơn hoặc tự động trả lời khách.
 
-- **Xử lý đơn đặt phòng:** Nhân viên lọc danh sách đơn sắp đến theo cột tiền nguy cơ mất giảm dần để ưu tiên các đơn rủi ro Cao (nhóm 10% đơn có khả năng hủy sát ngày cao nhất tập trung 42,5% số ca hủy sát ngày), tùy cọc `Non Refund` hay cọc thường mà gọi xác nhận sớm, đề nghị đặt cọc hoặc chuẩn bị bán lại phòng. Nhóm Trung bình được xử lý bằng email hoặc SMS chi phí thấp, còn nhóm Thấp không cần tác động.
-- **Phản hồi đánh giá:** Khi đặt ngưỡng khẩn tại 0,1366, nhân viên chỉ cần đọc 11,16% lượng đánh giá đầu vào nhưng tiếp cận được 90,04% (recall 0,9004) đánh giá 1 sao trên tập validation, lưu ý rằng các mức 6,99%, 80,0% và 0,9004 đều đo trên chính tập validation dùng để chọn ngưỡng. Cơ chế đối chiếu ba kết quả chỉ ra 0,43% đánh giá mâu thuẫn để nhân viên rà soát lại, và đánh giá không chứa từ nào thuộc từ vựng tiếng Anh sẽ được báo không phân tích được.
+- **Đơn đặt phòng:** nhân viên xem danh sách đơn sắp đến theo số tiền nguy cơ mất giảm dần và xử lý theo việc nên làm. Các đơn rủi ro Cao cần gọi điện chỉ chiếm 15,7% số đơn của tập validation.
+- **Đánh giá:** khi đọc 11,16% số đánh giá bị gắn cờ, nhân viên tiếp cận được khoảng 90% đánh giá 1 sao của tập validation. Các đánh giá có kết quả mâu thuẫn cần được đọc trực tiếp.
 
-Khi triển khai cho một khách sạn mới với tập khách hàng và chính sách đặt cọc khác, cần huấn luyện lại các mô hình trên dữ liệu lịch sử tại cơ sở đó và chọn lại đường hiệu chỉnh xác suất cùng các ngưỡng quyết định trên một tập validation độc lập.
+Khi áp dụng cho khách sạn khác, cần huấn luyện lại trên dữ liệu của khách sạn đó, đồng thời hiệu chỉnh xác suất và chọn lại các ngưỡng.

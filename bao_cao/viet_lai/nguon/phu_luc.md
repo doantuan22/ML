@@ -1,22 +1,22 @@
 # TÀI LIỆU THAM KHẢO
 
-[1] N. Antonio, A. de Almeida và L. Nunes, “Hotel booking demand datasets,” Data in Brief, tập 22, tr. 41 đến 49, 2019. [Trực tuyến]. Truy cập tại: https://www.sciencedirect.com/science/article/pii/S2352340918315191.
+[1] N. Antonio, A. de Almeida và L. Nunes, “Hotel booking demand datasets,” Data in Brief, tập 22, tr. 41–49, 2019. [Trực tuyến]. Truy cập tại: https://www.sciencedirect.com/science/article/pii/S2352340918315191.
 
 [2] Kaggle, “Hotel Booking Demand,” không rõ năm. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
 
-[3] M. Hu và B. Liu, “Mining and summarizing customer reviews,” Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, tr. 168 đến 177, ACM, 2004, doi: 10.1145/1014052.1014073.
+[3] M. Hu và B. Liu, “Mining and summarizing customer reviews,” Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, tr. 168–177, ACM, 2004, doi: 10.1145/1014052.1014073.
 
-[4] B. Liu, M. Hu và J. Cheng, “Opinion observer: analyzing and comparing opinions on the web,” Proceedings of the 14th international conference on World Wide Web - WWW ’05, tr. 342 đến 351, ACM Press, 2005, doi: 10.1145/1060745.1060797.
+[4] B. Liu, M. Hu và J. Cheng, “Opinion observer: analyzing and comparing opinions on the web,” Proceedings of the 14th international conference on World Wide Web - WWW ’05, tr. 342–351, ACM Press, 2005, doi: 10.1145/1060745.1060797.
 
 [5] Kaggle, “Hotel Reviews” (joebeachcapital). [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/joebeachcapital/hotel-reviews. Dữ liệu gốc của Jiwei Li và cộng sự: https://www.cs.cmu.edu/~jiweil/html/hotel-review.html.
 
-[6] R. Tibshirani, “Regression Shrinkage and Selection via the Lasso,” Journal of the Royal Statistical Society: Series B (Methodological), tập 58, số 1, tr. 267 đến 288, 1996.
+[6] R. Tibshirani, “Regression Shrinkage and Selection via the Lasso,” Journal of the Royal Statistical Society: Series B (Methodological), tập 58, số 1, tr. 267–288, 1996.
 
 [7] T. Hastie, R. Tibshirani và J. Friedman, “The Elements of Statistical Learning: Data Mining, Inference, and Prediction,” ấn bản lần 2, Springer, 2009.
 
 [8] L. Breiman, J. Friedman, R. Olshen và C. Stone, “Classification and Regression Trees,” Wadsworth, 1984.
 
-[9] L. Breiman, “Random Forests,” Machine Learning, tập 45, số 1, tr. 5 đến 32, Springer Science and Business Media LLC, 2001, doi: 10.1023/a:1010933404324.
+[9] L. Breiman, “Random Forests,” Machine Learning, tập 45, số 1, tr. 5–32, Springer Science and Business Media LLC, 2001, doi: 10.1023/a:1010933404324.
 
 # PHỤ LỤC A. SOURCE CODE
 
@@ -158,4 +158,4 @@ Bảng: Thời gian train, số epoch và cấu trúc theo task {#bang-thoi-gian
 | 4 | Softmax Regression | 222 s | 84 / 200 | 20.007 đặc trưng, 3 lớp, phạt L2 |
 | 5 | Logistic Regression | 97 s | 104 / 200 | 20.000 đặc trưng, 2 lớp, phạt L2 |
 
-Cây sâu nhất của Task 1 có độ sâu 55. Task 2 giới hạn độ sâu ở 12. Với Task 3, Task 4 và Task 5, hàm mục tiêu đạt giá trị thấp nhất lần lượt tại epoch 32, 54 và 69. Cả ba lần huấn luyện đều giữ trọng số ở epoch cuối.
+Cây sâu nhất của Task 1 có độ sâu 55. Task 2 giới hạn độ sâu ở 12. Với Task 3, Task 4 và Task 5, lần cuối hàm mục tiêu giảm quá ngưỡng `tol` là tại epoch 32, 54 và 69. Cả ba mô hình giữ trọng số của epoch cuối.
