@@ -5,7 +5,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Polygon
 
 OUT = Path(__file__).with_name("hinh")
 INK = "#173850"
@@ -19,22 +19,29 @@ def canvas(height):
     return ax
 
 
+def text(ax, x, y, body, **kwargs):
+    return ax.text(x, y, body, ha="center", va="center", family="Times New Roman",
+                   fontsize=10, color=INK, linespacing=1.12, **kwargs)
+
+
 def box(ax, x, y, w, h, color, title, body=""):
-    shape = "round,pad=0,rounding_size=0.22" if color == DATA else "square,pad=0"
+    shape = "round,pad=0,rounding_size=0.2" if color == DATA else "square,pad=0"
     ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=shape,
-                               fc=color, ec=INK, lw=1.4 if color == RESULT else 0.8))
-    n = body.count("\n") + 1 if body else 0
-    for text, cy, weight in [(title, y - n * .215, "bold"), (body, y + .235, "normal")]:
-        if text:
-            label = ax.text(x, cy, text, ha="center", va="center", family="Times New Roman",
-                            fontsize=10, fontweight=weight, color=INK, linespacing=1.18)
-            bounds = label.get_window_extent(ax.figure.canvas.get_renderer())
-            assert bounds.width < ax.bbox.width * (w - .12) / 16, text
+                               fc=color, ec=INK, lw=1.4 if color == RESULT else .8))
+    lines = body.count("\n") + 1 if body else 0
+    for s, cy, weight in [(title, y - lines * .215, "bold"), (body, y + (.215 if title else 0), "normal")]:
+        if s:
+            label = text(ax, x, cy, s, fontweight=weight)
+            bounds = label.get_window_extent(ax.figure.canvas.get_renderer()).transformed(ax.transData.inverted())
+            assert bounds.width < w - .12 and abs(bounds.height) + 2 * abs(cy - y) < h, s
 
 
-def arrow(ax, x, y, end_x, end_y):
-    ax.annotate("", (end_x, end_y), (x, y),
-                arrowprops=dict(arrowstyle="-|>", color=INK, lw=1, shrinkA=1, shrinkB=1))
+def arrow(ax, *points):
+    """Nối các điểm theo thứ tự, đặt đầu mũi tên ở đoạn cuối."""
+    if len(points) > 2:
+        ax.plot(*zip(*points[:-1]), color=INK, lw=1)
+    ax.annotate("", points[-1], points[-2],
+                arrowprops=dict(arrowstyle="-|>", color=INK, lw=1, shrinkA=0, shrinkB=1))
 
 
 def save(ax, name):
@@ -44,226 +51,147 @@ def save(ax, name):
 
 
 def architecture():
-    """Sáu tầng từ trên xuống, ba cột theo loại dữ liệu; đường nét đứt là chỗ duy nhất hai cột dùng kết quả của nhau."""
-    w, lanes = 4.1, [3.95, 9.1, 13.85]
-    mid = (lanes[0] + lanes[1]) / 2
     rows = [
-        ("Dữ liệu\ngốc", 1.05, DATA, None),
-        ("Tiền\nxử lý", 1.45, PREP, [
-            ("Bảng đơn", "Mỗi dòng là một đơn\nvà các đặc trưng"),
-            ("Bảng theo đêm", "Mỗi dòng là một khách sạn\ntrong một đêm"),
-            ("Bảng đánh giá", "Mỗi dòng là một nhận xét\nđã chuẩn hóa chữ")]),
-        ("Biến đổi\nđặc trưng", 1.05, PREP, [
-            ("One-hot Encoding", "Giữ nguyên biến số"),
-            ("Chuẩn hóa z-score", "One-hot Encoding"),
-            ("TF-IDF", "Thêm thống kê khen, chê")]),
-        ("Mô hình", 3.4, MODEL, [
-            [("Xác suất hủy", "Random Forest"), ("Thời điểm hủy", "Random Forest"),
-             ("Cây luật rủi ro", "Decision Tree")],
-            [("Phòng 7 ngày", "Ridge Regression"), ("Phòng 14 ngày", "Ridge Regression"),
-             ("Phòng 30 ngày", "Ridge Regression")],
-            [("Đánh giá khẩn", "Logistic Regression"), ("Cảm xúc", "Softmax Regression"),
-             ("Số sao", "Lasso Regression")]]),
-        ("Hậu\nxử lý", 1.45, PREP, [
-            ("Đánh giá rủi ro", "Mức rủi ro, hành động,\ntiền có thể mất"),
-            ("Tính chỗ còn nhận", "Sức chứa trừ dự báo\nvà biên an toàn"),
-            ("Lọc đánh giá khẩn", "So xác suất khẩn\nvới ngưỡng")]),
-        ("Ứng dụng", 1.45, RESULT, [
-            ("Đơn sắp đến", "Danh sách đơn cần\nliên hệ trước"),
-            ("Dự báo phòng", "Số đơn nhận thêm\ntrong 30 đêm tới"),
-            ("Tổng hợp đánh giá", "Danh sách nhận xét\ncần phản hồi gấp")]),
+        ("Dữ liệu\ngốc", DATA, 1.1,
+         ("Đơn đặt phòng", "Ngày đến, giá, số đêm, loại cọc"),
+         ("Đánh giá của khách", "Nội dung nhận xét tiếng Anh")),
+        ("Tiền\nxử lý", PREP, 1.1,
+         ("Chuẩn hóa mã, tạo đặc trưng", "Tổng số khách, số đêm, ngày đặt"),
+         ("Chuẩn hóa văn bản", "Chữ thường, ký tự lỗi, phủ định")),
+        ("Biến đổi\nđặc trưng", PREP, 1.1,
+         ("One-hot Encoding", "Giữ nguyên biến số"),
+         ("TF-IDF", "Bổ sung thống kê cho Task 3 và Task 4")),
+        ("Mô hình", MODEL, 2.0,
+         ("Dự đoán hủy phòng", "Task 1: Có hủy không (Random Forest)\nTask 2: Thời điểm hủy (Random Forest)"),
+         ("Phân tích đánh giá", "Task 3: Số sao (Lasso)\nTask 4: Cảm xúc (Softmax)\n"
+          "Task 5: Cần phản hồi gấp (Logistic)")),
+        ("Hậu\nxử lý", PREP, 1.55,
+         ("Hiệu chỉnh và ghép xác suất", "Mức rủi ro, khả năng hủy sát ngày,\ntiền nguy cơ mất, việc nên làm"),
+         ("Đối chiếu ba dự đoán", "Số sao, cảm xúc, cờ khẩn,\ncảnh báo mâu thuẫn")),
+        ("Ứng dụng", RESULT, 1.1,
+         ("Kiểm tra một đơn", "Danh sách đơn sắp đến"),
+         ("Kiểm tra một đánh giá", "Tổng hợp đánh giá")),
     ]
-    pad, gap = .1, .42
-    ax = canvas(sum(r[1] for r in rows) + len(rows) * 2 * pad + (len(rows) - 1) * gap + .1)
-    top, centers = .05, []
-    for i, (name, h, color, cells) in enumerate(rows):
-        bottom = top + h + 2 * pad
-        y = (top + bottom) / 2
-        centers.append(y)
-        ax.add_patch(FancyBboxPatch((.05, top), 15.9, bottom - top, boxstyle="square,pad=0", fc="#F4F6F8", ec="none",
-                                    zorder=0))
-        ax.text(.93, y, name, ha="center", va="center", family="Times New Roman", fontsize=10.5, fontweight="bold",
-                color=INK, linespacing=1.18)
-        if cells is None:
-            box(ax, mid, y, lanes[1] - lanes[0] + w, h, color, "Đơn đặt phòng", "Ngày đến, số đêm, giá, kênh đặt, đặt cọc")
-            box(ax, lanes[2], y, w, h, color, "Đánh giá của khách", "Nội dung nhận xét")
-        for x, item in zip(lanes, cells or []):
-            if isinstance(item, list):
-                ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="square,pad=0", fc="white", ec=INK,
-                                            lw=.8))
-                for j, model in enumerate(item):
-                    box(ax, x, y + (j - 1) * 1.1, w - .3, .98, color, *model)
-            else:
-                box(ax, x, y, w, h, color, *item)
-        if i < len(rows) - 1:
-            for x in lanes:
-                arrow(ax, x, bottom - pad, x, bottom + gap + pad)
-        top = bottom + gap
-    # xác suất hủy của từng đơn đi sang bảng theo đêm
-    start, turn, y = lanes[0] + w / 2 - .15, (lanes[0] + lanes[1]) / 2 + .2, centers[3] - 1.1
-    ax.plot([start, turn, turn], [y, y, centers[1]], color=INK, lw=1.2, ls=(0, (4, 2)))
-    arrow(ax, turn, centers[1], lanes[1] - w / 2, centers[1])
-    ax.text(turn - .27, (centers[1] + y) / 2, "Xác suất hủy", rotation=90, ha="center", va="center",
-            family="Times New Roman", fontsize=10, color=INK)
+    gap = .56
+    ax = canvas(sum(row[2] for row in rows) + gap * (len(rows) - 1) + .3)
+    top = .15
+    for i, (name, color, h, *cells) in enumerate(rows):
+        text(ax, 1, top + h / 2, name, fontweight="bold")
+        for x, cell in zip((5.35, 12.45), cells):
+            box(ax, x, top + h / 2, 6.75, h, color, *cell)
+            if i < len(rows) - 1:
+                arrow(ax, (x, top + h), (x, top + h + gap))
+        top += h + gap
     save(ax, "kien_truc.png")
 
 
-def cell(ax, x, y, w, h, color, body):
-    """Ô chỉ có nội dung, căn giữa."""
-    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="square,pad=0", fc=color, ec=INK, lw=.8))
-    label = ax.text(x, y, body, ha="center", va="center", family="Times New Roman", fontsize=10, color=INK,
-                    linespacing=1.18)
-    bounds = label.get_window_extent(ax.figure.canvas.get_renderer())
-    assert bounds.width < ax.bbox.width * (w - .12) / 16, body
-
-
 def workflow():
-    ax = canvas(18.85)
-    left, right, mid = 1.35, 14.65, 8
-    lanes = [3.6, 8, 12.4]                      # tâm ba cột dữ liệu
-    # hàng theo từng loại dữ liệu: (tên bước, chiều cao ô, màu, nội dung ba cột)
     rows = [
-        ("1. Thu thập dữ liệu", 1.2, DATA, [
-            ("Đêm lưu trú", "Từ đơn chưa bỏ trùng"),
-            ("Đơn đặt phòng", "119.390 dòng, 32 cột"),
-            ("Đánh giá", "150.000 dòng, 2 cột")]),
-        ("2. Phân tích khám phá dữ liệu (EDA)", 1.65, PREP, [
-            ("", "Mùa vụ, đêm bất thường,\ntương quan với\nphòng đang giữ"),
-            ("", "Thiếu, trùng, ngoại lệ,\ntỷ lệ hủy theo\ntừng đặc trưng"),
-            ("", "Phân bố số sao, độ dài,\ntừ phủ định, lỗi ký tự")]),
-        ("3. Tiền xử lý: làm sạch, tạo nhãn, tạo đặc trưng", 2.1, PREP, [
-            ("", "Loại 21 đêm bất thường;\nđếm phòng có khách,\nphòng đang giữ,\nsố hủy dự kiến, lịch"),
-            ("", "Bỏ trùng, bỏ đơn phi lý;\nnhãn hủy, thời điểm hủy;\nsố đêm, số khách, lịch,\nđại lý; loại cột rò rỉ"),
-            ("", "Chuẩn hóa chữ, phủ định;\nnhãn khẩn, cảm xúc;\nthống kê khen, chê,\nphủ định, độ dài")]),
-        ("4. Chia tập train, validation, test", 1.2, PREP, [
-            ("", "Theo thời gian"),
-            ("", "70/15/15, theo nhóm đơn\nvà phân tầng theo nhãn"),
-            ("", "70/15/15, phân tầng\ntheo số sao")]),
-        ("5. Biến đổi đặc trưng (chỉ học trên tập train)", 1.2, PREP, [
-            ("", "Chuẩn hóa z-score,\nOne-hot Encoding"),
-            ("", "One-hot Encoding,\ngộp nhóm ít gặp"),
-            ("", "TF-IDF, đưa thống kê\nvề cùng thang")]),
+        ("1. Thu thập dữ liệu và xác định bài toán", DATA,
+         ("Đơn đặt phòng", "119.390 dòng, 32 cột"), ("Đánh giá", "150.000 dòng, 2 cột")),
+        ("2. Phân tích khám phá dữ liệu (EDA)", PREP,
+         ("", "Đơn trùng, giá trị thiếu,\ntỷ lệ hủy và thời điểm hủy"),
+         ("", "Phân bố số sao, độ dài nhận xét,\ntừ phủ định và tỷ lệ khẩn")),
+        ("3. Tiền xử lý: làm sạch, tạo nhãn và tạo đặc trưng", PREP,
+         ("", "Loại đơn trùng và đơn không hợp lệ;\ntính số khách, số đêm, ngày đặt"),
+         ("", "Chuẩn hóa chữ và phủ định;\nxác định cảm xúc và nhãn khẩn")),
+        ("4. Chia tập train, validation và test (70/15/15)", PREP,
+         ("", "Phân tầng theo bốn lớp;\ngiữ cùng tập các đơn giống nhau"),
+         ("", "Phân tầng theo số sao")),
+        ("5. Biến đổi đặc trưng (chỉ học trên tập train)", PREP,
+         ("", "One-hot Encoding;\ngộp các mã ít gặp"),
+         ("", "TF-IDF; điều chỉnh thang đo\ncủa các thống kê văn bản")),
     ]
-    top, centers = .1, {}
-    for i, (name, h, color, cells) in enumerate(rows):
-        bottom = top + .62 + h + .16
-        ax.add_patch(FancyBboxPatch((left, top), right - left, bottom - top, boxstyle="square,pad=0",
+    ax = canvas(18.25)
+    top = .1
+    for name, color, left, right in rows:
+        ax.add_patch(FancyBboxPatch((1.25, top), 13.5, 1.85, boxstyle="square,pad=0",
                                     fc="#F7F9FB", ec=INK, lw=.6))
-        ax.text(mid, top + .33, name, ha="center", va="center", family="Times New Roman", fontsize=10.5,
-                fontweight="bold", color=INK)
-        for x, (title, body) in zip(lanes, cells):
-            y = top + .62 + h / 2
-            if title:
-                box(ax, x, y, 4.1, h, color, title, body)
-            else:
-                cell(ax, x, y, 4.1, h, color, body)
-        centers[i + 1] = top + .62 + h / 2
-        arrow(ax, mid, bottom, mid, bottom + .36)
-        top = bottom + .36
+        text(ax, 8, top + .3, name, fontweight="bold")
+        for x, cell in [(4.7, left), (11.3, right)]:
+            box(ax, x, top + 1.15, 6.35, 1.1, color, *cell)
+        last_center = top + 1.15
+        arrow(ax, (8, top + 1.85), (8, top + 2.3))
+        top += 2.3
     steps = [
-        (MODEL, "6. Huấn luyện trên tập train", "Dummy làm mốc, sau đó đến mô hình chính; lưu từng lần chạy"),
-        (PREP, "7. Đánh giá trên tập validation và tinh chỉnh", "So theo chỉ số chính, đối chiếu với train và Dummy"),
-        (PREP, "8. Hậu xử lý và chốt mô hình", "Hiệu chỉnh xác suất, chọn ngưỡng, tính biên an toàn"),
+        (MODEL, "6. Huấn luyện trên tập train", "Huấn luyện Dummy và mô hình chính, lưu từng lần chạy"),
+        (PREP, "7. Đánh giá trên tập validation và tinh chỉnh", "Đối chiếu với tập train và baseline"),
+        (PREP, "8. Hậu xử lý và chốt mô hình", "Hiệu chỉnh xác suất, chọn ngưỡng và lưu pipeline"),
     ]
-    for i, step in enumerate(steps):
-        y = top + .51
-        box(ax, mid, y, 10.2, 1.02, *step)
-        centers[6 + i] = y
-        top += 1.02
-        if i < len(steps) - 1:
-            arrow(ax, mid, top, mid, top + .34)
-            top += .34
-    # hai nhánh độc lập sau khi chốt
-    y = top + .34 + .72
-    for x, step in [(5.3, (PREP, "9. Đánh giá trên tập test", "Một lần, khi mọi lựa chọn\nđã cố định")),
-                    (10.7, (RESULT, "10. Đưa vào ứng dụng", "Ưu tiên đơn, nhận thêm đơn,\nphản hồi đánh giá"))]:
-        arrow(ax, x, top, x, y - .72)
-        box(ax, x, y, 4.8, 1.44, *step)
-    # bên phải: chưa đạt thì đổi cấu hình, quay lại bước 5
-    ax.plot([13.1, 15.3, 15.3], [centers[7], centers[7], centers[5]], color=INK, lw=1)
-    arrow(ax, 15.3, centers[5], right, centers[5])
-    ax.text(15.62, (centers[5] + centers[7]) / 2, "Chưa đạt: đổi cấu hình", rotation=90, ha="center", va="center",
-            family="Times New Roman", fontsize=10, color=INK)
-    # bên trái: xác suất hủy đã chốt dùng cho cột đêm lưu trú ở bước 3
-    ax.plot([2.9, .8, .8], [centers[8], centers[8], centers[3]], color=INK, lw=1)
-    arrow(ax, .8, centers[3], lanes[0] - 2.05, centers[3])
-    ax.text(.45, (centers[3] + centers[8]) / 2, "Xác suất hủy đã chốt: tính số hủy dự kiến cho Ridge", rotation=90,
-            ha="center", va="center", family="Times New Roman", fontsize=10, color=INK)
+    for i, step in enumerate(steps, 6):
+        box(ax, 8, top + .55, 11, 1.1, *step)
+        if i == 7:
+            y = top + .55
+            arrow(ax, (13.5, y), (15.3, y), (15.3, last_center), (14.75, last_center))
+            text(ax, 15.63, (last_center + y) / 2, "Thử cấu hình khác", rotation=90)
+        if i < 8:
+            arrow(ax, (8, top + 1.1), (8, top + 1.6))
+            top += 1.6
+    for x, step in [(4.7, (PREP, "9. Đánh giá trên tập test", "Đánh giá độc lập sau khi chốt\n(chưa thực hiện)")),
+                    (11.3, (RESULT, "10. Đưa vào ứng dụng", "Dự đoán hủy phòng và\nphân tích đánh giá"))]:
+        arrow(ax, (x, top + 1.1), (x, top + 1.7))
+        box(ax, x, top + 2.5, 6.2, 1.6, *step)
     save(ax, "vong_doi.png")
 
 
 def training():
-    """Lưu đồ huấn luyện: (a) dựng cây, (b) gradient descent. Hình thoi là điều kiện, ô bo tròn là đầu vào và kết quả."""
-    from matplotlib.patches import Polygon
-    ax = canvas(15.9)
-
-    def text(x, y, body, **kw):
-        return ax.text(x, y, body, ha="center", va="center", family="Times New Roman", fontsize=10, color=INK,
-                       linespacing=1.18, **kw)
-
-    def step(x, y, w, h, body, color=PREP):
-        shape = "square,pad=0" if color == PREP else "round,pad=0,rounding_size=0.3"
-        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=shape, fc=color, ec=INK,
-                                    lw=1.4 if color == RESULT else .8))
-        text(x, y, body)
+    ax = canvas(16.5)
 
     def ask(x, y, w, h, body):
-        ax.add_patch(Polygon([(x, y - h / 2), (x + w / 2, y), (x, y + h / 2), (x - w / 2, y)], fc="white", ec=INK, lw=.8))
-        text(x, y, body)
+        ax.add_patch(Polygon([(x, y - h / 2), (x + w / 2, y), (x, y + h / 2), (x - w / 2, y)],
+                             fc="white", ec=INK, lw=.8))
+        text(ax, x, y, body)
 
-    def route(*pts):
-        """Đường gấp khúc, đoạn cuối có mũi tên."""
-        if len(pts) > 2:
-            ax.plot(*zip(*pts[:-1]), color=INK, lw=1)
-        arrow(ax, *pts[-2], *pts[-1])
+    def labels(items):
+        for tx, ty, s in items:
+            text(ax, tx, ty, s, fontstyle="italic")
 
-    ax.plot([7.75, 7.75], [.1, 15.8], color="#B8C4CE", lw=.8, ls=(0, (4, 3)))
-    text(3.7, .3, "(a) Decision Tree", fontweight="bold")
-    text(12, .3, "(b) Mini-batch Gradient Descent", fontweight="bold")
+    ax.plot([7.75, 7.75], [.1, 16.4], color="#B8C4CE", lw=.8, ls=(0, (4, 3)))
+    text(ax, 3.85, .32, "(a) Dựng một cây trong Random Forest", fontweight="bold")
+    text(ax, 12, .32, "(b) Mini-batch Gradient Descent", fontweight="bold")
 
-    # (a) cột chính x = 3, lá ở x = 6.7, vòng lặp bên trái x = .3
-    x, leaf = 3.0, 6.7
-    step(x, 1.3, 4.4, 1.0, "Tập train tại nút gốc", DATA)
-    step(x, 3.0, 4.4, 1.0, "Lấy một nút chưa xét")
-    ask(x, 5.05, 4.6, 2.1, "Thuần nhất hoặc\nchạm giới hạn?")
-    step(x, 7.2, 4.4, 1.2, "Thử các cách chia (j, t),\ntính mức giảm G")
-    ask(x, 9.25, 4.0, 1.9, "Có cách chia\ncho G > 0?")
-    step(x, 11.35, 4.4, 1.2, "Chia theo G lớn nhất,\nthêm hai nút con")
-    ask(x, 13.2, 4.0, 1.5, "Còn nút?")
-    step(x, 14.95, 4.4, .9, "Cây đã huấn luyện", RESULT)
-    step(leaf, 9.25, 1.5, 1.2, "Giữ nút\nlàm lá")
-    for a, b in [(1.8, 2.5), (3.5, 4.0), (6.1, 6.6), (7.8, 8.3), (10.2, 10.75), (11.95, 12.45), (13.95, 14.5)]:
-        arrow(ax, x, a, x, b)
-    route((x + 2.3, 5.05), (leaf, 5.05), (leaf, 8.65))
-    route((x + 2.0, 9.25), (leaf - .75, 9.25))
-    route((leaf, 9.85), (leaf, 13.2), (x + 2.0, 13.2))
-    route((x - 2.0, 13.2), (.3, 13.2), (.3, 3.0), (x - 2.2, 3.0))
-    for tx, ty, t in [(5.75, 4.8, "Có"), (3.65, 6.33, "Không"), (5.35, 8.95, "Không"), (3.45, 10.45, "Có"),
-                      (.72, 12.95, "Có"), (3.65, 14.2, "Không")]:
-        text(tx, ty, t, fontstyle="italic")
+    x, leaf = 3.1, 6.7
+    box(ax, x, 1.35, 4.7, 1.1, DATA, "", "Mẫu Bootstrap từ tập train\nđưa vào nút gốc")
+    box(ax, x, 2.95, 4.7, .9, PREP, "", "Lấy một nút chưa xét")
+    ask(x, 5, 5.2, 2.1, "Nút thuần hoặc\nđạt giới hạn?")
+    box(ax, x, 7.35, 4.7, 1.5, PREP, "", "Chọn ngẫu nhiên đặc trưng,\nthử các ngưỡng và tính\nmức giảm độ hỗn tạp G")
+    ask(x, 9.7, 4.5, 2.1, "Có cách chia\nvới G > 0?")
+    box(ax, x, 11.9, 4.7, 1.1, PREP, "", "Chia theo G lớn nhất,\nthêm hai nút con")
+    ask(x, 13.8, 4.2, 1.6, "Còn nút?")
+    box(ax, x, 15.7, 4.7, 1.1, RESULT, "Cây đã huấn luyện")
+    box(ax, leaf, 9.7, 1.6, 1.2, PREP, "", "Giữ nút\nlàm lá")
+    for a, b in [(1.9, 2.5), (3.4, 3.95), (6.05, 6.6), (8.1, 8.65), (10.75, 11.35), (12.45, 13), (14.6, 15.15)]:
+        arrow(ax, (x, a), (x, b))
+    arrow(ax, (5.7, 5), (leaf, 5), (leaf, 9.1))
+    arrow(ax, (5.35, 9.7), (5.9, 9.7))
+    arrow(ax, (leaf, 10.3), (leaf, 13.8), (5.2, 13.8))
+    arrow(ax, (1, 13.8), (.2, 13.8), (.2, 2.95), (.75, 2.95))
+    labels([(6.15, 4.74, "Có"), (3.85, 6.32, "Không"), (5.28, 9.12, "Không"),
+            (3.6, 11.05, "Có"), (.65, 13.5, "Có"), (3.85, 14.87, "Không")])
 
-    # (b) cột chính x = 11.3, vòng lặp bên phải x = 15.7, kết thúc bên trái x = 8.15
-    x, back, end = 11.3, 15.7, 8.15
-    step(x, 1.2, 4.8, 1.0, "Tập train; W, b bằng 0", DATA)
-    ask(x, 2.85, 4.0, 1.4, "Còn epoch?")
-    step(x, 4.65, 4.8, 1.2, "Xáo trộn tập train,\nchia thành các batch")
-    step(x, 6.4, 4.8, 1.2, "Với mỗi batch: tính đạo hàm,\ncập nhật W và b")
-    step(x, 7.95, 4.8, .9, "Tính hàm mục tiêu J")
-    ask(x, 9.55, 4.8, 1.5, "J giảm quá mức ε?")
-    ask(x, 11.55, 4.8, 1.5, "Đã chờ đủ r epoch?")
-    ask(x, 13.55, 4.8, 1.5, "Còn giảm được η?")
-    step(x, 15.35, 4.8, .9, "W, b đã huấn luyện", RESULT)
-    for a, b in [(1.7, 2.15), (3.55, 4.05), (5.25, 5.8), (7.0, 7.5), (8.4, 8.8), (10.3, 10.8), (12.3, 12.8), (14.3, 14.9)]:
-        arrow(ax, x, a, x, b)
-    return_to = [(back, 2.85), (x + 2.0, 2.85)]
-    ax.plot([x + 2.4, back], [9.55, 9.55], color=INK, lw=1)
-    ax.plot([x + 2.4, back], [11.55, 11.55], color=INK, lw=1)
-    route((x + 2.4, 13.55), (back, 13.55), *return_to)
-    route((x - 2.0, 2.85), (end, 2.85), (end, 15.35), (x - 2.4, 15.35))
-    for tx, ty, t in [(11.75, 3.78, "Có"), (8.75, 2.6, "Không"), (14.3, 9.3, "Có"), (11.95, 10.53, "Không"),
-                      (14.5, 11.3, "Không"), (11.75, 12.53, "Có"), (14.7, 13.28, "Có, η ← η/5"),
-                      (11.95, 14.58, "Không")]:
-        text(tx, ty, t, fontstyle="italic")
+    x, back = 11.1, 15.9
+    box(ax, x, 1.3, 5, 1, DATA, "", "Tập train; khởi tạo W, b bằng 0")
+    ask(x, 3, 4.4, 1.4, "Còn epoch?")
+    box(ax, x, 4.95, 5, 1.5, PREP, "", "Xáo trộn, chia batch;\ntính đạo hàm và cập nhật W, b\ntheo từng batch")
+    box(ax, x, 6.6, 5, .9, PREP, "", "Tính hàm mục tiêu J")
+    ask(x, 8.25, 3.6, 1.4, "Phân kỳ?")
+    box(ax, 14.55, 8.25, 2.15, 1.8, RESULT, "", "Khôi phục\nW, b tốt nhất\nđã lưu")
+    ask(x, 10.2, 5.3, 1.5, "J giảm hơn tol?")
+    ask(x, 12.2, 5.3, 1.5, "Đã chờ 5 epoch?")
+    ask(x, 14.2, 5.3, 1.5, "Giảm được η?")
+    box(ax, x, 15.95, 5, .9, RESULT, "Giữ W, b của epoch cuối")
+    for a, b in [(1.8, 2.3), (3.7, 4.2), (5.7, 6.15), (7.05, 7.55), (8.95, 9.45),
+                 (10.95, 11.45), (12.95, 13.45), (14.95, 15.5)]:
+        arrow(ax, (x, a), (x, b))
+    arrow(ax, (8.9, 3), (8.05, 3), (8.05, 15.95), (8.6, 15.95))
+    arrow(ax, (12.9, 8.25), (13.475, 8.25))
+    for y in (10.2, 12.2):
+        ax.plot([13.75, back], [y, y], color=INK, lw=1)
+    arrow(ax, (13.75, 14.2), (back, 14.2), (back, 3), (13.3, 3))
+    labels([(8.55, 2.7, "Không"), (11.6, 3.95, "Có"), (13.15, 7.95, "Có"),
+            (11.8, 9.2, "Không"), (14.55, 9.95, "Có, lưu W, b"), (11.8, 11.2, "Không"),
+            (14.6, 11.93, "Không"), (11.6, 13.2, "Có"), (14.7, 13.93, "Có, η ← η/5"),
+            (11.8, 15.22, "Không")])
     save(ax, "luu_do_huan_luyen.png")
 
 
