@@ -17,9 +17,10 @@ Trong đó, $S$ là tập mẫu tại nút, $S_L$ và $S_R$ là hai tập con sa
 ```
 Thuật toán 1. Huấn luyện Decision Tree
 Đầu vào: Ma trận đặc trưng X, nhãn y, độ đo I, độ sâu tối đa,
-         số mẫu tối thiểu mỗi lá, số đặc trưng xét tại mỗi nút.
+         số mẫu tối thiểu mỗi lá, số đặc trưng xét tại mỗi nút,
+         trọng số của từng mẫu.
 Đầu ra:  Cây đã huấn luyện.
-01  Gán trọng số cho từng mẫu (bằng 1 nếu không cân bằng lớp).
+01  Gán trọng số cho từng mẫu; nếu không cân bằng lớp thì đều bằng 1.
 02  Tạo nút gốc chứa toàn bộ mẫu và đưa vào ngăn xếp.
 03  Trong khi ngăn xếp chưa rỗng:
 04      Lấy nút S ở đỉnh ngăn xếp.
@@ -66,7 +67,7 @@ Cả hai mô hình đều có 100 cây. Mô hình xác suất hủy dùng Entrop
 
 $$J(W, b) = \frac{\sum_i s_i\, \ell(y_i, z_i)}{\sum_i s_i} + R(W)$$
 
-Trong đó, $\ell$ là hàm mất mát, $s_i$ là trọng số của mẫu $i$ và $R$ là phần phạt với hệ số $\alpha$. Trọng số $s_i$ chỉ khác 1 ở Softmax, vì mô hình cảm xúc có cân bằng lớp. Bốn thuật toán khác nhau ở đầu ra, hàm mất mát và phần phạt, như trong @bang-tuyen-tinh. Ký hiệu $\hat{y}$ là đầu ra của mô hình. Với Softmax, $y$ là nhãn dạng One-hot Encoding.
+Trong đó, $\ell$ là hàm mất mát, $s_i$ là trọng số của mẫu $i$ và $R$ là phần phạt với hệ số $\alpha$. Trọng số $s_i$ chỉ khác 1 ở Softmax, vì mô hình cảm xúc có cân bằng lớp: mẫu thuộc lớp $c$ có trọng số $n/(K n_c)$, với $n$ là số mẫu train, $K$ là số lớp và $n_c$ là số mẫu của lớp $c$. Bốn thuật toán khác nhau ở đầu ra, hàm mất mát và phần phạt, như trong @bang-tuyen-tinh. Ký hiệu $\hat{y}$ là đầu ra của mô hình. Với Softmax, $y$ là nhãn dạng One-hot Encoding.
 
 Bảng: Thành phần của hàm mục tiêu ở bốn mô hình tuyến tính {#bang-tuyen-tinh cot=2.4,3,4.4,2.6,3.6}
 | Mô hình | Đầu ra $\hat{y}$ | Hàm mất mát $\ell$ | Đạo hàm theo $z$ | Phần phạt $R(W)$ |
@@ -85,7 +86,7 @@ Thuật toán 3. Huấn luyện bằng Mini-batch Gradient Descent với Momentu
          mức giảm tối thiểu ε, số epoch chờ r.
 Đầu ra:  Hệ số W và hệ số tự do b.
 01  Chuẩn bị nhãn: chuẩn hóa y với Ridge và Lasso,
-    mã hóa y thành số với Logistic và Softmax.
+    mã hóa y thành 0 và 1 với Logistic, thành One-hot với Softmax.
 02  W ← 0; b ← 0; vận tốc V_W ← 0; V_b ← 0.
 03  J_tốt ← ∞; bộ đếm a ← 0.
 04  Với mỗi epoch, cho đến số epoch tối đa:
@@ -93,7 +94,7 @@ Thuật toán 3. Huấn luyện bằng Mini-batch Gradient Descent với Momentu
 06      Với mỗi batch (X_B, y_B) có trọng số mẫu s_B:
 07          Tính đầu ra Ŷ từ Z = X_B·W + b.
 08          E ← (Ŷ − y_B) nhân với trọng số s_B của từng mẫu.
-09          g_W ← X_Bᵀ·E / tổng(s_B); g_b ← tổng(E) / tổng(s_B).
+09          g_W ← X_Bᵀ·E / tổng(s_B); g_b ← tổng các dòng của E / tổng(s_B).
 10          Nếu phần phạt là L2: g_W ← g_W + α·W.
 11          V_W ← μ·V_W − η·g_W; V_b ← μ·V_b − η·g_b.
 12          W ← W + V_W; b ← b + V_b.
@@ -133,7 +134,8 @@ Chọn ngưỡng khẩn
 05  Sắp xác suất khẩn của N đánh giá thực sự khẩn theo thứ tự giảm dần.
 06  τ ← giá trị đứng ở vị trí ⌈0,9·N⌉.
 Lập bảng hành động
-07  Với mỗi lá của cây luật, tính tỷ lệ hủy và tỷ lệ khách đoàn trên train.
+07  Với mỗi lá của cây luật, tính trên train tỷ lệ hủy, tỷ lệ khách đoàn
+    và tỷ lệ đơn không đặt cọc.
 08  Gán hành động cho lá theo bộ quy tắc cố định.
 Tính thông số dự báo phòng
 09  C ← phân vị 99% số phòng có khách trên train, tính theo khách sạn.
@@ -166,7 +168,7 @@ Thuật toán 5. Dự đoán cho một mẫu mới
 11      z ← x·W + b.
 12      Ridge:    trả về z.
 13      Lasso:    trả về min(5, max(1, z)).
-14      Logistic: trả về 1 / (1 + e⁻ᶻ).
+14      Logistic: u ← 1 / (1 + e⁻ᶻ); xác suất hai lớp là 1 − u và u.
 15      Softmax:  với mỗi lớp c, trả về e^(z_c) / tổng các e^(z_k).
 ```
 
@@ -210,14 +212,15 @@ Thuật toán 7. Dự báo phòng và tính số đơn có thể nhận thêm
         nếu h < 7 thì k ← 7.
 05      Đếm số đơn có đêm d đã được đặt tính đến các ngày
         T, T − 7 và T − 14.
-06      Số hủy dự kiến ← tổng p của các đơn có đêm d mà khách chưa đến.
-07      Ghép các giá trị trên với đặc trưng lịch của đêm d.
+06      Số hủy dự kiến ← tổng p của các đơn có đêm d, đã đặt tính đến
+        ngày T và có ngày đến sau T.
+07      Ghép các giá trị trên với tên khách sạn và đặc trưng lịch của d.
 08      F ← dự báo của mô hình Ridge ở mốc k.
 09      Số đơn nhận thêm ← max(0, ⌊C − F − M_k⌋).
 10  Trả về bảng kết quả.
 ```
 
-Kết quả của thuật toán này là gần đúng trong hai trường hợp. Thứ nhất, lô đơn hiện tại không còn các đơn đã bị hủy trước ngày $T$, nên số đơn đếm tại $T-7$ và $T-14$ có thể thấp hơn thực tế ở các ngày đó. Thứ hai, các đêm cách hiện tại dưới 7 ngày phải dùng mô hình của mốc 7 ngày.
+Kết quả của thuật toán này là gần đúng trong hai trường hợp. Thứ nhất, lô đơn hiện tại không còn các đơn đã bị hủy trước ngày $T$, nên số đơn đếm tại $T-7$ và $T-14$ có thể thấp hơn thực tế ở các ngày đó. Thứ hai, chỉ có ba mô hình cho ba mốc, nên các đêm có $h$ khác 7, 14 và 30 phải dùng mô hình của mốc $k$ gần đúng. Ví dụ, đêm cách hiện tại 10 ngày dùng mô hình 7 ngày.
 
 **Xử lý một lô đánh giá.** Thuật toán 8 chạy ba mô hình văn bản trên cùng một lô đánh giá để thống kê cảm xúc và lọc các đánh giá cần phản hồi gấp.
 

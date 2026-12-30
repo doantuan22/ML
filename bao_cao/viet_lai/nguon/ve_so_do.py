@@ -249,7 +249,7 @@ def training():
     step(x, 4.65, 4.8, 1.2, "Xáo trộn tập train,\nchia thành các batch")
     step(x, 6.4, 4.8, 1.2, "Với mỗi batch: tính đạo hàm,\ncập nhật W và b")
     step(x, 7.95, 4.8, .9, "Tính hàm mục tiêu J")
-    ask(x, 9.55, 4.8, 1.5, "J giảm hơn ε?")
+    ask(x, 9.55, 4.8, 1.5, "J giảm quá mức ε?")
     ask(x, 11.55, 4.8, 1.5, "Đã chờ đủ r epoch?")
     ask(x, 13.55, 4.8, 1.5, "Còn giảm được η?")
     step(x, 15.35, 4.8, .9, "W, b đã huấn luyện", RESULT)
