@@ -7,6 +7,7 @@ import argparse
 import copy
 import shutil
 import sys
+import time
 from pathlib import Path
 
 NGUON = Path(__file__).resolve().parent
@@ -96,8 +97,21 @@ def dung(ten, khoi, so_bang, so_hinh, registry, math_conv):
             p.paragraph_format.line_spacing = 1.3
         if p.style.name == "Heading 1" and p.text.startswith("PHỤ LỤC B"):      # phụ lục B chỉ một dòng: không sang trang
             p.paragraph_format.page_break_before = False
+    for t in doc.tables:                           # bảng ngắn không bị cắt qua hai trang
+        if 1 < len(t.rows) <= 14:
+            for r in t.rows[:-1]:
+                for o in r.cells:
+                    for p in o.paragraphs:
+                        p.paragraph_format.keep_with_next = True
     out = NGUON.parent / ten_file
-    doc.save(str(out))
+    for lan in range(10):                          # Windows có thể khóa file trong chốc lát khi quét
+        try:
+            doc.save(str(out))
+            break
+        except OSError:
+            if lan == 9:
+                raise
+            time.sleep(0.5)
     print(f"Đã tạo {out.relative_to(BAO_CAO.parent)}")
     return out
 

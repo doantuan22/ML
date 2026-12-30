@@ -94,24 +94,18 @@ Lệnh `bash run_all.sh` chạy lại toàn bộ quy trình trên lưới tham s
 
 # PHỤ LỤC D. KẾT QUẢ THỰC NGHIỆM BỔ SUNG
 
-Phần này bổ sung các chỉ số chưa nêu ở Chương 4. @bang-phu-phan-loai và @bang-phu-hoi-quy ghi các chỉ số phụ trên tập validation.
+Phần này ghi các kết quả chưa nêu ở Chương 4. @bang-phu-phan-loai gồm hai chỉ số đo chất lượng của xác suất dự đoán, giá trị càng thấp càng tốt.
 
-Bảng: Chỉ số phụ trên tập validation của các mô hình phân loại {#bang-phu-phan-loai cot=24,14,15,15,14,18}
-| Mô hình | Accuracy | ROC-AUC | PR-AUC | Brier | Log loss |
-|---|---:|---:|---:|---:|---:|
-| Xác suất hủy | 0,8255 | 0,8923 | 0,7660 | 0,1222 | 0,3786 |
-| Thời điểm hủy | 0,7464 | – | – | – | 0,6507 |
-| Cây luật rủi ro | 0,7963 | 0,8300 | 0,6116 | 0,1418 | 0,4310 |
-| Đánh giá khẩn | 0,9424 | 0,9746 | 0,8698 | 0,0414 | 0,1395 |
-| Cảm xúc | 0,8286 | – | – | – | 0,4230 |
+Bảng: Brier và log loss của các mô hình phân loại trên tập validation {#bang-phu-phan-loai cot=7,4.5,4.5}
+| Mô hình | Brier | Log loss |
+|---|---:|---:|
+| Xác suất hủy | 0,1222 | 0,3786 |
+| Thời điểm hủy | – | 0,6507 |
+| Cây luật rủi ro | 0,1418 | 0,4310 |
+| Đánh giá khẩn | 0,0414 | 0,1395 |
+| Cảm xúc | – | 0,4230 |
 
-Bảng: Chỉ số sai số bổ sung trên tập validation của các mô hình hồi quy {#bang-phu-hoi-quy cot=26,14,13,16,17,14}
-| Mô hình | RMSE | R² | Trung vị sai số | Sai số lớn nhất | Bias |
-|---|---:|---:|---:|---:|---:|
-| Phòng 7 ngày | 8,1772 | 0,9696 | 5,2670 | 27,9411 | −0,8916 |
-| Phòng 14 ngày | 10,2831 | 0,9520 | 6,4769 | 30,5633 | −0,8757 |
-| Phòng 30 ngày | 16,6906 | 0,8735 | 9,7369 | 52,3120 | −1,7115 |
-| Số sao | 0,6359 | 0,7114 | 0,4023 | 3,6590 | 0,0220 |
+Với các mô hình hồi quy, trung vị của sai số tuyệt đối trên tập validation là 5,27 phòng ở mốc 7 ngày, 6,48 phòng ở mốc 14 ngày, 9,74 phòng ở mốc 30 ngày và 0,40 sao với mô hình số sao.
 
 @bang-top-dac-trung liệt kê các đặc trưng có độ quan trọng hoặc hệ số lớn nhất của từng mô hình.
 

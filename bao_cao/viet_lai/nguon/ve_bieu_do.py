@@ -139,43 +139,6 @@ def draw_pair_bars(ax, tasks, labels, nd, xlim_max, top_vals, bot_vals, top_col,
     comma_axis(ax, "x", xnd)
 
 
-def chart_ket_qua_train_val():
-    score_tasks = ["xac_suat_huy", "thoi_diem_huy", "luat_rui_ro_huy", "review_khan", "cam_xuc"]
-    room_tasks = ["du_bao_phong_k7", "du_bao_phong_k14", "du_bao_phong_k30"]
-    star_tasks = ["so_sao"]
-
-    s_tr, s_va = zip(*(main_metric(t) for t in score_tasks))
-    r_tr, r_va = zip(*(main_metric(t) for t in room_tasks))
-    e_tr, e_va = zip(*(main_metric(t) for t in star_tasks))
-
-    fig = plt.figure(figsize=(W, 4.8), layout="constrained")
-    gs = fig.add_gridspec(2, 2, height_ratios=[5, 3])
-    ax_s = fig.add_subplot(gs[0, :])
-    ax_r = fig.add_subplot(gs[1, 0])
-    ax_e = fig.add_subplot(gs[1, 1])
-
-    score_labels = [f"{TASK_META[t]['name']} ({TASK_META[t]['label']})" for t in score_tasks]
-    room_labels = [f"Mốc {t.rsplit('k', 1)[1]} ngày" for t in room_tasks]
-    draw_pair_bars(ax_s, score_tasks, score_labels, 4, 1.15, s_tr, s_va, SKY, BLUE,
-                   "Train", "Validation", xticks=[0, 0.2, 0.4, 0.6, 0.8, 1.0], xnd=1)
-    ax_s.set_title("Chỉ số phân loại (cao hơn tốt hơn)", fontsize=10)
-    ax_s.set_xlabel("Giá trị")
-
-    draw_pair_bars(ax_r, room_tasks, room_labels, 2, max(r_tr + r_va) * 1.28, r_tr, r_va,
-                   SKY, BLUE, "Train", "Validation", xnd=1)
-    ax_r.set_title("MAE phòng (thấp hơn tốt hơn)", fontsize=10)
-    ax_r.set_xlabel("MAE (phòng)")
-
-    draw_pair_bars(ax_e, star_tasks, ["Mô hình số sao"], 4, max(e_tr + e_va) * 1.42, e_tr, e_va,
-                   SKY, BLUE, "Train", "Validation", xnd=2)
-    ax_e.set_title("MAE sao (thấp hơn tốt hơn)", fontsize=10)
-    ax_e.set_xlabel("MAE (sao)")
-
-    handles = [Patch(facecolor=SKY, label="Train"), Patch(facecolor=BLUE, label="Validation")]
-    fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
-    save(fig, "ket_qua_train_val")
-
-
 def chart_so_voi_dummy():
     score_tasks = ["xac_suat_huy", "thoi_diem_huy", "review_khan", "cam_xuc"]
     room_tasks = ["du_bao_phong_k7", "du_bao_phong_k14", "du_bao_phong_k30"]
@@ -197,22 +160,22 @@ def chart_so_voi_dummy():
     score_labels = [f"{TASK_META[t]['name']} ({TASK_META[t]['label']})" for t in score_tasks]
     room_labels = [f"Mốc {t.rsplit('k', 1)[1]} ngày" for t in room_tasks]
     draw_pair_bars(ax_s, score_tasks, score_labels, 4, max(1.05, max(s_mo + s_du) * 1.22),
-                   s_mo, s_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Dummy",
+                   s_mo, s_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline",
                    xticks=[0, 0.2, 0.4, 0.6, 0.8, 1.0], xnd=1)
     ax_s.set_title("Điểm phân loại trên validation (cao hơn tốt hơn)", fontsize=10)
     ax_s.set_xlabel("Giá trị")
 
     draw_pair_bars(ax_r, room_tasks, room_labels, 2, max(r_mo + r_du) * 1.26,
-                   r_mo, r_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Dummy", xnd=1)
+                   r_mo, r_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline", xnd=1)
     ax_r.set_title("MAE phòng (thấp hơn tốt hơn)", fontsize=10)
     ax_r.set_xlabel("MAE (phòng)")
 
     draw_pair_bars(ax_e, star_tasks, ["Mô hình số sao"], 4, max(e_mo + e_du) * 1.40,
-                   e_mo, e_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Dummy", xnd=2)
+                   e_mo, e_du, BLUE, "#B0B0B0", "Mô hình đã chốt", "Baseline", xnd=2)
     ax_e.set_title("MAE sao (thấp hơn tốt hơn)", fontsize=10)
     ax_e.set_xlabel("MAE (sao)")
 
-    handles = [Patch(facecolor=BLUE, label="Mô hình đã chốt"), Patch(facecolor="#B0B0B0", label="Dummy")]
+    handles = [Patch(facecolor=BLUE, label="Mô hình đã chốt"), Patch(facecolor="#B0B0B0", label="Baseline")]
     fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
     save(fig, "so_voi_dummy")
 
@@ -270,146 +233,10 @@ def chart_ma_tran_ba_lop():
     save(fig, "ma_tran_ba_lop")
 
 
-def config_label(task, r, is_chosen):
-    p = r["params"]
-    if is_chosen:
-        tag = "Cấu hình chốt"
-    else:
-        tag = ""
-    if task == "xac_suat_huy":
-        if is_chosen:
-            return "Chốt: entropy, leaf=7, soft, 144 cột"
-        mf = fmt_param(p["max_features"])
-        return f"gini, mf={mf}, leaf={p['min_samples_leaf']}, hard, 94 cột"
-    if task == "thoi_diem_huy":
-        if is_chosen:
-            return "Chốt: depth=12, cw=balanced, 69 cột"
-        if p.get("them_dai_ly"):
-            return "depth=12, thêm đại lý (100 cột)"
-        d = fmt_param(p["max_depth"])
-        cw = fmt_param(p["class_weight"])
-        return f"depth={d}, cw={cw}, 69 cột"
-    if task == "review_khan":
-        if is_chosen:
-            return "Chốt: cw=None, alpha=1e-5, 10.000 cột"
-        cw = fmt_param(p["class_weight"])
-        a = f"{p['alpha']:.0e}".replace("e-0", "e-")
-        if p.get("them_khen_che"):
-            return f"cw={cw}, alpha={a}, +khen chê (10.004 cột)"
-        return f"cw={cw}, alpha={a}, 10.000 cột"
-    if task == "cam_xuc":
-        if is_chosen:
-            return "Chốt: cw=balanced, alpha=2e-5, 20.007 cột"
-        cw = fmt_param(p["class_weight"])
-        a = f"{p['alpha']:.0e}".replace("e-0", "e-")
-        ncols = "20.007 cột" if p["max_features"] == 20000 else "10.000 cột"
-        return f"cw={cw}, alpha={a}, {ncols}"
-    raise KeyError(task)
-
-
-def distinct_configs(task):
-    f = load_final(task)
-    chosen = f["source_run"]
-    metric = TASK_META[task]["metric"]
-    runs = [r for r in load_runs(task) if not r["run_id"].startswith("dummy_")]
-    groups = {}
-    for r in runs:
-        key = tuple(sorted(r["params"].items(), key=lambda kv: kv[0]))
-        groups.setdefault(key, []).append(r)
-    rows = []
-    for rs in groups.values():
-        r = next((x for x in rs if x["run_id"] == chosen), rs[0])
-        is_chosen = r["run_id"] == chosen
-        rows.append({
-            "chosen": is_chosen,
-            "label": config_label(task, r, is_chosen),
-            "score": float(r["val"][metric]),
-        })
-    rows.sort(key=lambda x: x["score"], reverse=True)
-    return rows
-
-
-def chart_do_nhay_cau_hinh():
-    tasks = ["xac_suat_huy", "thoi_diem_huy", "review_khan", "cam_xuc"]
-    data = {t: distinct_configs(t) for t in tasks}
-    ratios = [len(data[t]) for t in tasks]
-    fig = plt.figure(figsize=(W, 5.5), layout="constrained")
-    gs = fig.add_gridspec(4, 1, height_ratios=ratios)
-    for i, task in enumerate(tasks):
-        ax = fig.add_subplot(gs[i, 0])
-        rows = data[task]
-        n = len(rows)
-        ys = np.arange(n)[::-1]
-        scores = [r["score"] for r in rows]
-        colors = [VERM if r["chosen"] else BLUE for r in rows]
-        labels = [r["label"] for r in rows]
-        ax.hlines(ys, 0, 1, transform=ax.get_yaxis_transform(), color="#DDDDDD", lw=0.7, zorder=1)
-        ax.scatter(scores, ys, s=36, color=colors, zorder=3)
-        for y, v in zip(ys, scores):
-            ax.text(v, y, "   " + vi(v, 4), ha="left", va="center", fontsize=9, zorder=4)
-        vmin, vmax = min(scores), max(scores)
-        rng = max(vmax - vmin, 0.01)
-        ax.set_xlim(vmin - 0.10 * rng, vmax + 0.25 * rng)
-        ax.set_yticks(ys, labels)
-        ax.set_ylim(-0.65, n - 0.35)
-        ax.set_title(f"{TASK_META[task]['name']} — {TASK_META[task]['label']} (cao hơn tốt hơn)", fontsize=10)
-        if i == len(tasks) - 1:
-            ax.set_xlabel("Điểm validation (trục không bắt đầu từ 0)")
-        comma_axis(ax, "x", 3)
-    fig.supxlabel("mf = max_features; depth = max_depth; leaf = min_samples_leaf; cw = class_weight.\n"
-                  "Cấu hình chốt tô màu cam; các cấu hình đọc từ models/final và models/runs.", fontsize=9)
-    save(fig, "do_nhay_cau_hinh")
-
-
-def chart_alpha_ridge():
-    ks = [7, 14, 30]
-    cols = {7: BLUE, 14: ORANGE, 30: GREEN}
-    fig, ax = plt.subplots(figsize=(W, 3.9), layout="constrained")
-    handles, labels = [], []
-    chosen_handle = None
-    for k in ks:
-        task = f"du_bao_phong_k{k}"
-        f = load_final(task)
-        chosen_id = f["source_run"]
-        runs = [r for r in load_runs(task) if r["algo"] == "ridge"]
-        # Tách riêng các lần chạy trên bộ 27 đặc trưng (batch=256) khỏi lần chạy chốt trên 33 đặc trưng (batch=128)
-        old_lr01 = sorted([r for r in runs if r["run_id"] != chosen_id and abs(r["params"]["learning_rate"] - 0.01) < 1e-12],
-                          key=lambda r: r["params"]["alpha"])
-        old_lr001 = sorted([r for r in runs if r["run_id"] != chosen_id and abs(r["params"]["learning_rate"] - 0.001) < 1e-12],
-                           key=lambda r: r["params"]["alpha"])
-        h, = ax.plot([r["params"]["alpha"] for r in old_lr01], [r["val"]["mae"] for r in old_lr01],
-                     marker="o", ms=5.5, color=cols[k], lw=1.4)
-        handles.append(h)
-        labels.append(f"Mốc {k} ngày, 27 cột, lr = 0,01")
-        if old_lr001:
-            h2, = ax.plot([r["params"]["alpha"] for r in old_lr001], [r["val"]["mae"] for r in old_lr001],
-                          linestyle="none", marker="D", ms=7.5, mfc="white", mec=cols[k], mew=1.5, zorder=6)
-            handles.append(h2)
-            labels.append(f"Mốc {k} ngày, 27 cột, lr = 0,001")
-        h3, = ax.plot([f["params"]["alpha"]], [f["val"]["mae"]], linestyle="none", marker="*",
-                      ms=12, mfc=cols[k], mec="black", mew=0.8, zorder=7)
-        if chosen_handle is None:
-            chosen_handle = h3
-    star_legend = Line2D([0], [0], linestyle="none", marker="*", ms=11, mfc="white", mec="black", mew=0.9)
-    handles.append(star_legend)
-    labels.append("Cấu hình chốt (33 cột, batch 128; màu theo mốc)")
-    ax.set_xscale("log")
-    ax.set_xticks([1e-3, 1e-2, 3e-2, 1e-1, 3e-1])
-    ax.set_xticklabels(["0,001", "0,01", "0,03", "0,1", "0,3"])
-    ax.set_xlabel("alpha (thang log)")
-    ax.set_ylabel("MAE validation (phòng)")
-    comma_axis(ax, "y", 1)
-    fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False)
-    save(fig, "alpha_ridge")
-
-
 CHARTS = {
-    "ket_qua_train_val": chart_ket_qua_train_val,
     "so_voi_dummy": chart_so_voi_dummy,
     "ma_tran_nhi_phan": chart_ma_tran_nhi_phan,
     "ma_tran_ba_lop": chart_ma_tran_ba_lop,
-    "do_nhay_cau_hinh": chart_do_nhay_cau_hinh,
-    "alpha_ridge": chart_alpha_ridge,
 }
 
 
