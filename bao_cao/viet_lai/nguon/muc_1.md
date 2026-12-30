@@ -12,9 +12,13 @@ Sau kỳ lưu trú, khách có thể để lại nhận xét mà không chấm s
 
 ### Dữ liệu đầu vào
 
-**Đơn đặt phòng.** Bộ Hotel Booking Demand [1], [2] gồm 119.390 dòng và 32 cột của City Hotel và Resort Hotel. Ngày đến nằm trong khoảng từ 01/07/2015 đến 31/08/2017. Sau khi loại dòng trùng và đơn có số khách hoặc giá phòng bất hợp lý, nhóm giữ lại 87.211 đơn để phân tích rủi ro hủy.
+**Đơn đặt phòng.** Bộ Hotel Booking Demand [1], [2] gồm 119.390 dòng và 32 cột của City Hotel và Resort Hotel. Ngày đến nằm trong khoảng từ 01/07/2015 đến 31/08/2017. Sau khi loại dòng trùng và đơn có số khách hoặc giá phòng bất hợp lý, nhóm giữ lại 87.211 đơn, trong đó 27,5% bị hủy. Các thông tin chính của một đơn gồm:
 
-**Dữ liệu theo đêm.** Nhóm tổng hợp các đơn theo khách sạn và đêm lưu trú. Bước này dùng dữ liệu trước khi loại dòng trùng vì một đoàn có thể đặt nhiều phòng với thông tin giống nhau. Sau khi loại các đêm bất thường, bảng còn 1.537 dòng.
+- Kỳ lưu trú: khách sạn, ngày đến, số đêm, loại phòng, chế độ ăn.
+- Khách: số người lớn và trẻ em, quốc gia, loại khách, số yêu cầu đặc biệt, lịch sử đặt và hủy.
+- Điều kiện đặt: số ngày đặt trước, giá phòng mỗi đêm, hình thức đặt cọc, phân khúc thị trường, kênh phân phối, đại lý.
+
+**Dữ liệu theo đêm.** Nhóm tổng hợp các đơn theo khách sạn và đêm lưu trú. Mỗi dòng cho biết số phòng đang giữ tại ngày quan sát, số hủy dự kiến, thông tin lịch và số phòng thực tế có khách. Bước này dùng dữ liệu trước khi loại dòng trùng vì một đoàn có thể đặt nhiều phòng với thông tin giống nhau. Sau khi loại các đêm bất thường, bảng còn 1.537 dòng.
 
 **Đánh giá của khách.** Mỗi dòng trong bộ 150.000 đánh giá gồm nội dung tiếng Anh (`Review`) và số sao (`Rating`). Mô hình chỉ nhận văn bản khi dự đoán. Nhóm dùng số sao để tạo nhãn huấn luyện và đối chiếu kết quả.
 
@@ -45,6 +49,7 @@ Bảng: Đầu vào, đầu ra và thuật toán của bảy bài toán {#bang-b
 
 ### Các điều kiện và giới hạn
 
-Mô hình chỉ dùng thông tin có tại thời điểm dự đoán. Kết quả trên hai khách sạn chưa đủ để kết luận mô hình phù hợp với cơ sở lưu trú khác.
-
-Nhóm quy ước đánh giá 1 hoặc 2 sao là Tiêu cực và cần xử lý khẩn, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực. Nhãn khẩn phản ánh mức điểm thấp, chưa cho biết khách có thực sự cần hỗ trợ ngay hay không.
+- **Thông tin đầu vào:** mô hình chỉ dùng thông tin có tại thời điểm dự đoán. Các cột cho biết kết quả của đơn, như trạng thái cuối và loại phòng được giao, bị loại khỏi đầu vào.
+- **Phạm vi dữ liệu:** dữ liệu đặt phòng chỉ gồm hai khách sạn trong giai đoạn 2015 đến 2017, nên chưa đủ để kết luận mô hình phù hợp với cơ sở lưu trú khác. Các mô hình văn bản chỉ xử lý tiếng Anh.
+- **Sức chứa:** dữ liệu không ghi tổng số phòng của khách sạn. Nhóm ước tính sức chứa từ số phòng từng có khách.
+- **Nhãn đánh giá:** nhóm quy ước đánh giá 1 hoặc 2 sao là Tiêu cực và cần xử lý khẩn, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực. Nhãn khẩn phản ánh mức điểm thấp, chưa cho biết khách có thực sự cần hỗ trợ ngay hay không.

@@ -64,7 +64,7 @@ Phép biến đổi giữ dấu của hệ số có độ lớn vượt $\eta\al
 
 **Ưu điểm và hạn chế.** Chỉ các đặc trưng có hệ số khác 0 mới đóng góp vào dự đoán. Điều này giúp thu hẹp danh sách từ cần xem xét. Nếu nhiều cụm từ gần nghĩa thường xuất hiện cùng nhau, mô hình có thể giữ một cụm và loại các cụm còn lại. Hệ số bằng 0 vì thế chưa đủ để kết luận một từ không mang thông tin.
 
-**Khả năng áp dụng vào bài toán.** Lasso cho phép ước lượng mức sao từ văn bản mà không cần làm tròn thành nhãn nguyên. Hàm mất mát phạt nặng hơn khi dự đoán cách xa mức sao khách đã chọn.
+**Khả năng áp dụng vào bài toán.** Lasso cho phép ước lượng mức sao từ văn bản mà không cần làm tròn thành nhãn nguyên. Hàm mất mát phạt nặng hơn khi dự đoán cách xa mức sao khách đã chọn. Cường độ phạt được chọn cho dữ liệu này rất nhỏ nên các hệ số chỉ bị thu nhỏ, chưa bị đưa về 0. Tác dụng của L1 trong mô hình vì vậy là hạn chế overfitting, không phải rút gọn danh sách từ.
 
 ### Logistic Regression
 
