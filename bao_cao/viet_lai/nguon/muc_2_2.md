@@ -2,7 +2,7 @@
 
 ### Random Forest
 
-**Nguyên lý hoạt động.** Random Forest kết hợp nhiều cây phân loại [8], [9]. Mỗi cây học trên một mẫu Bootstrap tạo bằng cách lấy ngẫu nhiên có hoàn lại $m$ đơn từ tập train gồm $m$ đơn. Một đơn có thể xuất hiện nhiều lần trong mẫu của cây này nhưng không xuất hiện trong mẫu của cây khác. Tại mỗi nút, cây chọn ngẫu nhiên một tập con đặc trưng để tìm phép chia.
+**Nguyên lý hoạt động.** Random Forest kết hợp nhiều cây phân loại [8], [9]. Mỗi cây học trên một mẫu Bootstrap tạo bằng cách lấy ngẫu nhiên có hoàn lại $m$ đơn từ tập train gồm $m$ đơn. Một đơn có thể xuất hiện nhiều lần trong mẫu của cây này và có thể vắng mặt trong mẫu của cây khác. Tại mỗi nút, cây chọn ngẫu nhiên một tập con đặc trưng để tìm phép chia.
 
 Mỗi cây tính trọng số lớp trên mẫu Bootstrap của chính cây đó. Với $K$ lớp và $m_c$ đơn thuộc lớp $c$ trong mẫu, mỗi đơn của lớp này có trọng số $m/(K m_c)$. Gọi $W(S)$ là tổng trọng số tại nút $S$ và $p_c$ là tỷ trọng của lớp $c$ trong tổng đó. Hai độ đo mức độ pha trộn các lớp là Gini và Entropy:
 

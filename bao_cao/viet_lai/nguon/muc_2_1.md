@@ -56,13 +56,13 @@ Lasso, Softmax và Logistic cập nhật tham số sau mỗi batch. Một epoch 
 
 $$v_t=\beta v_{t-1}-\eta_t g_t,\qquad \theta'_t=\theta_{t-1}+v_t$$
 
-Ở bước $t$, $\theta$ gồm các hệ số và hệ số chặn, $g_t$ là gradient của phần khả vi trong hàm mục tiêu trên batch hiện tại. Đại lượng $\eta_t$ là learning rate, $\beta$ là hệ số Momentum và $v_0=0$.
+Ở bước $t$, $\theta$ gồm các hệ số và hệ số chặn, $g_t$ là gradient của phần khả vi trong hàm mục tiêu trên batch hiện tại. Đại lượng $\eta_t$ là learning rate, $\beta$ là hệ số Momentum và $v_0=0$. Lasso giữ $\eta_t$ cố định. Softmax và Logistic chia $\eta_t$ cho 5 khi hàm mục tiêu không cải thiện trong 5 epoch liên tiếp.
 
 Với Softmax và Logistic, $g_t$ đã bao gồm gradient của mức phạt L2. Hai mô hình dùng trực tiếp $\theta'_t$ làm tham số mới. Với Lasso, $g_t$ chỉ phụ thuộc vào sai số dự đoán và dữ liệu của batch. Bước Soft-thresholding ở mục 2.2 xử lý riêng mức phạt L1.
 
 ### Sigmoid Calibration
 
-Khi Random Forest cân bằng lớp bằng trọng số, tỷ trọng của một lớp tại lá có thể khác tần suất quan sát của lớp đó. Sigmoid Calibration giữ cố định các cây và ước lượng hai tham số $a$, $b$ trên tập validation. Gọi $p_0$ là xác suất thô của lớp cần hiệu chỉnh và $s$ là logit của $p_0$. Xác suất sau hiệu chỉnh là:
+Khi Random Forest cân bằng lớp bằng trọng số, tỷ trọng của một lớp tại lá có thể khác tần suất quan sát của lớp đó. Sigmoid Calibration giữ cố định các cây và ước lượng hai tham số $a$, $b$ trên tập validation. Gọi $p_0$ là xác suất thô của lớp cần hiệu chỉnh và $s$ là logit của $p_0$. Giá trị $p_0$ được chặn trong khoảng $(0, 1)$ trước khi lấy logarit. Xác suất sau hiệu chỉnh là:
 
 $$s=\ln\frac{p_0}{1-p_0},\qquad q(s)=\frac{1}{1+\exp(as+b)}$$
 

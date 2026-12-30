@@ -24,7 +24,7 @@ Trong ứng dụng, người dùng nhập một đơn hoặc một đánh giá, 
 
 ### Kết quả đầu ra
 
-Hai chức năng được chia thành năm task, mỗi task có một nhãn riêng. @bang-bai-toan tóm tắt các task và bốn mô hình được sử dụng. Random Forest được huấn luyện riêng cho Task 1 và Task 2, với hai nhãn và hai cấu hình khác nhau.
+Hai chức năng được chia thành năm task, mỗi task có một nhãn riêng. @bang-bai-toan tóm tắt các task và bốn mô hình được sử dụng. Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy), với hai nhãn và hai cấu hình khác nhau.
 
 Bảng: Nhãn, đầu ra và mô hình của năm task {#bang-bai-toan cot=2.3,2.8,3.1,2.4,3.1,2.3}
 | Chức năng | Task | Nhãn | Loại bài toán | Đầu ra | Mô hình |
@@ -56,5 +56,5 @@ Các dự đoán trong cùng một chức năng được ghép thành một kế
 - **Thông tin đầu vào:** các cột cho biết kết quả của đơn, như trạng thái cuối và loại phòng được giao, bị loại khỏi đầu vào. Riêng cột quốc gia có thể được cập nhật khi khách nhận phòng, và dữ liệu không cho cách kiểm chứng.
 - **Phạm vi dữ liệu:** dữ liệu đặt phòng chỉ gồm hai khách sạn trong giai đoạn 2015 đến 2017, chưa đủ để kết luận mô hình phù hợp với cơ sở lưu trú khác. Các mô hình văn bản chỉ xử lý tiếng Anh.
 - **Hai nguồn dữ liệu độc lập:** đơn đặt phòng và đánh giá không có khóa chung, nên hai chức năng hoạt động tách biệt.
-- **Nhãn đánh giá:** đánh giá 1 hoặc 2 sao được quy ước là Tiêu cực, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực. Nhãn khẩn chỉ gồm đánh giá 1 sao để không trùng với lớp Tiêu cực. Nhãn này phản ánh mức điểm thấp nhất, chưa cho biết khách có thực sự cần hỗ trợ ngay hay không.
+- **Nhãn đánh giá:** đánh giá 1 hoặc 2 sao được quy ước là Tiêu cực, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực. Nhãn khẩn chỉ gồm đánh giá 1 sao, hẹp hơn lớp Tiêu cực vì lớp này gồm cả đánh giá 2 sao. Nhãn này phản ánh mức điểm thấp nhất, chưa cho biết khách có thực sự cần hỗ trợ ngay hay không.
 - **Giả định khi tính tiền:** phòng bị hủy trước ngày đến hơn 7 ngày được coi là vẫn bán lại được, chỉ trường hợp hủy sát ngày mới làm mất doanh thu.
