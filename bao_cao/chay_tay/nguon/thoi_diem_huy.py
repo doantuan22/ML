@@ -477,7 +477,7 @@ T.ct(r"t = \frac{a + b}{2}, \qquad "
 
 # Cây 1: thay số đủ từng nút
 c1 = cay[0]
-T.doan(f"**Cây 1** ($w = ({so_gon(c1['wc'][0], 2)}, {so_gon(c1['wc'][1], 2)}, {so_gon(c1['wc'][2], 2)})$):")
+T.doan(f"**Cây 1** ($w = ({so_gon(c1['wc'][0], 2)}; {so_gon(c1['wc'][1], 2)}; {so_gon(c1['wc'][2], 2)})$):")
 for k, nd in enumerate(c1["nodes"]):
     if nd["chon"] is None:
         T.doan(f"**Nút {k}** (lá, {nd['stop']}): $n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$, $p = {vec(nd['proba'])}$.")
@@ -493,7 +493,7 @@ for k, nd in enumerate(c1["nodes"]):
 # Cây 2 và 3
 for c in cay[1:]:
     b = c["so"]
-    T.doan(f"**Cây {b}** ($w = ({so_gon(c['wc'][0], 2)}, {so_gon(c['wc'][1], 2)}, {so_gon(c['wc'][2], 2)})$):")
+    T.doan(f"**Cây {b}** ($w = ({so_gon(c['wc'][0], 2)}; {so_gon(c['wc'][1], 2)}; {so_gon(c['wc'][2], 2)})$):")
     for k, nd in enumerate(c["nodes"]):
         if nd["chon"] is None:
             T.doan(f"**Nút {k}** (lá, {nd['stop']}): $n = {nd['n']}$, $W = ({ds_trong_so(nd['counts'])})$, $Gini = {so(nd['gini'])}$, $p = {vec(nd['proba'])}$.")

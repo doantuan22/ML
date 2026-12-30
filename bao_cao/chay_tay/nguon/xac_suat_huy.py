@@ -472,7 +472,7 @@ for so_cay in (2, 3):
             ket = f"Chọn ${KH[c['f']]} \\le {_so_t(c['t'])}$ (IG = {so(c['gain'])})"
             rut = ", ".join(f"${KH[f]}$" for f in nd["feats"])
         else:
-            ket, rut = f"Lá — {nd['dung']}", "—"
+            ket, rut = f"Lá: {nd['dung']}", "—"
         rows.append([k, cond[k], ds_don(nd["ds"], boot), f"{so(nd['counts'][0])} / {so(nd['counts'][1])}",
                      so(nd["imp"]), rut, ket])
     T.bang(f"Các nút của cây {so_cay}", f"ct-rf-c{so_cay}-nut",
@@ -534,7 +534,7 @@ T.bang("Độ quan trọng của bảy đặc trưng ở từng cây và trung b
        rong="5.8,2.0,2.0,2.0,2.4", can="lrrrr")
 
 # ---------------------------------------------------------------- Bước 3
-T.muc("Bước 3: Tổng hợp xác suất — Soft Voting")
+T.muc("Bước 3: Tổng hợp xác suất bằng Soft Voting")
 T.ct(r"p_t(c \mid \text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad "
      r"\hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x))")
 rows = []

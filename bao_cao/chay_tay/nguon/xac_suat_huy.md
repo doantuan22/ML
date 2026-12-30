@@ -129,10 +129,10 @@ Bảng: Các nút của cây 2 {#bang-ct-rf-c2-nut cot=0.9,3.3,2.3,1.8,1.3,1.5,3
 | Nút | Điều kiện từ gốc | Lượt rút | $W_0 / W_1$ | $H$ | Rút | Kết quả |
 |:---:|---|---|:---:|:---:|:---:|---|
 | 0 | Gốc | D1, D2×2, D3, D4×2, D5, D7 | 4,0000 / 4,0000 | 1,0000 | $x_7$, $x_3$ | Chọn $x_3 \le 59{,}65$ (IG = 0,3113) |
-| 1 | $x_3 \le 59{,}65$ | D2×2 | 2,0000 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
+| 1 | $x_3 \le 59{,}65$ | D2×2 | 2,0000 / 0,0000 | 0,0000 | — | Lá: nút đã thuần khiết |
 | 2 | $x_3 > 59{,}65$ | D1, D3, D4×2, D5, D7 | 2,0000 / 4,0000 | 0,9183 | $x_3$, $x_6$ | Chọn $x_3 \le 124{,}525$ (IG = 0,9183) |
-| 3 | $x_3 > 59{,}65$; $x_3 \le 124{,}525$ | D1, D4×2, D5 | 0,0000 / 4,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
-| 4 | $x_3 > 59{,}65$; $x_3 > 124{,}525$ | D3, D7 | 2,0000 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
+| 3 | $x_3 > 59{,}65$; $x_3 \le 124{,}525$ | D1, D4×2, D5 | 0,0000 / 4,0000 | 0,0000 | — | Lá: nút đã thuần khiết |
+| 4 | $x_3 > 59{,}65$; $x_3 > 124{,}525$ | D3, D7 | 2,0000 / 0,0000 | 0,0000 | — | Lá: nút đã thuần khiết |
 
 Bảng: Mọi ngưỡng hợp lệ của cây 2 {#bang-ct-rf-c2-nguong cot=0.9,2.2,2.2,1.5,1.7,1.4,1.7,1.4,1.5}
 | Nút | Thuộc tính | Hai giá trị liền kề | Ngưỡng $t$ | Trái: $W_0 / W_1$ | $H$ trái | Phải: $W_0 / W_1$ | $H$ phải | $IG$ |
@@ -154,8 +154,8 @@ Bảng: Các nút của cây 3 {#bang-ct-rf-c3-nut cot=0.9,3.3,2.3,1.8,1.3,1.5,3
 | Nút | Điều kiện từ gốc | Lượt rút | $W_0 / W_1$ | $H$ | Rút | Kết quả |
 |:---:|---|---|:---:|:---:|:---:|---|
 | 0 | Gốc | D1, D2×2, D3, D7×2, D8×2 | 4,0000 / 4,0000 | 1,0000 | $x_6$, $x_2$ | Chọn $x_6 \le 0{,}5$ (IG = 0,6894) |
-| 1 | $x_6 \le 0{,}5$ | D1, D3 | 0,5714 / 4,0000 | 0,5436 | — | Lá — 2 < 2 × min_samples_leaf = 4 |
-| 2 | $x_6 > 0{,}5$ | D2×2, D7×2, D8×2 | 3,4286 / 0,0000 | 0,0000 | — | Lá — nút đã thuần khiết |
+| 1 | $x_6 \le 0{,}5$ | D1, D3 | 0,5714 / 4,0000 | 0,5436 | — | Lá: 2 < 2 × min_samples_leaf = 4 |
+| 2 | $x_6 > 0{,}5$ | D2×2, D7×2, D8×2 | 3,4286 / 0,0000 | 0,0000 | — | Lá: nút đã thuần khiết |
 
 Bảng: Mọi ngưỡng hợp lệ của cây 3 {#bang-ct-rf-c3-nguong cot=0.9,2.2,2.2,1.5,1.7,1.4,1.7,1.4,1.5}
 | Nút | Thuộc tính | Hai giá trị liền kề | Ngưỡng $t$ | Trái: $W_0 / W_1$ | $H$ trái | Phải: $W_0 / W_1$ | $H$ phải | $IG$ |
@@ -208,7 +208,7 @@ Bảng: Độ quan trọng của bảy đặc trưng ở từng cây và trung b
 | `market_segment_Online TA` | 0,0000 | 0,0000 | 1,0000 | 0,3333 |
 | `total_nights` | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
 
-#### Bước 3: Tổng hợp xác suất — Soft Voting
+#### Bước 3: Tổng hợp xác suất bằng Soft Voting
 
 $$p_t(c \mid \text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad \hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x))$$
 
