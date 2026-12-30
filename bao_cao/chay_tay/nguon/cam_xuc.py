@@ -1,24 +1,23 @@
 """Chạy tay Softmax Regression. Chạy: python bao_cao/chay_tay/nguon/cam_xuc.py"""
 import json
-import re
 import warnings
-from collections import Counter
 
 import numpy as np
 
-from chung import GOC, TaiLieu, doc_bang, khop, nguyen, so, tex, vec
-from src.features import TextFeatures, review_stats, tfidf_vectorizer
+from chung import GOC, TaiLieu, doc_bang, khop, mo_hinh_chot, so, tex, vec
+from so_sao import dac_trung, day, tien_xu_ly
 from src.train_softmax import ConvergenceWarning, SoftmaxRegressionGD
 
 chot = json.loads((GOC / "models/final/cam_xuc__softmax.json").read_text(encoding="utf8"))["params"]
 p = {k: chot[k] for k in SoftmaxRegressionGD().get_params()}
 p["batch_size"] = 3
-p["epochs"] = 1000
 assert p["class_weight"] == "balanced" and p["lr_schedule"] == "adaptive"
 assert not p["early_stopping"] and p["shuffle"] and p["fit_intercept"] and not p["l1_ratio"]
 alpha, mu, tol = p["alpha"], p["momentum"], p["tol"]
 dong = [4206, 3268, 5020, 64311, 119644, 35059]
-bang = doc_bang("reviews").loc[dong + [10537]]
+reviews = doc_bang("reviews")
+so_train = int((reviews.split == "train").sum())
+bang = reviews.loc[dong + [10537]]
 m = len(dong)
 assert list(bang.split) == ["train"] * m + ["val"]
 train, val = bang.iloc[:m], bang.iloc[-1]
@@ -27,33 +26,11 @@ K = len(lop)
 Y = np.eye(K)[y]
 s = m / (K * dem[y])
 
-# Đếm từ đơn và cặp từ kề nhau. Chỉ sáu dòng đầu được tham gia chọn từ và học thang đo.
-tu = [re.findall(r"\b\w+\b", t.lower()) for t in bang.Review]
 
-
-def tan_so(words):
-    a = [w for w in words if len(w) >= 2]
-    return Counter(a + [u + " " + v for u, v in zip(a, a[1:])])
-
-
-ds = list(map(tan_so, tu))
-df = Counter(w for c in ds[:m] for w in c)
-tong = sum(ds[:m], Counter())
-ung_vien = sorted((w for w in df if df[w] >= 2), key=lambda w: -tong[w])
-assert tong[ung_vien[2]] > tong[ung_vien[3]]
-cot = sorted(ung_vien[:3])
-assert cot == ["clean", "great", "not"]
-tf = np.array([[c[w] for w in cot] for c in ds])
-idf = 1 + np.log((1 + m) / (1 + np.array([df[w] for w in cot])))
-tf_log = np.where(tf, 1 + np.log(tf.clip(min=1)), 0)
-u = tf_log * idf
-norm = np.linalg.norm(u, axis=1)
-td = (GOC / "src/lexicon/positive.txt").read_text(encoding="utf8").splitlines()
-td = {w.strip() for w in td if w.strip() and not w.startswith(";")}
-khen = [[w for w in a if w in td] for a in tu]
-r = np.array([len(b) / len(a) for a, b in zip(tu, khen)])
-q = np.percentile(abs(r[:m]), 99)
-A = np.column_stack((u / norm[:, None], np.clip(r / q, -1, 1)))
+ten = {"Tich_cuc": "Tích cực", "Tieu_cuc": "Tiêu cực", "Trung_lap": "Trung lập"}
+nhan = [ten[k] for k in lop]
+d = dac_trung(bang, chot, "cam_xuc", "softmax")
+A, ref = d.A, d.ref
 X, x = A[:m], A[-1]
 
 
@@ -108,14 +85,6 @@ z = x @ H[:-1] + H[-1]
 du_doan = lop[softmax(z).argmax()]
 
 # Đối chiếu độc lập cả biến đổi và huấn luyện trên ma trận thưa của src.
-prep = TextFeatures(tfidf_vectorizer(max_features=3, min_df=2, ngram_max=2, sublinear_tf=True),
-                    columns=["ty_le_khen"]).fit(train.Review)
-ref = prep.transform(bang.Review)
-assert list(prep.tfidf_.get_feature_names_out()) == cot
-khop("idf", idf, prep.tfidf_.idf_)
-khop("ty_le_khen", r, [review_stats(t)["ty_le_khen"] for t in bang.Review])
-khop("phân vị 99", [q], prep.scale_)
-khop("TextFeatures train và validation", A, ref.toarray())
 for n in [1, 2, p["epochs"]]:
     with warnings.catch_warnings():
         if n <= 2:
@@ -125,122 +94,121 @@ for n in [1, 2, p["epochs"]]:
     ls = lich_su[:n]
     h = ls[-1]["H"]
     khop(f"n_iter_ (epochs={n})", len(ls), model.n_iter_)
-    for key in ("lr", "loss_train", "objective"):
+    for key in ("epoch", "lr", "loss_train", "objective"):
         khop(key, [a[key] for a in ls], model.history_[key])
     khop("coef_", h[:-1].T, model.coef_)
     khop("intercept_", h[-1], model.intercept_)
+    khop("điểm", A @ h[:-1] + h[-1], model.decision_function(ref))
     khop("predict_proba", softmax(A @ h[:-1] + h[-1]), model.predict_proba(ref))
 assert model.predict(ref[-1:])[0] == du_doan
+for idx, _, prob, _, grad, vel, old, new_vel, new in batches:
+    xb = ref[idx]
+    wb = (old[:-1], old[-1])
+    khop("xác suất batch", prob, model.du_doan(xb, *wb))
+    dw, db = model.dao_ham(xb, Y[idx], s[idx], *wb)
+    khop("đạo hàm batch", grad, np.vstack((dw, db)))
+    wn, bn, vw, vb = model.cap_nhat(*wb, dw, db, vel[:-1], vel[-1], p["learning_rate"])
+    khop("Momentum và cập nhật", np.vstack((new_vel, new)), np.vstack((vw, vb, wn, bn)))
 print(len(lich_su), "epoch;", du_doan, softmax(z))
 
 
-def day(a, d=4):
-    return "; ".join(so(t, d) for t in a)
+final = mo_hinh_chot("cam_xuc__softmax")
+van_ban = bang.Review.iloc[-1:]
+assert np.array_equal(lop, final.classes_)
+P_chot = softmax(final.decision_function(van_ban)[0])
+khop("xác suất mô hình chốt", P_chot, final.predict_proba(van_ban)[0])
+chot_lop = lop[P_chot.argmax()]
+assert chot_lop == final.predict(van_ban)[0]
+print("Softmax chốt:", chot_lop, P_chot)
 
 
 def ma(i):
     return f"D{i+1}"
 
 
-def tham_so(k):
-    a = chot[k]
-    if k == "max_features":
-        return nguyen(a)
-    return so(a, 6 if k == "alpha" else 4).rstrip("0").rstrip(",") if isinstance(a, float) else str(a)
-
-
 t = TaiLieu("Phân loại cảm xúc với Softmax Regression")
 t.muc("Mô tả dữ liệu đầu vào")
-t.doan("Bài toán phân loại cảm xúc đánh giá khách sạn (`sentiment`: `Tich_cuc`, `Tieu_cuc`, `Trung_lap`) bằng Softmax Regression. Dữ liệu chạy tay gồm 6 đánh giá tiếng Anh thật lấy từ tập train của `reviews_clean` (3 tích cực, 2 tiêu cực, 1 trung lập), trích xuất 3 cột TF-IDF (`clean`, `great`, `not`) và 1 cột tỷ lệ từ khen (`ty_le_khen`):")
+t.doan("Task 4 (Phân loại cảm xúc) dự đoán `sentiment` từ nội dung `Review`. Sáu đánh giá ngắn được chọn theo chỉ số dòng trong tập train của `reviews_clean` để có đủ ba lớp với tần số khác nhau, từ lặp và phủ định trước từ khen. Đầu vào gồm ba cột TF-IDF và bảy cột bổ sung.")
 t.bang("Đánh giá nguyên văn và chỉ số dòng sau tiền xử lý", "cx-dl",
        ["Mã", "Dòng", "`Review`", "`sentiment`"],
-       [[ma(i), j, a.Review, a.sentiment] for i, (j, a) in enumerate(train.iterrows())], "1,1.7,10,2.5")
-t.doan(f"**Tham số** (chốt → chạy tay): `max_features`: {tham_so('max_features')} → {len(cot)}; `min_df`: {tham_so('min_df')} → 2; `ngram_max = 2`; `sublinear_tf = True`; cột bổ sung: 4 → `ty_le_khen`; `batch_size`: {tham_so('batch_size')} → {p['batch_size']}; `learning_rate` $\\eta={tham_so('learning_rate')}$; `momentum` $\\mu={tham_so('momentum')}$; `alpha` $\\alpha={tham_so('alpha')}$; `l1_ratio = 0`; `class_weight = balanced`; `fit_intercept = True`; `shuffle = True`; `random_state = 42`; `lr_schedule = adaptive`; `tol = {tham_so('tol')}`; `n_iter_no_change = {p['n_iter_no_change']}`; `early_stopping = False`; `epochs`: {tham_so('epochs')} → {nguyen(p['epochs'])}.")
+       [[ma(i), j, a.Review, ten[a.sentiment]] for i, (j, a) in enumerate(train.iterrows())], "1,1.7,10,2.5")
+tien_xu_ly(t, d, chot, p, so_train, "cx")
 
-t.muc("Tiền xử lý")
-t.doan("**TF-IDF** (`sublinear_tf = True`, `min_df = 2`, `max_features = 3`):")
-t.ct(r"f_{ij}=\begin{cases}1+\ln(tf_{ij}) & tf_{ij}>0 \\ 0 & tf_{ij}=0\end{cases},\quad "
-     r"idf_j=1+\ln\frac{1+m}{1+df_j},\quad u_{ij}=f_{ij}\,idf_j,\quad x_{ij}=\frac{u_{ij}}{\sqrt{\sum_{h=1}^{3}u_{ih}^2}}")
-t.bang("Từ vựng học trên sáu câu train", "cx-idf", ["Từ", "Tổng tf", "$df_j$", "$idf_j$"],
-       [[w, tong[w], df[w], so(idf[j])] for j, w in enumerate(cot)], can="lrrr")
-t.ct(rf"f_{{12}}=1+\ln {tf[0,1]}={tex(tf_log[0,1])},\quad idf_2=1+\ln\frac{{1+{m}}}{{1+{df['great']}}}={tex(idf[1])},\quad "
-     rf"u_{{12}}={tex(tf_log[0,1])}\cdot {tex(idf[1])}={tex(u[0,1])},\quad "
-     rf"x_{{12}}=\frac{{{tex(u[0,1])}}}{{\sqrt{{{tex(u[0,0])}^2+{tex(u[0,1])}^2+0^2}}}}={tex(A[0,1])}")
-t.bang("Tần số và tích trước chuẩn hóa (clean, great, not)", "cx-tf",
-       ["Mã", "$tf_i$", "$f_i$", "$u_i$", "L2"],
-       [[ma(i), day(tf[i], 0), day(tf_log[i]), day(u[i]), so(norm[i])] for i in range(m)], "1,2,5,5,2")
-a, b = sorted(r[:m])[-2:]
-t.doan("**Tỷ lệ từ khen**, **One-hot** và **trọng số lớp** (`Tich_cuc`, `Tieu_cuc`, `Trung_lap`):")
-t.ct(r"r_i=\frac{\text{số lần gặp từ khen}}{\text{số từ}},\quad q=Q_{99\%}(|r|),\quad "
-     r"x_{i4}=\max(-1,\min(1,r_i/q))",
-     rf"q={tex(a)}+{tex(.99*(m-1)%1,2)}({tex(b)}-{tex(a)})={tex(q)},\quad "
-     rf"r_1=\frac{{{len(khen[0])}}}{{{len(tu[0])}}}={tex(r[0])},\quad x_{{14}}=\min(1,{tex(r[0])}/{tex(q)})={tex(A[0,3])}",
-     r"s_i=\frac{m}{K m_k},\qquad " + r",\quad ".join(
+t.muc("Bước 1: Khởi tạo trọng số, bias và mã hóa nhãn")
+t.doan("Các cột lớp theo thứ tự mã nhãn đã sắp xếp: " + ", ".join(nhan) + ". One-hot Encoding đặt 1 tại lớp thật, 0 ở hai lớp còn lại. Với K lớp, lớp k có mₖ dòng. Trọng số mẫu theo `class_weight = balanced` làm tổng trọng số của mỗi lớp bằng nhau trên toàn mẫu train.")
+t.ct(r"Y_{ik}=\begin{cases}1 & y_i=k \\ 0 & y_i\ne k\end{cases}",
+          r"s_i=\frac{m}{K m_k},\qquad " + r",\quad ".join(
          rf"s_{{{np.flatnonzero(y==k)[0]+1}}}=\frac{{{m}}}{{{K}\cdot {n}}}={tex(m/(K*n))}" for k, n in enumerate(dem)))
-t.bang("Ma trận X, nhãn One-hot Y và trọng số lớp", "cx-x",
-       ["Mã", "Khen/từ", "$r_i$", "clean", "great", "not", "$x_{i4}$", "$Y_i$", "$s_i$"],
-       [[ma(i), f"{len(khen[i])}/{len(tu[i])}", so(r[i]), *map(so, X[i]), day(Y[i], 0), so(s[i])] for i in range(m)],
-       "0.9,1.4,1.3,1.3,1.3,1.3,1.3,1.8,1.3", "lcrrrrrcr")
-
-t.muc("Bước 1: Khởi tạo trọng số và bias")
-t.ct(r"W=v_W=0_{4\times3},\qquad b=v_b=[0;0;0]")
-t.doan(f"Hoán vị epoch 1 (`default_rng(42)`): {day(np.concatenate([b[0] for b in batches[:2]]),0)}, chia 2 batch cỡ 3.")
+t.bang("Nhãn và trọng số mẫu", "cx-y", ["Mã", "Lớp", "$Y_i$", "$s_i$"],
+       [[ma(i), nhan[y[i]], day(Y[i],0), so(s[i])] for i in range(m)])
+t.ct(r"W=v_W=0_{10\times3},\qquad b=v_b=[0;0;0]")
+t.doan("Mỗi epoch xáo trộn sáu dòng rồi chia thành hai batch cỡ ba. Thứ tự ở epoch 1 (`default_rng(42)`): " + ", ".join(map(ma, np.concatenate([b[0] for b in batches[:2]]))) + ".")
 
 
 def diem(a, h, ten):
     """Bỏ các tích bằng 0 khi khai triển điểm của từng lớp."""
     for k, score in enumerate(a @ h[:-1] + h[-1]):
-        terms = [rf"{tex(c)}\cdot {tex(w, ngoac=True)}" for c, w in zip(a, h[:-1, k]) if c]
+        terms = [rf"{tex(c,ngoac=True)}\cdot {tex(w, ngoac=True)}" for c, w in zip(a, h[:-1, k]) if c]
         terms.append(tex(h[-1, k], ngoac=True))
-        t.ct(f"z_{{{ten}{k+1}}}=" + "+".join(terms) + "=" + tex(score))
+        for j in range(0,len(terms),4):
+            prefix = f"z_{{{ten}{k+1}}}=" if not j else "+"
+            t.ct(prefix + "+".join(terms[j:j+4]) + ("=" + tex(score) if j+4 >= len(terms) else ""))
+
+
+def viet_xac_suat(v):
+    if 0 < v < 1e-6:
+        bac = int(np.floor(np.log10(v)))
+        return rf"{tex(v / 10.**bac)}\times 10^{{{bac}}}"
+    return tex(v, 6)
 
 
 def xac_suat(z):
     e = np.exp(z-z.max())
-    t.ct(rf"M={tex(z.max())},\quad z-M={vec(z-z.max())},\quad "
-         rf"P=\frac{{{vec(e)}}}{{{tex(e.sum())}}}={vec(softmax(z))}")
+    tu_so = "; ".join(map(viet_xac_suat, e))
+    ket_qua = "; ".join(map(viet_xac_suat, softmax(z)))
+    t.ct(rf"M={tex(z.max())},\quad z-M={vec(z-z.max())}",
+         rf"P=\frac{{[{tu_so}]}}{{{tex(e.sum(),6)}}}=[{ket_qua}]")
 
 
 def bang_batch(j, chi_tiet):
     idx, Z, P, E, G, V, H, v, h = batches[j]
     ten = f"epoch {j//2+1}, batch {j%2+1}"
-    ce, L = mat_mat(P, idx)
     S = s[idx].sum()
     if chi_tiet:
         if j == 0:
             t.muc("Bước 2: Tính điểm và xác suất Softmax")
+            t.doan("Mỗi dòng của Z có ba điểm. Trừ điểm lớn nhất của dòng trước khi lấy hàm mũ để tránh tràn số mà không đổi xác suất.")
             t.ct(r"Z=X_B W+b,\qquad M_i=\max_k z_{ik},\qquad "
                  r"P_{ik}=\frac{e^{z_{ik}}}{\sum_j e^{z_{ij}}}=\frac{e^{z_{ik}-M_i}}{\sum_j e^{z_{ij}-M_i}}")
-            t.ct(rf"z_{{{idx[0]+1},k}}={vec(X[idx[0]])}\cdot 0_{{4\times1}}+0=0,\quad P_{{{idx[0]+1},k}}="
+            t.ct(rf"z_{{{idx[0]+1},k}}=x_{{{idx[0]+1}}}\cdot 0_{{10\times1}}+0=0,\quad P_{{{idx[0]+1},k}}="
                  rf"\frac{{e^0}}{{3e^0}}={tex(P[0,0])}")
         else:
             t.muc("Epoch 1, batch 2: Lặp lại các bước 2 đến 5")
             diem(X[idx[0]], H, idx[0]+1)
             xac_suat(Z[0])
-    if chi_tiet:
         if j == 0:
             t.muc("Bước 3: Tính Cross-entropy có trọng số")
-            t.ct(r"\ell_i=-\sum_{k=1}^K Y_{ik}\ln P_{ik},\qquad S_B=\sum_{i\in B}s_i,\qquad "
-                 r"L_B=\frac{\sum_{i\in B}s_i\ell_i}{S_B}")
-        t.ct(rf"\ell_{{{idx[0]+1}}}=-\ln {tex(P[0,y[idx[0]]])}={tex(ce[0])},\quad S_B="
-             + "+".join(map(tex, s[idx])) + "=" + tex(S) + r",\quad "
-             + r"L_B=\frac{" + "+".join(rf"{tex(w)}\cdot {tex(c)}" for w, c in zip(s[idx], ce))
-             + rf"}}{{{tex(S)}}}={tex(L)}")
-        if j == 0:
+            t.doan("Mã nguồn tính Cross-entropy sau mỗi epoch trên toàn bộ mẫu train (thay số ở Bước 6). Cắt xác suất trước khi lấy log để tránh log của 0.")
+            t.ct(r"p'_{ik}=\min(1;\max(10^{-15};P_{ik})),\quad \ell_i=-\sum_{k=1}^K Y_{ik}\ln p'_{ik}",
+                 r"L=\frac{\sum_i s_i\ell_i}{\sum_i s_i}")
             t.muc("Bước 4: Tính đạo hàm theo trọng số và bias")
+            t.doan("Mẫu số là tổng trọng số trong batch B. Regularization L2 chỉ tác động lên W.")
+            t.ct(r"S_B=\sum_{i\in B}s_i")
             t.ct(r"E_i=s_i(P_i-Y_i),\quad dW=\frac{X_B^T E}{S_B}+\alpha W,\quad db=\frac{\sum_{i\in B} E_i}{S_B}")
+        t.ct("S_B=" + "+".join(map(tex, s[idx])) + "=" + tex(S))
         t.ct(rf"E_{{{idx[0]+1}}}={tex(s[idx[0]])}({vec(P[0])}-{vec(Y[idx[0]],0)})={vec(E[0])}")
-    t.bang(f"Điểm, xác suất, mất mát và sai số có trọng số ({ten}; $S_B={so(S)}$, $L_B={so(L)}$)", f"cx-pe{j}",
-           ["Mã", "$s_i$", "$z_i$", "$P_i$", "$\\ell_i$", "$E_i$"],
-           [[ma(i), so(s[i]), day(Z[l]), day(P[l]), so(ce[l]), day(E[l])] for l, i in enumerate(idx)],
-           "0.9,1.3,4.2,4.2,1.5,4.2", "lrllrl")
+    t.bang(f"Điểm, xác suất và sai số có trọng số ({ten})", f"cx-pe{j}",
+           ["Mã", "$s_i$", "$z_i$", "$P_i$", "$E_i$"],
+           [[ma(i), so(s[i]), day(Z[l]), day(P[l]), day(E[l])] for l, i in enumerate(idx)],
+           "1,1.5,4.5,4.5,4.5", "lrlll")
     if chi_tiet:
         prod = "+".join(rf"{tex(c)}\cdot {tex(e,ngoac=True)}" for c, e in zip(X[idx, 0], E[:, 0]))
-        t.ct(rf"R_{{11}}=\frac{{{prod}}}{{{tex(S)}}}={tex(G[0,0]-alpha*H[0,0],6)},\quad "
+        t.ct(rf"R_{{11}}=\frac{{{prod}}}{{{tex(S)}}}={tex(G[0,0]-alpha*H[0,0],6)}",
              rf"dW_{{11}}=R_{{11}}+{tex(alpha,6)}\cdot {tex(H[0,0],ngoac=True)}={tex(G[0,0],6)}",
              r"db_1=\frac{" + "+".join(tex(e, ngoac=True) for e in E[:, 0]) + rf"}}{{{tex(S)}}}={tex(G[-1,0])}")
         if j == 0:
             t.muc("Bước 5: Cập nhật tham số bằng Momentum")
+            t.doan("Với mỗi phần tử a của W hoặc b, cập nhật vận tốc v trước khi cộng vào tham số.")
             t.ct(r"v'_a=\mu v_a-\eta\,da,\qquad a'=a+v'_a")
         for l, name in [(0, "W_{11}"), (-1, "b_1")]:
             t.ct(rf"v'_{{{name}}}={tex(mu,1)}\cdot {tex(V[l,0],ngoac=True)}-{tex(p['learning_rate'],1)}"
@@ -248,17 +216,18 @@ def bang_batch(j, chi_tiet):
                  rf"{name[0]}'{name[1:]}={tex(H[l,0])}+{tex(v[l,0],ngoac=True)}={tex(h[l,0])}")
     t.bang(f"Đạo hàm, vận tốc và tham số mới ({ten})", f"cx-h{j}",
            ["Hàng", "Đạo hàm", "Vận tốc", "Tham số"],
-           [[a, day(g), day(b), day(c)] for a, g, b, c in zip(["W₁", "W₂", "W₃", "W₄", "b"], G, v, h)],
+           [[a, day(g), day(b), day(c)] for a, g, b, c in zip([f"W{i}" for i in range(1,11)] + ["b"], G, v, h)],
            "1.4,5.6,5.6,5.6")
 
 
 def cuoi(i):
     a = lich_su[i]
+    t.ct(rf"\ell_1=-\ln {tex(a['P'][0,y[0]],6)}={tex(a['ce'][0],6)}")
     t.bang(f"Tính lại trên cả tập train sau epoch {i+1}", f"cx-ep{i}",
            ["Mã", "$P_i$", "$\\ell_i$", "$s_i\\ell_i$"],
            [[ma(j), day(row), so(c), so(s[j]*c)] for j, (row, c) in enumerate(zip(a["P"], a["ce"]))],
            "1,6,2,2")
-    t.ct(r"L=\frac{" + "+".join(map(tex, s*a["ce"])) + rf"}}{{{tex(s.sum(),0)}}}={tex(a['loss_train'],6)},\qquad "
+    t.ct(r"L=\frac{" + "+".join(map(tex, s*a["ce"])) + rf"}}{{{tex(s.sum(),0)}}}={tex(a['loss_train'],6)}",
          rf"J={tex(a['loss_train'],6)}+\frac{{{tex(alpha,6)}}}{{2}}\cdot {tex(np.sum(a['H'][:-1]**2))}"
          rf"={tex(a['objective'],6)}")
 
@@ -268,35 +237,44 @@ for j in range(2):
 t.muc("Bước 6: Tính mất mát và kiểm tra điều kiện dừng sau mỗi epoch")
 t.ct(r"L=\frac{\sum_i s_i\ell_i}{\sum_i s_i},\qquad J=L+\frac{\alpha}{2}\sum_{j,k}W_{jk}^2")
 cuoi(0)
-t.doan(f"Cải thiện nếu $J < J_{{\\text{{tốt nhất}}}} - \\text{{tol}}$; sau {p['n_iter_no_change']} epoch không cải thiện, chia $\\eta$ cho 5 nếu $\\eta/5 > 10^{{-6}}$, ngược lại dừng.")
+t.doan(f"Cải thiện nếu $J < J_{{\\text{{tốt nhất}}}} - \\text{{tol}}$. Sau {p['n_iter_no_change']} epoch liên tiếp không cải thiện, chia $\\eta$ cho 5 nếu $\\eta/5 > 10^{{-6}}$, ngược lại dừng. Bộ đếm trở về 0 khi J cải thiện hoặc khi giảm learning rate.")
 t.muc("Kết quả trung gian")
-t.doan(f"**Epoch 2** (hoán vị: {day(np.concatenate([b[0] for b in batches[2:]]),0)}):")
+t.doan("**Epoch 2** (hoán vị): " + ", ".join(map(ma, np.concatenate([b[0] for b in batches[2:]]))) + ".")
 for j in (2, 3):
     bang_batch(j, False)
 cuoi(1)
-assert lich_su[1]["cho"] == 0
-t.ct(rf"J_2={tex(lich_su[1]['objective'],6)}<{tex(lich_su[0]['objective'],6)}-{tex(tol)}"
+dau = "<" if not lich_su[1]["cho"] else r"\ge"
+t.ct(rf"J_2={tex(lich_su[1]['objective'],6)} {dau} {tex(lich_su[0]['objective'],6)}-{tex(tol)}"
      rf"={tex(lich_su[0]['objective']-tol,6)}")
-moc = [a for a in lich_su if a["epoch"] in (1, 2, chot["epochs"]) or a["giam"] or a is lich_su[-1]]
+moc = [a for a in lich_su if a["epoch"] in (1, 2, 3, chot["epochs"]) or a["giam"] or a is lich_su[-1]]
 t.bang("Các mốc thay đổi learning rate và kết thúc huấn luyện", "cx-ls",
        ["Epoch", "$\\eta$", "L", "J", "Ngưỡng cũ", "Trạng thái"],
        [[a["epoch"], so(a["lr"],8), so(a["loss_train"],6), so(a["objective"],6),
          so(a["cu"]-tol,6) if np.isfinite(a["cu"]) else "∞",
          "Dừng" if a["dung"] else "Giảm η" if a["giam"] else "Cải thiện" if not a["cho"] else "Chờ"]
         for a in moc], "1.5,2.8,2.4,2.4,2.4,2.5")
-assert dung
-t.doan(f"Dừng ở epoch {epoch} ($\\eta/5 = {so(eta/5,9)} \\le 10^{{-6}}$).")
-t.bang("Trọng số W và bias b khi dừng", "cx-w", ["Đặc trưng", *lop],
-       [[w, *map(so, row)] for w, row in zip(cot + ["`ty_le_khen`", "Bias"], H)], can="lrrr")
+if dung:
+    t.ct(rf"\eta/5={tex(eta/5,9)}\le 10^{{-6}}")
+else:
+    t.doan(f"Mô hình chạy đủ {epoch} epoch theo giới hạn `epochs`.")
+t.doan(f"Không tách holdout (`early_stopping = False`) và không xảy ra phân kỳ. Tham số dùng để dự đoán là W và b sau epoch cuối ({epoch}), không khôi phục tham số ở epoch có J tốt nhất.")
+t.bang("Trọng số W và bias b khi dừng", "cx-w", ["Đặc trưng", *nhan],
+       [[w, *map(so, row)] for w, row in zip(d.cot + [f"`{k}`" for k in d.them] + ["Bias"], H)], "6,3,3,3", "lrrr")
 
 t.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
-assert np.array_equal(np.sign(H[:-1]), [[1,-1,1], [1,-1,1], [-1,1,1], [1,-1,1]])
-t.doan(f"Với mỗi đánh giá mới, mô hình tạo vector đặc trưng $x$ theo từ vựng và phân vị của tập train, tính điểm $z = xW + b$ cho từng lớp (từ khen tăng điểm tích cực, từ phủ định `not` tăng điểm tiêu cực), biến đổi qua hàm Softmax thành phân bố xác suất và chọn lớp có xác suất cao nhất. Minh họa trên dòng {bang.index[-1]}: “{val.Review}” (nhãn thật: `{val.sentiment}`):")
-t.ct(rf"tf={vec(tf[-1],0)},\quad u=[1\cdot {tex(idf[0])};1\cdot {tex(idf[1])};0],\quad "
-     rf"x_{{1:3}}=\frac{{{vec(u[-1])}}}{{{tex(norm[-1])}}}={vec(x[:3])}",
-     rf"x_4=\frac{{{len(khen[-1])}/{len(tu[-1])}}}{{{tex(q)}}}={tex(x[3])},\qquad x={vec(x)}")
+t.doan(f"Dòng validation {val.name}: “{val.Review}” Nhãn thật: {ten[val.sentiment]}. Dùng từ vựng, idf và thang đo của tập train ở phần tiền xử lý (dòng Val). Tính điểm từng lớp, bỏ các tích bằng 0 khi khai triển, rồi chọn lớp có xác suất lớn nhất.")
+t.ct(rf"tf={vec(d.tf[-1],0)},\quad x_{{1:3}}=\frac{{{vec(d.u[-1])}}}{{{tex(d.norm[-1])}}}={vec(x[:3])}",
+     rf"x_{{4:10}}={vec(x[3:])}")
 diem(x, H, "")
 xac_suat(z)
 t.ct(rf"\hat{{k}}=\arg\max_k P_k={softmax(z).argmax()+1}")
-t.doan(f"Dự đoán `{du_doan}` ($P = {so(softmax(z).max())}$; lớp tiêu cực $= {so(softmax(z)[1]*1e7)} \\times 10^{{-7}}$). Khớp `TextFeatures` và `SoftmaxRegressionGD`.")
+def ket_qua(ten_mh, label, prob):
+    dung_sai = "đúng" if label == val.sentiment else "sai"
+    t.doan(f"{ten_mh} dự đoán {ten[label]} ({dung_sai} so với nhãn thật). Xác suất theo lớp: "
+           + "; ".join(f"{k}: ${viet_xac_suat(v)}$" for k,v in zip(nhan,prob)) + ".")
+
+
+ket_qua("Mô hình nhỏ", du_doan, softmax(z))
+ket_qua("Mô hình đã chốt `cam_xuc__softmax` trên cùng dòng", chot_lop, P_chot)
+t.doan("Đối chiếu với `TextFeatures` và `SoftmaxRegressionGD` trong mã nguồn cho kết quả trùng khớp về đặc trưng, thứ tự lớp, trọng số, bias, learning rate, Cross-entropy và J từng epoch, số epoch, điểm, xác suất và lớp dự đoán.")
 t.ghi("cam_xuc")
