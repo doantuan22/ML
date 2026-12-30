@@ -276,6 +276,8 @@ if __name__ == "__main__":
             t = s.t
             if k == 1:
                 ii = s.i[0]
+                if np.any(s.h[:-1]):
+                    doc.ct(rf"x_{{{ii+1}}}w={tong_tich(X[ii],s.h[:-1])}={tex(X[ii]@s.h[:-1])}")
                 doc.ct(rf"\hat y'_{{{ii+1}}}={tex(X[ii]@s.h[:-1])}+{tex(s.h[-1],ngoac=True)}={tex(t.du[0])}",
                        rf"\hat y'={vec(t.du)},\qquad y'={vec(z[s.i])}")
                 if j == 1:
