@@ -325,88 +325,6 @@
 | >=1 | 5133 | 0.0000 |
 - booking_changes > 0 có tỷ lệ hủy thấp hơn hẳn: một phần vì đơn càng tồn tại lâu càng có cơ hội được sửa -> nghi rò rỉ thời gian; chạy hai bản có/không có và ghi chênh lệch (mục 3.3).
 - required_car_parking_spaces >= 1 gần như không bao giờ hủy: dấu hiệu cột được ghi khi khách đã đến -> bỏ khỏi bản chính, chỉ dùng ở bản _alt.
-
-### 7. Bảng theo đêm (từ dữ liệu chưa bỏ trùng; chỉ mô tả train + validation)
-- **1,190** dòng = 2 khách sạn × 595 đêm, 2015-07-15 đến 2017-02-28: train (trước 2016-09-01) 828 dòng, validation 362 dòng. Test (từ 2017-03-01) không xem. Chưa bỏ các đêm bất thường.
-
-**occupied_rooms theo khách sạn**
-| hotel | count | mean | std | min | 25% | 50% | 75% | max |
-|---|---|---|---|---|---|---|---|---|
-| City Hotel | 595.0 | 160.2 | 59.3 | 6.0 | 118.0 | 180.0 | 211.0 | 226.0 |
-| Resort Hotel | 595.0 | 144.1 | 44.1 | 29.0 | 106.0 | 166.0 | 180.0 | 187.0 |
-
-**Nếu dựng từ dữ liệu đã bỏ trùng: occupied trung bình chỉ bằng**
-| hotel | ty_le_so_voi_chua_bo_trung |
-|---|---|
-| City Hotel | 0.820 |
-| Resort Hotel | 0.906 |
-
-**Tương quan Pearson otb_k với occupied_rooms**
-| muc | otb_7 | otb_14 | otb_21 | otb_28 | otb_30 | otb_37 | otb_44 |
-|---|---|---|---|---|---|---|---|
-| Cả hai | 0.974 | 0.952 | 0.925 | 0.904 | 0.898 | 0.876 | 0.841 |
-| City Hotel | 0.971 | 0.942 | 0.907 | 0.881 | 0.873 | 0.849 | 0.813 |
-| Resort Hotel | 0.981 | 0.969 | 0.958 | 0.947 | 0.944 | 0.929 | 0.894 |
-
-**Tương quan giữa các cột otb (cả hai khách sạn) -> đa cộng tuyến, lý do dùng Ridge/Lasso**
-| muc | otb_7 | otb_14 | otb_21 | otb_28 | otb_30 | otb_37 | otb_44 |
-|---|---|---|---|---|---|---|---|
-| otb_7 | 1.000 | 0.987 | 0.966 | 0.949 | 0.944 | 0.921 | 0.887 |
-| otb_14 | 0.987 | 1.000 | 0.984 | 0.970 | 0.967 | 0.946 | 0.911 |
-| otb_21 | 0.966 | 0.984 | 1.000 | 0.988 | 0.985 | 0.964 | 0.930 |
-| otb_28 | 0.949 | 0.970 | 0.988 | 1.000 | 0.998 | 0.975 | 0.941 |
-| otb_30 | 0.944 | 0.967 | 0.985 | 0.998 | 1.000 | 0.979 | 0.946 |
-| otb_37 | 0.921 | 0.946 | 0.964 | 0.975 | 0.979 | 1.000 | 0.972 |
-| otb_44 | 0.887 | 0.911 | 0.930 | 0.941 | 0.946 | 0.972 | 1.000 |
-
-- Tỷ lệ ở thực tế / otb_7 trên train (mốc nghiệp vụ occupied = otb_7 × tỷ lệ): **1.068**; theo khách sạn: City Hotel 1.047, Resort Hotel 1.091
-
-**occupied_rooms trung bình theo thứ trong tuần**
-| day_of_week | City Hotel | Resort Hotel |
-|---|---|---|
-| Monday | 158.1 | 139.0 |
-| Tuesday | 159.1 | 141.6 |
-| Wednesday | 159.6 | 143.6 |
-| Thursday | 159.5 | 144.9 |
-| Friday | 166.4 | 147.3 |
-| Saturday | 169.7 | 156.7 |
-| Sunday | 148.9 | 135.3 |
-
-**occupied_rooms trung bình theo tháng**
-| month | City Hotel | Resort Hotel |
-|---|---|---|
-| January | 106.0 | 84.6 |
-| February | 150.5 | 117.6 |
-| March | 185.4 | 139.3 |
-| April | 194.3 | 155.1 |
-| May | 201.9 | 171.8 |
-| June | 194.4 | 179.2 |
-| July | 151.7 | 179.1 |
-| August | 165.3 | 180.2 |
-| September | 201.3 | 180.7 |
-| October | 194.8 | 165.0 |
-| November | 133.6 | 122.5 |
-| December | 109.4 | 95.3 |
-
-**Khoảng đêm bất thường (occupied < 50% trung vị trượt 29 ngày)**
-| hotel | tu | den | so_dem | occupied_tb | trung_vi_quanh |
-|---|---|---|---|---|---|
-| City Hotel | 2015-07-24 | 2015-07-24 | 1 | 6.0 | 38.5 |
-| City Hotel | 2015-07-29 | 2015-08-01 | 4 | 23.0 | 56.5 |
-| City Hotel | 2015-08-30 | 2015-08-30 | 1 | 63.0 | 129.0 |
-| City Hotel | 2015-10-01 | 2015-10-01 | 1 | 92.0 | 197.0 |
-| City Hotel | 2015-11-30 | 2015-12-02 | 3 | 35.7 | 91.0 |
-| City Hotel | 2015-12-15 | 2015-12-15 | 1 | 21.0 | 51.0 |
-| City Hotel | 2016-01-11 | 2016-01-11 | 1 | 36.0 | 77.0 |
-| City Hotel | 2016-02-02 | 2016-02-02 | 1 | 49.0 | 99.0 |
-| Resort Hotel | 2015-11-15 | 2015-11-15 | 1 | 54.0 | 109.0 |
-| Resort Hotel | 2015-11-29 | 2015-11-29 | 1 | 35.0 | 73.0 |
-
-**Sức chứa ước tính C (phân vị 99 occupied_rooms trên train)**
-| hotel | suc_chua_p99_train | max_train | max_train_val |
-|---|---|---|---|
-| City Hotel | 225.0 | 226 | 226 |
-| Resort Hotel | 184.0 | 187 | 187 |
 <!-- END booking -->
 
 <!-- BEGIN reviews -->
@@ -428,11 +346,11 @@
 | 5 | 61477 | 0.4098 |
 - Rating trung bình 3.942, trung vị 4, độ lệch chuẩn 1.184 (mốc DummyRegressor(mean) cho so_sao có MAE ≈ 0.904 sao).
 
-**review_khan urgent (Rating ≤ 2)**
+**review_khan urgent (chỉ 1 sao)**
 | urgent | so_review | ty_le |
 |---|---|---|
-| 0 | 129892 | 0.8659 |
-| 1 | 20108 | 0.1341 |
+| 0 | 140293 | 0.9353 |
+| 1 | 9707 | 0.0647 |
 
 **cam_xuc sentiment 3 mức**
 | sentiment | so_review | ty_le |
@@ -440,7 +358,7 @@
 | Tieu_cuc | 20108 | 0.1341 |
 | Trung_lap | 20229 | 0.1349 |
 | Tich_cuc | 109663 | 0.7311 |
-- Lớp khẩn chiếm 13.4% -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ 0.731 nhưng macro-F1 thấp.
+- Lớp khẩn chiếm 6.5% -> lệch; chọn mô hình review_khan theo PR-AUC, cam_xuc theo macro-F1. Mốc Dummy luôn đoán lớp đông: accuracy cam_xuc ≈ 0.731 nhưng macro-F1 thấp.
 
 ### 3. Số từ mỗi review theo Rating (train)
 | Rating | count | mean | 50% | 95% | min | max |
@@ -468,11 +386,11 @@
 **Sau khi làm sạch: từ phủ định và tỷ lệ review khẩn**
 | muc | ty_le_review_co_tu | ty_le_khan_khi_co | ty_le_khan_khi_khong | trong_stop_words_english |
 |---|---|---|---|---|
-| not | 0.649 | 0.182 | 0.046 | True |
-| no | 0.264 | 0.240 | 0.096 | True |
-| never | 0.107 | 0.308 | 0.113 | True |
-| nothing | 0.066 | 0.243 | 0.126 | True |
-| without | 0.056 | 0.174 | 0.132 | True |
+| not | 0.649 | 0.087 | 0.023 | True |
+| no | 0.264 | 0.118 | 0.046 | True |
+| never | 0.107 | 0.184 | 0.050 | True |
+| nothing | 0.066 | 0.124 | 0.061 | True |
+| without | 0.056 | 0.085 | 0.064 | True |
 - Review có từ phủ định khẩn cao hơn rõ rệt, mà các từ này đều nằm trong stop_words='english' -> không dùng danh sách đó cho review_khan, cam_xuc, so_sao.
 
 ### 5. Top từ mỗi nhóm sao (train)
@@ -501,9 +419,4 @@
 | 10000 | 0.987 |
 | 20000 | 0.996 |
 - max_features=10,000 giữ 25% từ vựng min_df=2 nhưng phủ 98.7% lượt từ; phần bị bỏ là từ rất hiếm. Với unigram + bigram chỉ giữ 1.6% số cụm (các cụm phổ biến nhất).
-
-### 7. Review 1-2 sao trong train (dữ liệu cho PCA chu_de_phan_nan)
-- Số review 1-2 sao trong train: **14,076** (1 sao: 6,795, 2 sao: 7,281); validation: 3,016; test: 3,016
-- Từ vựng TF-IDF chủ đề (min_df=5, stop_words='english') trên tập này: 10,274 từ -> max_features=2,000; ma trận đặc 14,076 × 2,000 ≈ 225 MB (float64), chạy PCA được trên CPU.
-- Số mẫu / số chiều = 7.04; PCA tối đa 2000 thành phần, ta chỉ giữ 6-10.
 <!-- END reviews -->

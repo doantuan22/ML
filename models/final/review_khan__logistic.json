@@ -1,11 +1,14 @@
 {
-  "source_run": "logistic_20261227-135226-301162",
+  "source_run": "logistic_20261231-001320-837884",
   "algo": "logistic",
   "params": {
-    "max_features": 10000,
-    "min_df": 2,
+    "max_features": 20000,
+    "min_df": 3,
     "ngram_max": 2,
     "sublinear_tf": true,
+    "them_khen_che": false,
+    "them_phu_dinh": false,
+    "them_do_dai": false,
     "learning_rate": 0.5,
     "lr_schedule": "adaptive",
     "power_t": 0.5,
@@ -24,19 +27,19 @@
     "class_weight": null
   },
   "val": {
-    "f1": 0.7676296429212274,
-    "f1_macro": 0.8673920654812087,
-    "precision": 0.8365271802894017,
-    "recall": 0.7092175066312998,
-    "specificity": 0.978546499692055,
-    "accuracy": 0.9424444444444444,
-    "balanced_accuracy": 0.8438820031616774,
-    "roc_auc": 0.9746464929123645,
-    "pr_auc": 0.8698215098363359,
-    "brier": 0.04141251041016801,
-    "log_loss": 0.13951371368623353,
-    "positive_rate": 0.13404444444444444,
-    "predicted_positive_rate": 0.11364444444444445,
+    "f1": 0.6471799094277481,
+    "f1_macro": 0.8135244171413482,
+    "precision": 0.8078108941418294,
+    "recall": 0.5398351648351648,
+    "specificity": 0.9911138566812393,
+    "accuracy": 0.9619111111111112,
+    "balanced_accuracy": 0.765474510758202,
+    "roc_auc": 0.9788561799348723,
+    "pr_auc": 0.7847444013648454,
+    "brier": 0.02690212777752239,
+    "log_loss": 0.09155310669507655,
+    "positive_rate": 0.06471111111111111,
+    "predicted_positive_rate": 0.043244444444444446,
     "n": 22500,
     "threshold": 0.5,
     "labels": [
@@ -45,15 +48,46 @@
     ],
     "confusion": [
       [
-        19066,
-        418
+        20857,
+        187
       ],
       [
-        877,
-        2139
+        670,
+        786
       ]
     ]
   },
-  "threshold": 0.20158449721508073,
-  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261227-135447.log"
+  "threshold": 0.13664835300496603,
+  "val_ung_dung": {
+    "f1": 0.6607862903225806,
+    "f1_macro": 0.8139913124453613,
+    "precision": 0.5218949044585988,
+    "recall": 0.9004120879120879,
+    "specificity": 0.9429291009313818,
+    "accuracy": 0.9401777777777778,
+    "balanced_accuracy": 0.9216705944217349,
+    "roc_auc": 0.9788561799348723,
+    "pr_auc": 0.7847444013648454,
+    "brier": 0.02690212777752239,
+    "log_loss": 0.09155310669507655,
+    "positive_rate": 0.06471111111111111,
+    "predicted_positive_rate": 0.11164444444444445,
+    "n": 22500,
+    "threshold": 0.13664835300496603,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        19843,
+        1201
+      ],
+      [
+        145,
+        1311
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\review_khan\\finalize__logistic__20261231-001550.log"
 }

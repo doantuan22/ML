@@ -1,0 +1,75 @@
+==============================================================================================================
+NHẬT KÝ CHỐT MÔ HÌNH  |  bài cam_xuc  |  tên softmax  |  run nguồn softmax_20261230-001006-052997
+==============================================================================================================
+  bắt đầu  : 2026-12-31 00:11:18
+  file log : D:\ML\models\logs\cam_xuc\finalize__softmax__20261231-001118.log
+  python   : 3.14.10
+  numpy    : 2.5.5
+  máy      : Windows-11-10.0.26300-SP0
+
+==============================================================================================================
+1. THÔNG TIN
+==============================================================================================================
+  bài            : cam_xuc - Cảm xúc
+  tên khi chốt   : softmax
+  vai trò        : mô hình CHÍNH (ứng dụng và test dùng)
+  run nguồn      : softmax_20261230-001006-052997
+  thuật toán     : softmax
+  log train      : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\cam_xuc\train__softmax__20261230-001006.log
+  log validation : D:\ML\.ai\onni\worktrees\6242ffbc-e45c-446b-826f-14c02cff01dd\models\logs\cam_xuc\validation__20261230-001443.log
+Tham số:
+  max_features        : 20,000
+  min_df              : 3
+  ngram_max           : 2
+  sublinear_tf        : True
+  them_khen_che       : True
+  them_phu_dinh       : True
+  them_do_dai         : True
+  learning_rate       : 0.5
+  lr_schedule         : adaptive
+  power_t             : 0.5
+  epochs              : 200
+  batch_size          : 256
+  momentum            : 0.9
+  early_stopping      : False
+  validation_fraction : 0.1
+  n_iter_no_change    : 5
+  tol                 : 0.0001
+  fit_intercept       : True
+  shuffle             : True
+  random_state        : 42
+  alpha               : 2e-05
+  l1_ratio            : 0
+  class_weight        : balanced
+Chỉ số validation của run nguồn:
+  f1_macro            : 0.739336
+  f1_weighted         : 0.841986
+  precision_macro     : 0.719099
+  recall_macro        : 0.776153
+  accuracy            : 0.828622
+  balanced_accuracy   : 0.776153
+  log_loss            : 0.423045
+  n                   : 22,500
+  f1_Tieu_cuc         : 0.780441
+  precision_Tieu_cuc  : 0.753239
+  recall_Tieu_cuc     : 0.809682
+  f1_Trung_lap        : 0.526023
+  precision_Trung_lap : 0.439672
+  recall_Trung_lap    : 0.654581
+  f1_Tich_cuc         : 0.911545
+  precision_Tich_cuc  : 0.964385
+  recall_Tich_cuc     : 0.864195
+  Ma trận nhầm lẫn (hàng = nhãn thật, cột = nhãn đoán):
+  thật \ đoán | Tieu_cuc | Trung_lap | Tich_cuc
+  ------------+----------+-----------+---------
+     Tieu_cuc |    2,442 |       531 |       43
+    Trung_lap |      566 |     1,986 |      482
+     Tich_cuc |      234 |     2,000 |   14,216
+
+==============================================================================================================
+2. CÁC BƯỚC CHẠY
+==============================================================================================================
+[+    0.542s] [Bước 1] Lưu mô hình đã chốt: D:\ML\models\final\cam_xuc__softmax.pkl
+
+==============================================================================================================
+KẾT THÚC: thành công lúc 2026-12-31 00:11:18, tổng thời gian 0.542s

@@ -56,5 +56,36 @@
     "low": 0.2648438362372976,
     "high": 0.6456849509219189
   },
-  "log": "D:\\ML\\.ai\\onni\\worktrees\\6242ffbc-e45c-446b-826f-14c02cff01dd\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261229-230632.log"
+  "val_ung_dung": {
+    "f1": 0.6700859858198823,
+    "f1_macro": 0.7791123499760759,
+    "precision": 0.7332452954770551,
+    "recall": 0.6169444444444444,
+    "specificity": 0.9148577449947313,
+    "accuracy": 0.8329258976317799,
+    "balanced_accuracy": 0.7659010947195879,
+    "roc_auc": 0.892281758576279,
+    "pr_auc": 0.766041381547316,
+    "brier": 0.11560381803013982,
+    "log_loss": 0.3605157972497169,
+    "positive_rate": 0.2750190985485103,
+    "predicted_positive_rate": 0.23139801375095492,
+    "n": 13090,
+    "threshold": 0.5,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion": [
+      [
+        8682,
+        808
+      ],
+      [
+        1379,
+        2221
+      ]
+    ]
+  },
+  "log": "D:\\ML\\models\\logs\\xac_suat_huy\\finalize__random_forest__20261231-001044.log"
 }

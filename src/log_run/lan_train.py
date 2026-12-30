@@ -78,14 +78,14 @@ def fit_tung_buoc(log, model, X, y):
         last.fit(Xt, y)
 
 
-def ghi_thong_tin(log, task, algo, run_id, phu_thuoc, params, defaults):
+def ghi_thong_tin(log, task, algo, run_id, params, defaults):
     """Mục 1-2: thông tin lần chạy và tham số; mở đầu mục 3."""
     spec = tasks.TASKS[task]
     log.section("1. THÔNG TIN LẦN CHẠY")
     log.kv({"bài": f"{task} - {spec['name']}", "loại bài": spec["kind"], "nhãn": spec["label"],
             "chỉ số chính": spec["metric"] + (" (càng cao càng tốt)" if tasks.higher_is_better(task)
                                               else " (càng thấp càng tốt)"),
-            "thuật toán": f"{algo} (src/train_{algo}.py)", "run_id": run_id, "phụ thuộc": phu_thuoc or "không"})
+            "thuật toán": f"{algo} (src/train_{algo}.py)", "run_id": run_id})
     log.section("2. THAM SỐ (* = khác mặc định)")
     prep_defaults = {k: v[0] for k, v in tasks.prep_params(task, algo).items()}
     all_defaults = prep_defaults | dict(defaults)
@@ -119,12 +119,6 @@ def ghi_ket_qua(log, task, algo, model, seconds, n_train, info, history, train_m
         log.line(interpret.describe(task, algo, model) or "(không có diễn giải cho thuật toán này)")
     except Exception as e:
         log.line(f"không diễn giải được: {e}")
-    if extra and "leaf_actions" in extra:
-        log.line("")
-        log.line("Bảng lá -> hành động (tính trên train):")
-        la = extra["leaf_actions"]
-        cols = list(next(iter(la.values())))
-        log.table([[str(k)] + [v[c] for c in cols] for k, v in la.items()], ["lá"] + cols, digits=4)
     log.section("7. CẢNH BÁO")
     log.line("\n".join(msgs) if msgs else "không có")
 

@@ -1,4 +1,4 @@
-"""Tạo nhãn (roadmap mục 2.2). Chỉ quy tắc cố định, không học gì từ dữ liệu."""
+"""Tạo nhãn. Chỉ quy tắc cố định, không học gì từ dữ liệu."""
 import numpy as np
 import pandas as pd
 

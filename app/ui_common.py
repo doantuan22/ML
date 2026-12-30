@@ -1,7 +1,12 @@
-"""Hàm dùng chung cho hai giao diện desktop: bảng Treeview, đổi markdown thành chữ thường, bật DPI cho Windows."""
+"""Hàm và widget dùng chung cho hai giao diện desktop: khung trang, bảng kết quả, bảng Treeview, bật DPI cho Windows."""
+import tkinter as tk
 from tkinter import ttk
 
 import pandas as pd
+
+GREY = "#555"
+BOLD = ("Segoe UI", 10, "bold")
+TEXT_BORDER = {"relief": "flat", "highlightthickness": 1, "highlightbackground": "#b5b5b5", "highlightcolor": "#7a7a7a"}
 
 
 def enable_dpi():
@@ -89,7 +94,6 @@ class Tooltip:
     def show(self, _):
         if self.tip or not self.text:
             return
-        import tkinter as tk
         x, y = self.widget.winfo_rootx() + 10, self.widget.winfo_rooty() + self.widget.winfo_height() + 4
         self.tip = tk.Toplevel(self.widget)
         self.tip.wm_overrideredirect(True)
@@ -101,3 +105,82 @@ class Tooltip:
         if self.tip:
             self.tip.destroy()
             self.tip = None
+
+
+# ---------------------------------------------------------------- Khung trang và bảng kết quả của ứng dụng
+def section(parent, text):
+    ttk.Label(parent, text=text, font=BOLD).pack(anchor="w", pady=(6, 4))
+
+
+def note(parent, text="", **pack):
+    label = ttk.Label(parent, text=text, foreground=GREY, justify="left")
+    label.pack(anchor="w", fill="x", **pack)
+    label.bind("<Configure>", lambda e: label.config(wraplength=max(e.width - 8, 200)))
+    return label
+
+
+def set_text(widget, content):
+    widget.config(state="normal")
+    widget.delete("1.0", "end")
+    widget.insert("1.0", content)
+    widget.config(state="disabled")
+
+
+def metric_row(parent, labels):
+    """Hàng chỉ số: nhãn nhỏ ở trên, giá trị ở dưới."""
+    row = ttk.Frame(parent, padding=(0, 8))
+    row.pack(fill="x")
+    out = {}
+    for name in labels:
+        box = ttk.Frame(row, padding=(0, 0, 36, 0))
+        box.pack(side="left")
+        ttk.Label(box, text=name, foreground=GREY).pack(anchor="w")
+        out[name] = ttk.Label(box, text="–", font=("Segoe UI", 14, "bold"))
+        out[name].pack(anchor="w")
+    return out
+
+
+class Page(ttk.Frame):
+    """Khung chung của mỗi màn hình: tiêu đề, dòng mô tả, nội dung."""
+    TITLE = DESC = ""
+
+    def __init__(self, master, models):
+        super().__init__(master, padding=(16, 12))
+        self.models = models
+        ttk.Label(self, text=self.TITLE, font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        note(self, self.DESC, pady=(0, 10))
+
+
+class ResultTable(ttk.LabelFrame):
+    """Bảng kết quả của một mẫu: mỗi dòng một task, ghi rõ model nào cho ra kết quả; phần ghép các model nằm bên dưới.
+    tasks: [(khóa, tên task, tên model)], combined: [(khóa, tên)]."""
+
+    def __init__(self, master, tasks, combined):
+        super().__init__(master, text="Kết quả", padding=(12, 8))
+        self.value, self.detail = {}, {}
+        for c, title in enumerate(["Task", "Kết quả", "Chi tiết", "Model"]):
+            ttk.Label(self, text=title, foreground=GREY).grid(row=0, column=c, sticky="w", padx=(0, 28), pady=(0, 4))
+        for r, (key, name, model) in enumerate(tasks, 1):
+            self._row(r, key, name)
+            ttk.Label(self, text=model).grid(row=r, column=3, sticky="w", pady=3)
+        r = len(tasks) + 1
+        ttk.Separator(self).grid(row=r, column=0, columnspan=4, sticky="ew", pady=8)
+        ttk.Label(self, text="Ghép kết quả các model", foreground=GREY).grid(row=r + 1, column=0, columnspan=4, sticky="w")
+        for i, (key, name) in enumerate(combined, r + 2):
+            self._row(i, key, name)
+        self.columnconfigure(3, weight=1)
+
+    def _row(self, r, key, name):
+        ttk.Label(self, text=name).grid(row=r, column=0, sticky="w", padx=(0, 28), pady=3)
+        self.value[key] = ttk.Label(self, text="–", font=("Segoe UI", 11, "bold"))
+        self.value[key].grid(row=r, column=1, sticky="w", padx=(0, 28))
+        self.detail[key] = ttk.Label(self, foreground=GREY)
+        self.detail[key].grid(row=r, column=2, sticky="w", padx=(0, 28))
+
+    def set(self, key, value, detail=""):
+        self.value[key].config(text=value)
+        self.detail[key].config(text=detail)
+
+    def clear(self):
+        for key in self.value:
+            self.set(key, "–")

@@ -1,19 +1,16 @@
-"""Chốt run đã chọn làm mô hình cuối của một bài (models/final/<bài>__<tên>.pkl).
-Với mô hình chính: hiệu chỉnh xác suất xac_suat_huy và thoi_diem_huy, ngưỡng rủi ro xac_suat_huy, ngưỡng khẩn review_khan,
-biên an toàn du_bao_phong đều chọn trên validation.
-Chạy: python -m src.finalize --task xac_suat_huy --run <run_id> [--name logistic]   hoặc   python -m src.finalize --best [--task xac_suat_huy]"""
+"""Chốt run đã chọn làm model của một task (models/final/<task>__<thuật toán>.pkl).
+Hiệu chỉnh xác suất (task 1, 2), ngưỡng rủi ro (task 1) và ngưỡng khẩn (task 5) đều chọn trên validation.
+Chạy: python -m src.finalize --task xac_suat_huy --run <run_id>   hoặc   python -m src.finalize --best [--task xac_suat_huy]"""
 import argparse
 
 import numpy as np
-import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
 from src import log_run, metrics, runs, tasks
-from src.actions import apply_rules
 from src.calibrate import CalibratedKeepLabel
-from src.config import (CAPACITY_QUANTILE, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_RATE, MAIN_ALGO, MARGIN_QUANTILE,
-                        TIMING_CLASSES, URGENT_RECALL, USE_CHANGEABLE)
+from src.config import (CANCEL_THRESHOLD, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_RATE, MAIN_ALGO, TIMING_CLASSES,
+                        URGENT_RECALL, USE_CHANGEABLE)
 
 
 def _group_end(p_sorted):
@@ -40,13 +37,6 @@ def threshold_for_recall(y, p, target):
     pos = np.sort(p[np.asarray(y) == 1])[::-1]
     k = int(np.ceil(target * len(pos)))
     return float(pos[k - 1]) if k > 0 else 1.0
-
-
-def under_forecast_margin(y, pred, q=MARGIN_QUANTILE):
-    """Số phòng đủ che q số đêm đoán thiếu (thực tế > dự báo): phân vị q của phần thiếu, chỉ tính trên các đêm đó."""
-    short = np.asarray(y, float) - np.asarray(pred, float)
-    short = short[short > 0]
-    return float(np.quantile(short, q)) if len(short) else 0.0
 
 
 def finalize(task, run_id, name=None):
@@ -88,6 +78,8 @@ def finalize(task, run_id, name=None):
                          f" -> {info['risk_thresholds']['low']}")
                 log.line(f"ngưỡng CAO: P(hủy) nhỏ nhất mà precision của nhóm trên ngưỡng >= {HIGH_RISK_PRECISION}"
                          f" -> {info['risk_thresholds']['high']}")
+            info["val_ung_dung"] = metrics.binary_metrics(y, p, CANCEL_THRESHOLD)
+            log.metrics(info["val_ung_dung"], f"Chỉ số khi ứng dụng kết luận 'Có hủy' tại xác suất >= {CANCEL_THRESHOLD}:")
         if task == "thoi_diem_huy" and is_main and meta["params"].get("class_weight") == "balanced":
             with log.block("Hiệu chỉnh xác suất (sigmoid) trên validation vì class_weight = balanced; nhãn vẫn lấy từ xác suất thô"):
                 X, y = tasks.load(task, "val")
@@ -97,39 +89,21 @@ def finalize(task, run_id, name=None):
                 cal = metrics.ordered_proba(model, X, TIMING_CLASSES).mean(axis=0)
                 log.table([[c, float(np.mean(y == c)), float(a), float(b)] for c, a, b in zip(TIMING_CLASSES, raw, cal)],
                           ["lớp", "tỷ lệ thật", "P trung bình trước", "P trung bình sau"], digits=4)
+                info["val_ung_dung"] = metrics.multiclass_metrics(
+                    y, metrics.ordered_proba(model, X, TIMING_CLASSES), TIMING_CLASSES)
+                log.metrics(info["val_ung_dung"], "Chỉ số khi ứng dụng chọn lớp có xác suất đã hiệu chỉnh cao nhất:")
         if task == "review_khan" and meta["algo"] != "dummy":
             with log.block(f"Chọn ngưỡng khẩn trên validation: xác suất lớn nhất mà recall lớp khẩn >= {URGENT_RECALL}"):
                 X, y = tasks.load(task, "val")
                 pv = model.predict_proba(X)[:, 1]
                 info["threshold"] = threshold_for_recall(y, pv, URGENT_RECALL)
                 pred = pv >= info["threshold"]
+                info["val_ung_dung"] = metrics.binary_metrics(y, pv, info["threshold"])
                 log.line(f"ngưỡng = {info['threshold']:.6g}; tại ngưỡng này trên validation: recall = "
                          f"{pred[np.asarray(y) == 1].mean():.4f}, precision = {np.asarray(y)[pred].mean():.4f}, "
                          f"tỷ lệ bị gắn cờ = {pred.mean():.4f}")
-        if task == "luat_rui_ro_huy":
-            leaves = pd.DataFrame.from_dict(meta["extra"]["leaf_actions"], orient="index")
-            info["leaf_actions"] = apply_rules(leaves).to_dict(orient="index")
-            log.step(f"Bảng lá -> hành động ({len(leaves)} lá): thống kê lá tính trên train lúc train, mức rủi ro và hành động "
-                     f"gán theo ngưỡng hiện tại (Thấp <= {LOW_RISK_CANCEL_RATE}, Cao >= {HIGH_RISK_PRECISION})")
-        if task.startswith("du_bao_phong"):
-            with log.block(f"Tính sức chứa mỗi khách sạn = phân vị {CAPACITY_QUANTILE} số phòng có khách trên train"):
-                train = tasks.rows(task, "train")
-                info["capacity"] = train.groupby("hotel").occupied_rooms.quantile(CAPACITY_QUANTILE).to_dict()
-                info["mae"] = (meta.get("val") or {}).get("mae")
-                info["mae_source"] = "val"
-                log.kv(info["capacity"])
-                log.line(f"MAE validation = {info['mae']}")
-            with log.block(f"Tính biên an toàn khi nhận thêm đơn: đủ che {MARGIN_QUANTILE:.0%} số đêm đoán thiếu trên validation"):
-                X, y = tasks.load(task, "val")
-                pred = model.predict(X)
-                info["margin"] = under_forecast_margin(y, pred)
-                log.line(f"{int((y > pred).sum())}/{len(y)} đêm đoán thiếu; biên an toàn = {info['margin']:.4f} phòng")
-
         runs.save_final(task, name, model, info | {"log": str(log.path)})
         log.step(f"Lưu mô hình đã chốt: {runs.final_dir() / f'{task}__{name}.pkl'}")
-        if task == "xac_suat_huy" and is_main:
-            tasks.clear_nightly_cache()
-            log.step("Xóa bảng theo đêm đã lưu đệm (du_bao_phong sẽ tính lại exp_cancel_k bằng mô hình vừa chốt)")
     return name
 
 

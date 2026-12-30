@@ -1,17 +1,15 @@
 """Tạo file demo cho ứng dụng app/hotel_app.py: data/demo/upcoming_bookings.csv (500 đơn MÔ PHỎNG đến trong 30 ngày
 sau 27/12/2026), data/demo/demo_today.txt và data/demo/reviews_batch.csv (300 review tập test, chỉ cột
-Review). Chạy sau khi đã chốt du_bao_phong (cần sức chứa): python -m src.make_demo
+Review). Chạy: python -m src.make_demo
 
 Đơn demo không lấy nguyên văn từ dữ liệu gốc: khuôn là đơn tập test, đổi ngày đến, xê dịch nhẹ giá và lead_time;
 số đơn mỗi ngày theo cùng kỳ 2016.
-Đơn được dựng ở mốc 31/8/2017 (ngay sau dữ liệu gốc) rồi chỉ dời ngày đến sang hiện tại; giá, khách giữ kiểu 2015-2017. Không dùng file này để chấm điểm mô hình.
-500 đơn chỉ là một phần khách của kỳ đó, nên trang dự báo phòng cho số thấp hơn thực tế nhiều."""
+Đơn được dựng ở mốc 31/8/2017 (ngay sau dữ liệu gốc) rồi chỉ dời ngày đến sang hiện tại; giá, khách giữ kiểu 2015-2017. Không dùng file này để chấm điểm mô hình."""
 import numpy as np
 import pandas as pd
 
-from src import runs
 from src.clean import add_derived, load_bookings, load_bookings_raw, load_reviews, week_number
-from src.config import COUNTRY_COL, COUNTRY_MISSING, MAIN_ALGO, ROOT
+from src.config import COUNTRY_COL, COUNTRY_MISSING, ROOT
 
 DROP = ["is_canceled", "reservation_status", "reservation_status_date", "assigned_room_type"]
 YEAR_SHIFT = pd.Timedelta(days=364)      # lệch đúng 52 tuần để giữ nguyên thứ trong tuần
@@ -36,20 +34,6 @@ def templates(raw):
     p["gap"] = b.cancel_gap.reindex(p.index)
     return p[p.arrival_date_month.isin(["August", "September", "October"]) & p[COUNTRY_COL].ne(COUNTRY_MISSING)
              & (p.adr > 0) & (p.total_nights > 0) & (p.adults > 0)]
-
-
-def within_capacity(x, today, days, capacity, rng):
-    """Mặt nạ giữ lại: bớt ngẫu nhiên đơn ở những đêm có số đơn giữ vượt sức chứa."""
-    d = add_derived(x)
-    first = (d.arrival_date - today).dt.days.to_numpy()
-    last = first + d.total_nights.to_numpy()
-    hotel, keep = d.hotel.to_numpy(), np.ones(len(x), bool)
-    for h, cap in capacity.items():
-        for n in rng.permutation(np.arange(1, days + 1)):
-            on = np.flatnonzero(keep & (hotel == h) & (first <= n) & (last > n))
-            if len(on) > cap:
-                keep[rng.choice(on, len(on) - int(cap), replace=False)] = False
-    return keep
 
 
 def set_arrival(x, d, nights):
@@ -83,9 +67,7 @@ def simulate_bookings(today, days=30, seed=2017):
     x = pd.concat(parts)
     x = set_arrival(x, x.arrival_date, x.total_nights)
     x = x.astype({c: "Int64" for c in ["children", "agent", "company"]})
-    x = x.sort_values(["arrival_date", "hotel", "lead_time"], kind="stable")[cols].drop_duplicates().reset_index(drop=True)
-    capacity = runs.load_final_meta("du_bao_phong_k7", MAIN_ALGO["du_bao_phong_k7"])["capacity"]
-    return x[within_capacity(x, today, days, capacity, rng)]
+    return x.sort_values(["arrival_date", "hotel", "lead_time"], kind="stable")[cols].drop_duplicates().reset_index(drop=True)
 
 
 def make_demo_files(today="2026-12-27", base="2017-08-31", days=30, n_bookings=500, n_reviews=300):

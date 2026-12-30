@@ -1,15 +1,11 @@
-"""Cấu hình chung: đường dẫn, cột, ngưỡng, lưới siêu tham số, bảng lá -> hành động.
-Mọi con số có thể chỉnh sau EDA đều nằm ở đây (roadmap mục 2.2, 3.2, 4.1, 5, 7)."""
+"""Cấu hình chung của 5 task: đường dẫn, cột, nhãn, ngưỡng, lưới siêu tham số. Mọi con số chỉnh được đều nằm ở đây."""
 import os
 from pathlib import Path
-
-import pandas as pd
 
 # ---------------------------------------------------------------- Đường dẫn
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"   # chỉ chứa 2 bảng sạch (mỗi bảng .parquet cho code, .csv để xem)
-NIGHTLY_CACHE = ROOT / "data" / "cache" / "nightly.parquet"   # bảng tạm theo đêm, tính lại được
 # Cho phép đổi thư mục mô hình bằng biến môi trường (chạy thử --smoke ghi ra thư mục tạm, không đụng models/).
 MODEL_DIR = Path(os.environ.get("HOTEL_ML_MODEL_DIR", ROOT / "models"))
 REPORT_DIR = ROOT / "reports"
@@ -40,7 +36,7 @@ LATE_DAYS = 7      # gap <= 7 hoặc No-Show -> Sat_ngay
 EARLY_DAYS = 30    # gap > 30 -> Som; còn lại (8..30) -> Vua
 TIMING_CLASSES = ["Som", "Vua", "Sat_ngay"]
 
-URGENT_MAX_RATING = 2          # Rating <= 2 -> urgent = 1
+URGENT_MAX_RATING = 1          # chỉ 1 sao -> urgent = 1 (khác nhãn "tiêu cực" = 1-2 sao của task cảm xúc)
 SENTIMENT_CLASSES = ["Tieu_cuc", "Trung_lap", "Tich_cuc"]
 
 # ---------------------------------------------------------------- Làm sạch (mục 3.1)
@@ -51,7 +47,7 @@ COUNTRY_MISSING = "Unknown"    # không điền PRT: đơn thiếu country hủy
 LEAK_COLS = ["reservation_status", "reservation_status_date", "assigned_room_type"]
 DROP_AFTER_LABEL = LEAK_COLS + ["agent", "company"]
 
-# ---------------------------------------------------------------- Đặc trưng xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy (mục 5)
+# ---------------------------------------------------------------- Đặc trưng của xac_suat_huy, thoi_diem_huy
 NUM_FEATURES = ["lead_time", "adr", "previous_cancellations", "previous_bookings_not_canceled",
                 "total_of_special_requests", "total_nights", "total_guests", "has_children", "has_agent",
                 "has_company", "is_repeated_guest"]
@@ -87,9 +83,8 @@ TEXT_EXTRA_HELP = {
     "them_phu_dinh": "thêm tỷ lệ từ phủ định và tỷ lệ phủ định đứng ngay trước từ khen (not good, not very clean)",
     "them_do_dai": "thêm độ dài review (log số từ)",
 }
-# Nhóm bật mặc định của từng bài, chọn trên validation (docs/train_29122026.md)
+# Nhóm bật mặc định của từng bài, chọn trên validation
 EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"],
-                  "luat_rui_ro_huy": ["them_dai_ly", "them_lich", "them_lich_su"],
                   "cam_xuc": ["them_khen_che", "them_phu_dinh", "them_do_dai"],
                   "so_sao": ["them_khen_che"]}
 # Cột ghi ở trạng thái cuối của đơn (chưa biết lúc dự đoán): bản chính bỏ, bản _alt dùng để làm mốc.
@@ -98,7 +93,7 @@ USE_CHANGEABLE = False
 
 # Cột bị cắt ngoại lệ bằng IQRClipper (chỉ trong pipeline tuyến tính).
 # days_in_waiting_list có Q1 = Q3 = 0 -> IQR = 0 -> cắt sẽ biến cả cột thành 0 (xem EDA),
-# nên không đưa vào danh sách cắt (quyết định sau EDA, ghi trong docs/ghi_chu_bao_cao.md).
+# nên không đưa vào danh sách cắt.
 IQR_COLS = ["lead_time", "adr", "total_nights"]
 IQR_K = 1.5
 COUNTRY_MAX_CATEGORIES = 11
@@ -107,35 +102,10 @@ COUNTRY_MAX_CATEGORIES = 11
 HIGH_RISK_PRECISION = 0.80     # ngưỡng Cao: xác suất nhỏ nhất có precision lớp Hủy >= 0.80
 LOW_RISK_CANCEL_RATE = 0.07    # ngưỡng Thấp: xác suất lớn nhất mà dưới đó tỷ lệ hủy thực <= 7%
 
-# ---------------------------------------------------------------- luat_rui_ro_huy: cây luật và bảng lá -> hành động
-RULE_TREE_DEPTH = 6
-RULE_TREE_MIN_LEAF = 200
-# Lá Cao / Thấp dùng cùng thước đo với ngưỡng rủi ro xac_suat_huy. Quy tắc đầu tiên khớp được chọn.
-LEAF_ACTION_RULES = [
-    (f"cancel_rate >= {HIGH_RISK_PRECISION} and share_group >= 0.5", "Liên hệ trưởng đoàn / đại lý xác nhận danh sách"),
-    (f"cancel_rate >= {HIGH_RISK_PRECISION} and share_no_deposit >= 0.5", "Đề nghị yêu cầu đặt cọc"),
-    (f"cancel_rate >= {HIGH_RISK_PRECISION}", "Gọi điện xác nhận"),
-    (f"cancel_rate > {LOW_RISK_CANCEL_RATE}", "Gửi email / SMS nhắc xác nhận"),
-    ("True", "Không cần hành động"),
-]
-
-# ---------------------------------------------------------------- Bảng theo đêm, du_bao_phong (mục 3.1, 5)
-NIGHT_START = pd.Timestamp("2015-07-15")
-NIGHT_END = pd.Timestamp("2017-08-31")
-HORIZONS = [7, 14, 30]
-# Mô hình mốc k dùng otb_k, otb_(k+7), otb_(k+14) -> cần các lag 7, 14, 21, 28, 30, 37, 44
-OTB_LAGS = sorted({7, 14, 21, 30} | {k + d for k in HORIZONS for d in (0, 7, 14)})
-# du_bao_phong chia theo thời gian: train < DU_BAO_PHONG_VAL_START <= validation < DU_BAO_PHONG_TEST_START <= test
-DU_BAO_PHONG_VAL_START = pd.Timestamp("2016-09-01")
-DU_BAO_PHONG_TEST_START = pd.Timestamp("2017-03-01")
-# Khoảng đêm bất thường cần bỏ (hotel, từ ngày, đến ngày). Chốt sau EDA:
-# City Hotel 15/7 -> 4/8/2015 chỉ 6-64 phòng/đêm giữa mùa cao điểm (cùng kỳ 2016 ~ 200, Resort cùng lúc gần kín)
-# -> giai đoạn hệ thống của City Hotel mới bắt đầu ghi dữ liệu. Các đêm thấp đơn lẻ mùa đông là nhu cầu thật
-# (otb_7 thấp tương ứng) nên giữ.
-ANOMALY_NIGHTS: list[tuple[str, str, str]] = [("City Hotel", "2015-07-15", "2015-08-04")]
-ANOMALY_RATIO = 0.5            # EDA: đêm có occupied < 50% trung vị 28 ngày quanh nó -> bất thường
-CAPACITY_QUANTILE = 0.99
-MARGIN_QUANTILE = 0.90         # biên an toàn khi nhận thêm đơn: đủ che 90% số đêm đoán thiếu trên validation
+# ---------------------------------------------------------------- Ghép kết quả các model (src/huy_phong.py, src/danh_gia.py)
+CANCEL_THRESHOLD = 0.5         # "Có hủy" khi xác suất hủy (đã hiệu chỉnh) >= 50%
+STAR_NEGATIVE = 2.5            # số sao dự đoán < 2.5 mà cảm xúc Tích cực -> mâu thuẫn
+STAR_POSITIVE = 3.5            # số sao dự đoán >= 3.5 mà cảm xúc Tiêu cực -> mâu thuẫn
 
 # ---------------------------------------------------------------- Văn bản (mục 3.2)
 TEXT_MAX_FEATURES = 10000
@@ -145,28 +115,23 @@ URGENT_RECALL = 0.90           # ngưỡng review_khan (chọn trên validation)
 # ---------------------------------------------------------------- Mô hình chính của từng bài
 # Ứng dụng và đánh giá cả chuỗi dùng mô hình đã chốt có tên này (models/final/<bài>__<tên>.pkl).
 MAIN_ALGO = {
-    "xac_suat_huy": "random_forest", "thoi_diem_huy": "random_forest", "luat_rui_ro_huy": "decision_tree",
-    "du_bao_phong_k7": "ridge", "du_bao_phong_k14": "ridge", "du_bao_phong_k30": "ridge",
-    "review_khan": "logistic", "cam_xuc": "softmax", "so_sao": "lasso",
+    "xac_suat_huy": "random_forest", "thoi_diem_huy": "random_forest",
+    "so_sao": "lasso", "cam_xuc": "softmax", "review_khan": "logistic",
 }
 
 # ---------------------------------------------------------------- Lưới siêu tham số (mục 4.1)
-# logistic, softmax, ridge, lasso train bằng mini-batch gradient descent (viết trong từng src/train_*.py): lưới gồm learning rate
+# logistic, softmax, lasso train bằng mini-batch gradient descent (viết trong từng src/train_*.py): lưới gồm learning rate
 _LOGIT = {"learning_rate": [0.001, 0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3], "class_weight": [None, "balanced"]}
 GRIDS = {
     "dummy": {},
     "logistic": _LOGIT,
     "softmax": _LOGIT,
-    "decision_tree": {"criterion": ["gini", "entropy"], "max_depth": [3, 4, 5, 6, 8],
-                      "min_samples_leaf": [20, 50, 200], "class_weight": [None, "balanced"]},
     "random_forest": {"max_features": ["sqrt", 0.2], "min_samples_leaf": [2, 5, 10],
                       "class_weight": [None, "balanced"]},
-    "ridge": {"learning_rate": [0.001, 0.01], "alpha": [1e-4, 1e-3, 1e-2, 1e-1]},
     "lasso": {"learning_rate": [0.001, 0.01], "alpha": [1e-5, 1e-4, 1e-3, 1e-2]},
 }
 GRID_OVERRIDES = {
     ("lasso", "so_sao"): {"learning_rate": [0.01, 0.1], "alpha": [1e-6, 1e-5, 1e-4]},
-    ("decision_tree", "luat_rui_ro_huy"): {"max_depth": [4, 5, 6], "min_samples_leaf": [200]},
 }
 
 

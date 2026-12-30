@@ -1,4 +1,4 @@
-"""Huấn luyện mô hình mốc (baseline) trên tập train, và mốc nghiệp vụ otb_k × tỷ lệ cho du_bao_phong.
+"""Huấn luyện mô hình mốc (baseline) trên tập train.
 Mô hình mốc không nhìn vào đặc trưng; dùng để biết mô hình thật hơn "đoán bừa" bao nhiêu. Viết trong file này:
     Phân lớp (BaselineClassifier):
         prior:         xác suất mỗi lớp = tỷ lệ lớp trên train, nhãn dự đoán = lớp nhiều nhất
@@ -10,15 +10,13 @@ import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 
 from src import fit, tasks
-from src.features import RatioBaseline
 from src.log_run import dummy as nhat_ky_moc
 
 ALGO = "dummy"
 DEFAULTS = {"strategy": "auto", "quantile": 0.5}
-CHOICES = {"strategy": ["auto", "prior", "most_frequent", "stratified", "uniform", "mean", "median", "quantile",
-                        "ratio"]}
+CHOICES = {"strategy": ["auto", "prior", "most_frequent", "stratified", "uniform", "mean", "median", "quantile"]}
 HELP = {"strategy": "phân loại: prior/most_frequent/stratified/uniform; hồi quy: mean/median/quantile; "
-                    "du_bao_phong: ratio = otb_k × tỷ lệ; auto = prior hoặc mean",
+                    "auto = prior hoặc mean",
         "quantile": "phân vị dùng khi strategy = quantile"}
 
 
@@ -88,8 +86,6 @@ class BaselineRegressor(RegressorMixin, BaseEstimator):
 def build(task, params=None):
     p = tasks.full_params(task, ALGO, DEFAULTS, params or {})
     spec, strategy = tasks.TASKS[task], p["strategy"]
-    if strategy == "ratio":
-        return RatioBaseline(col=f"otb_{spec['k']}")
     if spec["kind"] == "regression":
         strategy = "mean" if strategy == "auto" else strategy
         quantile = p["quantile"] if strategy == "quantile" else None

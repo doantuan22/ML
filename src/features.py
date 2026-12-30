@@ -1,4 +1,4 @@
-"""Biến đổi học thống kê từ dữ liệu (roadmap mục 3.2). Tất cả nằm trong Pipeline, chỉ fit trên train."""
+"""Biến đổi học thống kê từ dữ liệu. Tất cả nằm trong Pipeline, chỉ fit trên train."""
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -10,7 +10,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from src.config import (AGENT_COL, AGENT_MAX_CATEGORIES, CAT_FEATURES, CHANGEABLE_FEATURES, COUNTRY_COL, COUNTRY_MAX_CATEGORIES, COUNTRY_MISSING,
                         EXTRA_GROUPS, IQR_COLS,
@@ -38,7 +38,7 @@ class IQRClipper(BaseEstimator, TransformerMixin):
         return np.asarray(input_features, dtype=object)
 
 
-# ---------------------------------------------------------------- Bảng đơn (xac_suat_huy, thoi_diem_huy, luat_rui_ro_huy)
+# ---------------------------------------------------------------- Bảng đơn (xac_suat_huy, thoi_diem_huy)
 def booking_columns(changeable=False):
     num = NUM_FEATURES + (CHANGEABLE_FEATURES if changeable else [])
     return num, CAT_FEATURES, [COUNTRY_COL]
@@ -78,57 +78,6 @@ def booking_X(df, changeable=False):
         X[c] = X[c].astype(object)
     X[COUNTRY_COL] = X[COUNTRY_COL].where(X[COUNTRY_COL].notna(), np.nan)
     return X
-
-
-# ---------------------------------------------------------------- Bảng theo đêm (du_bao_phong)
-NIGHT_CAT = ["hotel", "day_of_week", "month"]
-NIGHT_NUM_CAL = ["is_weekend", "year"]
-
-
-def night_columns(k):
-    return [f"otb_{k}", f"otb_{k + 7}", f"otb_{k + 14}", f"exp_cancel_{k}"]
-
-
-NIGHT_DERIVED = ["otb_city", "tang_7", "tang_14", "ty_le_huy_ky_vong", "log_otb", "ty_le_huy_binh_phuong"]
-
-
-def night_numbers(X, k):
-    """Cột số của mốc k, thêm các cột suy ra từ chính chúng (đều biết tại ngày d-k, không học gì từ dữ liệu):
-    otb_city: otb_k riêng của City Hotel (hai khách sạn có tỷ lệ otb -> phòng có khách khác nhau);
-    tang_7, tang_14: số phòng đặt thêm trong 7 / 14 ngày trước mốc k;
-    ty_le_huy_ky_vong = exp_cancel_k / (1 + otb_k) và bình phương của nó; log_otb = log(1 + otb_k)."""
-    now, week1, week2, cancel = (X[c] for c in night_columns(k))
-    ratio = cancel / (1 + now)
-    return X[night_columns(k) + NIGHT_NUM_CAL].assign(
-        otb_city=now * X["hotel"].eq("City Hotel"), tang_7=now - week1, tang_14=now - week2,
-        ty_le_huy_ky_vong=ratio, log_otb=np.log1p(now), ty_le_huy_binh_phuong=ratio ** 2)
-
-
-def _night_names(transformer, columns):
-    return [c for c in columns if c != "hotel"] + NIGHT_DERIVED
-
-
-def night_preprocessor(k):
-    num = Pipeline([("derive", FunctionTransformer(night_numbers, kw_args={"k": k}, feature_names_out=_night_names)),
-                    ("scale", StandardScaler())])
-    return ColumnTransformer([
-        ("num", num, night_columns(k) + NIGHT_NUM_CAL + ["hotel"]),
-        ("cat", OneHotEncoder(handle_unknown="ignore"), NIGHT_CAT),
-    ], verbose_feature_names_out=False)
-
-
-class RatioBaseline(BaseEstimator, RegressorMixin):
-    """Mốc nghiệp vụ du_bao_phong: occupied = otb_k × (tổng occupied / tổng otb_k trên train)."""
-
-    def __init__(self, col="otb_7"):
-        self.col = col
-
-    def fit(self, X, y):
-        self.ratio_ = float(np.sum(y) / np.sum(X[self.col]))
-        return self
-
-    def predict(self, X):
-        return self.ratio_ * np.asarray(X[self.col], dtype=float)
 
 
 # ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao)
