@@ -26,7 +26,7 @@ Bảng: Hai cấu hình Random Forest của Task 1 trên tập validation {#bang
 | Brier | 0,1253 | 0,1222 |
 | Log loss | 0,3947 | 0,3786 |
 
-Hard Voting có F1 cao hơn 0,0015. Cấu hình Soft Voting tốt hơn ở các chỉ số còn lại, trong đó Brier và log loss liên quan trực tiếp đến xác suất dùng để chia nhóm rủi ro. Hai cấu hình còn khác nhau về độ đo chia nút, số mẫu tối thiểu mỗi lá, số nhóm quốc gia và số nhóm đại lý. Chênh lệch trong bảng là của cả cấu hình, chưa tách được phần do cách gộp kết quả.
+Cấu hình Hard Voting có F1 cao hơn 0,0015. Cấu hình Soft Voting tốt hơn ở năm chỉ số còn lại trong bảng, trong đó Brier và log loss liên quan trực tiếp đến xác suất dùng để chia nhóm rủi ro. Hai cấu hình còn khác nhau về độ đo chia nút, số mẫu tối thiểu mỗi lá, số nhóm quốc gia và số nhóm đại lý. Chênh lệch trong bảng là của cả cấu hình, chưa tách được phần do cách gộp kết quả.
 
 ### So sánh các cấu hình mô hình
 
@@ -69,7 +69,7 @@ Bảng: Cấu hình đối chứng và cấu hình đã chốt trên tập valid
 | 1, F1 | Gini, Hard Voting, 5 mẫu mỗi lá, ít nhóm quốc gia và đại lý hơn | 0,7029 | 0,7014 |
 | 2, macro-F1 | Thêm 31 nhóm đại lý | 0,6999 | 0,6985 |
 | 3, MAE | Thêm đặc trưng phủ định và độ dài, dùng $1+\ln(\text{tf})$ | 0,4762 | 0,4805 |
-| 4, macro-F1 | 10.000 từ, không có đặc trưng thêm, $\alpha$ bằng 0,00001 | 0,7325 | 0,7393 |
+| 4, macro-F1 | 10.000 từ, `min_df` bằng 2, không có đặc trưng thêm, $\alpha$ bằng 0,00001 | 0,7325 | 0,7393 |
 | 5, PR-AUC | 10.000 từ, `min_df` bằng 2 | 0,7817 | 0,7847 |
 
 Ở Task 4 và Task 5, cấu hình đã chốt có điểm cao hơn. Ở Task 2 và Task 3, cấu hình đã chốt kém hơn 0,0014 macro-F1 và 0,0043 sao nhưng dùng ít đặc trưng hơn. Ở Task 1, cấu hình đã chốt có F1 thấp hơn 0,0015, đổi lại accuracy, PR-AUC và chất lượng xác suất tốt hơn như trong @bang-hard-soft.

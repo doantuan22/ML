@@ -176,7 +176,7 @@ def training():
     box(ax, x, 6.6, 5, .9, PREP, "", "Tính hàm mục tiêu J")
     ask(x, 8.25, 3.6, 1.4, "Phân kỳ?")
     box(ax, 14.55, 8.25, 2.15, 1.8, RESULT, "", "Khôi phục\nW, b tốt nhất\nđã lưu")
-    ask(x, 10.2, 5.3, 1.5, "J giảm hơn tol?")
+    ask(x, 10.2, 5.3, 1.5, "J < J tốt nhất − tol?")
     ask(x, 12.2, 5.3, 1.5, "Đã chờ 5 epoch?")
     ask(x, 14.2, 5.3, 1.5, "Giảm được η?")
     box(ax, x, 15.95, 5, .9, RESULT, "Giữ W, b của epoch cuối")

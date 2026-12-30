@@ -92,7 +92,7 @@ Thuật toán 3. Huấn luyện bằng Mini-batch Gradient Descent với Momentu
 06      Với mỗi batch (X_B, y_B) có trọng số s_B:
 07          Tính đầu ra Ŷ từ Z = X_B·W + b.
 08          E ← (Ŷ − y_B), nhân từng dòng với trọng số của mẫu.
-09          g_W ← X_Bᵀ·E / tổng(s_B); g_b ← tổng(E) / tổng(s_B).
+09          g_W ← X_Bᵀ·E / tổng(s_B); g_b ← tổng theo cột(E) / tổng(s_B).
 10          Nếu dùng phạt L2: g_W ← g_W + α·W.
 11          V_W ← μ·V_W − η·g_W; V_b ← μ·V_b − η·g_b.
 12          W ← W + V_W; b ← b + V_b.

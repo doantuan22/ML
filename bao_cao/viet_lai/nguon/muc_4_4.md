@@ -13,7 +13,7 @@ Bảng: Chỉ số chính của năm task trên tập train và tập validation
 | 4. Cảm xúc | Softmax Regression | macro-F1 | 0,7982 | 0,7393 | Accuracy 0,8286 |
 | 5. Cần phản hồi gấp | Logistic Regression | PR-AUC | 0,8515 | 0,7847 | Accuracy 0,9619 |
 
-Hai task về đơn đặt phòng có chênh lệch lớn hơn giữa tập train và tập validation: F1 của Task 1 giảm 0,1584 và macro-F1 của Task 2 giảm 0,0930. Ở nhóm đánh giá, macro-F1 của Task 4 giảm 0,0589, PR-AUC của Task 5 giảm 0,0668 và MAE của Task 3 tăng 0,0226 sao.
+Hai task về đơn đặt phòng có chênh lệch lớn hơn giữa tập train và tập validation: F1 của Task 1 (Có hủy không) giảm 0,1584 và macro-F1 của Task 2 (Thời điểm hủy) giảm 0,0930. Ở nhóm đánh giá, macro-F1 của Task 4 (Cảm xúc) giảm 0,0589, PR-AUC của Task 5 (Cần phản hồi gấp) giảm 0,0668 và MAE của Task 3 (Số sao) tăng 0,0226 sao.
 
 Task 1, Task 2 và Task 5 có thêm bước hậu xử lý trước khi ứng dụng kết luận. @bang-diem-ung-dung so sánh điểm của ba task này theo hai cách tính ở mục 4.3.
 
@@ -94,4 +94,4 @@ Bảng: Kết quả theo lớp của Task 4 trên tập validation {#bang-cam-xu
 
 Ở ngưỡng này, mô hình phát hiện 1.311 đánh giá khẩn, bỏ sót 145 và gắn cờ tổng cộng 2.512 đánh giá, bằng 11,16% tập validation. Trong 1.201 đánh giá bị gắn cờ nhầm, 761 là đánh giá 2 sao, 312 là 3 sao, 70 là 4 sao và 58 là 5 sao.
 
-**Kết quả ghép.** Ứng dụng đối chiếu kết quả của ba task và báo mâu thuẫn ở 97 trong 22.500 đánh giá (0,43%). Trong đó, 75 đánh giá có cảm xúc Tiêu cực nhưng được chấm từ 3,5 sao trở lên, 22 đánh giá bị gắn cờ khẩn nhưng có cảm xúc Tích cực. Ở nhóm mâu thuẫn, MAE của số sao là 1,1340 so với 0,4776 ở phần còn lại, accuracy của cảm xúc là 0,3505 so với 0,8307. Cảnh báo mâu thuẫn chỉ ra đúng những đánh giá mà mô hình dễ sai.
+**Kết quả ghép.** Ứng dụng đối chiếu kết quả của ba task và báo mâu thuẫn ở 97 trong 22.500 đánh giá (0,43%). Trong đó, 75 đánh giá có cảm xúc Tiêu cực nhưng được chấm từ 3,5 sao trở lên, 22 đánh giá bị gắn cờ khẩn nhưng có cảm xúc Tích cực. Ở nhóm mâu thuẫn, MAE của số sao là 1,1340 so với 0,4776 ở phần còn lại, accuracy của cảm xúc là 0,3505 so với 0,8307. Nhóm có cảnh báo mâu thuẫn có sai số cao hơn, nhưng cảnh báo không bao quát phần lớn lỗi: 3.793 trong 3.856 đánh giá bị dự đoán sai cảm xúc nằm ngoài nhóm này.

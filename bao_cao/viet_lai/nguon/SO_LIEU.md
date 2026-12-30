@@ -128,3 +128,8 @@ AMD Ryzen 7 7735HS (8 nhân, 16 luồng), 16 GB RAM, Windows 11, huấn luyện 
 ## Hạn chế của đánh giá
 
 Các mô hình chưa được chấm trên tập test. Validation được dùng để chọn cấu hình, hiệu chỉnh và chọn ngưỡng. `country` có thể được cập nhật khi khách nhận phòng, dữ liệu không cho cách kiểm chứng. Hai bộ dữ liệu không có khóa chung.
+
+## Bổ sung khi soát lại (31/12)
+
+- Task 2, validation: 2.761 trong 3.600 đơn hủy có `lead_time` > 30, trong đó lớp Sớm 1.923 (69,6%). Cả 340 đơn Vừa bị xếp sang Sớm (nhãn từ xác suất thô) đều có `lead_time` > 30.
+- Task 4, validation: 3.856 đánh giá sai cảm xúc; 63 nằm trong 97 đánh giá mâu thuẫn, 3.793 nằm ngoài.

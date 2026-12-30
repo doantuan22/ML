@@ -14,7 +14,7 @@ Bảng: Chỉ số chính của năm task {#bang-chi-so-chinh cot=4.8,3,8.2}
 Kết quả được báo cáo theo hai cách tính trên cùng tập validation:
 
 - **Điểm khi chọn cấu hình:** dùng xác suất do mô hình trả về trực tiếp (xác suất thô). Bài toán hai lớp lấy ngưỡng 0,5, bài toán ba lớp lấy lớp có xác suất lớn nhất.
-- **Điểm khi ứng dụng kết luận:** dùng đúng xác suất và ngưỡng của ứng dụng. Task 1 và Task 2 dùng xác suất đã hiệu chỉnh, Task 5 dùng ngưỡng 0,1366. Với Task 3 và Task 4, hai cách tính cho cùng kết quả.
+- **Điểm khi ứng dụng kết luận:** dùng đúng xác suất và ngưỡng của ứng dụng. Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) dùng xác suất đã hiệu chỉnh, Task 5 (Cần phản hồi gấp) dùng ngưỡng 0,1366. Với Task 3 (Số sao) và Task 4 (Cảm xúc), hai cách tính cho cùng kết quả.
 
 ### Chỉ số cho bài toán phân loại
 

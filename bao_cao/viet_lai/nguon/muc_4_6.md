@@ -27,9 +27,9 @@ Trên tập validation, cả năm task đều tốt hơn baseline, nhưng mức 
 
 ### Nguyên nhân của kết quả
 
-**Task 1.** Độ quan trọng phân tán trên nhiều đặc trưng: `lead_time` 0,1625, quốc gia PRT 0,1026, `adr` 0,0835, số yêu cầu đặc biệt 0,0661 và tuần đến 0,0607. Dữ liệu không ghi lý do hủy, chẳng hạn khách đổi kế hoạch, nên hai đơn có thông tin giống nhau vẫn có thể có kết quả khác nhau.
+**Task 1.** Độ quan trọng phân tán trên nhiều đặc trưng: `lead_time` 0,1625, quốc gia PRT 0,1026, `adr` 0,0835, số yêu cầu đặc biệt 0,0661 và tuần đến 0,0607. Dữ liệu không ghi lý do hủy, nên các đơn giống nhau ở mọi đặc trưng đầu vào vẫn có thể mang nhãn khác nhau.
 
-**Task 2.** Số ngày đặt trước chiếm 0,5224 tổng độ quan trọng. Đơn đặt trước không quá 30 ngày không thể thuộc lớp Sớm, nên đặc trưng này loại được một lớp. Đơn đặt trước nhiều ngày có thể bị hủy ở bất kỳ thời điểm nào, và mô hình nghiêng về lớp Sớm là lớp đông nhất. Đây là một lý do khiến 340 trong 961 đơn Vừa bị xếp sang lớp Sớm.
+**Task 2.** Số ngày đặt trước chiếm 0,5224 tổng độ quan trọng. Đơn đặt trước không quá 30 ngày không thể thuộc lớp Sớm, nên đặc trưng này loại được một lớp. Đơn đặt trước hơn 30 ngày có thể thuộc cả ba lớp. Trong nhóm này trên tập validation, lớp Sớm chiếm 69,6% (1.923 trong 2.761 đơn), và cả 340 đơn Vừa bị xếp nhầm sang lớp Sớm đều thuộc nhóm này.
 
 **Các task về đánh giá.** Mô hình dựa nhiều vào những từ có sắc thái rõ. Ở Task 5, hệ số lớn nhất thuộc về “dirty” (7,06), “worst” (6,32) và “rude” (6,01), hệ số nhỏ nhất thuộc về “great” (−8,10). Ở Task 4, lớp Trung lập gắn với “average” (4,63), “however” (2,76) và “but” (2,50). Các từ chuyển ý này cũng có thể xuất hiện trong đánh giá Tích cực có kèm một lời chê. TF-IDF chỉ dùng từ đơn và cụm hai từ, không biểu diễn được quan hệ giữa các ý trong cả đoạn.
 

@@ -58,7 +58,7 @@ Phân bố số sao làm hai nhãn phân loại mất cân bằng. Lớp Tích c
 
 - Với đơn đặt phòng, cột phân loại, quốc gia và mã đại lý được mã hóa bằng One-hot Encoding. Cột số giữ nguyên thang đo vì cây chỉ so sánh giá trị với ngưỡng chia.
 - Với đánh giá, văn bản được biểu diễn bằng TF-IDF trên từ đơn và cụm hai từ. Stop words được giữ lại vì danh sách mặc định chứa các từ phủ định như “not” và “never”.
-- Các đặc trưng khen chê, phủ định và độ dài của Task 3 và Task 4 được đưa về đoạn $[-1, 1]$ để cùng cỡ với giá trị TF-IDF.
+- Các đặc trưng thống kê văn bản, gồm bốn đặc trưng khen chê ở Task 3 và bảy đặc trưng khen chê, phủ định, độ dài ở Task 4, được đưa về đoạn $[-1, 1]$ để cùng cỡ với giá trị TF-IDF.
 - Chuẩn hóa z-score chỉ áp dụng cho nhãn `Rating` khi huấn luyện Task 3.
 
 ### Phương pháp chia tập dữ liệu

@@ -17,9 +17,9 @@ Bảng: Đầu vào, nhiệm vụ và kết quả của từng tầng {#bang-tha
 |---|---|---|
 | Dữ liệu gốc | Nhận dữ liệu nhập trực tiếp hoặc đọc tệp CSV | Đơn đặt phòng hoặc nhận xét tiếng Anh |
 | Tiền xử lý | Chuẩn hóa mã, tính đặc trưng của đơn hoặc chuẩn hóa văn bản | Các trường của đơn hoặc văn bản đã làm sạch |
-| Biến đổi đặc trưng | Mã hóa biến phân loại hoặc biểu diễn văn bản bằng số | Ma trận đặc trưng của từng task |
+| Biến đổi đặc trưng | Mã hóa biến phân loại, giữ nguyên biến số hoặc biểu diễn văn bản bằng TF-IDF và thống kê văn bản | Ma trận đặc trưng của từng task |
 | Mô hình | Ước tính xác suất các lớp hoặc hồi quy số sao | Xác suất hoặc số sao dự đoán |
-| Hậu xử lý | Hiệu chỉnh xác suất hủy, áp dụng ngưỡng và đối chiếu dự đoán | Mức rủi ro, tiền nguy cơ mất, việc nên làm hoặc cờ khẩn và cảnh báo mâu thuẫn |
+| Hậu xử lý | Hiệu chỉnh xác suất của Task 1 và Task 2, áp dụng ngưỡng và đối chiếu dự đoán | Thời điểm hủy, khả năng hủy sát ngày, mức rủi ro, tiền nguy cơ mất, việc nên làm hoặc cờ khẩn và cảnh báo mâu thuẫn |
 | Ứng dụng | Hiển thị từng kết quả hoặc sắp xếp danh sách | Chi tiết một mẫu hoặc danh sách theo thứ tự ưu tiên |
 
 Bốn mô hình đảm nhiệm năm task trong @bang-kien-truc. Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) với hai nhãn và hai cấu hình khác nhau. Task 1 học trên cả đơn hủy và đơn không hủy. Task 2 chỉ học trên đơn đã hủy.
@@ -37,7 +37,7 @@ Bảng: Nhãn, mô hình và đầu ra của từng task {#bang-kien-truc cot=3.
 
 **Luồng đơn đặt phòng.**
 
-1. Hệ thống chuẩn hóa mã bữa ăn và quốc gia, tính tổng số đêm, tổng số khách và ngày đặt.
+1. Hệ thống chuẩn hóa mã bữa ăn và quốc gia, tính tổng số đêm, tổng số khách, các thông tin lịch và các cờ trẻ em, đại lý, công ty.
 2. Hai pipeline cùng nhận dữ liệu của đơn. Mỗi pipeline chọn và mã hóa các trường theo cấu hình riêng.
 3. Ứng dụng dự đoán có hủy khi xác suất hủy đã hiệu chỉnh từ 0,5 trở lên. Thời điểm hủy là lớp có xác suất đã hiệu chỉnh cao nhất trong ba lớp của Task 2. Kết quả này luôn được hiểu theo điều kiện khách hủy đơn.
 4. Khi xử lý tệp CSV, ứng dụng chỉ hiển thị các đơn có ngày đến sau ngày được chọn và xếp theo tiền nguy cơ mất giảm dần. Nhân viên có thể xuất danh sách ra tệp CSV.
