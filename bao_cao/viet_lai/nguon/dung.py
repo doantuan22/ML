@@ -94,6 +94,8 @@ def dung(ten, khoi, so_bang, so_hinh, registry, math_conv):
     for p in doc.paragraphs:                       # giãn dòng 1,3 cho phần chữ
         if p.style.name == "Normal" and p.paragraph_format.line_spacing == 1.5:
             p.paragraph_format.line_spacing = 1.3
+        if p.style.name == "Heading 1" and p.text.startswith("PHỤ LỤC B"):      # phụ lục B chỉ một dòng: không sang trang
+            p.paragraph_format.page_break_before = False
     out = NGUON.parent / ten_file
     doc.save(str(out))
     print(f"Đã tạo {out.relative_to(BAO_CAO.parent)}")

@@ -2,37 +2,37 @@
 
 ## Những kết quả đã triển khai được
 
-Nhóm đã xây dựng hệ thống hỗ trợ vận hành khách sạn gồm ứng dụng 6 màn hình (quản lý đơn và phân tích đánh giá) cùng giao diện huấn luyện, chấm validation và chốt mô hình. Quy trình xử lý 87.211 đơn hợp lệ, 150.000 đánh giá và 1.537 cặp khách sạn và đêm theo tập chia 70/15/15. Nhóm tự cài đặt sáu thuật toán bằng NumPy cùng baseline, chốt chín mô hình cho bảy bài toán (tiền xử lý trên train, hậu xử lý trên validation), kèm 26 hàm kiểm thử chống rò rỉ; bộ mô hình chưa chấm trên tập test.
+Nhóm đã xây dựng một hệ thống hỗ trợ vận hành khách sạn gồm hai chức năng: quản lý đơn đặt phòng và phân tích đánh giá của khách. Hệ thống dùng chín mô hình cho bảy bài toán. Sáu thuật toán Decision Tree, Random Forest, Ridge, Lasso, Logistic và Softmax Regression đều do nhóm tự cài đặt bằng NumPy.
+
+Quy trình đi từ làm sạch dữ liệu, chia tập, huấn luyện, chọn cấu hình đến hậu xử lý và đưa mô hình vào ứng dụng. Nhân viên có thể nhập một lô đơn hoặc một lô đánh giá để nhận danh sách ưu tiên, hoặc kiểm tra riêng từng trường hợp.
 
 ## Mức độ hoàn thành mục tiêu
 
-@bang-muc-tieu đối chiếu kết quả đạt được với các mục tiêu ở Chương 1.
+@bang-muc-tieu đối chiếu kết quả trên tập validation với các mục tiêu nêu ở Chương 1.
 
-Bảng: Mức độ hoàn thành các mục tiêu trên tập validation {#bang-muc-tieu cot=25,55,20}
-| Mục tiêu | Kết quả trên validation và hệ thống | Mức độ |
+Bảng: Mức độ hoàn thành các mục tiêu {#bang-muc-tieu cot=5,7.5,3.5}
+| Mục tiêu | Kết quả trên tập validation | Mức độ |
 |---|---|---|
-| Hai chức năng ứng dụng | Ứng dụng 6 màn hình tích hợp 9 mô hình: rủi ro, tiền mất, hành động, dự báo phòng, cờ khẩn, cảm xúc, số sao. | Đạt |
-| Vượt baseline trên validation | Cả 8 mô hình vượt baseline: F1 0,7014; macro-F1 0,6985 và 0,7393; MAE phòng 6,40; 8,08; 12,80 (so với 40,42); PR-AUC 0,8698; MAE sao 0,4805. | Đạt |
-| Cao precision ≥ 80%, Thấp hủy ≤ 7% | Xác suất hủy F1 0,7014; sau hiệu chỉnh Sigmoid đạt trung bình 0,2750. Ngưỡng 0,2648 và 0,6457 cho Cao hủy 80,0%, Thấp 6,99%. | Đạt trên validation |
-| Thời điểm hủy và luật dễ đọc | Thời điểm hủy macro-F1 0,6985. Cây luật sâu 6 (≥ 200 đơn/lá) đạt F1 0,5743 với 47 lá (4 Cao, 29 Trung bình, 14 Thấp). | Đạt một phần (47 lá khó rà; Vừa yếu) |
-| Đánh giá khẩn recall ≥ 90% | PR-AUC 0,8698; tại ngưỡng 0,2016 trên validation đạt recall 0,9002, precision 0,6722 (gắn cờ 17,95% đánh giá). | Đạt recall; precision còn thấp |
-| Dự báo phòng ba mốc 7, 14, 30 ngày | MAE 6,40; 8,08; 12,80 phòng (R² 0,9696; 0,9520; 0,8735); biên 15,96; 19,36; 33,76; sức chứa 225 và 184 phòng. | Đạt một phần (bias âm; phủ thu–đông) |
-| Cảm xúc, số sao và chống rò rỉ | Cảm xúc macro-F1 0,7393 (accuracy 0,8286); số sao MAE 0,4805 (R² 0,7114); 26 hàm kiểm thử chống rò rỉ. | Đạt một phần (Trung lập yếu) |
+| Nhóm Thấp có tỷ lệ hủy không quá 7%, nhóm Cao ít nhất 80% | Nhóm Thấp 6,99%, nhóm Cao 80,0% | Đạt |
+| Dự đoán thời điểm hủy, trả về luật kèm gợi ý xử lý | macro-F1 0,6985; cây luật 47 lá, mỗi lá có một gợi ý | Đạt một phần: lớp Vừa còn yếu, cây còn nhiều lá |
+| Dự báo số phòng tốt hơn baseline ở ba mốc | MAE 6,40; 8,08 và 12,80 phòng, baseline 40,42 phòng | Đạt |
+| Nhận diện ít nhất 90% đánh giá khẩn | Recall 0,9002, precision 0,6722 | Đạt |
+| Cảm xúc và số sao tốt hơn baseline | macro-F1 0,7393 so với 0,2816; MAE 0,4805 so với 0,9043 sao | Đạt |
 
 ## Những hạn chế còn tồn tại
 
-1. **Xác suất hủy còn overfitting:** F1 giảm từ 0,8598 (train) xuống 0,7014 (validation), chênh 0,1585; thời điểm hủy và cảm xúc chênh 0,0930 và 0,0589.
-2. **Lớp Trung lập và Vừa yếu:** Cảm xúc Trung lập F1 0,5260; thời điểm hủy lớp Vừa F1 0,5884 và recall Sát ngày 0,5936; precision khẩn 0,6722 tại recall 90%.
-3. **Cây luật 47 lá khó rà bằng tay:** Độ sâu 6 tạo 93 nút và 47 lá nên khó rà soát thủ công từng nhánh điều kiện.
-4. **Ngưỡng và biên chọn trên chính validation:** Hiệu chỉnh, ngưỡng và biên đều dùng chung validation chọn mô hình nên điểm có thể lạc quan; chưa có cross-validation và chưa chấm trên tập test.
-5. **Chỉ hai khách sạn và văn bản tiếng Anh:** Đơn chỉ từ City và Resort Hotel (2015–2017); đánh giá chỉ tiếng Anh, chưa rõ nguồn; Lasso giữ đủ 10.004 hệ số.
-6. **Bảng theo đêm dùng xác suất hủy từ mô hình chia ngẫu nhiên:** Validation chỉ có 362 đêm thu–đông với bias âm (−0,88 đến −1,71 phòng), còn số hủy dự kiến lấy từ mô hình chia ngẫu nhiên theo nhóm.
+- **Overfitting:** F1 của mô hình xác suất hủy giảm từ 0,8598 trên tập train xuống 0,7014 trên tập validation.
+- **Các lớp ở giữa khó nhận diện:** lớp Vừa của thời điểm hủy và lớp Trung lập của cảm xúc có F1 thấp nhất trong từng bài toán.
+- **Cây luật khó rà soát:** 47 lá là quá nhiều để nhân viên kiểm tra thủ công toàn bộ luật.
+- **Đánh giá chưa độc lập:** cấu hình, ngưỡng và biên an toàn đều được chọn trên cùng tập validation. Các mô hình đã chốt chưa được chấm trên tập test, nên kết quả có thể lạc quan hơn thực tế.
+- **Phạm vi dữ liệu hẹp:** dữ liệu chỉ có hai khách sạn và các đánh giá tiếng Anh. Tập validation của bài toán dự báo phòng chỉ gồm các đêm từ tháng 9 đến tháng 2.
+- **Chia tập chưa thống nhất theo thời gian:** bảng theo đêm được chia theo thời gian, nhưng số hủy dự kiến lấy từ mô hình học trên các đơn chia ngẫu nhiên.
 
 ## Hướng cải tiến mô hình
 
-1. **Giảm overfitting:** Giới hạn `max_depth`, tăng `min_samples_leaf` cho Random Forest; tăng phạt L1/L2 cho mô hình văn bản và tăng `alpha` của Lasso.
-2. **Cải thiện lớp yếu:** Thêm đặc trưng tương tác (`lead_time`, loại cọc, kênh đặt) cho lớp Vừa, cụm rào đón cho Trung lập và tinh chỉnh trọng số lớp.
-3. **Thu gọn cây luật:** Giảm `max_depth` xuống 4–5 hoặc tỉa nhánh sau huấn luyện để đưa cây về 15–20 lá dễ rà bằng tay nhưng giữ lá rủi ro Cao.
-4. **Tách tập hiệu chỉnh và kiểm định độc lập:** Tách riêng tập chọn ngưỡng/hiệu chỉnh khỏi validation; thêm cross-validation theo nhóm và chấm một lần trên tập test.
-5. **Mở rộng dữ liệu và ngôn ngữ:** Bổ sung dữ liệu nhiều khách sạn qua nhiều mùa, xác minh nguồn đánh giá và hỗ trợ tiền xử lý đa ngôn ngữ.
-6. **Đồng bộ chia theo thời gian:** Tính xác suất hủy ngoài mẫu theo thời gian cho bảng theo đêm, thêm mô hình dưới 7 ngày và kẹp dự báo theo sức chứa.
+- **Giảm overfitting cho Random Forest:** thử giới hạn độ sâu, tăng số mẫu tối thiểu mỗi lá và kiểm tra lại bằng cross-validation theo nhóm đơn.
+- **Cải thiện lớp Vừa và lớp Trung lập:** xem lại các mẫu bị nhầm, bổ sung đặc trưng phân biệt hai lớp này và thử các mức trọng số lớp khác nhau.
+- **Rút gọn cây luật:** tỉa các nhánh có cùng gợi ý xử lý để giảm số lá mà không làm thay đổi hành động đề xuất.
+- **Đánh giá độc lập:** tách riêng một phần dữ liệu để hiệu chỉnh và chọn ngưỡng, sau đó chấm mô hình cuối cùng một lần trên tập test.
+- **Mở rộng dữ liệu:** thu thập đơn của nhiều khách sạn trong nhiều năm, bổ sung sức chứa thật và đánh giá bằng tiếng Việt.
+- **Chia theo thời gian cho toàn bộ quy trình:** huấn luyện mô hình xác suất hủy chỉ trên các đơn trước ngày quan sát rồi mới tính số hủy dự kiến cho bảng theo đêm.

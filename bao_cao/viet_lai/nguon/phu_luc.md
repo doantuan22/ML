@@ -20,71 +20,81 @@
 
 # PHỤ LỤC A. SOURCE CODE
 
-Mã nguồn tách riêng giao diện (`app/`), mô-đun thuật toán (`src/`), mô hình (`models/`) và kiểm thử (`tests/`). Cây thư mục rút gọn và @bang-vai-tro tóm tắt các thành phần chính.
+Cấu trúc thư mục chính của dự án như sau. @bang-vai-tro nêu vai trò của từng phần.
 
 ```
-.
-├── app/               (hotel_app.py, train_ui.py, ui_common.py)
-├── bao_cao/           (tài liệu báo cáo và công cụ dựng Word)
-├── data/raw/          (hotel_bookings.csv; file đánh giá ngoài Git)
-├── docs/              (tài liệu EDA, tiền xử lý, nhật ký train, validation)
-├── models/            (final/, runs/, logs/ cho 9 tác vụ)
-├── reports/figures/   (biểu đồ EDA)
-├── src/               (lexicon/, log_run/, các mô-đun xử lý và mô hình)
-├── tests/             (test_no_leakage.py)
-├── requirements.txt
-└── run_all.sh
+ML/
+├── app/               Ứng dụng khách sạn và giao diện huấn luyện
+├── data/raw/          Dữ liệu gốc
+├── docs/              Tài liệu khảo sát, tiền xử lý, nhật ký huấn luyện
+├── models/            final/ (đã chốt), runs/ (các lần chạy), logs/
+├── reports/figures/   Biểu đồ khảo sát dữ liệu
+├── src/               Xử lý dữ liệu, thuật toán, đánh giá
+├── tests/             Kiểm thử chống rò rỉ dữ liệu
+├── requirements.txt   Phiên bản thư viện
+└── run_all.sh         Chạy toàn bộ quy trình
 ```
 
-Bảng: Vai trò của các thành phần chính trong mã nguồn {#bang-vai-tro cot=34,66}
+Bảng: Vai trò của các thành phần chính trong mã nguồn {#bang-vai-tro cot=7,9}
 | Thành phần | Vai trò |
 |---|---|
-| `app/` (`hotel_app.py`, `train_ui.py`, `ui_common.py`) | Giao diện vận hành 6 màn hình và giao diện train/validation/chốt mô hình bằng Tkinter. |
-| `src/` (dữ liệu: `config.py`, `clean.py`, `labels.py`, `features.py`, `nightly.py`, `tasks.py`) | Tham số và ngưỡng; làm sạch, gán nhãn, chia 70/15/15; tạo đặc trưng trên train; dựng bảng theo đêm. |
-| `src/` (huấn luyện: `train_*.py`, `fit.py`, `runs.py`, `do_cau_hinh.py`) | Tự cài đặt 6 thuật toán và baseline bằng NumPy; giao diện dòng lệnh, dò cấu hình, lưu từng lần chạy. |
-| `src/` (đánh giá: `validate.py`, `finalize.py`, `calibrate.py`, `metrics.py`, `actions.py`, `interpret.py`, `test.py`) | Chấm validation, hiệu chỉnh xác suất, chọn ngưỡng và biên, gán hành động lá cây, diễn giải, chạy tập test. |
-| `src/` (tiện ích: `eda_*.py`, `revenue.py`, `make_demo.py`, `report_utils.py`, `lexicon/`, `log_run/`) | Thống kê EDA; tính tiền mất và đơn nhận thêm; tạo dữ liệu mẫu; từ điển Hu & Liu và ghi nhật ký. |
-| `models/` (`final/`, `runs/`, `logs/`) | Lưu mô hình chốt, hồ sơ các lần chạy và nhật ký chi tiết. |
-| `tests/`, `run_all.sh`, `requirements.txt`, `docs/` | Kiểm thử chống rò rỉ (`test_no_leakage.py`), kịch bản chạy toàn bộ, thư viện ghim phiên bản, tài liệu. |
+| `app/hotel_app.py` | Ứng dụng cho nhân viên khách sạn |
+| `app/train_ui.py` | Giao diện chỉnh tham số, huấn luyện, xem kết quả và chốt mô hình |
+| `src/clean.py`, `src/labels.py` | Làm sạch dữ liệu, tạo nhãn, chia tập |
+| `src/features.py`, `src/nightly.py` | Tạo đặc trưng, dựng bảng theo đêm |
+| `src/train_*.py` | Sáu thuật toán tự cài đặt và mô hình dummy |
+| `src/validate.py`, `src/metrics.py` | Chấm mô hình trên tập validation |
+| `src/finalize.py`, `src/calibrate.py` | Hiệu chỉnh xác suất, chọn ngưỡng, lưu mô hình cuối |
+| `src/revenue.py`, `src/actions.py` | Tính tiền có thể mất, số đơn nhận thêm, hành động theo lá |
 
 # PHỤ LỤC B. LINK GITHUB
 
-Kho mã nguồn của dự án được lưu trữ tại: https://github.com/doantuan22/ML
-
-Kho lưu trữ gồm mã nguồn (`app/`, `src/`, `tests/`), kịch bản `run_all.sh`, `requirements.txt`, các mô hình và nhật ký trong `models/`, tài liệu `docs/` và `data/raw/hotel_bookings.csv`. Tệp `tripadvisor_hotel_reviews.csv` (~127 MB, vượt giới hạn 100 MB của GitHub) không có trên Git và cần đặt vào `data/raw/` trước khi chạy quy trình làm sạch.
+Mã nguồn của dự án: https://github.com/doantuan22/ML
 
 # PHỤ LỤC C. HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI
 
-Hệ thống dùng Python 3.14; các tệp `.pkl` yêu cầu đúng phiên bản thư viện trong `requirements.txt` (như `scikit-learn==1.10.0`).
-
-**Bước 1. Tải mã nguồn:** Chạy `git clone https://github.com/doantuan22/ML.git` và `cd ML`.
-
-**Bước 2. Tạo môi trường Python 3.14 và cài thư viện** (Linux/macOS thay dòng kích hoạt bằng `source .venv/bin/activate`):
+**Bước 1.** Tải mã nguồn, tạo môi trường Python 3.14 và cài thư viện. Cần giữ đúng phiên bản trong `requirements.txt` để nạp được các mô hình đã lưu.
 
 ```
+git clone https://github.com/doantuan22/ML.git
+cd ML
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-**Bước 3. Đặt dữ liệu vào `data/raw/`:** Kiểm tra `hotel_bookings.csv` (có sẵn trên Git) và chép thêm `tripadvisor_hotel_reviews.csv` vào `data/raw/`.
+**Bước 2.** Chép tệp `tripadvisor_hotel_reviews.csv` vào `data/raw/`. Tệp này vượt giới hạn dung lượng của GitHub nên không có trong kho mã. Tệp `hotel_bookings.csv` đã có sẵn.
 
-**Bước 4. Làm sạch dữ liệu, chia tập và kiểm thử:** Chạy `python -m src.clean` và `python -m pytest -q tests` (tạo EDA tùy chọn bằng `python -m src.eda_booking` và `python -m src.eda_reviews`).
-
-**Bước 5. Chạy ứng dụng và giao diện huấn luyện:** Chạy `python app/hotel_app.py` (nạp `models/final/` và `data/demo/`, tạo mẫu bằng `python -m src.make_demo`) và `python app/train_ui.py` (không có nút chạy test).
-
-**Bước 6. Chạy lại toàn bộ và tái tạo cấu hình chốt:** Dùng Git Bash/WSL chạy `bash run_all.sh` (hoặc `--smoke` ghi vào `HOTEL_ML_MODEL_DIR`; không chạy `src.test`). Vì lưới `src/config.py` chưa gồm một số tham số chốt (`criterion=entropy`, `max_features=0.33`, `voting=soft`, `max_depth=12`, `batch_size=128`, `alpha=0.05/0.3`, `max_features=20000`, `learning_rate=0.5`), `run_all.sh` sinh cấu hình khác mô hình chốt. Để train lại đúng cấu hình (`docs/train_29122026.md` mục 5.2), truyền trực tiếp tham số từ `models/final/*.json` (xem cờ bằng `--help`), rồi chạy `validate` và `finalize --best` (ví dụ `du_bao_phong_k7`):
+**Bước 3.** Làm sạch dữ liệu, chia tập, chạy kiểm thử và tạo dữ liệu minh họa cho ứng dụng.
 
 ```
-bash run_all.sh                      # chạy thử: bash run_all.sh --smoke
-python -m src.train_ridge --task du_bao_phong_k7 --learning_rate 0.01 --lr_schedule constant --power_t 0.5 --epochs 1000 --batch_size 128 --momentum 0.5 --early_stopping False --validation_fraction 0.1 --n_iter_no_change 5 --tol 1e-06 --fit_intercept True --shuffle True --random_state 42 --alpha 0.05
+python -m src.clean
+python -m pytest -q tests
+python -m src.make_demo
+```
+
+**Bước 4.** Mở ứng dụng khách sạn hoặc giao diện huấn luyện.
+
+```
+python app/hotel_app.py
+python app/train_ui.py
+```
+
+**Bước 5 (tùy chọn).** Huấn luyện lại một mô hình đúng cấu hình đã chốt. Các tham số nằm trong `models/final/`. Ví dụ với dự báo phòng ở mốc 7 ngày, trong đó `<mã lần chạy>` là tên được in ra sau khi huấn luyện:
+
+```
+python -m src.train_ridge --task du_bao_phong_k7 --alpha 0.05 ^
+    --learning_rate 0.01 --epochs 1000 --batch_size 128 ^
+    --momentum 0.5 --tol 1e-06
 python -m src.validate --task du_bao_phong_k7
-python -m src.finalize --best --task du_bao_phong_k7
+python -m src.finalize --task du_bao_phong_k7 --run <mã lần chạy>
 ```
+
+Lệnh `bash run_all.sh` chạy lại toàn bộ quy trình trên lưới tham số mặc định. Lưới này không chứa đủ các giá trị đã chốt và lệnh sẽ ghi đè `models/final/`, nên cần sao lưu thư mục này trước. Có thể chạy thử với `bash run_all.sh --smoke`; chế độ này ghi vào thư mục tạm.
 
 # PHỤ LỤC D. KẾT QUẢ THỰC NGHIỆM BỔ SUNG
 
-Các bảng dưới đây trích từ `models/final/*.json` và `models/runs/**`, bổ sung cho các bảng đã có ở Chương 4. @bang-phu-phan-loai và @bang-phu-hoi-quy ghi các chỉ số phụ trên tập validation.
+Phần này bổ sung các chỉ số chưa nêu ở Chương 4. @bang-phu-phan-loai và @bang-phu-hoi-quy ghi các chỉ số phụ trên tập validation.
 
 Bảng: Chỉ số phụ trên tập validation của các mô hình phân loại {#bang-phu-phan-loai cot=24,14,15,15,14,18}
 | Mô hình | Accuracy | ROC-AUC | PR-AUC | Brier | Log loss |
@@ -103,7 +113,7 @@ Bảng: Chỉ số sai số bổ sung trên tập validation của các mô hìn
 | Phòng 30 ngày | 16,6906 | 0,8735 | 9,7369 | 52,3120 | −1,7115 |
 | Số sao | 0,6359 | 0,7114 | 0,4023 | 3,6590 | 0,0220 |
 
-@bang-top-dac-trung tổng hợp ba đặc trưng quan trọng nhất hoặc từ có hệ số lớn nhất của 9 mô hình.
+@bang-top-dac-trung liệt kê các đặc trưng có độ quan trọng hoặc hệ số lớn nhất của từng mô hình.
 
 Bảng: Ba đặc trưng quan trọng nhất hoặc từ có hệ số lớn nhất {#bang-top-dac-trung cot=22,20,58}
 | Mô hình | Căn cứ | Ba đặc trưng / từ nổi bật nhất |
@@ -111,10 +121,10 @@ Bảng: Ba đặc trưng quan trọng nhất hoặc từ có hệ số lớn nh�
 | Xác suất hủy | Độ quan trọng | `lead_time` (0,1625), `country_PRT` (0,1026), `adr` (0,0835) |
 | Thời điểm hủy | Độ quan trọng | `lead_time` (0,5224), `adr` (0,0684), `total_nights` (0,0562) |
 | Cây luật rủi ro | Độ quan trọng | `country_PRT` (0,2451), `total_of_special_requests` (0,2107), `lead_time` (0,1805) |
-| Phòng 7 / 14 / 30 ngày | Hệ số chuẩn hóa | `log_otb` (12,6594 / 15,1641 / 13,9823), `otb_k` (12,1819 / 10,0857 / 8,8944), `otb_(k+7)` (11,4233 / 9,5509 / 8,6353) |
-| Đánh giá khẩn | Hệ số (dương / âm) | Dương: `"not"` (6,61), `"dirty"` (6,38), `"rude"` (5,84); Âm: `"great"` (−8,80), `"comfortable"` (−6,40), `"excellent"` (−5,98) |
-| Cảm xúc | Hệ số theo lớp | Tích cực: `"great"` (3,77), `"excellent"` (3,48), `"perfect"` (3,00); Tiêu cực: `"not stay"` (3,59), `"better"` (3,02), `"dirty"` (2,85); Trung lập: `"average"` (4,63), `"however"` (2,76), `"but"` (2,50) |
-| Số sao | Hệ số (tăng / giảm) | Tăng: `"not disappointed"` (2,03), `"minor"` (1,67), `"excellent"` (1,58); Giảm: `"refund"` (−2,79), `"worst"` (−2,61), `"not recommend"` (−2,56) |
+| Phòng 7 / 14 / 30 ngày | Hệ số chuẩn hóa | `log_otb` (12,66 / 15,16 / 13,98), `otb_k` (12,18 / 10,09 / 8,89), `otb_(k+7)` (11,42 / 9,55 / 8,64) |
+| Đánh giá khẩn | Hệ số (dương / âm) | Dương: “not” (6,61), “dirty” (6,38), “rude” (5,84); Âm: “great” (−8,80), “comfortable” (−6,40), “excellent” (−5,98) |
+| Cảm xúc | Hệ số theo lớp | Tích cực: “great” (3,77), “excellent” (3,48), “perfect” (3,00); Tiêu cực: “not stay” (3,59), “better” (3,02), “dirty” (2,85); Trung lập: “average” (4,63), “however” (2,76), “but” (2,50) |
+| Số sao | Hệ số (tăng / giảm) | Tăng: “not disappointed” (2,03), “minor” (1,67), “excellent” (1,58); Giảm: “refund” (−2,79), “worst” (−2,61), “not recommend” (−2,56) |
 
 @bang-thoi-gian-epoch ghi thời gian train, số epoch và cấu trúc của 9 mô hình.
 
