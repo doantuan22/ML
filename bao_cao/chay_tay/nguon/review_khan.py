@@ -11,19 +11,24 @@ import pandas as pd
 
 from chung import GOC, TaiLieu, doc_bang, khop, mo_hinh_chot, nguyen, so, tex, vec
 
+from src.clean import normalize_text
+from src.danh_gia import find_conflict, predict_reviews
 from src.features import tfidf_vectorizer
+from src.labels import urgent_label
+from src.metrics import ordered_proba
 from src.train_logistic import ConvergenceWarning, LogisticRegressionGD
-from src.config import URGENT_RECALL
+from src.config import SENTIMENT_CLASSES, STAR_NEGATIVE, STAR_POSITIVE, URGENT_RECALL
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 # ---------------------------------------------------------------- dữ liệu
-DONG = sorted([55150, 64311, 136387, 19588, 108210, 137991])
+DONG = sorted([55150, 74304, 137415, 14283, 137991, 108210])
 BANG = doc_bang("reviews")
 TRAIN, VAL = BANG[BANG.split == "train"], BANG[BANG.split == "val"]
 MAU = TRAIN.loc[DONG]
 N = len(MAU)
-y_raw = MAU.urgent.to_numpy()
+y_raw = (MAU.Rating == 1).astype(int).to_numpy()
+khop("nhãn urgent = 1 chỉ khi Rating = 1 (src/labels.py)", y_raw, urgent_label(MAU.Rating))
 
 assert (MAU.split == "train").all()
 assert set(y_raw) == {0, 1}
@@ -32,7 +37,7 @@ so_tu = MAU.Review.str.split().str.len()
 assert so_tu.between(MIN_TU, MAX_TU).all(), so_tu.tolist()
 assert MAU.Review.str.isascii().all()
 N_U, N_K = int(np.sum(y_raw == 1)), int(np.sum(y_raw == 0))
-assert N_U > 0 and N_K > 0
+assert N_U == 3 and N_K == 3
 
 INFO = json.loads((GOC / "models" / "final" / "review_khan__logistic.json").read_text(encoding="utf-8"))
 P = INFO["params"]
@@ -43,9 +48,11 @@ NI, EPOCHS, RS = int(P["n_iter_no_change"]), int(P["epochs"]), int(P["random_sta
 MIN_DF, NGRAM_MAX, SUBLINEAR = int(P["min_df"]), int(P["ngram_max"]), bool(P["sublinear_tf"])
 L1_RATIO, CLASS_WEIGHT = float(P["l1_ratio"]), P["class_weight"]
 FIT_INTERCEPT, SHUFFLE = bool(P["fit_intercept"]), bool(P["shuffle"])
-assert (LR, SCHEDULE, MU, ALPHA, TOL, NI, EPOCHS, RS, MIN_DF, NGRAM_MAX, SUBLINEAR, L1_RATIO,
-        CLASS_WEIGHT, FIT_INTERCEPT, SHUFFLE) == (0.5, "adaptive", 0.9, 1e-5, 1e-4, 5, 200, 42, 2, 2, True,
-                                                  0.0, None, True, True)
+assert (int(P["max_features"]), LR, SCHEDULE, MU, ALPHA, TOL, NI, EPOCHS, RS, MIN_DF, NGRAM_MAX, SUBLINEAR, L1_RATIO,
+        CLASS_WEIGHT, FIT_INTERCEPT, SHUFFLE, bool(P["early_stopping"]), float(P["power_t"]),
+        float(P["validation_fraction"]), int(P["batch_size"])) == (20000, 0.5, "adaptive", 0.9, 1e-5, 1e-4, 5, 200, 42,
+                                                                   3, 2, True, 0.0, None, True, True, False, 0.5, 0.1, 256)
+assert not any(bool(P[k]) for k in ("them_khen_che", "them_phu_dinh", "them_do_dai"))
 
 # ---------------------------------------------------------------- tính tay: TF-IDF
 RE_TU = re.compile(r"(?u)\b\w\w+\b")
@@ -254,11 +261,14 @@ assert TL["n_iter_"] == MAY_FULL.n_iter_
 assert TL["best_epoch_"] == MAY_FULL.best_epoch_
 
 # ---------------------------------------------------------------- đầu ra: một đánh giá validation
-HANG_VAL = 149319
+HANG_VAL = 10537
 assert HANG_VAL in VAL.index
 R_VAL = VAL.loc[HANG_VAL]
 assert MIN_TU <= len(R_VAL.Review.split()) <= MAX_TU
 assert R_VAL.Review.isascii()
+VAL_TEXTS = pd.Series([R_VAL.Review], index=[HANG_VAL])
+X_NORM = normalize_text(VAL_TEXTS)
+assert X_NORM.iloc[0] == R_VAL.Review
 X_VAL_TAY = bien_doi_tfidf_tay([R_VAL.Review], VOCAB, IDF, NGRAM_MAX, SUBLINEAR)
 X_VAL_SRC = VEC.transform([R_VAL.Review])
 khop("TF-IDF của đánh giá validation", X_VAL_TAY, X_VAL_SRC.toarray())
@@ -272,13 +282,12 @@ khop("nhãn dự đoán của mô hình nhỏ trên đánh giá validation", nha
      int(MAY_FULL.predict(X_VAL_SRC)[0]))
 
 CHOT = mo_hinh_chot("review_khan__logistic")
-P_CHOT = float(CHOT.predict_proba(pd.Series([R_VAL.Review]))[0, 1])
-NHAN_CHOT = int(CHOT.predict(pd.Series([R_VAL.Review]))[0])
+P_CHOT = float(CHOT.predict_proba(X_NORM)[0, 1])
+NHAN_CHOT = int(CHOT.predict(X_NORM)[0])
 NGUONG_CHOT = float(INFO["threshold"])
-VAL_JSON = INFO["val"]
-N1_VAL = int(round(VAL_JSON["n"] * VAL_JSON["positive_rate"]))
-K_VAL = int(np.ceil(URGENT_RECALL * N1_VAL))
-assert R_VAL.urgent == 1
+assert NGUONG_CHOT == 0.13664835300496603
+R_VAL_URGENT = int(R_VAL.Rating == 1)
+khop("nhãn urgent thật của đánh giá validation", R_VAL_URGENT, urgent_label(pd.Series([R_VAL.Rating]))[0])
 
 # ---------------------------------------------------------------- định dạng
 D = [f"Đ{i + 1}" for i in range(N)]
@@ -322,15 +331,12 @@ B1_1, B1_2 = V1[0], V1[1]
 B2_1, B2_2 = V2[0], V2[1]
 TD = next(i for i in range(N) if DEM[i].get("not", 0) > 0 and DEM[i].get("dirty", 0) > 0)   # Đ2 = dòng 55150
 TD6 = next(i for i in range(N) if DEM[i].get("great", 0) >= 3)                               # Đ6 = dòng 137991
-TD5 = next(i for i in range(N) if DEM[i].get("dirty", 0) > 0 and DEM[i].get("old", 0) > 0
-           and DEM[i].get("not", 0) == 0)                                                    # Đ5 = dòng 136387
-TD3 = next(i for i in range(N) if [t for t in VOCAB if DEM[i].get(t, 0) > 0] == ["not"])      # Đ3 = dòng 64311
 TERM = VOCAB
 TD_TF = [DEM[TD].get(t, 0) for t in TERM]
-TD_KHAC_0 = int(sum(1 for v in TD_TF if v > 0))
 TD_RAW = np.array([(1 + np.log(DEM[TD].get(t, 0))) * IDF[j] if DEM[TD].get(t, 0) > 0 else 0.0
                    for j, t in enumerate(TERM)])
 TD_NORM = float(np.sqrt(np.sum(TD_RAW ** 2)))
+TD_CO_TU = [t for j, t in enumerate(TERM) if TD_TF[j] > 0]
 TF6 = DEM[TD6].get("great", 0)
 GREAT_SUB = 1 + np.log(TF6) if TF6 > 0 else 0.0
 IDF_GREAT = float(IDF[TERM.index("great")])
@@ -357,12 +363,43 @@ def bce_mini_ct(b):
 T = TaiLieu("Nhận diện đánh giá khẩn với Logistic Regression")
 
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"Bài toán nhận diện đánh giá khách sạn cần phản hồi gấp (nhãn nhị phân `urgent`: 1 khi `Rating ≤ 2`, 0 khi ngược lại) bằng Logistic Regression trên đặc trưng TF-IDF. Dữ liệu chạy tay gồm {N} đánh giá tiếng Anh thật lấy từ tập train của `reviews_clean` (3 khẩn, 3 không khẩn) để giữ 4 từ mang nghĩa sau bước lọc `min_df = {MIN_DF}`:")
+T.doan(f"Bài toán nhận diện đánh giá khách sạn cần phản hồi gấp (nhãn nhị phân `urgent`: 1 khi `Rating = 1`, 0 khi `Rating ≥ 2`; đánh giá 2 sao là không khẩn) bằng Logistic Regression trên đặc trưng TF-IDF. Dữ liệu chạy tay gồm {N} đánh giá tiếng Anh thật lấy thủ công (không dùng `random_state`) từ tập train của `reviews_clean`: 3 đánh giá 1 sao (`urgent = 1`) và 3 đánh giá 4–5 sao (`urgent = 0`), mỗi đánh giá từ {MIN_TU} đến {MAX_TU} từ, chọn để sau `min_df = {MIN_DF}` còn đúng 4 từ (`{'`, `'.join(VOCAB)}`) và `max_features` thu nhỏ còn {MAXF} giữ đủ 4 từ:")
 T.bang(f"{N} đánh giá train dùng cho bản chạy tay", "ct-lr-du-lieu",
        ["Mã", "Dòng", "Review (nguyên văn)", "Từ", "`Rating`", "`urgent`"],
        [[D[i], MAU.index[i], MAU.Review.iloc[i], so(so_tu.iloc[i], 0), MAU.Rating.iloc[i], Y[i]] for i in range(N)],
        rong="1.0,1.4,9.6,0.9,1.2,1.2", can="cllrcc")
-T.doan(f"**Tham số** (chốt → chạy tay): `max_features`: {nguyen(P['max_features'])} → {MAXF}; `min_df = {MIN_DF}`; `ngram_max = {NGRAM_MAX}`; `sublinear_tf = true`; `learning_rate` $\\eta={so(LR,1)}$; `lr_schedule = {SCHEDULE}`; `power_t = {so(P['power_t'],1)}`; `epochs = {EPOCHS}` (dừng ở {TL['n_iter_']}); `batch_size`: {nguyen(P['batch_size'])} → {BATCH}; `momentum` $\\mu={so(MU,1)}$; `early_stopping = false`; `validation_fraction = {so(P['validation_fraction'],1)}`; `n_iter_no_change = {NI}`; `tol = {so(TOL,4)}`; `fit_intercept = true`; `shuffle = true`; `random_state = {RS}`; `alpha` $\\alpha={so(ALPHA,5)}$; `l1_ratio = 0`; `class_weight = None`.")
+thr_text = str(NGUONG_CHOT).replace(".", ",")
+T.bang("Tham số: Mô hình đã chốt / Chạy tay / Ghi chú", "ct-lr-tham-so",
+       ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"],
+       [["Số đánh giá train", nguyen(len(TRAIN)), str(N), "thu nhỏ mẫu để chạy tay; chọn thủ công 3 đánh giá 1 sao và 3 đánh giá 4–5 sao"],
+        ["`max_features`", nguyen(P["max_features"]), str(MAXF),
+         "thu nhỏ số từ TF-IDF vì mẫu chỉ có 6 đánh giá; mẫu được chọn để giữ đủ 4 từ sau `min_df`"],
+        ["`min_df`", str(MIN_DF), str(MIN_DF), "giữ nguyên"],
+        ["`ngram_max`", str(NGRAM_MAX), str(NGRAM_MAX), "giữ nguyên"],
+        ["`sublinear_tf`", gt_text(SUBLINEAR), gt_text(SUBLINEAR), "giữ nguyên"],
+        ["Đặc trưng văn bản bổ sung", "không có", "không có",
+         "`them_khen_che = them_phu_dinh = them_do_dai = false`"],
+        ["`learning_rate` $\\eta$", so(LR, 1), so(LR, 1), "giữ nguyên"],
+        ["`lr_schedule`", SCHEDULE, SCHEDULE, "giữ nguyên"],
+        ["`power_t`", so(P["power_t"], 1), so(P["power_t"], 1), "không dùng vì `lr_schedule = adaptive`"],
+        ["`epochs`", str(EPOCHS), str(EPOCHS), f"giữ nguyên; dừng ở epoch {TL['n_iter_']}"],
+        ["`batch_size`", nguyen(P["batch_size"]), str(BATCH),
+         "thu nhỏ còn 2 mini-batch 3 đánh giá vì mẫu có 6 dòng"],
+        ["`momentum` $\\mu$", so(MU, 1), so(MU, 1), "giữ nguyên"],
+        ["`early_stopping`", gt_text(bool(P["early_stopping"])), gt_text(bool(P["early_stopping"])),
+         "không dùng nhánh holdout"],
+        ["`validation_fraction`", so(P["validation_fraction"], 1), so(P["validation_fraction"], 1),
+         "chỉ dùng khi `early_stopping = true`"],
+        ["`n_iter_no_change`", str(NI), str(NI), "giữ nguyên"],
+        ["`tol`", so(TOL, 4), so(TOL, 4), "giữ nguyên"],
+        ["`fit_intercept`", gt_text(FIT_INTERCEPT), gt_text(FIT_INTERCEPT), "giữ nguyên"],
+        ["`shuffle`", gt_text(SHUFFLE), gt_text(SHUFFLE), "giữ nguyên"],
+        ["`random_state`", str(RS), str(RS), "giữ nguyên"],
+        ["`alpha` $\\alpha$", so(ALPHA, 5), so(ALPHA, 5), "giữ nguyên; điều chuẩn L2 vì `l1_ratio = 0`"],
+        ["`l1_ratio`", "0", "0", "điều chuẩn L2"],
+        ["`class_weight`", "None", "None", "giữ nguyên"],
+        ["`threshold`", thr_text, thr_text, "gắn cờ khẩn khi xác suất ≥ `threshold`; chọn trên validation để recall lớp khẩn ≥ 0,90"]],
+       rong="2.2,2.4,2.4,4.6", can="llll")
 
 # ---------------------------------------------------------------- Tiền xử lý TF-IDF
 T.muc("Tiền xử lý: TF-IDF")
@@ -370,19 +407,23 @@ T.ct(r"tf_{t,d} = \text{số lần } t \text{ xuất hiện trong đánh giá } 
      r"\bar{tf}_{t,d} = \begin{cases} 1 + \ln(tf_{t,d}) & \text{nếu } tf_{t,d} > 0 \\ 0 & \text{nếu } tf_{t,d} = 0 \end{cases}")
 T.ct(r"idf_t = \ln\left(\frac{1 + m}{1 + df_t}\right) + 1, \qquad "
      r"x_{t,d} = \frac{\bar{tf}_{t,d} \cdot idf_t}{\sqrt{\sum_{k} \left(\bar{tf}_{k,d} \cdot idf_k\right)^2}}")
-T.bang("Từ vựng còn lại sau `min_df = 2`", "ct-lr-tu-vung",
+T.bang(f"Từ vựng còn lại sau `min_df = {MIN_DF}`", "ct-lr-tu-vung",
        ["Từ", "df", "Xuất hiện trong", "Tổng tf", "idf"],
        [[f"`{t}`", DF[t], ", ".join(D[i] for i in range(N) if DEM[i].get(t, 0) > 0),
          sum(DEM[i].get(t, 0) for i in range(N)), so(IDF[j])] for j, t in enumerate(VOCAB)],
        rong="2.2,1.1,4.2,2.0,2.2", can="lclrr")
-T.bang("Ma trận TF-IDF của 6 đánh giá", "ct-lr-tfidf",
+T.bang(f"Ma trận TF-IDF của {N} đánh giá", "ct-lr-tfidf",
        ["Mã"] + [f"`{t}`" for t in VOCAB] + ["`urgent`"],
        [[D[i]] + [so(X_tay[i, j]) for j in range(len(VOCAB))] + [Y[i]] for i in range(N)],
        rong="1.2,1.6,1.6,1.6,1.6,1.4", can="crrrrc")
 T.doan(f"Ví dụ **{D[TD]}** ({MAU.index[TD]}) và **{D[TD6]}** ($tf_{{great}} = {int(TF6)}$):")
+idf_td = r",\quad ".join(
+    rf"idf_{{{t}}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF[t]}}}\right) + 1 = {tex(IDF[TERM.index(t)])}"
+    for t in TD_CO_TU)
+norm_ct = r"\sqrt{" + " + ".join(
+    f"({int(TD_TF[TERM.index(t)])} \\times {tex(IDF[TERM.index(t)])})^2" for t in TD_CO_TU) + r"}"
 T.ct(r",\quad ".join(rf"tf_{{{t},\text{{{D[TD]}}}}} = {int(TD_TF[j])}" for j, t in enumerate(VOCAB)),
-     rf"idf_{{dirty}} = idf_{{not}} = idf_{{old}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['dirty']}}}\right) + 1 = {tex(IDF[0])}, \quad "
-     rf"\|x_{{\cdot,\text{{{D[TD]}}}}}\|_2 = \sqrt{{{TD_KHAC_0}}} \times {tex(IDF[0])} = {tex(TD_NORM)}",
+     idf_td + rf", \quad \|x_{{\cdot,\text{{{D[TD]}}}}}\|_2 = {norm_ct} = {tex(TD_NORM)}",
      r"x_{\cdot,\text{" + D[TD] + r"}} = \frac{1}{" + tex(TD_NORM) + r"}\," + vec(TD_RAW) + r" = " + vec(X_tay[TD]),
      rf"\bar{{tf}}_{{great,\text{{{D[TD6]}}}}} = 1 + \ln {int(TF6)} = {tex(GREAT_SUB)}, \quad "
      rf"x_{{great,\text{{{D[TD6]}}}}} = \frac{{{tex(GREAT_SUB)} \times {tex(IDF_GREAT)}}}{{{tex(GREAT_SUB)} \times {tex(IDF_GREAT)}}} = {tex(X_tay[TD6, TERM.index('great')])}")
@@ -458,10 +499,10 @@ T.bang("Epoch 2: $z$, xác suất và sai số của từng đánh giá", "ct-lr
         for bi, b in enumerate(V2) for k in range(len(b['idx']))],
        rong="1.3,1.2,1.0,1.6,1.6,1.6", can="cccrrr")
 T.bang("Epoch 2: BCE, đạo hàm $dw$ và $db$ của hai mini-batch", "ct-lr-e2-dh",
-       ["Mini-batch", "BCE", "$dw_{dirty}$", "$dw_{great}$", "$dw_{not}$", "$dw_{old}$", "$db$"],
-       [[f"MB {bi + 1} ({ds_ten(b['idx'])})", so(b['bce'])] + [so(b['dw'][j]) for j in range(4)] + [so(b['db'])]
+       ["Mini-batch", "BCE"] + [f"$dw_{{{t}}}$" for t in VOCAB] + ["$db$"],
+       [[f"MB {bi + 1} ({ds_ten(b['idx'])})", so(b['bce'])] + [so(b['dw'][j]) for j in range(NF)] + [so(b['db'])]
         for bi, b in enumerate(V2)],
-       rong="3.2,1.5,1.5,1.5,1.5,1.5,1.5", can="lrrrrrr")
+       rong="3.2," + ",".join(["1.5"] * (NF + 2)), can="l" + "r" * (NF + 2))
 for bi, b in enumerate(V2):
     dong_up = []
     for j, t in enumerate(VOCAB):
@@ -474,39 +515,102 @@ for bi, b in enumerate(V2):
 
 # ---------------------------------------------------------------- Kết quả trung gian
 T.muc("Kết quả trung gian đến khi dừng")
+
+
+def ghi_epoch(e):
+    if e['dung']:
+        return "Dừng"
+    if e['giam_lr']:
+        return f"Giảm η → {so_lr(e['lr_after'])}"
+    if e['epoch'] == TL['best_epoch_']:
+        return "Best cuối"
+    return "Cải thiện" if e['cai_thien'] else "Không cải thiện"
+
+
+T.bang("Lịch sử từng epoch", "ct-lr-lichsu",
+       ["Ep", "$\\eta$", "loss", "J", "best", "no_improve", "Ghi chú"],
+       [[e['epoch'], so_lr(e['lr']), so(e['loss'], 6), so(e['obj'], 6), so(e['best'], 6),
+         e['no_improve'], ghi_epoch(e)] for e in VONG],
+       rong="0.8,1.6,1.6,1.6,1.6,1.4,2.6", can="crrrrrl")
 MOC = {1, 2, TL['best_epoch_'], TL['n_iter_']}
 for e in VONG:
     if e['giam_lr']:
         MOC.add(e['epoch'])
 dong_moc = []
 for e in VONG:
-    if e['epoch'] not in MOC or e['epoch'] == 3:
+    if e['epoch'] not in MOC:
         continue
-    if e['dung']:
-        ghi = "Dừng"
-    elif e['giam_lr']:
-        ghi = f"Giảm η → {so_lr(e['lr_after'])}"
-    elif e['epoch'] == TL['best_epoch_']:
-        ghi = "Best cuối"
-    else:
-        ghi = "Cải thiện"
-    dong_moc.append([e['epoch'], so_lr(e['lr']), so(e['loss'], 6), so(e['obj'], 6),
-                     so(e['w'][0]), so(e['w'][1]), so(e['w'][2]), so(e['w'][3]), so(e['b']), ghi])
+    dong_moc.append([e['epoch'], so_lr(e['lr']), so(e['loss'], 6), so(e['obj'], 6)]
+                    + [so(e['w'][j]) for j in range(NF)] + [so(e['b']), ghi_epoch(e)])
 T.bang("Các mốc thay đổi η, best, dừng và tham số", "ct-lr-moc",
-       ["Ep", "$\\eta$", "loss", "J", "$w_1$", "$w_2$", "$w_3$", "$w_4$", "$b$", "Ghi chú"], dong_moc,
-       rong="0.8,1.6,1.6,1.6,1.3,1.3,1.3,1.3,1.3,2.3", can="crrrrrrrrl")
+       ["Ep", "$\\eta$", "loss", "J"] + [f"$w_{j + 1}$" for j in range(NF)] + ["$b$", "Ghi chú"], dong_moc,
+       rong="0.8,1.6,1.6,1.6," + ",".join(["1.3"] * (NF + 1)) + ",2.3",
+       can="c" + "r" * (NF + 4) + "l")
 T.doan(f"Dừng ở epoch {TL['n_iter_']} (`best_epoch_` $= {TL['best_epoch_']}$, `converged_` $= {str(bool(TL['converged_'])).lower()}$): $w = {vec(TL['w'])}$, $b = {tex(TL['b'])}$.")
 
 # ---------------------------------------------------------------- Giải thích đầu ra
 T.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
 DEM_VAL = dem_tu(R_VAL.Review, NGRAM_MAX)
-TF_VAL_NOT = DEM_VAL.get("not", 0)
-T.doan(f"Khi dự đoán một đánh giá mới, mô hình chuyển văn bản sang vector TF-IDF theo từ vựng đã học, tính điểm tuyến tính $z = x\\cdot w + b$ (từ tiêu cực có trọng số dương đẩy $z$ tăng, từ tích cực có trọng số âm kéo $z$ giảm), đưa qua hàm Sigmoid ra xác suất $\\hat{{y}}$ rồi so với ngưỡng quyết định. Minh họa trên dòng {HANG_VAL}: “{R_VAL.Review}” (`Rating` $= {int(R_VAL.Rating)}$, `urgent` $= {int(R_VAL.urgent)}$; chỉ có `not` xuất hiện {so(TF_VAL_NOT, 0)} lần):")
-T.ct(rf"idf_{{not}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF['not']}}}\right) + 1 = {tex(IDF[TERM.index('not')])}, \qquad "
-     r"x_{\text{validation}} = " + vec(X_VAL_TAY[0]) + r" \quad \text{(dirty, great, not, old)}",
+VAL_PRESENT = [(t, DEM_VAL.get(t, 0)) for t in VOCAB if DEM_VAL.get(t, 0) > 0]
+assert VAL_PRESENT
+present_text = ", ".join(f"`{t}` xuất hiện {so(c, 0)} lần" for t, c in VAL_PRESENT)
+present_keys = [t for t, _ in VAL_PRESENT]
+T.doan(f"Khi dự đoán một đánh giá mới, mô hình chuyển văn bản sang vector TF-IDF theo từ vựng đã học, tính điểm tuyến tính $z = x\\cdot w + b$ (từ tiêu cực có trọng số dương đẩy $z$ tăng, từ tích cực có trọng số âm kéo $z$ giảm), đưa qua hàm Sigmoid ra xác suất $\\hat{{y}}$ rồi so với ngưỡng quyết định. Minh họa trên dòng {HANG_VAL}: “{R_VAL.Review}” (`Rating` $= {int(R_VAL.Rating)}$, `urgent` $= {R_VAL_URGENT}$; trong từ vựng chỉ có {present_text}):")
+idf_val_ct = r",\quad ".join(
+    rf"idf_{{{t}}} = \ln\left(\frac{{1 + {N}}}{{1 + {DF[t]}}}\right) + 1 = {tex(IDF[TERM.index(t)])}"
+    for t in present_keys)
+T.ct(idf_val_ct + r", \qquad "
+     r"x_{\text{validation}} = " + vec(X_VAL_TAY[0]) + r" \quad \text{(" + ", ".join(VOCAB) + r")}",
      r"w = " + vec(TL['w']) + r",\qquad b = " + tex(TL['b']),
      r"z = " + vec(X_VAL_TAY[0]) + r" \cdot " + vec(TL['w']) + r" + (" + tex(TL['b']) + r") = " + tex(z_val) + r",\qquad "
-     r"\hat{y} = \sigma(z) = \frac{1}{1 + e^{-" + tex(z_val) + r"}} = " + tex(p_val))
-T.doan(f"Mô hình nhỏ (ngưỡng 0,5): $\\hat{{y}} = {so(p_val)} \\ge 0{{,}}5 \\to$ `urgent = {nhan_val}` (nhãn thật: {int(R_VAL.urgent)}). Mô hình đã chốt ({nguyen(P['max_features'])} đặc trưng, {nguyen(len(TRAIN))} mẫu train): xác suất $= {so(P_CHOT, 6)}$, ngưỡng recall $\\ge {so(URGENT_RECALL, 2)}$ là {so(NGUONG_CHOT, 6)} ({so(NGUONG_CHOT)}) → gắn cờ `urgent = {'1' if P_CHOT >= NGUONG_CHOT else '0'}` (tại ngưỡng 0,5 là {NHAN_CHOT}). Khớp `src/train_logistic.py`.")
+     r"\hat{y} = \sigma(z) = \frac{1}{1 + e^{" + tex(-z_val) + r"}} = " + tex(p_val))
+dau_so_sanh = "≥" if P_CHOT >= NGUONG_CHOT else "nhỏ hơn"
+co_khan = 1 if P_CHOT >= NGUONG_CHOT else 0
+T.doan(f"Mô hình nhỏ (ngưỡng 0,5): $\\hat{{y}} = {so(p_val)}$ {'≥' if nhan_val == 1 else 'nhỏ hơn'} 0,5 → `urgent = {nhan_val}` (nhãn thật: {R_VAL_URGENT}). Mô hình đã chốt (`max_features = {nguyen(P['max_features'])}`, `min_df = {MIN_DF}`, `sublinear_tf = {gt_text(SUBLINEAR)}`, {nguyen(len(TRAIN))} mẫu train): xác suất $= {so(P_CHOT, 6)}$, ngưỡng recall $\\ge {so(URGENT_RECALL, 2)}$ là {so(NGUONG_CHOT, 6)}; {so(P_CHOT, 6)} {dau_so_sanh} {so(NGUONG_CHOT, 6)} → gắn cờ `urgent = {co_khan}` (tại ngưỡng 0,5 là {NHAN_CHOT}). Khớp `src/train_logistic.py`.")
+
+# ---------------------------------------------------------------- ghép Task 3, 4, 5
+T.muc("Ghép Task 3 (Số sao), Task 4 (Cảm xúc) và Task 5 (Cần phản hồi gấp) trên dòng 10537")
+STAR_MODEL = mo_hinh_chot("so_sao__lasso")
+SENT_MODEL = mo_hinh_chot("cam_xuc__softmax")
+STARS = float(STAR_MODEL.predict(X_NORM)[0])
+P_SENT = np.asarray(ordered_proba(SENT_MODEL, X_NORM, SENTIMENT_CLASSES))[0]
+SENT = SENTIMENT_CLASSES[int(np.argmax(P_SENT))]
+P_URGENT = float(CHOT.predict_proba(X_NORM)[:, 1][0])
+URGENT = bool(P_URGENT >= NGUONG_CHOT)
+khop("xác suất khẩn của mô hình chốt (phần trên và phần ghép)", P_URGENT, P_CHOT)
+dk1 = bool(SENT == "Tieu_cuc" and STARS >= STAR_POSITIVE)
+dk2 = bool(SENT == "Tich_cuc" and STARS < STAR_NEGATIVE)
+dk3 = bool(URGENT and SENT == "Tich_cuc")
+ly_do_tay = ("số sao cao nhưng cảm xúc tiêu cực" if dk1
+             else "số sao thấp nhưng cảm xúc tích cực" if dk2
+             else "cần phản hồi gấp nhưng cảm xúc tích cực" if dk3 else "")
+ly_do_find = find_conflict(STARS, SENT, URGENT)
+OUT = predict_reviews(VAL_TEXTS, STAR_MODEL, SENT_MODEL, CHOT, NGUONG_CHOT)
+khop("Task 3: số sao (tính tay vs predict_reviews)", STARS, OUT["stars"].iloc[0])
+khop("Task 4: ba xác suất cảm xúc (tính tay vs predict_reviews)",
+     P_SENT, [OUT[f"p_{c}"].iloc[0] for c in SENTIMENT_CLASSES])
+assert SENT == OUT["sentiment"].iloc[0]
+khop("Task 5: xác suất khẩn (tính tay vs predict_reviews)", P_URGENT, OUT["p_urgent"].iloc[0])
+khop("Task 5: cờ khẩn (tính tay vs predict_reviews)", int(URGENT), int(OUT["urgent"].iloc[0]))
+MA_MAU_THUAN = {"": 0, "số sao cao nhưng cảm xúc tiêu cực": 1, "số sao thấp nhưng cảm xúc tích cực": 2,
+                "cần phản hồi gấp nhưng cảm xúc tích cực": 3}
+khop("mã lý do mâu thuẫn: tính tay vs find_conflict", MA_MAU_THUAN[ly_do_tay], MA_MAU_THUAN[ly_do_find])
+khop("mã lý do mâu thuẫn: tính tay vs predict_reviews", MA_MAU_THUAN[ly_do_tay],
+     MA_MAU_THUAN[OUT["conflict"].iloc[0]])
+assert ly_do_tay == ly_do_find == OUT["conflict"].iloc[0]
+
+TEN_CAM_XUC = {"Tieu_cuc": "Tiêu cực", "Trung_lap": "Trung lập", "Tich_cuc": "Tích cực"}
+T.doan(f"Ba mô hình đã chốt dự đoán trên đúng đánh giá validation dòng {HANG_VAL}. Task 3 (Số sao) dùng Lasso: số sao $= {so(STARS)}$ (cắt về [1, 5]). Task 4 (Cảm xúc) dùng Softmax: xác suất Tiêu cực $= {so(P_SENT[0])}$, Trung lập $= {so(P_SENT[1])}$, Tích cực $= {so(P_SENT[2])}$, lớp có xác suất lớn nhất là {TEN_CAM_XUC[SENT]}. Task 5 (Cần phản hồi gấp) dùng Logistic: xác suất khẩn $= {so(P_URGENT, 6)}$, `threshold` $= {so(NGUONG_CHOT, 6)}$, {so(P_URGENT, 6)} {'≥' if URGENT else 'nhỏ hơn'} {so(NGUONG_CHOT, 6)} nên `urgent = {int(URGENT)}` ({'khẩn' if URGENT else 'không khẩn'}).")
+T.doan("Ba điều kiện mâu thuẫn trong `find_conflict` (`src/danh_gia.py`) xét lần lượt:")
+CAM = TEN_CAM_XUC[SENT]
+T.y(
+    f"Điều kiện 1: cảm xúc Tiêu cực và số sao $\\ge {so(STAR_POSITIVE, 1)}$. Cảm xúc dự đoán là {CAM} ({'là' if SENT == 'Tieu_cuc' else 'không phải'} Tiêu cực) và số sao {so(STARS)} {'≥' if STARS >= STAR_POSITIVE else 'nhỏ hơn'} {so(STAR_POSITIVE, 1)} → điều kiện {'đúng' if dk1 else 'sai'}.",
+    f"Điều kiện 2: cảm xúc Tích cực và số sao $< {so(STAR_NEGATIVE, 1)}$. Cảm xúc dự đoán là {CAM} ({'đúng là' if SENT == 'Tich_cuc' else 'không phải'} Tích cực) và số sao {so(STARS)} {'nhỏ hơn' if STARS < STAR_NEGATIVE else 'lớn hơn hoặc bằng'} {so(STAR_NEGATIVE, 1)} → điều kiện {'đúng' if dk2 else 'sai'}.",
+    f"Điều kiện 3: khẩn (`urgent = 1`) và cảm xúc Tích cực. `urgent = {int(URGENT)}` ({'thỏa' if URGENT else 'không thỏa'} điều kiện khẩn vì {so(P_URGENT, 6)} {'≥' if URGENT else 'nhỏ hơn'} {so(NGUONG_CHOT, 6)}) và cảm xúc dự đoán là {CAM} ({'đúng là' if SENT == 'Tich_cuc' else 'không phải'} Tích cực) → điều kiện {'đúng' if dk3 else 'sai'}.")
+ket_qua = "không có mâu thuẫn (chuỗi rỗng)" if not ly_do_tay else f"“{ly_do_tay}”"
+conflict_out = OUT["conflict"].iloc[0]
+conflict_text = f"“{conflict_out}”" if conflict_out else "chuỗi rỗng"
+T.doan(f"Kết quả ghép: {ket_qua}. Tính tay theo ba điều kiện, `find_conflict` và `predict_reviews` đều cho cùng kết quả; `predict_reviews` trả về `stars` $= {so(OUT['stars'].iloc[0])}$, `sentiment` = {TEN_CAM_XUC[OUT['sentiment'].iloc[0]]} (`{OUT['sentiment'].iloc[0]}`), `p_urgent` $= {so(OUT['p_urgent'].iloc[0], 6)}$, `urgent` = {str(bool(OUT['urgent'].iloc[0])).lower()}, `conflict` = {conflict_text}.")
+T.doan("Đã đối chiếu với `src/train_logistic.py`: các đại lượng TF-IDF, trọng số, bias, loss từng epoch, hàm mục tiêu, dự đoán và nhãn `urgent` trùng với mô hình tính tay; phần ghép trùng `src/danh_gia.py` (`find_conflict`, `predict_reviews`).")
 
 T.ghi("review_khan")
