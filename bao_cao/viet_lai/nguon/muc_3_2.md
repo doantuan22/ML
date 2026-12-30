@@ -4,11 +4,11 @@ Quy trình trong @hinh-vong-doi gồm mười bước. Năm bước đầu xử 
 
 ![Quy trình triển khai từ dữ liệu gốc đến đánh giá độc lập và ứng dụng](hinh/vong_doi.png){#hinh-vong-doi rong=16}
 
-Hai nhánh sau bước 8 cùng sử dụng pipeline đã chốt. Nhánh đánh giá độc lập ở bước 9 chưa được thực hiện. Ứng dụng ở bước 10 nạp trực tiếp kết quả của bước 8.
+Hai nhánh sau bước 8 cùng sử dụng pipeline đã chốt. Các mô hình đã chốt chưa được đánh giá ở bước 9. Ứng dụng ở bước 10 nạp trực tiếp kết quả của bước 8.
 
 ### Bước 1: Thu thập dữ liệu và xác định bài toán
 
-Bộ Hotel Booking Demand [1], [2] có 119.390 dòng và 32 cột. Mỗi dòng là một đơn của City Hotel hoặc Resort Hotel, với ngày đến từ 01/07/2015 đến 31/08/2017. Bộ Hotel Reviews gồm 150.000 đánh giá tiếng Anh trên TripAdvisor, lấy mẫu phân tầng theo số sao. Mỗi dòng có nội dung `Review` và số sao `Rating`.
+Bộ Hotel Booking Demand [1], [2] có 119.390 dòng và 32 cột. Mỗi dòng là một đơn của City Hotel hoặc Resort Hotel, với ngày đến từ 01/07/2015 đến 31/08/2017. Dữ liệu đánh giá gồm 150.000 nhận xét tiếng Anh, lấy mẫu phân tầng theo số sao từ bộ Hotel Reviews [5]. Mỗi dòng có nội dung `Review` và số sao `Rating`.
 
 Năm task thuộc ba loại bài toán:
 
@@ -70,7 +70,7 @@ Task 1 dùng thêm mã đại lý và các đặc trưng lịch gồm thứ củ
 
 ### Bước 4: Chia tập train, validation và test
 
-Tỷ lệ chia dự kiến là 70% cho tập train, 15% cho tập validation và 15% cho tập test, với `random_state` bằng 42. Các task trên cùng nguồn dữ liệu dùng chung một lần chia.
+Tỷ lệ chia là 70% cho tập train, 15% cho tập validation và 15% cho tập test, với `random_state` bằng 42. Các task trên cùng nguồn dữ liệu dùng chung một lần chia.
 
 - **Đơn đặt phòng:** các đơn giống nhau ở mọi đặc trưng cơ bản có cùng một dòng đại diện. Hệ thống phân tầng các dòng đại diện theo bốn lớp Không hủy, Sớm, Vừa và Sát ngày, rồi gán từng đơn vào cùng tập với dòng đại diện. Ba tập lần lượt có 61.051, 13.090 và 13.070 đơn. Task 2 chỉ lấy 16.792, 3.600 và 3.601 đơn đã hủy tương ứng.
 - **Đánh giá:** hệ thống phân tầng theo `Rating`. Ba tập lần lượt có 105.000, 22.500 và 22.500 đánh giá.

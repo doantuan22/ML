@@ -11,9 +11,9 @@ Hai bộ dữ liệu không có khóa chung, nên không thể liên hệ một 
 
 ### Mô tả dữ liệu
 
-Bộ đơn đặt phòng có 119.390 dòng và 32 cột, mỗi dòng là một đơn. Các cột ghi kỳ lưu trú, thông tin khách, điều kiện đặt phòng và trạng thái cuối của đơn. Bộ đánh giá có 150.000 dòng và hai cột: nội dung nhận xét bằng tiếng Anh (`Review`) và số sao nguyên từ 1 đến 5 (`Rating`). @bang-nhan trình bày cách tạo nhãn của năm task.
+Bộ đơn đặt phòng có 119.390 dòng và 32 cột, mỗi dòng là một đơn. Các cột ghi kỳ lưu trú, thông tin khách, điều kiện đặt phòng và trạng thái cuối của đơn. Bộ đánh giá có 150.000 dòng và hai cột: nội dung nhận xét bằng tiếng Anh (`Review`) và số sao nguyên từ 1 đến 5 (`Rating`). @bang-nhan-task trình bày cách tạo nhãn của năm task.
 
-Bảng: Nhãn của năm task {#bang-nhan cot=4.2,3,8.8}
+Bảng: Nhãn của năm task {#bang-nhan-task cot=4.2,3,8.8}
 | Task | Nhãn | Cách xác định |
 |---|---|---|
 | 1. Có hủy không | `is_canceled` | Có sẵn trong dữ liệu: Hủy hoặc Không hủy |
