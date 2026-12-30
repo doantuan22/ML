@@ -32,16 +32,15 @@ def thu_muc_du_lieu():
 
 
 def doc_bang(ten):
-    """ten: 'bookings' | 'reviews' | 'nightly' - bảng đã tiền xử lý, giữ nguyên chỉ số dòng."""
+    """ten: 'bookings' | 'reviews' - bảng đã tiền xử lý, giữ nguyên chỉ số dòng."""
     import pandas as pd
     d = thu_muc_du_lieu()
     return pd.read_parquet({"bookings": d / "processed" / "bookings_clean.parquet",
-                            "reviews": d / "processed" / "reviews_clean.parquet",
-                            "nightly": d / "cache" / "nightly.parquet"}[ten])
+                            "reviews": d / "processed" / "reviews_clean.parquet"}[ten])
 
 
 def mo_hinh_chot(ten):
-    """Mô hình trong models/final, ví dụ 'luat_rui_ro_huy__decision_tree'."""
+    """Mô hình trong models/final, ví dụ 'so_sao__lasso'."""
     import joblib
     return joblib.load(GOC / "models" / "final" / f"{ten}.pkl")
 

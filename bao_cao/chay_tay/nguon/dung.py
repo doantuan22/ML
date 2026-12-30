@@ -2,7 +2,7 @@
 Dùng lại bộ dựng của báo cáo (bao_cao/nguon/dung_docx.py) nên phông, cỡ chữ, bảng, công thức giống báo cáo.
 Chạy (không cần cài thêm gì vào Python của dự án):
     uv run --no-project --python 3.12 --with python-docx --with latex2mathml --with lxml \\
-        python bao_cao/chay_tay/nguon/dung.py luat_rui_ro_huy [--pdf <thư mục>]
+        python bao_cao/chay_tay/nguon/dung.py xac_suat_huy [--pdf <thư mục>]
 Bỏ tên bài toán: dựng mọi file .md đang có."""
 import argparse
 import copy
@@ -20,15 +20,13 @@ from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls, qn  # noqa: E402
 from docx.shared import Cm, Pt  # noqa: E402
 
-# bài toán -> (số thứ tự trong mục 3.3, tên file Word); thứ tự theo mục "Triển khai từng mô hình" của báo cáo
+# bài toán -> (số thứ tự trong mục 3.3, tên file Word); thứ tự theo Task 1 đến Task 5
 BAI = {
     "xac_suat_huy": (1, "3.3.1_Xac_suat_huy_Random_Forest.docx"),
     "thoi_diem_huy": (2, "3.3.2_Thoi_diem_huy_Random_Forest.docx"),
-    "luat_rui_ro_huy": (3, "3.3.3_Luat_rui_ro_huy_Decision_Tree.docx"),
-    "du_bao_phong": (4, "3.3.4_Du_bao_phong_Ridge_Regression.docx"),
+    "so_sao": (3, "3.3.3_So_sao_Lasso_Regression.docx"),
+    "cam_xuc": (4, "3.3.4_Cam_xuc_Softmax_Regression.docx"),
     "review_khan": (5, "3.3.5_Danh_gia_khan_Logistic_Regression.docx"),
-    "cam_xuc": (6, "3.3.6_Cam_xuc_Softmax_Regression.docx"),
-    "so_sao": (7, "3.3.7_So_sao_Lasso_Regression.docx"),
 }
 
 
