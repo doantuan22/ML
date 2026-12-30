@@ -2,7 +2,7 @@
 
 #### Mô tả dữ liệu đầu vào
 
-Bài toán dự đoán xác suất một đơn đặt phòng bị hủy (`is_canceled`: 1 là hủy, 0 là không hủy) bằng Random Forest. Dữ liệu chạy tay gồm 8 đơn thật rút từ tập train của `bookings_clean` (5 không hủy, 3 hủy, `random_state = 75`), qua tiền xử lý One-hot Encoding và giữ 7 đặc trưng quan trọng nhất: `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$), `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$), `total_nights` ($x_7$).
+Task 1 (Có hủy không) dự đoán xác suất một đơn đặt phòng bị hủy (`is_canceled`: 1 là hủy, 0 là không hủy) bằng Random Forest. Dữ liệu chạy tay gồm 8 đơn thật rút từ tập train của `bookings_clean` (5 không hủy, 3 hủy, `random_state = 75`), qua tiền xử lý của mô hình chốt (One-hot Encoding cho cột phân loại, giữ nguyên cột số) và giữ 7 đặc trưng: `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$), `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$), `total_nights` ($x_7$).
 
 $$x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases} \qquad x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}$$
 
@@ -18,11 +18,23 @@ Bảng: 8 đơn train và bảy đặc trưng sau tiền xử lý {#bang-ct-rf-d
 | D7 | 101212 | JPN | Online TA | 13 | 0 | 134,75 | 1 | 46 | 1 | 2 | 0 |
 | D8 | 118552 | AGO | Online TA | 2 | 0 | 204,5 | 1 | 34 | 1 | 2 | 0 |
 
-**Tham số** (chốt → chạy tay): `n_estimators`: 100 → 3; `max_features`: 0,33 ($q=47\to 2$); `criterion = entropy`; `max_depth = None`; `min_samples_split = 2`; `min_samples_leaf`: 7 → 2; `class_weight = balanced`; `voting = soft`; `random_state`: 42 → 28.
+Bảng: Tham số mô hình đã chốt và mô hình chạy tay {#bang-ct-rf-tham-so cot=1.3,2.6,2.3,4.8}
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+|---|---|---|---|
+| `n_estimators` | 100 | 3 | Mẫu chỉ 8 đơn; giữ 3 cây để trình bày đủ ba cây |
+| `max_features` | 0,33 ($q=47$) | 0,33 ($q=2$) | Giữ nguyên tỷ lệ 0,33; thu từ 144 xuống 7 cột nên $q = \lfloor 0{,}33 \times 7 \rfloor = 2$ |
+| `criterion` | entropy | entropy | Giữ nguyên |
+| `max_depth` | None | None | Giữ nguyên |
+| `min_samples_split` | 2 | 2 | Giữ nguyên |
+| `min_samples_leaf` | 7 | 2 | Thu nhỏ vì mẫu chỉ 8 đơn; lá tối thiểu 7 đơn thì cây không tách được |
+| `min_impurity_decrease` | 0,0 | 0,0 | Giữ nguyên |
+| `class_weight` | balanced | balanced | Giữ nguyên |
+| `voting` | soft | soft | Giữ nguyên; mô hình chốt dùng Soft Voting |
+| `random_state` | 42 | 28 | Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu ≥ 3 tầng; bộ đầu tiên thỏa hai điều kiện đầu là 0, 24 bộ nhỏ hơn có cây 1 sâu tối đa 2 |
+| Tập cột | 144 đặc trưng sau tiền xử lý | 7 đặc trưng: `lead_time`, `country_PRT`, `adr`, `total_of_special_requests`, `arrival_date_week_number`, `market_segment_Online TA`, `total_nights` | Giữ 7 cột để tính tay; tiền xử lý và One-hot dùng đúng `prep` của mô hình chốt |
+| Tiền xử lý | `changeable = false`, `country_max_categories = 31`, `agent_max_categories = 51`, `them_dai_ly = true`, `them_lich = true`, `them_gia = false`, `them_lich_su = false` | Như mô hình chốt | Không đổi |
 
 #### Bước 1: Tạo mẫu bootstrap
-
-$$P(\text{không được rút}) = \left(1 - \frac{1}{M}\right)^{M} = \left(\frac{7}{8}\right)^{8} = 0{,}3436, \qquad E[\text{số dòng khác nhau}] = M\left[1 - \left(1 - \frac{1}{M}\right)^{M}\right] = 5{,}2511$$
 
 Bảng: Mẫu bootstrap của ba cây {#bang-ct-rf-bootstrap cot=0.7,3.6,1.3,1.0,1.0,1.0,1.8}
 | Cây | 8 lượt rút (theo thứ tự) | Dòng bị bỏ | Khác nhau | Tỷ lệ | $m_0 / m_1$ | $w_0 / w_1$ |
@@ -192,40 +204,40 @@ Bảng: Độ quan trọng của bảy đặc trưng ở từng cây và trung b
 | `market_segment_Online TA` | 0,0000 | 0,0000 | 1,0000 | 0,3333 |
 | `total_nights` | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
 
-#### Bước 3: Tổng hợp xác suất — Soft Voting và Hard Voting
+#### Bước 3: Tổng hợp xác suất — Soft Voting
 
-$$p_t(c \mid \text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad \hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x)), \qquad \hat p^H(c \mid x) = \frac{1}{T}\sum_{t=1}^{T}\mathbf{1}\{\hat y_t(x) = c\}$$
+$$p_t(c \mid \text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad \hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x))$$
 
-Bảng: Xác suất lá và tổng hợp của ba cây trên 8 đơn train {#bang-ct-rf-tong-hop cot=0.7,1.8,1.8,1.8,1.3,1.0,1.3,1.0,0.7}
-| Đơn | Cây 1: lá; $p_1$ | Cây 2: lá; $p_1$ | Cây 3: lá; $p_1$ | Soft $p_1$ | Nhãn S | Hard $p_1$ | Nhãn H | $y$ |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| D1 | 5; 0,6250 | 3; 1,0000 | 1; 0,8750 | 0,8333 | 1 | 1,0000 | 1 | 1 |
-| D2 | 2; 0,0000 | 1; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0,0000 | 0 | 0 |
-| D3 | 2; 0,0000 | 4; 0,0000 | 1; 0,8750 | 0,2917 | 0 | 0,3333 | 0 | 0 |
-| D4 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 0,6667 | 1 | 1 |
-| D5 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 0,6667 | 1 | 1 |
-| D6 | 3; 0,0000 | 3; 1,0000 | 2; 0,0000 | 0,3333 | 0 | 0,3333 | 0 | 0 |
-| D7 | 5; 0,6250 | 4; 0,0000 | 2; 0,0000 | 0,2083 | 0 | 0,3333 | 0 | 0 |
-| D8 | 3; 0,0000 | 4; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0,0000 | 0 | 0 |
+Bảng: Xác suất lá và tổng hợp của ba cây trên 8 đơn train {#bang-ct-rf-tong-hop cot=0.7,1.9,1.9,1.9,1.4,1.0,0.7}
+| Đơn | Cây 1: lá; $p_1$ | Cây 2: lá; $p_1$ | Cây 3: lá; $p_1$ | Soft $p_1$ | Nhãn | $y$ |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| D1 | 5; 0,6250 | 3; 1,0000 | 1; 0,8750 | 0,8333 | 1 | 1 |
+| D2 | 2; 0,0000 | 1; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0 |
+| D3 | 2; 0,0000 | 4; 0,0000 | 1; 0,8750 | 0,2917 | 0 | 0 |
+| D4 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 1 |
+| D5 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 1 |
+| D6 | 3; 0,0000 | 3; 1,0000 | 2; 0,0000 | 0,3333 | 0 | 0 |
+| D7 | 5; 0,6250 | 4; 0,0000 | 2; 0,0000 | 0,2083 | 0 | 0 |
+| D8 | 3; 0,0000 | 4; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0 |
 
 #### Giải thích cách mô hình tạo ra kết quả đầu ra
 
-Khi nhận một đơn mới, mô hình đưa vector đặc trưng $x$ đi từ gốc đến một lá trên từng cây để lấy xác suất hủy có trọng số $p_t(1\mid\text{lá})$, rồi lấy trung bình cộng (Soft Voting) để ra xác suất dự đoán. Ở mô hình chốt (100 cây), xác suất thô tiếp tục qua Sigmoid Calibration và so với hai ngưỡng `low`/`high` để gán mức rủi ro. Minh họa trên đơn validation dòng 1010: $x = [19;\; 0;\; 221;\; 2;\; 33;\; 1;\; 3]$ (`country` = RUS, `market_segment` = Online TA).
+Khi nhận một đơn mới, mô hình đưa vector đặc trưng $x$ đi từ gốc đến một lá trên từng cây để lấy xác suất hủy có trọng số $p_t(1\mid\text{lá})$, rồi lấy trung bình cộng (Soft Voting) để ra xác suất dự đoán. Ở mô hình chốt (100 cây), xác suất thô tiếp tục qua Sigmoid Calibration; kết luận có hủy khi xác suất đã hiệu chỉnh từ $0{,}5$ trở lên và mức rủi ro theo hai ngưỡng `low`/`high`. Minh họa trên đơn validation dòng 69: $x = [63;\; 1;\; 82;\; 2;\; 27;\; 1;\; 2]$ (`country` = PRT, `market_segment` = Online TA, `is_canceled` = 1).
 
-**Cây 1:** Nút 0: $x_2 = 0 \le 0{,}5$ → nút 1; Nút 1: $x_1 = 19 > 5{,}0$ → nút 4; Nút 4: $x_1 = 19 \le 55{,}5$ → nút 5 (lá 5, $W_0/W_1 = 0,8000/1,3333$, $p_0 = 0,3750$, $p_1 = 0,6250$).
+**Cây 1:** Nút 0: $x_2 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 1,6000/0,0000$, $p_0 = 1,0000$, $p_1 = 0,0000$).
 
-**Cây 2:** Nút 0: $x_3 = 221 > 59{,}65$ → nút 2; Nút 2: $x_3 = 221 > 124{,}525$ → nút 4 (lá 4, $W_0/W_1 = 2,0000/0,0000$, $p_0 = 1,0000$, $p_1 = 0,0000$).
+**Cây 2:** Nút 0: $x_3 = 82 > 59{,}65$ → nút 2; Nút 2: $x_3 = 82 \le 124{,}525$ → nút 3 (lá 3, $W_0/W_1 = 0,0000/4,0000$, $p_0 = 0,0000$, $p_1 = 1,0000$).
 
 **Cây 3:** Nút 0: $x_6 = 1 > 0{,}5$ → nút 2 (lá 2, $W_0/W_1 = 3,4286/0,0000$, $p_0 = 1,0000$, $p_1 = 0,0000$).
 
-$$\hat p^S(1 \mid x) = \frac{0{,}6250 + 0{,}0000 + 0{,}0000}{3} = 0{,}2083, \qquad \hat p^S(0 \mid x) = 1 - 0{,}2083 = 0{,}7917$$
+$$\hat p^S(1 \mid x) = \frac{0{,}0000 + 1{,}0000 + 0{,}0000}{3} = 0{,}3333, \qquad \hat p^S(0 \mid x) = 1 - 0{,}3333 = 0{,}6667$$
 
-Nhãn Soft = 0, Hard = 0 (phiếu 1, 0, 0, $\hat p^H(1|x) = 1/3 = 0{,}3333$, $\hat p^H(0|x) = 2/3 = 0{,}6667$); nhãn thật = 0.
+Mô hình nhỏ dự đoán nhãn 0 ($p_1 = 0{,}3333$); nhãn thật = 1 (mô hình nhỏ dự đoán sai).
 
-**Hậu xử lý (Sigmoid Calibration trên mô hình chốt 100 cây):** với $p_\text{thô} = 0{,}3566$:
+**Kết quả mô hình chốt (Sigmoid Calibration trên mô hình 100 cây):** với $p_\text{thô} = 0{,}6768$:
 
-$$a = -1{,}051297, \qquad b = 0{,}534019, \qquad \tilde p = \mathrm{clip}(p_\text{thô};\ \varepsilon;\ 1-\varepsilon) = 0{,}3566, \qquad z = \ln\left(\frac{0{,}3566}{1 - 0{,}3566}\right) = -0{,}5900$$
+$$a = -1{,}051297, \qquad b = 0{,}534019, \qquad \tilde p = \mathrm{clip}(p_\text{thô};\ \varepsilon;\ 1-\varepsilon) = 0{,}6768, \qquad z = \ln\left(\frac{0{,}6768}{1 - 0{,}6768}\right) = 0{,}7392$$
 
-$$a z + b = (-1{,}051297)(-0{,}5900) + 0{,}534019 = 1{,}1543, \qquad p' = \sigma(-(az+b)) = \frac{1}{1 + \exp(1{,}1543)} = 0{,}2397$$
+$$a z + b = (-1{,}051297)(0{,}7392) + 0{,}534019 = -0{,}2432, \qquad p' = \sigma(-(az+b)) = \frac{1}{1 + \exp(-0{,}2432)} = 0{,}5605$$
 
-Sau hiệu chỉnh $p' = 0{,}2397$ ($p'_0 = 0{,}7603$). Ngưỡng rủi ro: `low` = 0,2648, `high` = 0,6457 → mức **Thấp** (nếu dùng $p_\text{thô}$ là Trung bình; áp trực tiếp không qua logit ra 0,4603). Toàn bộ kết quả khớp `src/train_random_forest.py` và mô hình chốt.
+Sau hiệu chỉnh $p' = 0{,}5605$ ($p'_0 = 0{,}4395$). Ngưỡng `CANCEL_THRESHOLD` = 0,5: $p' \ge 0{,}5$ → kết luận **có hủy**. Ngưỡng rủi ro: `low` = 0,2648, `high` = 0,6457 → mức **Trung bình**. Nhãn thật = 1. Toàn bộ kết quả khớp `src/train_random_forest.py`, mô hình chốt và `src/huy_phong.risk_level`.

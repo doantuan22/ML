@@ -7,8 +7,9 @@ import sklearn
 
 from chung import GOC, TaiLieu, doc_bang, khop, mo_hinh_chot, so, tex
 
+from src.config import CANCEL_THRESHOLD
 from src.features import booking_X
-from src.revenue import risk_level
+from src.huy_phong import risk_level
 from src.train_random_forest import RandomForest, _fit_tree
 
 HAT_GIONG = 75
@@ -20,7 +21,7 @@ MIN_IMP = 0.0
 COT = ["lead_time", "country_PRT", "adr", "total_of_special_requests",
        "arrival_date_week_number", "market_segment_Online TA", "total_nights"]
 KH = [f"x_{i + 1}" for i in range(len(COT))]
-DONG_MOI = 1010
+DONG_MOI = 69
 
 # ---------------------------------------------------------------- dữ liệu
 don = doc_bang("bookings")
@@ -207,14 +208,6 @@ def soft_voting(trees, x):
     return np.mean([xac_suat_la(c, la_cua_don(c, x)) for c in trees], axis=0)
 
 
-def hard_voting(trees, x):
-    phieu = []
-    for c in trees:
-        p = xac_suat_la(c, la_cua_don(c, x))
-        phieu.append([1.0, 0.0] if p[1] <= p[0] else [0.0, 1.0])      # argmax: hòa thì lấy lớp 0
-    return np.mean(phieu, axis=0)
-
-
 RS, DAU_TIEN, SO_TRUOC, SAU_TRUOC = chon_random_state(X, y)
 trees, boots = xay_rung(X, y, RS)
 assert all("chon" in t["nodes"][0] for t in trees)
@@ -223,7 +216,6 @@ assert all("chon" in t["nodes"][0] for t in trees)
 params_so = dict(max_features=0.33, criterion="entropy", max_depth=MAX_DEPTH, min_samples_split=MIN_SPLIT,
                  min_samples_leaf=LA_MIN, min_impurity_decrease=MIN_IMP, class_weight="balanced")
 rf = RandomForest(n_estimators=SO_CAY, voting="soft", random_state=RS, **params_so).fit(X, y)
-rf_hard = RandomForest(n_estimators=SO_CAY, voting="hard", random_state=RS, **params_so).fit(X, y)
 print(f"Chọn hạt giống: mẫu 8 đơn (5 không hủy, 3 hủy) random_state = {HAT_GIONG}; "
       f"quét random_state = 0..{RS}: {RS} là bộ đầu tiên có cả hai lớp trong mọi bootstrap, cả ba cây chia được "
       f"và cây 1 sâu ≥ 3 tầng (bộ đầu tiên thỏa hai điều kiện đầu: {DAU_TIEN}; {SO_TRUOC} bộ nhỏ hơn có cây 1 sâu tối đa {SAU_TRUOC})")
@@ -247,14 +239,12 @@ khop("tỷ lệ dòng khác nhau trong bootstrap", [len(np.unique(idx)) / N for 
      [_fit_tree(X, y, params_so, s)[1] for s in seeds])
 khop("feature_importances_ của mô hình", np.mean([c["imp"] for c in trees], axis=0), rf.feature_importances_)
 khop("predict_proba Soft Voting trên 8 đơn", np.array([soft_voting(trees, x) for x in X]), rf.predict_proba(X))
-khop("predict_proba Hard Voting trên 8 đơn", np.array([hard_voting(trees, x) for x in X]), rf_hard.predict_proba(X))
 
 # ---------------------------------------------------------------- đơn validation và hậu xử lý
 val_row = val.loc[[DONG_MOI]]
-assert len(val_row) == 1 and int(val_row.is_canceled.iloc[0]) == 0
+assert len(val_row) == 1
 x_moi = bien_doi(val_row)[0]
-khop("predict_proba Soft Voting của đơn dòng 1010", soft_voting(trees, x_moi), rf.predict_proba(x_moi[None])[0])
-khop("predict_proba Hard Voting của đơn dòng 1010", hard_voting(trees, x_moi), rf_hard.predict_proba(x_moi[None])[0])
+khop(f"predict_proba Soft Voting của đơn dòng {DONG_MOI}", soft_voting(trees, x_moi), rf.predict_proba(x_moi[None])[0])
 
 p_raw = float(goc.predict_proba(booking_X(val_row, True))[0, 1])
 p_cal_src = chot.predict_proba(booking_X(val_row, True))[0]
@@ -265,18 +255,19 @@ p_clip = min(max(p_raw, eps), 1 - eps)
 z = float(np.log(p_clip / (1 - p_clip)))
 p_cal_tay = float(1 / (1 + np.exp(a * z + b)))
 p_cal_tay_pair = np.array([1 - p_cal_tay, p_cal_tay])
-p_truc_tiep = float(1 / (1 + np.exp(a * p_raw + b)))           # công thức cũ áp thẳng lên xác suất thô, để so
+so_huy_tay = p_cal_tay >= CANCEL_THRESHOLD
+so_huy_src = bool(p_cal_src[1] >= CANCEL_THRESHOLD)
 risk_low, risk_high = meta["risk_thresholds"]["low"], meta["risk_thresholds"]["high"]
 muc_tay = "Cao" if p_cal_tay >= risk_high else "Thấp" if p_cal_tay <= risk_low else "Trung bình"
-muc_raw = "Cao" if p_raw >= risk_high else "Thấp" if p_raw <= risk_low else "Trung bình"
 muc_src = str(risk_level(p_cal_src[1], risk_low, risk_high))
 ma_muc = {"Thấp": 0, "Trung bình": 1, "Cao": 2}
 print("Đối chiếu bước hậu xử lý với mô hình đã chốt (CalibratedClassifierCV, 100 cây):")
 print(f"  đơn dòng {DONG_MOI}: p_thô = {p_raw:.6f}, z = {z:.6f}, a = {a:.10f}, b = {b:.10f}, p' = {p_cal_tay:.6f}")
 khop("xác suất hiệu chỉnh của mô hình đã chốt", p_cal_tay_pair, p_cal_src)
+khop("kết luận có hủy theo CANCEL_THRESHOLD", [int(so_huy_tay)], [int(so_huy_src)])
 khop("mức rủi ro theo risk_thresholds trong json", [ma_muc[muc_tay]], [ma_muc[muc_src]])
-print(f"  ngưỡng rủi ro low = {risk_low:.10f}, high = {risk_high:.10f}; mức rủi ro = {muc_tay} "
-      f"(áp thẳng lên p_thô sẽ ra {p_truc_tiep:.6f}, mức {muc_raw})")
+print(f"  CANCEL_THRESHOLD = {CANCEL_THRESHOLD:.2f} → có hủy = {so_huy_tay}; "
+      f"ngưỡng rủi ro low = {risk_low:.10f}, high = {risk_high:.10f}; mức rủi ro = {muc_tay}")
 
 # ---------------------------------------------------------------- viết
 T = TaiLieu("Dự đoán xác suất hủy với Random Forest")
@@ -380,7 +371,7 @@ def hang_ung_vien(fc, it, chon_item, nut=None):
 
 # ---------------------------------------------------------------- mở đầu
 T.muc("Mô tả dữ liệu đầu vào")
-T.doan(f"""Bài toán dự đoán xác suất một đơn đặt phòng bị hủy (`is_canceled`: 1 là hủy, 0 là không hủy) bằng Random Forest. Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({KHONG_HUY} không hủy, {HUY} hủy, `random_state = {HAT_GIONG}`), qua tiền xử lý One-hot Encoding và giữ 7 đặc trưng quan trọng nhất: `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$), `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$), `total_nights` ($x_7$).""")
+T.doan(f"""Task 1 (Có hủy không) dự đoán xác suất một đơn đặt phòng bị hủy (`is_canceled`: 1 là hủy, 0 là không hủy) bằng Random Forest. Dữ liệu chạy tay gồm {N} đơn thật rút từ tập train của `bookings_clean` ({KHONG_HUY} không hủy, {HUY} hủy, `random_state = {HAT_GIONG}`), qua tiền xử lý của mô hình chốt (One-hot Encoding cho cột phân loại, giữ nguyên cột số) và giữ 7 đặc trưng: `lead_time` ($x_1$), `country_PRT` ($x_2$), `adr` ($x_3$), `total_of_special_requests` ($x_4$), `arrival_date_week_number` ($x_5$), `market_segment_Online TA` ($x_6$), `total_nights` ($x_7$).""")
 T.ct(r"x_2 = \begin{cases} 1 & \text{nếu quốc gia là PRT} \\ 0 & \text{nếu khác} \end{cases} \qquad "
      r"x_6 = \begin{cases} 1 & \text{nếu phân khúc là Online TA} \\ 0 & \text{nếu khác} \end{cases}")
 T.bang(f"{N} đơn train và bảy đặc trưng sau tiền xử lý", "ct-rf-dac-trung",
@@ -390,12 +381,37 @@ T.bang(f"{N} đơn train và bảy đặc trưng sau tiền xử lý", "ct-rf-da
        rong="0.8,1.3,1.2,1.9,0.9,0.7,1.1,0.7,0.8,0.7,0.7,0.6", can="lrllrrrrrrrr")
 params_chot = meta["params"]
 m_chot, m_tay = int(float(params_chot["max_features"]) * len(ten_cot)), int(float(params_chot["max_features"]) * SO_COT)
-T.doan(f"""**Tham số** (chốt → chạy tay): `n_estimators`: {params_chot['n_estimators']} → {SO_CAY}; `max_features`: {so(params_chot['max_features'], 2)} ($q={m_chot}\\to {m_tay}$); `criterion = {params_chot['criterion']}`; `max_depth = {params_chot['max_depth']}`; `min_samples_split = {MIN_SPLIT}`; `min_samples_leaf`: {params_chot['min_samples_leaf']} → {LA_MIN}; `class_weight = {params_chot['class_weight']}`; `voting = {params_chot['voting']}`; `random_state`: {params_chot['random_state']} → {RS}.""")
+assert (params_chot["n_estimators"], params_chot["max_features"], params_chot["criterion"], params_chot["max_depth"],
+        params_chot["min_samples_split"], params_chot["min_samples_leaf"], params_chot["min_impurity_decrease"],
+        params_chot["class_weight"], params_chot["voting"]) == (100, 0.33, "entropy", None, 2, 7, 0.0, "balanced", "soft")
+assert all(params_so[k] == params_chot[k] for k in ("max_features", "criterion", "max_depth", "min_samples_split",
+                                                    "min_impurity_decrease", "class_weight"))
+T.bang("Tham số mô hình đã chốt và mô hình chạy tay", "ct-rf-tham-so",
+       ["Tham số", "Mô hình đã chốt", "Chạy tay", "Ghi chú"],
+       [["`n_estimators`", str(params_chot["n_estimators"]), str(SO_CAY), "Mẫu chỉ 8 đơn; giữ 3 cây để trình bày đủ ba cây"],
+        ["`max_features`", f"{so(params_chot['max_features'], 2)} ($q={m_chot}$)", f"{so(params_so['max_features'], 2)} ($q={m_tay}$)",
+         f"Giữ nguyên tỷ lệ 0,33; thu từ {len(ten_cot)} xuống 7 cột nên $q = \\lfloor 0{{,}}33 \\times 7 \\rfloor = {m_tay}$"],
+        ["`criterion`", str(params_chot["criterion"]), str(params_so["criterion"]), "Giữ nguyên"],
+        ["`max_depth`", str(params_chot["max_depth"]), str(params_so["max_depth"]), "Giữ nguyên"],
+        ["`min_samples_split`", str(params_chot["min_samples_split"]), str(params_so["min_samples_split"]), "Giữ nguyên"],
+        ["`min_samples_leaf`", str(params_chot["min_samples_leaf"]), str(LA_MIN), "Thu nhỏ vì mẫu chỉ 8 đơn; lá tối thiểu 7 đơn thì cây không tách được"],
+        ["`min_impurity_decrease`", so(params_chot["min_impurity_decrease"], 1), so(params_so["min_impurity_decrease"], 1), "Giữ nguyên"],
+        ["`class_weight`", str(params_chot["class_weight"]), str(params_so["class_weight"]), "Giữ nguyên"],
+        ["`voting`", str(params_chot["voting"]), str(params_chot["voting"]), "Giữ nguyên; mô hình chốt dùng Soft Voting"],
+        ["`random_state`", str(params_chot["random_state"]), str(RS),
+         f"Đổi hạt giống để mỗi mẫu bootstrap của ba cây có đủ hai lớp, cả ba cây chia được và cây 1 sâu ≥ 3 tầng; bộ đầu tiên thỏa hai điều kiện đầu là {DAU_TIEN}, {SO_TRUOC} bộ nhỏ hơn có cây 1 sâu tối đa {SAU_TRUOC}"],
+        ["Tập cột", f"{len(ten_cot)} đặc trưng sau tiền xử lý", "7 đặc trưng: " + ", ".join(ten(j) for j in range(SO_COT)),
+         "Giữ 7 cột để tính tay; tiền xử lý và One-hot dùng đúng `prep` của mô hình chốt"],
+        ["Tiền xử lý",
+         f"`changeable = {str(params_chot['changeable']).lower()}`, `country_max_categories = {params_chot['country_max_categories']}`, "
+         f"`agent_max_categories = {params_chot['agent_max_categories']}`, `them_dai_ly = {str(params_chot['them_dai_ly']).lower()}`, "
+         f"`them_lich = {str(params_chot['them_lich']).lower()}`, `them_gia = {str(params_chot['them_gia']).lower()}`, "
+         f"`them_lich_su = {str(params_chot['them_lich_su']).lower()}`",
+         "Như mô hình chốt", "Không đổi"]],
+       rong="1.3,2.6,2.3,4.8", can="llll")
 
 # ---------------------------------------------------------------- Bước 1
 T.muc("Bước 1: Tạo mẫu bootstrap")
-T.ct(rf"P(\text{{không được rút}}) = \left(1 - \frac{{1}}{{M}}\right)^{{M}} = \left(\frac{{{N - 1}}}{{{N}}}\right)^{{{N}}} = {tex((1 - 1 / N) ** N)}, \qquad "
-     rf"E[\text{{số dòng khác nhau}}] = M\left[1 - \left(1 - \frac{{1}}{{M}}\right)^{{M}}\right] = {tex(N * (1 - (1 - 1 / N) ** N), 4)}")
 rows_boot = []
 for ti, (idx, seed) in enumerate(boots):
     cay = trees[ti]
@@ -414,7 +430,7 @@ T.doan(f"Hạt giống rút đặc trưng của 3 cây: {', '.join(str(s) for _,
 
 # ---------------------------------------------------------------- Bước 2
 T.muc("Bước 2: Dựng ba cây")
-T.doan(r"Mỗi nút rút ngẫu nhiên $q = \lfloor 0{,}33 \times 7 \rfloor = 2$ đặc trưng (`min_samples_leaf = 2`, `class_weight = balanced`):")
+T.doan(rf"Mỗi nút rút ngẫu nhiên $q = \lfloor 0{{,}}33 \times {SO_COT} \rfloor = {m_tay}$ đặc trưng (`min_samples_leaf = {LA_MIN}`, `class_weight = balanced`):")
 T.ct(r"w_c = \frac{m}{K \, m_c}, \qquad p_c(S) = \frac{W_c(S)}{W(S)}, \qquad H(S) = -\sum_{c=0}^{1} p_c \log_2 p_c \quad (0 \log_2 0 = 0)")
 T.ct(r"t = \frac{a + b}{2}, \qquad IG(S, A) = H(S) - \frac{W_{\text{trái}}}{W(S)} H(S_{\text{trái}}) - \frac{W_{\text{phải}}}{W(S)} H(S_{\text{phải}})")
 
@@ -516,45 +532,43 @@ T.bang("Độ quan trọng của bảy đặc trưng ở từng cây và trung b
        rong="5.8,2.0,2.0,2.0,2.4", can="lrrrr")
 
 # ---------------------------------------------------------------- Bước 3
-T.muc("Bước 3: Tổng hợp xác suất — Soft Voting và Hard Voting")
+T.muc("Bước 3: Tổng hợp xác suất — Soft Voting")
 T.ct(r"p_t(c \mid \text{lá}) = \frac{W_c(\text{lá})}{W(\text{lá})}, \qquad "
-     r"\hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x)), \qquad "
-     r"\hat p^H(c \mid x) = \frac{1}{T}\sum_{t=1}^{T}\mathbf{1}\{\hat y_t(x) = c\}")
+     r"\hat p^S(c \mid x) = \frac{1}{T}\sum_{t=1}^{T} p_t(c \mid \text{lá}_t(x))")
 rows = []
 for i in range(N):
     x = X[i]
     la = [la_cua_don(c, x) for c in trees]
     p1s = [xac_suat_la(c, l)[1] for c, l in zip(trees, la)]
-    ps, ph = soft_voting(trees, x), hard_voting(trees, x)
-    rows.append([D[i], *[f"{l}; {so(v)}" for l, v in zip(la, p1s)], so(ps[1]), int(ps.argmax()),
-                 so(ph[1]), int(ph.argmax()), int(y[i])])
+    ps = soft_voting(trees, x)
+    rows.append([D[i], *[f"{l}; {so(v)}" for l, v in zip(la, p1s)], so(ps[1]), int(ps.argmax()), int(y[i])])
 T.bang("Xác suất lá và tổng hợp của ba cây trên 8 đơn train", "ct-rf-tong-hop",
-       ["Đơn", "Cây 1: lá; $p_1$", "Cây 2: lá; $p_1$", "Cây 3: lá; $p_1$", "Soft $p_1$", "Nhãn S", "Hard $p_1$", "Nhãn H", "$y$"],
-       rows, rong="0.7,1.8,1.8,1.8,1.3,1.0,1.3,1.0,0.7", can="lcccccccc")
+       ["Đơn", "Cây 1: lá; $p_1$", "Cây 2: lá; $p_1$", "Cây 3: lá; $p_1$", "Soft $p_1$", "Nhãn", "$y$"],
+       rows, rong="0.7,1.9,1.9,1.9,1.4,1.0,0.7", can="lcccccc")
 
 # ---------------------------------------------------------------- giải thích đầu ra
 T.muc("Giải thích cách mô hình tạo ra kết quả đầu ra")
 r = val_row.iloc[0]
 x_text = r";\; ".join(_tex_g(v) for v in x_moi)
-T.doan(f"""Khi nhận một đơn mới, mô hình đưa vector đặc trưng $x$ đi từ gốc đến một lá trên từng cây để lấy xác suất hủy có trọng số $p_t(1\\mid\\text{{lá}})$, rồi lấy trung bình cộng (Soft Voting) để ra xác suất dự đoán. Ở mô hình chốt (100 cây), xác suất thô tiếp tục qua Sigmoid Calibration và so với hai ngưỡng `low`/`high` để gán mức rủi ro. Minh họa trên đơn validation dòng {int(val_row.index[0])}: $x = [{x_text}]$ (`country` = {r.country}, `market_segment` = {r.market_segment}).""")
+T.doan(f"""Khi nhận một đơn mới, mô hình đưa vector đặc trưng $x$ đi từ gốc đến một lá trên từng cây để lấy xác suất hủy có trọng số $p_t(1\\mid\\text{{lá}})$, rồi lấy trung bình cộng (Soft Voting) để ra xác suất dự đoán. Ở mô hình chốt ({params_chot['n_estimators']} cây), xác suất thô tiếp tục qua Sigmoid Calibration; kết luận có hủy khi xác suất đã hiệu chỉnh từ ${tex(CANCEL_THRESHOLD, 1)}$ trở lên và mức rủi ro theo hai ngưỡng `low`/`high`. Minh họa trên đơn validation dòng {int(val_row.index[0])}: $x = [{x_text}]$ (`country` = {r.country}, `market_segment` = {r.market_segment}, `is_canceled` = {int(r.is_canceled)}).""")
 for ti, cay in enumerate(trees):
     la, duong = duong_di(cay, x_moi)
     buoc = "; ".join(f"Nút {d['nut']}: ${KH[d['f']]} = {_tex_g(d['gt'])} {'\\le' if d['trai'] else '>'} {_tex_t(d['t'])}$ → nút {d['toi']}" for d in duong)
     p = xac_suat_la(cay, la)
     c = cay["nodes"][la]["counts"]
     T.doan(f"**Cây {ti + 1}:** {buoc} (lá {la}, $W_0/W_1 = {so(c[0])}/{so(c[1])}$, $p_0 = {so(p[0])}$, $p_1 = {so(p[1])}$).")
-ps, ph = soft_voting(trees, x_moi), hard_voting(trees, x_moi)
+ps = soft_voting(trees, x_moi)
 p1s = [xac_suat_la(c, la_cua_don(c, x_moi))[1] for c in trees]
-phieu = [int(xac_suat_la(c, la_cua_don(c, x_moi)).argmax()) for c in trees]
-nhan_s, nhan_h, nhan_that = int(ps.argmax()), int(ph.argmax()), int(r.is_canceled)
+nhan_s, nhan_that = int(ps.argmax()), int(r.is_canceled)
 T.ct(rf"\hat p^S(1 \mid x) = \frac{{{tex(p1s[0])} + {tex(p1s[1])} + {tex(p1s[2])}}}{{3}} = {tex(ps[1])}, \qquad "
      rf"\hat p^S(0 \mid x) = 1 - {tex(ps[1])} = {tex(ps[0])}")
-T.doan(f"Nhãn Soft = {nhan_s}, Hard = {nhan_h} (phiếu {', '.join(str(v) for v in phieu)}, $\\hat p^H(1|x) = {sum(phieu)}/3 = {tex(ph[1])}$, $\\hat p^H(0|x) = {3 - sum(phieu)}/3 = {tex(ph[0])}$); nhãn thật = {nhan_that}.")
-T.doan(f"**Hậu xử lý (Sigmoid Calibration trên mô hình chốt 100 cây):** với $p_\\text{{thô}} = {tex(p_raw)}$:")
+T.doan(f"Mô hình nhỏ dự đoán nhãn {nhan_s} ($p_1 = {tex(ps[1])}$); nhãn thật = {nhan_that} (mô hình nhỏ dự đoán {'đúng' if nhan_s == nhan_that else 'sai'}).")
+T.doan(f"**Kết quả mô hình chốt (Sigmoid Calibration trên mô hình {params_chot['n_estimators']} cây):** với $p_\\text{{thô}} = {tex(p_raw)}$:")
 T.ct(rf"a = {tex(a, 6)}, \qquad b = {tex(b, 6)}, \qquad "
      rf"\tilde p = \mathrm{{clip}}(p_\text{{thô}};\ \varepsilon;\ 1-\varepsilon) = {tex(p_clip)}, \qquad "
      rf"z = \ln\left(\frac{{{tex(p_clip)}}}{{1 - {tex(p_clip)}}}\right) = {tex(z)}")
 T.ct(rf"a z + b = ({tex(a, 6)})({tex(z)}) + {tex(b, 6)} = {tex(a * z + b)}, \qquad "
      rf"p' = \sigma(-(az+b)) = \frac{{1}}{{1 + \exp({tex(a * z + b)})}} = {tex(p_cal_tay)}")
-T.doan(f"Sau hiệu chỉnh $p' = {tex(p_cal_tay)}$ ($p'_0 = {tex(1 - p_cal_tay)}$). Ngưỡng rủi ro: `low` = {so(risk_low)}, `high` = {so(risk_high)} → mức **{muc_tay}** (nếu dùng $p_\\text{{thô}}$ là {muc_raw}; áp trực tiếp không qua logit ra {so(p_truc_tiep)}). Toàn bộ kết quả khớp `src/train_random_forest.py` và mô hình chốt.")
+so_sanh = r"\ge" if so_huy_tay else "<"
+T.doan(f"Sau hiệu chỉnh $p' = {tex(p_cal_tay)}$ ($p'_0 = {tex(1 - p_cal_tay)}$). Ngưỡng `CANCEL_THRESHOLD` = {so(CANCEL_THRESHOLD, 1)}: $p' {so_sanh} {tex(CANCEL_THRESHOLD, 1)}$ → kết luận **{'có hủy' if so_huy_tay else 'không hủy'}**. Ngưỡng rủi ro: `low` = {so(risk_low)}, `high` = {so(risk_high)} → mức **{muc_tay}**. Nhãn thật = {nhan_that}. Toàn bộ kết quả khớp `src/train_random_forest.py`, mô hình chốt và `src/huy_phong.risk_level`.")
 T.ghi("xac_suat_huy")
