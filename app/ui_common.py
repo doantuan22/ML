@@ -4,9 +4,7 @@ from tkinter import ttk
 
 import pandas as pd
 
-GREY = "#555"
-BOLD = ("Segoe UI", 10, "bold")
-TEXT_BORDER = {"relief": "flat", "highlightthickness": 1, "highlightbackground": "#b5b5b5", "highlightcolor": "#7a7a7a"}
+import giao_dien as gd
 
 
 def enable_dpi():
@@ -108,12 +106,36 @@ class Tooltip:
 
 
 # ---------------------------------------------------------------- Khung trang và bảng kết quả của ứng dụng
+def rule(parent):
+    """Đường kẻ mảnh 1 px (ttk.Separator của theme clam quá đậm)."""
+    return tk.Frame(parent, background=gd.LINE, width=1, height=1)
+
+
+def card(parent, title="", padding=(14, 10)):
+    """Khung trắng viền mảnh. Trả về (khung ngoài để pack/grid, khung trong để đặt nội dung)."""
+    outer = tk.Frame(parent, background=gd.CARD, highlightthickness=1, highlightbackground=gd.LINE)
+    if title:
+        ttk.Label(outer, text=title, style="CardTitle.TLabel").pack(anchor="w", padx=14, pady=(8, 6))
+        rule(outer).pack(fill="x")
+    inner = ttk.Frame(outer, style="Card.TFrame", padding=padding)
+    inner.pack(fill="both", expand=True)
+    return outer, inner
+
+
+def table_card(parent, height=10):
+    """Bảng Treeview nằm trong khung trắng."""
+    outer, inner = card(parent, padding=0)
+    frame, tree = make_tree(inner, height=height)
+    frame.pack(fill="both", expand=True)
+    return outer, tree
+
+
 def section(parent, text):
-    ttk.Label(parent, text=text, font=BOLD).pack(anchor="w", pady=(6, 4))
+    ttk.Label(parent, text=text, style="Section.TLabel").pack(anchor="w", pady=(12, 6))
 
 
 def note(parent, text="", **pack):
-    label = ttk.Label(parent, text=text, foreground=GREY, justify="left")
+    label = ttk.Label(parent, text=text, style="Muted.TLabel", justify="left")
     label.pack(anchor="w", fill="x", **pack)
     label.bind("<Configure>", lambda e: label.config(wraplength=max(e.width - 8, 200)))
     return label
@@ -127,15 +149,18 @@ def set_text(widget, content):
 
 
 def metric_row(parent, labels):
-    """Hàng chỉ số: nhãn nhỏ ở trên, giá trị ở dưới."""
-    row = ttk.Frame(parent, padding=(0, 8))
-    row.pack(fill="x")
+    """Hàng chỉ số trong một khung trắng: nhãn nhỏ ở trên, giá trị ở dưới, các ô chia đều chiều rộng."""
+    outer, row = card(parent, padding=(0, 8))
+    outer.pack(fill="x", pady=12)
     out = {}
-    for name in labels:
-        box = ttk.Frame(row, padding=(0, 0, 36, 0))
-        box.pack(side="left")
-        ttk.Label(box, text=name, foreground=GREY).pack(anchor="w")
-        out[name] = ttk.Label(box, text="–", font=("Segoe UI", 14, "bold"))
+    for i, name in enumerate(labels):
+        if i:
+            rule(row).grid(row=0, column=2 * i - 1, sticky="ns", pady=2)
+        box = ttk.Frame(row, style="Card.TFrame", padding=(14, 0))
+        box.grid(row=0, column=2 * i, sticky="ew")
+        row.columnconfigure(2 * i, weight=1, uniform="chi_so")
+        ttk.Label(box, text=name, style="CardMuted.TLabel").pack(anchor="w")
+        out[name] = ttk.Label(box, text="–", style="Number.TLabel")
         out[name].pack(anchor="w")
     return out
 
@@ -145,40 +170,49 @@ class Page(ttk.Frame):
     TITLE = DESC = ""
 
     def __init__(self, master, models):
-        super().__init__(master, padding=(16, 12))
+        super().__init__(master, padding=(20, 14))
         self.models = models
-        ttk.Label(self, text=self.TITLE, font=("Segoe UI", 14, "bold")).pack(anchor="w")
-        note(self, self.DESC, pady=(0, 10))
+        ttk.Label(self, text=self.TITLE, style="Title.TLabel").pack(anchor="w")
+        note(self, self.DESC, pady=(0, 12))
 
 
-class ResultTable(ttk.LabelFrame):
+class ResultTable(tk.Frame):
     """Bảng kết quả của một mẫu: mỗi dòng một task, ghi rõ model nào cho ra kết quả; phần ghép các model nằm bên dưới.
     tasks: [(khóa, tên task, tên model)], combined: [(khóa, tên)]."""
 
     def __init__(self, master, tasks, combined):
-        super().__init__(master, text="Kết quả", padding=(12, 8))
-        self.value, self.detail = {}, {}
-        for c, title in enumerate(["Task", "Kết quả", "Chi tiết", "Model"]):
-            ttk.Label(self, text=title, foreground=GREY).grid(row=0, column=c, sticky="w", padx=(0, 28), pady=(0, 4))
-        for r, (key, name, model) in enumerate(tasks, 1):
-            self._row(r, key, name)
-            ttk.Label(self, text=model).grid(row=r, column=3, sticky="w", pady=3)
-        r = len(tasks) + 1
-        ttk.Separator(self).grid(row=r, column=0, columnspan=4, sticky="ew", pady=8)
-        ttk.Label(self, text="Ghép kết quả các model", foreground=GREY).grid(row=r + 1, column=0, columnspan=4, sticky="w")
-        for i, (key, name) in enumerate(combined, r + 2):
-            self._row(i, key, name)
-        self.columnconfigure(3, weight=1)
+        super().__init__(master, background=gd.CARD, highlightthickness=1, highlightbackground=gd.LINE)
+        self.value, self.detail, self.line = {}, {}, 0
+        self._head(["Task", "Kết quả", "Chi tiết", "Model"])
+        for i, (key, name, model) in enumerate(tasks):
+            self._row(key, name, model, first=i == 0)
+        self._head(["Ghép kết quả các model", "", "", ""])
+        for i, (key, name) in enumerate(combined):
+            self._row(key, name, first=i == 0)
+        self.columnconfigure(0, minsize=190)
+        self.columnconfigure(1, minsize=250)
+        self.columnconfigure(2, weight=1)
+        self.columnconfigure(3, minsize=210)
 
-    def _row(self, r, key, name):
-        ttk.Label(self, text=name).grid(row=r, column=0, sticky="w", padx=(0, 28), pady=3)
-        self.value[key] = ttk.Label(self, text="–", font=("Segoe UI", 11, "bold"))
-        self.value[key].grid(row=r, column=1, sticky="w", padx=(0, 28))
-        self.detail[key] = ttk.Label(self, foreground=GREY)
-        self.detail[key].grid(row=r, column=2, sticky="w", padx=(0, 28))
+    def _head(self, titles):
+        for c, title in enumerate(titles):
+            ttk.Label(self, text=title, style="Head.TLabel").grid(row=self.line, column=c, sticky="ew")
+        self.line += 1
 
-    def set(self, key, value, detail=""):
-        self.value[key].config(text=value)
+    def _row(self, key, name, model="", first=False):
+        if not first:
+            rule(self).grid(row=self.line, column=0, columnspan=4, sticky="ew", padx=14)
+        r, self.line = self.line + 1, self.line + 2
+        ttk.Label(self, text=name, style="Card.TLabel").grid(row=r, column=0, sticky="w", padx=14, pady=4)
+        self.value[key] = ttk.Label(self, text="–", style="Result.TLabel")
+        self.value[key].grid(row=r, column=1, sticky="w", padx=14)
+        self.detail[key] = ttk.Label(self, style="CardMuted.TLabel")
+        self.detail[key].grid(row=r, column=2, sticky="w", padx=14)
+        ttk.Label(self, text=model, style="Card.TLabel").grid(row=r, column=3, sticky="w", padx=14)
+
+    def set(self, key, value, detail="", tone=""):
+        """tone: "xau", "canh_bao", "tot" hoặc "" (màu chữ thường), xem giao_dien.TONE."""
+        self.value[key].config(text=value, foreground=gd.TONE[tone])
         self.detail[key].config(text=detail)
 
     def clear(self):

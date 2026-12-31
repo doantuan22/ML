@@ -7,12 +7,14 @@ import numpy as np
 import pandas as pd
 
 from mo_hinh import SENTIMENT, task_rows
-from ui_common import TEXT_BORDER, Page, ResultTable, fill_tree, make_tree, metric_row, note, section, set_text
+from giao_dien import FONT, TEXT_BORDER
+from ui_common import Page, ResultTable, fill_tree, metric_row, note, section, set_text, table_card
 
 from src.config import ROOT, SENTIMENT_CLASSES
 from src.danh_gia import has_known_words, star_contributions
 
 DEMO = ROOT / "data" / "demo"
+SENTIMENT_TONE = {"Tieu_cuc": "xau", "Trung_lap": "canh_bao", "Tich_cuc": "tot"}
 TEXT_STATS = {"ty_le_khen": "[Tỷ lệ từ khen]", "ty_le_che": "[Tỷ lệ từ chê]", "lan_lon_khen_che": "[Vừa khen vừa chê]",
               "can_bang_khen_che": "[Cân bằng khen - chê]", "ty_le_phu_dinh": "[Tỷ lệ từ phủ định]",
               "ty_le_phu_dinh_tu_khen": "[Phủ định từ khen]", "log_so_tu": "[Độ dài đánh giá]"}
@@ -26,14 +28,14 @@ class OneReviewPage(Page):
 
     def __init__(self, master, models):
         super().__init__(master, models)
-        self.text = tk.Text(self, height=6, wrap="word", font=("Segoe UI", 10), **TEXT_BORDER, padx=6, pady=4)
+        self.text = tk.Text(self, height=5, wrap="word", font=FONT, **TEXT_BORDER, padx=10, pady=8)
         self.text.insert("1.0", "the room was dirty and the staff was rude, we did n't sleep because of the noise")
         self.text.pack(fill="x")
-        ttk.Button(self, text="Phân tích", command=self.analyze).pack(anchor="w", pady=10)
+        ttk.Button(self, text="Phân tích", style="Accent.TButton", command=self.analyze).pack(anchor="w", pady=12)
         self.result = ResultTable(self, task_rows("danh_gia"), [("conflict", "Đối chiếu ba kết quả")])
         self.result.pack(fill="x")
         section(self, "Từ khóa và đặc điểm ảnh hưởng nhiều nhất đến số sao (task 3)")
-        frame, self.tree = make_tree(self, height=10)
+        frame, self.tree = table_card(self, height=5)
         frame.pack(fill="both", expand=True)
         self.analyze()
 
@@ -51,10 +53,12 @@ class OneReviewPage(Page):
             return
         r, show = m.reviews(texts).iloc[0], self.result.set
         show("so_sao", f"{r.stars:.1f} / 5 sao")
-        show("cam_xuc", SENTIMENT[r.sentiment], " / ".join(f"{SENTIMENT[c].lower()} {r[f'p_{c}']:.1%}" for c in SENTIMENT_CLASSES))
+        show("cam_xuc", SENTIMENT[r.sentiment], " / ".join(f"{SENTIMENT[c].lower()} {r[f'p_{c}']:.1%}" for c in SENTIMENT_CLASSES),
+             SENTIMENT_TONE[r.sentiment])
         show("review_khan", "CÓ" if r.urgent else "KHÔNG",
-             f"mức khẩn {r.p_urgent:.1%}, gắn cờ từ {m.meta['review_khan']['threshold']:.1%}")
-        show("conflict", *(("Mâu thuẫn, cần đọc lại", r.conflict) if r.conflict else ("Thống nhất", "")))
+             f"mức khẩn {r.p_urgent:.1%}, gắn cờ từ {m.meta['review_khan']['threshold']:.1%}",
+             "xau" if r.urgent else "tot")
+        show("conflict", *(("Mâu thuẫn, cần đọc lại", r.conflict, "canh_bao") if r.conflict else ("Thống nhất", "")))
         contrib = star_contributions(raw, m.model["so_sao"]).rename(TEXT_STATS)
         top = contrib[contrib.abs().sort_values(ascending=False).index[:10]].sort_values()
         table = top.rename("dong_gop").rename_axis("tu").reset_index()
@@ -64,7 +68,7 @@ class OneReviewPage(Page):
 
 class ReviewListPage(Page):
     TITLE = "Tổng hợp đánh giá"
-    DESC = "Phân tích cả tệp đánh giá, đánh giá cần phản hồi gấp xếp trước."
+    DESC = "Phân tích cả tệp đánh giá, đánh giá cần phản hồi gấp xếp trước. Tệp CSV cần có cột “Review”, nội dung tiếng Anh."
     COLUMNS = {"stars": ("Task 3: số sao", 100, "{:.1f}"), "sentiment": ("Task 4: cảm xúc", 110, None),
                "urgent": ("Task 5: khẩn", 90, None), "p_urgent": ("Mức khẩn", 75, "{:.1%}"),
                "conflict": ("Đối chiếu", 100, None), "Review": ("Nội dung", 700, None)}
@@ -74,22 +78,21 @@ class ReviewListPage(Page):
         self.result = None
         bar = ttk.Frame(self)
         bar.pack(fill="x")
-        ttk.Button(bar, text="Mở tệp đánh giá...", command=self.open_csv).pack(side="left")
+        ttk.Button(bar, text="Mở tệp đánh giá...", style="Accent.TButton", command=self.open_csv).pack(side="left")
         self.only_urgent = tk.BooleanVar(value=False)
         ttk.Checkbutton(bar, text="Chỉ hiện đánh giá cần phản hồi gấp", variable=self.only_urgent,
                         command=self.update_view).pack(side="left", padx=12)
-        note(bar, "Tệp CSV có cột “Review”, nội dung tiếng Anh", side="left")
         self.out = metric_row(self, ["Số đánh giá", "Số sao trung bình", *SENTIMENT.values(), "Cần phản hồi gấp", "Mâu thuẫn"])
         self.file_label = note(self, "Chưa có dữ liệu. Bấm “Mở tệp đánh giá...” để bắt đầu.", side="bottom", pady=(6, 0))
         pane = ttk.PanedWindow(self, orient="vertical")
         pane.pack(fill="both", expand=True)
-        frame, self.tree = make_tree(pane, height=12)
+        frame, self.tree = table_card(pane, height=12)
         self.tree.bind("<<TreeviewSelect>>", self.show_review)
         pane.add(frame, weight=3)
         detail = ttk.Frame(pane)
         section(detail, "Nội dung đánh giá đang chọn")
-        self.detail = tk.Text(detail, height=8, width=50, wrap="word", font=("Segoe UI", 9), state="disabled",
-                              **TEXT_BORDER, padx=6, pady=4)
+        self.detail = tk.Text(detail, height=8, width=50, wrap="word", font=FONT, state="disabled",
+                              **TEXT_BORDER, padx=10, pady=8)
         ys = ttk.Scrollbar(detail, orient="vertical", command=self.detail.yview)
         self.detail.configure(yscrollcommand=ys.set)
         ys.pack(side="right", fill="y")

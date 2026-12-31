@@ -30,6 +30,7 @@ app/
   trang_danh_gia.py     chức năng 2: kiểm tra một đánh giá, tổng hợp đánh giá
   trang_mo_hinh.py      trang phụ: 5 model và điểm validation
   mo_hinh.py            nạp model đã chốt
+  giao_dien.py          màu, phông chữ, kiểu widget của ứng dụng
   train_ui.py           giao diện huấn luyện (tách khỏi ứng dụng)
 src/
   config.py  labels.py  clean.py  features.py    cấu hình, nhãn, làm sạch, đặc trưng

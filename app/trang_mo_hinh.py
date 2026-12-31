@@ -2,7 +2,7 @@
 import pandas as pd
 
 from mo_hinh import model_label
-from ui_common import Page, fill_tree, make_tree, note
+from ui_common import Page, fill_tree, note, table_card
 
 from src import runs, tasks
 
@@ -13,14 +13,14 @@ KIND = {"binary": "Phân loại 2 lớp", "multiclass": "Phân loại 3 lớp", 
 class ModelPage(Page):
     TITLE = "Thông tin mô hình"
     DESC = "Mỗi task có một nhãn và một model train riêng. Điểm đo trên tập validation."
-    COLUMNS = {"task": ("Task", 190, None), "loai": ("Loại", 120, None), "nhan": ("Nhãn", 110, None),
-               "model": ("Model", 210, None), "chi_so": ("Chỉ số chính", 220, None),
-               "diem": ("Validation", 90, "{:.4f}"), "ung_dung": ("Khi kết luận", 95, "{:.4f}"), "moc": ("Mốc đoán bừa", 100, "{:.4f}"),
-               "run": ("Mã phiên bản", 280, None)}
+    COLUMNS = {"task": ("Task", 145, None), "loai": ("Loại", 105, None), "nhan": ("Nhãn", 95, None),
+               "model": ("Model", 185, None), "chi_so": ("Chỉ số chính", 205, None),
+               "diem": ("Validation", 75, "{:.4f}"), "ung_dung": ("Khi kết luận", 95, "{:.4f}"), "moc": ("Mốc đoán bừa", 100, "{:.4f}"),
+               "run": ("Mã phiên bản", 225, None)}
 
     def __init__(self, master, models):
         super().__init__(master, models)
-        frame, tree = make_tree(self, height=6)
+        frame, tree = table_card(self, height=len(tasks.TASKS))
         frame.pack(fill="x")
         rows = []
         for t, s in tasks.TASKS.items():
@@ -33,4 +33,4 @@ class ModelPage(Page):
         fill_tree(tree, pd.DataFrame(rows), self.COLUMNS)
         note(self, "MAE càng thấp càng tốt, các chỉ số khác càng cao càng tốt. "
                    "Validation: điểm của model lúc chọn. Khi kết luận: điểm theo đúng xác suất và ngưỡng ứng dụng đang dùng. "
-                   "Mốc đoán bừa là mô hình không nhìn vào dữ liệu nhập, chỉ dựa trên phân bố nhãn.", pady=(8, 0))
+                   "Mốc đoán bừa là mô hình không nhìn vào dữ liệu nhập, chỉ dựa trên phân bố nhãn.", pady=(10, 0))
