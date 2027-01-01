@@ -1,4 +1,4 @@
-"""Nhật ký của mô hình mốc (baseline)."""
+# Nhật ký mô hình mốc
 from src.log_run import nhat_ky
 
 
@@ -14,6 +14,6 @@ def ghi_phan_lop(model, counts):
 
 
 def ghi_hoi_quy(model, y):
-    """y: nhãn train đã sắp xếp tăng dần."""
+    # y đã sắp xếp tăng dần
     nhat_ky.get().step(f"strategy = {model.strategy}: luôn dự đoán hằng số {model.constant_:.6g} tính trên "
                        f"{len(y):,} nhãn train (min {y[0]:.4g}, max {y[-1]:.4g}, tb {y.mean():.4g})")

@@ -1,4 +1,4 @@
-"""Chỉ số đánh giá dùng chung cho validation và test."""
+# Chỉ số cho validation và test
 import numpy as np
 from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score, brier_score_loss,
                              confusion_matrix, f1_score, log_loss, max_error, mean_absolute_error,
@@ -24,7 +24,7 @@ def binary_metrics(y, proba, threshold=0.5):
 
 
 def multiclass_metrics(y, proba, classes, pred=None):
-    """pred: nhãn dự đoán; để trống thì lấy lớp có xác suất lớn nhất."""
+    # pred để trống: lấy lớp xác suất lớn nhất
     pred = np.asarray(classes)[proba.argmax(1)] if pred is None else pred
     prec, rec, f1, _ = precision_recall_fscore_support(y, pred, labels=classes, average=None, zero_division=0)
     order = np.argsort(classes)

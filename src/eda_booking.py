@@ -1,9 +1,5 @@
-"""EDA bộ Hotel Booking Demand.
-Chạy: python -m src.eda_booking
-Chỉ đếm và mô tả, không fit mô hình. Hai nguyên tắc:
-- Chất lượng dữ liệu (thiếu, trùng, mã lạ) xem trên toàn bộ dữ liệu vì không liên quan đến đáp án.
-- Mọi bảng nối đặc trưng với đáp án (tỷ lệ hủy, thời điểm hủy) chỉ dùng phần TRAIN. Tập test không được nhìn tới khi ra quyết định.
-Kết quả: phần 'booking' trong docs/eda_summary.md + biểu đồ booking_*.png trong reports/figures/."""
+# EDA đặt phòng. Chạy: python -m src.eda_booking
+# Bảng nối đặc trưng với đáp án chỉ dùng tập train
 from types import SimpleNamespace
 
 import numpy as np
@@ -21,9 +17,8 @@ LEAD_BINS = [-1, 7, 30, 90, 180, 365, np.inf]
 LEAD_LABELS = ["0-7", "8-30", "31-90", "91-180", "181-365", ">365"]
 
 
-# ---------------------------------------------------------------- Hàm tính dùng chung
+# Hàm tính dùng chung
 def rate_table(df, col, order=None):
-    """Số đơn và tỷ lệ hủy theo từng giá trị của col."""
     g = df.groupby(col, observed=False)["is_canceled"].agg(so_don="count", ty_le_huy="mean")
     g = g.reindex(order) if order is not None else g.sort_values("ty_le_huy", ascending=False)
     g["so_don"] = g["so_don"].astype("Int64")
@@ -31,7 +26,6 @@ def rate_table(df, col, order=None):
 
 
 def share_table(s, order=None, name="so_don"):
-    """Số lượng và tỷ lệ của từng giá trị."""
     n = s.value_counts()
     n = n.reindex(order) if order is not None else n
     return pd.DataFrame({name: n, "ty_le": n / n.sum()})
@@ -46,7 +40,6 @@ def iqr_row(s, k=IQR_K):
 
 
 def load_data():
-    """Mọi bảng mà các phần bên dưới dùng, tính đúng một lần."""
     raw = load_bookings_raw()
     dedup = raw.drop_duplicates()
     clean, log = clean_bookings(raw, return_log=True)
@@ -62,7 +55,7 @@ def load_data():
                            iqr=pd.DataFrame({c: iqr_row(train[c]) for c in IQR_CANDIDATES}).T)
 
 
-# ---------------------------------------------------------------- 1. Chất lượng dữ liệu
+# 1. Chất lượng dữ liệu
 def section_quality(d):
     raw, dedup, log, x = d.raw, d.dedup, d.log, d.derived
     n_dup = len(raw) - len(dedup)
@@ -117,7 +110,7 @@ def section_quality(d):
         "-> khi chia, cả nhóm đi cùng một tập (src/clean.py: split_bookings)."]
 
 
-# ---------------------------------------------------------------- 2. Nhãn
+# 2. Nhãn
 def section_labels(d):
     clean, canc = d.clean, d.canceled
     status = d.raw.loc[clean.index, "reservation_status"].value_counts().rename("so_don")
@@ -149,7 +142,7 @@ def section_labels(d):
         "\n**lead_time trung vị theo lớp thời điểm hủy**", md_table(lead.rename("lead_time_trung_vi"), "{:.0f}")]
 
 
-# ---------------------------------------------------------------- 3-6. Đặc trưng và tỷ lệ hủy (train)
+# 3-6. Đặc trưng và tỷ lệ hủy (train)
 def section_outliers(d):
     tr = d.train
     out = [f"\n### 3. Ngoại lệ theo IQR (k = {IQR_K}, trên train: {len(tr):,} dòng)", md_table(d.iqr, "{:.2f}"),
@@ -207,7 +200,7 @@ def section_changeable(d):
         "-> bỏ khỏi bản chính, chỉ dùng ở bản _alt."]
 
 
-# ---------------------------------------------------------------- Biểu đồ
+# Biểu đồ
 def plot_cancellations(d):
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.hist(d.canceled.loc[~d.canceled.no_show, "gap"].clip(upper=400), bins=80, color="#4C72B0")

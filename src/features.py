@@ -1,4 +1,4 @@
-"""Biến đổi học thống kê từ dữ liệu. Tất cả nằm trong Pipeline, chỉ fit trên train."""
+# Biến đổi học từ dữ liệu, chỉ fit trên train
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -17,9 +17,9 @@ from src.config import (AGENT_COL, AGENT_MAX_CATEGORIES, CAT_FEATURES, CHANGEABL
                         IQR_K, NUM_FEATURES, TEXT_MAX_FEATURES, TEXT_MIN_DF)
 
 
-# ---------------------------------------------------------------- Ngoại lệ theo tứ phân vị (buổi 2)
+# Ngoại lệ theo tứ phân vị (buổi 2)
 class IQRClipper(BaseEstimator, TransformerMixin):
-    """Fit ngưỡng Q1 - k·IQR, Q3 + k·IQR trên train, rồi cắt (clip) giá trị ngoài ngưỡng."""
+    # Cắt giá trị ngoài Q1 - k·IQR, Q3 + k·IQR
 
     def __init__(self, k=IQR_K):
         self.k = k
@@ -38,7 +38,7 @@ class IQRClipper(BaseEstimator, TransformerMixin):
         return np.asarray(input_features, dtype=object)
 
 
-# ---------------------------------------------------------------- Bảng đơn (xac_suat_huy, thoi_diem_huy)
+# Bảng đơn (xac_suat_huy, thoi_diem_huy)
 def booking_columns(changeable=False):
     num = NUM_FEATURES + (CHANGEABLE_FEATURES if changeable else [])
     return num, CAT_FEATURES, [COUNTRY_COL]
@@ -46,8 +46,7 @@ def booking_columns(changeable=False):
 
 def booking_preprocessor(linear=True, changeable=False, country_max_categories=COUNTRY_MAX_CATEGORIES, iqr_k=IQR_K,
                          agent_max_categories=AGENT_MAX_CATEGORIES, **extra):
-    """linear=True: IQRClipper + StandardScaler cho Logistic/Softmax. linear=False: cho cây / rừng (không chuẩn hóa).
-    extra: bật/tắt từng nhóm đặc trưng thêm, ví dụ them_dai_ly=True (config.EXTRA_GROUPS)."""
+    # linear=True: cắt ngoại lệ + chuẩn hóa; False: cho cây / rừng
     num, cat, country = booking_columns(changeable)
     added = [c for g, cols in EXTRA_GROUPS.items() if extra.pop(g, False) for c in cols]
     if extra:
@@ -80,7 +79,7 @@ def booking_X(df, changeable=False):
     return X
 
 
-# ---------------------------------------------------------------- Văn bản (review_khan, cam_xuc, so_sao)
+# Văn bản (review_khan, cam_xuc, so_sao)
 def tfidf_vectorizer(max_features=TEXT_MAX_FEATURES, min_df=TEXT_MIN_DF, ngram_max=2, sublinear_tf=False):
     # Không dùng stop_words='english': danh sách này xóa "not", "no" (xem EDA review mục 4).
     return TfidfVectorizer(min_df=min_df, max_features=max_features, ngram_range=(1, ngram_max),
@@ -92,13 +91,13 @@ NEGATIONS = {"not", "no", "never"}
 
 @lru_cache(maxsize=None)
 def opinion_words(kind):
-    """Từ điển cảm xúc Hu & Liu (KDD 2004), kind = 'positive' / 'negative'. Cố định, không học từ dữ liệu của dự án."""
+    # Từ điển cảm xúc Hu & Liu (KDD 2004)
     text = (Path(__file__).parent / "lexicon" / f"{kind}.txt").read_text(encoding="utf-8")
     return frozenset(w.strip() for w in text.splitlines() if w.strip() and not w.startswith(";"))
 
 
 def review_stats(text):
-    """Các con số của một review, chỉ tính từ chính review đó. Tỷ lệ = số lần / tổng số từ."""
+    # Các con số tính từ một review
     words = re.findall(r"\b\w+\b", str(text).lower())
     n = max(len(words), 1)
     good, bad = opinion_words("positive"), opinion_words("negative")
@@ -112,8 +111,7 @@ def review_stats(text):
 
 
 class TextFeatures(TransformerMixin, BaseEstimator):
-    """TF-IDF ghép thêm các con số của review_stats. Mỗi con số chia cho phân vị 99% của |giá trị| trên train rồi cắt
-    về [-1, 1] để cùng thang với TF-IDF (nếu không, cột lớn sẽ lấn át và gradient descent khó hội tụ)."""
+    # TF-IDF ghép review_stats, đưa về [-1, 1] cho cùng thang
 
     def __init__(self, tfidf=None, columns=()):
         self.tfidf = tfidf
@@ -141,7 +139,7 @@ class TextFeatures(TransformerMixin, BaseEstimator):
 
 
 class ClipRegressor(BaseEstimator, RegressorMixin):
-    """Bọc một hồi quy, cắt dự đoán về [lo, hi] (so_sao: số sao 1..5)."""
+    # Cắt dự đoán về [lo, hi]
 
     def __init__(self, estimator=None, lo=1.0, hi=5.0):
         self.estimator = estimator

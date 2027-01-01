@@ -1,4 +1,4 @@
-"""Tiện ích ghi báo cáo: bảng markdown, ghi từng phần vào eda_summary.md, lưu biểu đồ."""
+# Tiện ích ghi báo cáo
 import matplotlib
 
 matplotlib.use("Agg")  # không mở cửa sổ, chỉ savefig
@@ -12,7 +12,7 @@ DPI = 150
 
 
 def md_table(df, float_fmt="{:.4f}"):
-    """DataFrame/Series -> bảng markdown. float_fmt là chuỗi format kiểu '{:.2f}'."""
+    # float_fmt ví dụ '{:.2f}'
     if isinstance(df, pd.Series):
         df = df.to_frame()
     df = df.copy()
@@ -32,7 +32,7 @@ def pct(x):
 
 
 def write_section(name, text, path=SUMMARY, title="# Tóm tắt EDA (sinh tự động, không sửa tay)"):
-    """Ghi/thay khối <!-- BEGIN name --> ... <!-- END name --> trong file markdown."""
+    # Thay khối <!-- BEGIN name --> ... <!-- END name -->
     path.parent.mkdir(parents=True, exist_ok=True)
     begin, end = f"<!-- BEGIN {name} -->", f"<!-- END {name} -->"
     block = f"{begin}\n{text.strip()}\n{end}\n"

@@ -1,4 +1,3 @@
-"""Chức năng 1 - Dự đoán hủy phòng (task 1, 2): kiểm tra một đơn và danh sách đơn sắp đến."""
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -16,7 +15,7 @@ from src.config import EARLY_DAYS, LATE_DAYS, MONTHS, ROOT, TIMING_CLASSES
 DEMO = ROOT / "data" / "demo"
 PCT, MONEY, DATE = "{:.1%}", "{:,.0f}", "%d/%m/%Y"
 
-# Tên hiển thị của các mã trong dữ liệu
+
 DEPOSIT = {"No Deposit": "Không đặt cọc", "Non Refund": "Cọc không hoàn lại", "Refundable": "Cọc hoàn lại"}
 SEGMENT = {"Online TA": "Đại lý trực tuyến", "Offline TA/TO": "Đại lý truyền thống", "Direct": "Khách đặt trực tiếp",
            "Groups": "Khách đoàn", "Corporate": "Doanh nghiệp", "Complementary": "Miễn phí", "Aviation": "Hàng không"}
@@ -31,7 +30,7 @@ YES_NO = {True: "Có hủy", False: "Không hủy"}
 class OneBookingPage(Page):
     TITLE = "Kiểm tra một đơn"
     DESC = "Nhập thông tin một đơn đặt phòng để biết khách có hủy không và nếu hủy thì vào lúc nào."
-    # (cột dữ liệu, nhãn, kiểu, mặc định); kiểu là dict {mã: tên hiển thị} thì hiện ô chọn
+
     GROUPS = [
         ("Kỳ lưu trú", [
             ("hotel", "Khách sạn", {h: h for h in ["City Hotel", "Resort Hotel"]}, "City Hotel"),
@@ -199,7 +198,7 @@ class BookingListPage(Page):
             return
         try:
             today = pd.to_datetime(self.today_var.get().strip(), format=DATE)
-            if pd.isna(today):                     # ô trống -> NaT
+            if pd.isna(today):
                 raise ValueError
         except ValueError:
             messagebox.showerror("Ngày không hợp lệ", "Nhập ngày theo dạng ngày/tháng/năm, ví dụ 31/07/2017.")
@@ -227,7 +226,7 @@ class BookingListPage(Page):
         out = self.table.rename(columns={c: title + (" (EUR)" if fmt == MONEY else "")
                                          for c, (title, _, fmt) in self.COLUMNS.items()})
         try:
-            out.to_csv(path, index=False, encoding="utf-8-sig")      # có BOM để Excel hiện đúng tiếng Việt
+            out.to_csv(path, index=False, encoding="utf-8-sig")
         except OSError as e:
             messagebox.showerror("Không lưu được tệp", f"Hãy đóng tệp nếu đang mở ở chương trình khác.\n\nChi tiết: {e}")
             return

@@ -1,8 +1,5 @@
-"""EDA bộ TripAdvisor Hotel Reviews.
-Chạy: python -m src.eda_reviews
-Chỉ đếm và mô tả. Chất lượng dữ liệu và phân bố nhãn xem trên toàn bộ; mọi bảng nối nội dung review với số sao
-và thống kê từ vựng (để chọn min_df, max_features) chỉ tính trên phần TRAIN.
-Kết quả: phần 'reviews' trong docs/eda_summary.md + biểu đồ reviews_*.png trong reports/figures/."""
+# EDA review. Chạy: python -m src.eda_reviews
+# Bảng nối nội dung với số sao chỉ dùng tập train
 import re
 from types import SimpleNamespace
 
@@ -21,20 +18,20 @@ NEGATION_FORMS = {"not (đúng chuẩn)": r"\bnot\b", "did n't (tách rời)": r
 GROUPS = {"1-2 sao": [1, 2], "3 sao": [3], "4-5 sao": [4, 5]}
 
 
-# ---------------------------------------------------------------- Hàm tính dùng chung
+# Hàm tính dùng chung
 def col_sum(X):
     return np.asarray(X.sum(axis=0)).ravel()
 
 
 def top_frequent(X, vocab, n=15):
-    """Từ có trong nhiều review nhất (bỏ stop word tiếng Anh chỉ để dễ đọc bảng). X: ma trận 0/1."""
+    # X: ma trận 0/1
     share = col_sum(X) / X.shape[0]
     order = [i for i in np.argsort(-share) if vocab[i] not in ENGLISH_STOP_WORDS][:n]
     return [f"{vocab[i]} ({share[i]:.0%})" for i in order]
 
 
 def top_distinctive(X, vocab, mask, n=20, min_df=20):
-    """Từ đặc trưng của nhóm mask so với phần còn lại: log-odds tỷ lệ review chứa từ (làm trơn +1)."""
+    # Log-odds, làm trơn +1
     inside, total = col_sum(X[mask]), col_sum(X)
     a, b = (inside + 1) / (mask.sum() + 2), (total - inside + 1) / ((~mask).sum() + 2)
     score = np.where(total >= min_df, np.log(a / b), -np.inf)
@@ -42,7 +39,6 @@ def top_distinctive(X, vocab, mask, n=20, min_df=20):
 
 
 def load_data():
-    """Mọi bảng mà các phần bên dưới dùng; ma trận từ của train chỉ dựng một lần."""
     raw = load_reviews_raw()
     df = clean_reviews(raw)
     df["split"] = split_reviews(df)
@@ -58,7 +54,7 @@ def load_data():
                            vocab=cv.get_feature_names_out(), present=present, freq=freq)
 
 
-# ---------------------------------------------------------------- Các phần báo cáo
+# Các phần báo cáo
 def section_quality(d):
     raw, n = d.raw, d.df.split.value_counts()
     strange = r"[^a-z0-9\s,]"
@@ -148,7 +144,7 @@ def section_vocabulary(d):
         f"chỉ giữ {TEXT_MAX_FEATURES / n_bi:.1%} số cụm (các cụm phổ biến nhất)."]
 
 
-# ---------------------------------------------------------------- Biểu đồ
+# Biểu đồ
 def plot_all(d):
     rating = d.df.Rating.value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(6, 4))

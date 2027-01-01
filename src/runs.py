@@ -1,4 +1,4 @@
-"""Lưu trữ mô hình: mỗi lần train là một run (models/runs/<bài>/<run>.pkl + .json); mô hình đã chốt ở models/final/."""
+# Mỗi lần train là một run (models/runs); model đã chốt ở models/final
 import argparse
 import json
 import time
@@ -45,7 +45,6 @@ def new_run_id(algo):
 
 
 def log_path(task, run_id, stage):
-    """File log của một run ở một giai đoạn (train / validation)."""
     return Path(config.LOG_DIR) / task / f"{run_id}__{stage}.log"
 
 
@@ -143,13 +142,13 @@ def _parse_value(text):
 
 
 def param_grid(grid):
-    """Mọi tổ hợp của lưới {tham số: [giá trị, ...]} (tích Descartes), tên tham số xếp theo thứ tự chữ cái."""
+    # Mọi tổ hợp của lưới tham số
     keys = sorted(grid)
     return [dict(zip(keys, values)) for values in itertools.product(*(grid[k] for k in keys))]
 
 
 def cli(train_fn, algo, defaults):
-    """python -m src.train_<thuật toán> --task xac_suat_huy [--<tham số> <giá trị> ...] [--grid]"""
+    # python -m src.train_<thuật toán> --task <task> [--<tham số> <giá trị>] [--grid]
     from src.tasks import TASKS, prep_params
     task_names = [t for t, spec in TASKS.items() if algo in spec["algos"]]
     pre = argparse.ArgumentParser(add_help=False)

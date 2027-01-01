@@ -1,18 +1,12 @@
-"""Huấn luyện Ridge Regression (MSE + điều chuẩn L2) trên tập train (du_bao_phong dự báo theo đêm).
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 4 (Linear Regression) + buổi 6 (Ridge thay bước 3-4):
-
-    Bước 1: khởi tạo w = 0 (n phần tử), b = 0
-    Bước 2: tính giá trị dự đoán  ŷ = X·w + b
-    Bước 3: sai số  e = ŷ - y,  hàm mất mát  J = (1/2m) Σ e² + (α/2)·Σ_j w_j²
-    Bước 4: đạo hàm  dw = (1/m) Xᵀ·e + α·w,   db = (1/m) Σ e   (b không bị điều chuẩn)
-    Bước 5: cập nhật  w = w - η·dw,   b = b - η·db
-    Bước 6: sau mỗi epoch tính loss, nếu early_stopping thì tính loss trên phần holdout (tách từ tập train)
-            và giữ bộ (w, b) tốt nhất.
-
-Mở rộng so với tài liệu: mini-batch (bước 2-5 chạy trên từng nhóm batch_size mẫu), momentum
-(v = momentum·v - η·dw, w = w + v; momentum = 0 -> đúng bước 5).
-Nhãn y được chuẩn hóa (trừ trung bình, chia độ lệch chuẩn) khi train để learning rate không phụ thuộc đơn vị
-của nhãn; hệ số trả về theo đơn vị gốc. Loss ghi lại là MSE trên thang đã chuẩn hóa."""
+# Ridge Regression: MSE + điều chuẩn L2 
+#     Bước 1: w = 0, b = 0
+#     Bước 2: ŷ = X·w + b
+#     Bước 3: e = ŷ - y,  J = (1/2m) Σ e² + (α/2)·Σ w_j²
+#     Bước 4: dw = (1/m) Xᵀ·e + α·w,  db = (1/m) Σ e
+#     Bước 5: w = w - η·dw,  b = b - η·db
+#     Bước 6: tính loss mỗi epoch, giữ (w, b) tốt nhất
+#
+# Mở rộng: mini-batch, momentum. Nhãn được chuẩn hóa khi train.
 import warnings
 
 import numpy as np
@@ -53,7 +47,8 @@ HELP = {
 
 
 class ConvergenceWarning(UserWarning):
-    """Cảnh báo chưa hội tụ / phân kỳ (fit.py nhận ra qua tên lớp)."""
+    # Chưa hội tụ / phân kỳ
+    pass
 
 
 class RidgeRegressionGD(RegressorMixin, BaseEstimator):
@@ -75,20 +70,20 @@ class RidgeRegressionGD(RegressorMixin, BaseEstimator):
         self.random_state = random_state
         self.alpha = alpha
 
-    # ---------------------------------------------------------------- Bước 2: giá trị dự đoán
+    # Bước 2: giá trị dự đoán
     def du_doan(self, X, w, b):
         return np.asarray(X @ w).ravel() + b
 
-    # ---------------------------------------------------------------- Bước 3: sai số và MSE
+    # Bước 3: sai số và MSE
     def ham_mat_mat(self, X, y, w, b):
         e = self.du_doan(X, w, b) - y
         return float(np.mean(e ** 2))
 
     def dieu_chuan(self, w):
-        """Phần L2 của bước 3: (α/2)·‖w‖²."""
+        # (α/2)·‖w‖²
         return 0.5 * self.alpha * float(np.sum(w ** 2))
 
-    # ---------------------------------------------------------------- Bước 4: đạo hàm của J
+    # Bước 4: đạo hàm của J
     def dao_ham(self, X, y, w, b):
         e = self.du_doan(X, w, b) - y
         m = len(y)
@@ -96,7 +91,7 @@ class RidgeRegressionGD(RegressorMixin, BaseEstimator):
         db = np.sum(e) / m
         return dw, db
 
-    # ---------------------------------------------------------------- Bước 5: cập nhật tham số
+    # Bước 5: cập nhật tham số
     def cap_nhat(self, w, b, dw, db, vw, vb, lr):
         vw = self.momentum * vw - lr * dw
         w = w + vw
@@ -105,7 +100,7 @@ class RidgeRegressionGD(RegressorMixin, BaseEstimator):
             b = b + vb
         return w, b, vw, vb
 
-    # ---------------------------------------------------------------- Huấn luyện
+    # Huấn luyện
     def fit(self, X, y):
         X = X.tocsr() if sp.issparse(X) else np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float)
@@ -192,7 +187,7 @@ class RidgeRegressionGD(RegressorMixin, BaseEstimator):
         self.n_features_in_ = n
         return self
 
-    # ---------------------------------------------------------------- Dự đoán
+    # Dự đoán
     def predict(self, X):
         return np.asarray(X @ self.coef_).ravel() + self.intercept_
 
@@ -207,8 +202,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

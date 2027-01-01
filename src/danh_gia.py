@@ -1,5 +1,4 @@
-"""Chức năng 2 - Phân tích đánh giá: một đánh giá -> task 3 (số sao) + task 4 (cảm xúc) + task 5 (khẩn) -> một kết quả.
-Ba model train riêng nên có thể nói ngược nhau; cột `conflict` báo các đánh giá cần nhân viên đọc lại."""
+# Chức năng 2: task 3 (số sao) + task 4 (cảm xúc) + task 5 (khẩn)
 import numpy as np
 import pandas as pd
 
@@ -9,7 +8,7 @@ from src.metrics import ordered_proba
 
 
 def find_conflict(stars, sentiment, urgent):
-    """Lý do mâu thuẫn, chuỗi rỗng nếu ba kết quả thống nhất. Lệch một bậc (ví dụ 3,6 sao và Trung lập) là bình thường."""
+    # Trả về lý do mâu thuẫn, rỗng nếu thống nhất
     if sentiment == "Tieu_cuc" and stars >= STAR_POSITIVE:
         return "số sao cao nhưng cảm xúc tiêu cực"
     if sentiment == "Tich_cuc" and stars < STAR_NEGATIVE:
@@ -20,13 +19,12 @@ def find_conflict(stars, sentiment, urgent):
 
 
 def has_known_words(texts, model):
-    """False nếu không từ nào của đánh giá có trong từ điển của model (thường do không viết bằng tiếng Anh)."""
+    # False nếu không từ nào có trong từ điển của model
     vec = model.named_steps["vec"]
     return np.asarray(getattr(vec, "tfidf_", vec).transform(normalize_text(texts)).getnnz(axis=1)) > 0
 
 
 def predict_reviews(texts, star_model, sentiment_model, urgent_model, urgent_threshold):
-    """texts: Series nội dung đánh giá tiếng Anh. Trả về bảng kết quả cùng thứ tự và index."""
     x = normalize_text(texts)
     stars = star_model.predict(x)                                        # task 3
     p_sent = ordered_proba(sentiment_model, x, SENTIMENT_CLASSES)        # task 4
@@ -39,7 +37,7 @@ def predict_reviews(texts, star_model, sentiment_model, urgent_model, urgent_thr
 
 
 def star_contributions(text, star_model):
-    """Đóng góp của từng từ / đặc điểm vào số sao (hệ số Lasso × giá trị đặc trưng), chỉ các giá trị khác 0."""
+    # Hệ số Lasso × giá trị đặc trưng
     vec = star_model.named_steps["vec"]
     x = vec.transform(normalize_text(pd.Series([text]))).toarray()[0]
     c = pd.Series(x * star_model.named_steps["model"].estimator_.coef_, index=vec.get_feature_names_out())

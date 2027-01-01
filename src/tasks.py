@@ -1,4 +1,4 @@
-"""Khai báo 5 task: mỗi task một nhãn, một model. Kèm cách đọc dữ liệu từng tập và dựng Pipeline cho task."""
+# Khai báo 5 task, đọc dữ liệu và dựng Pipeline
 import os
 from functools import lru_cache
 
@@ -57,7 +57,7 @@ def _reviews():
 
 
 def rows(task, split):
-    """Các dòng dữ liệu gốc của một tập (đủ cột), dùng khi cần thông tin ngoài X, y."""
+    # Dòng dữ liệu gốc, đủ cột
     if task in BOOKING_TASKS:
         df = _bookings()
         if task == "thoi_diem_huy":
@@ -68,7 +68,7 @@ def rows(task, split):
 
 
 def load(task, split):
-    """(X, y) của một bài trên một tập."""
+    # Trả về (X, y)
     from src.features import booking_X
     d = rows(task, split)
     y = d[TASKS[task]["label"]].to_numpy()
@@ -78,7 +78,7 @@ def load(task, split):
 
 
 def prep_params(task, algo):
-    """Tham số tiền xử lý của bài + thuật toán: {tên: (mặc định, gợi ý, giải thích)}."""
+    # {tên: (mặc định, gợi ý, giải thích)}
     if algo == "dummy":
         return {}
     if task in BOOKING_TASKS:
@@ -105,7 +105,7 @@ def prep_params(task, algo):
 
 
 def full_params(task, algo, defaults, params):
-    """Đủ mọi tham số (tiền xử lý + thuật toán), giá trị thiếu lấy mặc định; bỏ tham số không thuộc bài."""
+    # Điền giá trị mặc định, bỏ tham số không thuộc bài
     allowed = {k: v[0] for k, v in prep_params(task, algo).items()} | dict(defaults)
     return {k: params.get(k, v) for k, v in allowed.items()}
 
@@ -116,7 +116,6 @@ def split_params(task, algo, params):
 
 
 def prep_steps(task, algo, prep=None):
-    """Các bước tiền xử lý đặt trước mô hình trong Pipeline, tùy bài và thuật toán."""
     from src.features import TextFeatures, booking_preprocessor, tfidf_vectorizer
     prep = {k: v[0] for k, v in prep_params(task, algo).items()} | (prep or {})
     if algo == "dummy":
@@ -129,7 +128,7 @@ def prep_steps(task, algo, prep=None):
 
 
 def pipeline(task, algo, estimator, prep=None):
-    """Pipeline = tiền xử lý của bài + mô hình. so_sao: dự đoán được cắt về [1, 5]."""
+    # so_sao: cắt dự đoán về [1, 5]
     from src.features import ClipRegressor
     if task == "so_sao":
         estimator = ClipRegressor(estimator, lo=1.0, hi=5.0)

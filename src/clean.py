@@ -1,7 +1,4 @@
-"""Làm sạch theo quy tắc và chia cứng train / val / test.
-Chạy: python -m src.clean  -> data/processed/bookings_clean và reviews_clean, mỗi bảng 2 định dạng:
-.parquet (code train đọc, giữ đúng kiểu dữ liệu) và .csv (mở bằng Excel để xem, code không đọc lại).
-Các bước ở đây không học thống kê nào từ dữ liệu, nên làm trước khi chia tập là hợp lệ."""
+# Làm sạch và chia train / val / test. Chạy: python -m src.clean
 import re
 
 import numpy as np
@@ -17,13 +14,12 @@ BOOKINGS_CLEAN = PROCESSED_DIR / "bookings_clean.parquet"
 REVIEWS_CLEAN = PROCESSED_DIR / "reviews_clean.parquet"
 
 
-# ---------------------------------------------------------------- Bảng đơn
+# Bảng đơn
 def load_bookings_raw():
     return pd.read_csv(BOOKING_CSV)
 
 
 def normalize_categories(df):
-    """Thống nhất mã phân loại: gộp mã bữa ăn cùng nghĩa, ghi rõ quốc gia bị thiếu. Quy tắc cố định, không học."""
     df = df.copy()
     df["meal"] = df["meal"].replace(MEAL_ALIASES)
     df[COUNTRY_COL] = df[COUNTRY_COL].astype(object).where(df[COUNTRY_COL].notna(), COUNTRY_MISSING)
@@ -31,13 +27,13 @@ def normalize_categories(df):
 
 
 def week_number(date):
-    """Tuần trong năm theo cách đánh số của bộ dữ liệu: tuần bắt đầu Chủ nhật, tuần 1 chứa ngày 1/1 (khác ISO)."""
+    # Tuần bắt đầu Chủ nhật, tuần 1 chứa ngày 1/1 (khác ISO)
     first = pd.Timestamp(date.year, 1, 1)
     return (date.day_of_year - 1 + (first.day_of_week + 1) % 7) // 7 + 1
 
 
 def add_derived(df):
-    """Chuẩn hóa mã + cột suy ra từ cột gốc (bước 2 mục 3.1). Dùng chung cho bảng đơn và ứng dụng."""
+    # Chuẩn hóa mã và thêm cột suy ra; dùng chung với ứng dụng
     df = normalize_categories(df)
     df["arrival_date"] = pd.to_datetime(
         df["arrival_date_year"].astype(str) + "-" + df["arrival_date_month"].astype(str) + "-"
@@ -63,12 +59,12 @@ def add_derived(df):
 
 
 def odd_mask(df):
-    """Bản ghi phi lý (bước 4 mục 3.1)."""
+    # Bản ghi phi lý
     return (df["total_guests"] == 0) | (df["total_guests"] > MAX_GUESTS) | (df["adr"] > ADR_MAX) | (df["adr"] < 0)
 
 
 def clean_bookings(raw, return_log=False):
-    """Đúng thứ tự mục 3.1: bỏ trùng trên dữ liệu thô đủ cột -> cột suy ra -> nhãn -> xóa cột -> xóa dòng phi lý."""
+    # Giữ đúng thứ tự: bỏ trùng -> cột suy ra -> nhãn -> xóa cột -> xóa dòng
     log = {"raw_rows": len(raw)}
     df = raw.drop_duplicates()                     # 1. trước khi xóa agent/company
     log["after_dedup"] = len(df)
@@ -83,8 +79,7 @@ def clean_bookings(raw, return_log=False):
 
 
 def three_way_split(index, strat):
-    """Chia cứng train / val / test = 70 / 15 / 15, phân tầng theo strat, random_state=42.
-    Tách test trước (giống lần chia 85/15 cũ, nên tập test không đổi), rồi tách val từ phần còn lại."""
+    # 70 / 15 / 15, phân tầng theo strat
     rest, te = train_test_split(index, test_size=TEST_SIZE, stratify=strat, random_state=RANDOM_STATE)
     tr, va = train_test_split(rest, test_size=VAL_SIZE / (1 - TEST_SIZE), stratify=strat.loc[rest],
                               random_state=RANDOM_STATE)
@@ -95,17 +90,14 @@ def three_way_split(index, strat):
 
 
 def split_bookings(df):
-    """Phân tầng theo nhãn gộp (Khong_huy / Som / Vua / Sat_ngay): giữ tỷ lệ hủy cho xac_suat_huy và tỷ lệ 3 lớp
-    cho thoi_diem_huy cùng lúc. Hai task dùng chung lần chia này.
-    Các đơn giống hệt nhau ở mọi đặc trưng của mô hình đi cùng một tập: nếu tách ra, mô hình được chấm trên
-    đơn nó đã thấy nguyên văn lúc train. Chia trên đơn đại diện (đầu tiên) của mỗi nhóm rồi áp cho cả nhóm."""
+    # Phân tầng theo nhãn gộp; các đơn giống hệt nhau nằm cùng một tập
     group = df.groupby(NUM_FEATURES + CAT_FEATURES + [COUNTRY_COL], dropna=False, sort=False).ngroup()
     first = ~group.duplicated()
     split = three_way_split(df.index[first], df.loc[first, "cancel_timing"].fillna("Khong_huy"))
     return group.map(pd.Series(split.to_numpy(), index=group[first].to_numpy()))
 
 
-# ---------------------------------------------------------------- Bảng review
+# Bảng review
 def load_reviews_raw():
     return pd.read_csv(REVIEW_CSV)
 
@@ -128,8 +120,7 @@ TEXT_RULES = [(re.compile(p), r) for p, r in [
 
 
 def normalize_text(s):
-    """Chữ thường, đưa mọi dạng phủ định về 'not', bỏ ký tự lỗi mã hóa. Tokenizer mặc định của sklearn bỏ mất "n't"
-    và coi "didnt", "didn__ç_é_" là từ lạ -> mất phủ định (xem EDA review mục 4)."""
+    # Chữ thường, đưa phủ định về 'not', bỏ ký tự lỗi mã hóa
     s = s.fillna("").astype(str).str.lower()
     for pattern, repl in TEXT_RULES:
         s = s.str.replace(pattern, repl, regex=True)
@@ -144,11 +135,11 @@ def clean_reviews(raw):
 
 
 def split_reviews(df):
-    """Phân tầng theo Rating. review_khan, cam_xuc, so_sao dùng chung lần chia này."""
+    # Phân tầng theo Rating
     return three_way_split(df.index, df["Rating"])
 
 
-# ---------------------------------------------------------------- Đọc lại bản đã xử lý
+# Đọc lại bản đã xử lý
 def load_bookings():
     if not BOOKINGS_CLEAN.exists():
         main()
@@ -163,7 +154,6 @@ def load_reviews():
 
 
 def save_table(df, path):
-    """Ghi .parquet (cho code) và .csv cùng tên (để xem; utf-8-sig để Excel hiện đúng ký tự)."""
     df.to_parquet(path)
     df.to_csv(path.with_suffix(".csv"), index=False, encoding="utf-8-sig")
 

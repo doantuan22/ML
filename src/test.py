@@ -1,5 +1,4 @@
-"""Chấm MỘT LẦN 5 model đã chốt (models/final) trên tập test, sau khi đã chọn xong mọi thứ trên validation.
-Kết quả: docs/results_summary.md, models/final/test_metrics.json. Chạy: python -m src.test [--force]"""
+# Chấm một lần trên tập test. Chạy: python -m src.test [--force]
 import argparse
 import json
 from datetime import datetime
@@ -12,7 +11,7 @@ from src.report_utils import md_table
 
 
 def evaluate(task):
-    """(chỉ số chuẩn, chỉ số theo đúng cách ứng dụng ra kết luận hoặc None) trên tập test."""
+    # (chỉ số chuẩn, chỉ số theo cách ứng dụng kết luận hoặc None)
     X, y = tasks.load(task, "test")
     model, meta = runs.load_final(task, MAIN_ALGO[task]), runs.load_final_meta(task, MAIN_ALGO[task])
     app = None
@@ -41,7 +40,7 @@ def write_report(results):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description="Chấm một lần trên tập test")
     p.add_argument("--force", action="store_true", help="chạy lại dù tập test đã được dùng")
     args = p.parse_args()
     mark = runs.final_dir() / "test_done.json"

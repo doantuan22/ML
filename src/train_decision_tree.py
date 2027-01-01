@@ -1,25 +1,14 @@
-"""Decision Tree: cây thành phần của Random Forest (src/train_random_forest.py) trong task xac_suat_huy và thoi_diem_huy.
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 12.
-
-Độ hỗn loạn của tập S (p_c: tỷ lệ mẫu có nhãn c trong S, C: số lớp):
-    Entropy(S) = - Σ_c p_c · log2(p_c)
-    Gini(S)    = 1 - Σ_c p_c²
-Lợi ích khi chia S theo thuộc tính A thành các tập con S_v:
-    Information Gain: IG(S, A) = Entropy(S) - Σ_v |S_v|/|S| · Entropy(S_v)
-    Gini Gain:        GG(S, A) = Gini(S)    - Σ_v |S_v|/|S| · Gini(S_v)
-
-QUY TRÌNH XÂY DỰNG CÂY
-    Bước 1: tính độ hỗn loạn (entropy hoặc gini) của nút đang xét.
-    Bước 2: tính Gain cho từng thuộc tính. Thuộc tính liên tục (và cột one-hot 0/1) được chia nhị phân
-            "x_A <= t" / "x_A > t"; ngưỡng t thử lần lượt các điểm giữa hai giá trị liên tiếp sau khi sắp xếp,
-            lấy ngưỡng cho Gain lớn nhất của thuộc tính đó.
-    Bước 3: chọn thuộc tính (và ngưỡng) có IG / GG cao nhất để tách nút; lặp lại bước 1-3 cho từng nút con
-            đến khi nút thuần khiết, hoặc chạm điều kiện dừng (max_depth, min_samples_split, min_samples_leaf,
-            min_impurity_decrease), hoặc không còn cách chia nào làm giảm độ hỗn loạn.
-    Bước 4: dự đoán: đi từ gốc theo nhánh phù hợp đến lá, lấy lớp chiếm đa số ở lá
-            (xác suất mỗi lớp = tỷ lệ mẫu train của lớp đó trong lá).
-
-class_weight="balanced": mỗi mẫu có trọng số m / (K·m_lớp); khi đó p_c tính theo tổng trọng số thay vì số mẫu."""
+# Decision Tree, cây thành phần của Random Forest
+#     Entropy(S) = - Σ_c p_c · log2(p_c)
+#     Gini(S)    = 1 - Σ_c p_c²
+#     Gain(S, A) = H(S) - Σ_v |S_v|/|S| · H(S_v)    (H là Entropy hoặc Gini)
+#
+#     Bước 1: tính độ hỗn loạn của nút
+#     Bước 2: tính Gain từng thuộc tính; thuộc tính liên tục chia "x <= t" / "x > t"
+#     Bước 3: chia theo Gain lớn nhất, lặp đến khi nút thuần khiết hoặc chạm điều kiện dừng
+#     Bước 4: đi từ gốc đến lá, lấy lớp đa số (xác suất = tỷ lệ lớp trong lá)
+#
+# class_weight="balanced": trọng số mẫu m / (K·m_lớp)
 import numpy as np
 import scipy.sparse as sp
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -47,7 +36,6 @@ LEAF = -1
 
 
 def ve_mang(X):
-    """Đưa đầu vào (ma trận thưa, DataFrame) về mảng numpy số thực."""
     if sp.issparse(X):
         return X.toarray().astype(float)
     if hasattr(X, "to_numpy"):
@@ -56,7 +44,7 @@ def ve_mang(X):
 
 
 def impurity(counts, criterion):
-    """Độ hỗn loạn của từng hàng trong `counts` (mỗi hàng là số mẫu / tổng trọng số theo lớp của một tập)."""
+    # counts: mỗi hàng là số mẫu theo lớp của một tập
     counts = np.atleast_2d(counts)
     total = counts.sum(axis=1, keepdims=True)
     p = np.divide(counts, total, out=np.zeros_like(counts, dtype=float), where=total > 0)
@@ -80,7 +68,7 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         self.class_weight = class_weight
         self.random_state = random_state
 
-    # ------------------------------------------------------------ train
+    # train
     def _n_features_to_try(self, d):
         mf = self.max_features
         if mf is None:
@@ -94,7 +82,7 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         return max(1, min(d, int(mf)))
 
     def _best_split(self, X, Yw, idx, parent_counts, parent_imp, features, nk):
-        """Bước 2-3: với mỗi thuộc tính, thử mọi ngưỡng và trả về (thuộc tính, ngưỡng, gain) tốt nhất."""
+        # Bước 2-3: trả về (thuộc tính, ngưỡng, gain) tốt nhất
         n, leaf = len(idx), self.min_samples_leaf
         total = parent_counts.sum()
         best = (None, None, 0.0)
@@ -208,9 +196,9 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         nk.ket_thuc()
         return self
 
-    # ------------------------------------------------------------ dự đoán (Bước 4)
+    # dự đoán (Bước 4)
     def apply(self, X):
-        """Chỉ số lá mà mỗi mẫu rơi vào: đi từ gốc, x_f <= ngưỡng thì sang trái, ngược lại sang phải."""
+        # Chỉ số lá của mỗi mẫu
         X = ve_mang(X)
         node = np.zeros(X.shape[0], dtype=int)
         while True:
@@ -239,9 +227,9 @@ class DecisionTree(ClassifierMixin, BaseEstimator):
         return int(np.sum(self.feature_ == LEAF))
 
 
-# ---------------------------------------------------------------- diễn giải (dùng ở interpret.py, test.py)
+# diễn giải (dùng ở interpret.py, test.py)
 def export_text(tree, feature_names=None, decimals=3):
-    """Luật của cây dạng văn bản, mỗi dòng là một điều kiện; lá ghi lớp dự đoán, số mẫu và xác suất lớp đó."""
+    # Luật của cây dạng văn bản
     names = feature_names if feature_names is not None else [f"x{i}" for i in range(tree.n_features_in_)]
     proba = tree.leaf_proba()
     lines = []
@@ -266,8 +254,7 @@ def export_text(tree, feature_names=None, decimals=3):
 
 def plot_tree(tree, feature_names=None, class_names=None, filled=True, proportion=True, impurity=False, fontsize=8,
               ax=None, max_depth=None):
-    """Vẽ cây bằng matplotlib: nút trong ghi điều kiện chia, mọi nút ghi tỷ lệ mẫu, phân bố lớp, lớp đa số.
-    filled: tô màu theo lớp đa số, càng thuần càng đậm."""
+    # Vẽ cây; filled: tô màu theo lớp đa số
     import matplotlib.pyplot as plt
 
     ax = ax or plt.gca()
@@ -328,8 +315,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

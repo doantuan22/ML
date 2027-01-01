@@ -1,4 +1,4 @@
-"""Diễn giải mô hình: hệ số, odds ratio, từ đặc trưng, luật cây (trả về markdown)."""
+# Diễn giải mô hình (trả về markdown)
 import numpy as np
 import pandas as pd
 
@@ -8,7 +8,7 @@ from src.tasks import TASKS
 
 
 def unwrap(model):
-    """Bỏ lớp CalibratedClassifierCV(FrozenEstimator(pipe)) nếu có."""
+    # Bỏ lớp hiệu chỉnh nếu có
     if hasattr(model, "calibrated_classifiers_"):
         model = model.estimator
     return getattr(model, "estimator", model) if type(model).__name__ == "FrozenEstimator" else model

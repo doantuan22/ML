@@ -1,5 +1,4 @@
-"""Khung nhật ký của một lần train (src/fit.py): thông tin, tham số, tiền xử lý từng bước, kết quả, nơi lưu.
-describe_data, describe_labels dùng chung với nhật ký validation và test."""
+# Khung nhật ký của một lần train
 import time
 
 import numpy as np
@@ -10,13 +9,11 @@ from src.log_run import nhat_ky
 
 
 def mo(path, task, algo, run_id):
-    """Mở nhật ký của một lần train (dùng với with)."""
     return nhat_ky.start(path, f"NHẬT KÝ TRAIN  |  bài {task} ({tasks.TASKS[task]['name']})  |  thuật toán {algo}  |  "
                                f"run {run_id}")
 
 
 def describe_data(X):
-    """Mô tả ngắn một ma trận / bảng đầu vào cho log."""
     if sp.issparse(X):
         return f"ma trận thưa {X.shape[0]:,} × {X.shape[1]:,}, {X.nnz:,} phần tử khác 0 " \
                f"(mật độ {X.nnz / max(1, X.shape[0] * X.shape[1]):.4%})"
@@ -46,7 +43,7 @@ def _feature_names(step, previous):
 
 
 def fit_tung_buoc(log, model, X, y):
-    """Fit Pipeline từng bước để ghi log kết quả mỗi bước tiền xử lý; bước cuối (mô hình) tự ghi các bước bên trong."""
+    # Fit Pipeline từng bước để ghi log
     if not hasattr(model, "steps"):
         log.feature_names = list(X.columns) if hasattr(X, "columns") else None
         with log.block(f"Huấn luyện mô hình {type(model).__name__} trên {describe_data(X)}"):
@@ -79,7 +76,7 @@ def fit_tung_buoc(log, model, X, y):
 
 
 def ghi_thong_tin(log, task, algo, run_id, params, defaults):
-    """Mục 1-2: thông tin lần chạy và tham số; mở đầu mục 3."""
+    # Mục 1-3
     spec = tasks.TASKS[task]
     log.section("1. THÔNG TIN LẦN CHẠY")
     log.kv({"bài": f"{task} - {spec['name']}", "loại bài": spec["kind"], "nhãn": spec["label"],
@@ -100,7 +97,7 @@ def ghi_mo_hinh(log, model):
 
 
 def ghi_ket_qua(log, task, algo, model, seconds, n_train, info, history, train_metrics, extra, msgs):
-    """Mục 4-7: kết quả huấn luyện, chỉ số trên train, diễn giải mô hình, cảnh báo."""
+    # Mục 4-7
     from src import interpret
     if extra:
         log.step("Tính thông tin bổ sung: " + ", ".join(extra))

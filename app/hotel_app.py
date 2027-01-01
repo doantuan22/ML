@@ -1,9 +1,3 @@
-"""Ứng dụng khách sạn: 2 chức năng, 5 task. Người dùng nhập một mẫu và nhận kết quả của mọi task thuộc chức năng đó.
-
-    Dự đoán hủy phòng   (trang_huy_phong.py)  task 1 có hủy không, task 2 thời điểm hủy
-    Phân tích đánh giá  (trang_danh_gia.py)   task 3 số sao, task 4 cảm xúc, task 5 cần phản hồi gấp
-
-Chạy: python app/hotel_app.py"""
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -12,14 +6,14 @@ from tkinter import messagebox, ttk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import giao_dien as gd  # noqa: E402
-from mo_hinh import Models, missing_models  # noqa: E402
-from trang_danh_gia import OneReviewPage, ReviewListPage  # noqa: E402
-from trang_huy_phong import BookingListPage, OneBookingPage  # noqa: E402
-from trang_mo_hinh import ModelPage  # noqa: E402
-from ui_common import enable_dpi  # noqa: E402
+import giao_dien as gd
+from mo_hinh import Models, missing_models
+from trang_danh_gia import OneReviewPage, ReviewListPage
+from trang_huy_phong import BookingListPage, OneBookingPage
+from trang_mo_hinh import ModelPage
+from ui_common import enable_dpi
 
-from src import tasks  # noqa: E402
+from src import tasks
 
 MENU = [("Dự đoán hủy phòng", [OneBookingPage, BookingListPage]),
         ("Phân tích đánh giá", [OneReviewPage, ReviewListPage]),
@@ -27,7 +21,6 @@ MENU = [("Dự đoán hủy phòng", [OneBookingPage, BookingListPage]),
 
 
 class NavItem(tk.Frame):
-    """Một mục trong thanh điều hướng: vạch màu bên trái và nền sáng hơn khi đang chọn."""
 
     def __init__(self, master, text, variable, value, command):
         super().__init__(master, background=gd.NAV)
@@ -82,7 +75,7 @@ class HotelApp(tk.Tk):
         self.show_page()
 
     def show_page(self):
-        for i, (page, item) in enumerate(zip(self.pages, self.items)):   # ẩn hẳn trang khác để phím Tab không nhảy sang
+        for i, (page, item) in enumerate(zip(self.pages, self.items)):
             page.grid() if i == self.current.get() else page.grid_remove()
             item.paint()
 

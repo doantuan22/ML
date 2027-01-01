@@ -1,4 +1,3 @@
-"""Chức năng 2 - Phân tích đánh giá (task 3, 4, 5): kiểm tra một đánh giá và tổng hợp cả tệp."""
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -45,7 +44,7 @@ class OneReviewPage(Page):
             messagebox.showinfo("Chưa có nội dung", "Hãy nhập nội dung đánh giá trước khi phân tích.")
             return
         texts, m = pd.Series([raw]), self.models
-        if not has_known_words(texts, m.model["cam_xuc"])[0]:           # không nhận ra từ nào -> dự đoán vô nghĩa
+        if not has_known_words(texts, m.model["cam_xuc"])[0]:
             self.result.clear()
             self.result.set("conflict", "Không phân tích được",
                             "phần mềm không nhận ra từ nào; nội dung cần viết bằng tiếng Anh")

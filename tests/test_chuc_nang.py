@@ -1,4 +1,4 @@
-"""Kiểm tra 5 task và hai chức năng ghép model. Chạy: pytest -q"""
+# Kiểm tra 5 task và hai chức năng. Chạy: pytest -q
 import numpy as np
 import pandas as pd
 import pytest
@@ -8,7 +8,7 @@ from src.danh_gia import find_conflict, predict_reviews
 from src.huy_phong import money_at_risk, predict_bookings, risk_level, suggest_action
 
 
-# ---------------------------------------------------------------- 5 task
+# 5 task
 def test_five_tasks_each_with_own_label():
     assert [s["so"] for s in tasks.TASKS.values()] == [1, 2, 3, 4, 5]
     assert len({s["label"] for s in tasks.TASKS.values()}) == 5
@@ -23,7 +23,7 @@ def test_urgent_label_differs_from_negative_sentiment():
     assert d.sentiment.tolist() == ["Tieu_cuc", "Tieu_cuc", "Trung_lap", "Tich_cuc", "Tich_cuc"]
 
 
-# ---------------------------------------------------------------- Chức năng 1
+# Chức năng 1
 def test_risk_money_and_action():
     assert risk_level([0.1, 0.5, 0.9], 0.2, 0.8).tolist() == ["Thấp", "Trung bình", "Cao"]
     assert money_at_risk([0.2, 0.2], [300, 300], ["No Deposit", "Non Refund"]).tolist() == [60.0, 0.0]
@@ -56,7 +56,7 @@ def test_bookings_combine_two_models(models):
     assert np.isclose(one.p_cancel.iloc[0], r.p_cancel.iloc[0])                        # một đơn hay cả lô đều như nhau
 
 
-# ---------------------------------------------------------------- Chức năng 2
+# Chức năng 2
 def test_conflict_rules():
     assert find_conflict(4.2, "Tieu_cuc", False) and find_conflict(1.8, "Tich_cuc", False)
     assert find_conflict(4.5, "Tich_cuc", True)

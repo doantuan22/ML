@@ -1,6 +1,3 @@
-"""Màu, phông chữ và kiểu widget của ứng dụng khách sạn. Muốn đổi giao diện thì sửa ở đây.
-
-Chỉ hotel_app.py gọi apply_theme(); giao diện huấn luyện (train_ui.py) giữ kiểu mặc định của Windows."""
 import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
@@ -9,11 +6,11 @@ from tkinter import ttk
 BG, CARD, HEAD = "#f3f5f7", "#ffffff", "#f7f8fa"
 LINE, INPUT_LINE = "#dce0e5", "#b9c0c9"
 TEXT, MUTED = "#1f2933", "#5b6673"
-# Một màu nhấn duy nhất, dùng cho nút chính, ô đang nhập và dòng đang chọn
+
 ACCENT, ACCENT_HOVER, ACCENT_PRESS, SELECT = "#1d5a96", "#174a7c", "#123b63", "#dbe8f5"
-# Thanh điều hướng
+
 NAV, NAV_ON, NAV_HOVER, NAV_TEXT, NAV_MUTED, NAV_MARK = "#22303f", "#33465a", "#2a3a4b", "#e8edf2", "#9fb0c1", "#6fa8dc"
-# Màu chữ theo ý nghĩa của kết quả
+
 TONE = {"": TEXT, "xau": "#b3261e", "canh_bao": "#8f5600", "tot": "#1e7044"}
 ROW_WARN = "#fcf0ef"
 
@@ -32,7 +29,7 @@ def apply_theme(root):
     for name in ("TkDefaultFont", "TkTextFont", "TkHeadingFont"):
         tkfont.nametofont(name).configure(family="Segoe UI", size=9)
     s = ttk.Style(root)
-    s.theme_use("clam")                    # theme của Windows không cho đổi màu nút, bảng, ô nhập
+    s.theme_use("clam")
     s.configure(".", background=BG, foreground=TEXT, bordercolor=LINE, lightcolor=CARD, darkcolor=CARD,
                 troughcolor=HEAD, focuscolor=ACCENT, selectbackground=ACCENT, selectforeground="#ffffff")
     s.configure("Muted.TLabel", foreground=MUTED)
@@ -75,7 +72,7 @@ def apply_theme(root):
                 relief="flat", padding=(2, 6))
     s.map("Treeview.Heading", background=[("active", HEAD)])
 
-    for side, sticky in (("Vertical", "ns"), ("Horizontal", "ew")):            # thanh cuộn mảnh, không có mũi tên
+    for side, sticky in (("Vertical", "ns"), ("Horizontal", "ew")):
         s.layout(f"{side}.TScrollbar", [(f"{side}.Scrollbar.trough", {"sticky": sticky, "children": [
             (f"{side}.Scrollbar.thumb", {"expand": "1", "sticky": "nswe"})]})])
     s.configure("TScrollbar", background="#c3cad2", troughcolor=HEAD, bordercolor=HEAD, lightcolor="#c3cad2",
@@ -84,18 +81,17 @@ def apply_theme(root):
     s.map("TScrollbar", background=hover, lightcolor=hover, darkcolor=hover, bordercolor=[("disabled", HEAD)])
 
     s.map("TCheckbutton", background=[("active", BG)])
-    try:                                   # dấu tích của Windows rõ hơn dấu của theme clam
+    try:
         s.element_create("Win.Checkbutton.indicator", "from", "vista", "Checkbutton.indicator")
         s.layout("TCheckbutton", [("Checkbutton.padding", {"sticky": "nswe", "children": [
             ("Win.Checkbutton.indicator", {"side": "left", "sticky": ""}),
             ("Checkbutton.focus", {"side": "left", "sticky": "w", "children": [
                 ("Checkbutton.label", {"sticky": "nswe"})]})]})])
     except tk.TclError:
-        pass                               # không phải Windows thì dùng dấu của clam
+        pass
 
 
 def app_icon(root):
-    """Biểu tượng cửa sổ 32x32: tòa nhà trắng trên nền màu nhấn."""
     icon = tk.PhotoImage(master=root, width=32, height=32)
     icon.put(ACCENT, to=(0, 0, 32, 32))
     icon.put("#ffffff", to=(8, 5, 24, 28))

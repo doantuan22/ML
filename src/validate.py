@@ -1,5 +1,5 @@
-"""Chạy các run đã train trên tập validation, ghi điểm vào run và tổng hợp vào docs/validation_summary.md.
-Chạy: python -m src.validate [--task xac_suat_huy] [--run <run_id>] [--redo]"""
+# Chấm các run trên validation
+# Chạy: python -m src.validate [--task <task>] [--run <run_id>] [--redo]
 import argparse
 from datetime import datetime
 
@@ -11,7 +11,7 @@ from src import config, metrics, log_run, runs, tasks
 
 
 def log_predictions(log, task, model, X, y, n=15):
-    """Ghi n mẫu đầu: nhãn thật, dự đoán, xác suất (để minh họa trong báo cáo)."""
+    # Ghi n mẫu đầu để minh họa
     kind = tasks.TASKS[task]["kind"]
     Xs = X.iloc[:n] if hasattr(X, "iloc") else X[:n]
     if kind == "regression":
@@ -109,7 +109,7 @@ def write_summary():
 
 
 def validate_many(task, run_ids, on_done=None):
-    """Chấm validation nhiều run; tất cả ghi vào MỘT file log: models/logs/<bài>/validation__<thời điểm>.log."""
+    # Tất cả ghi vào một file log
     if not run_ids:
         return
     path = log_run.log_dir(task) / f"validation__{log_run.stamp()}.log"
@@ -121,7 +121,7 @@ def validate_many(task, run_ids, on_done=None):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description="Chấm các run trên validation")
     p.add_argument("--task", choices=list(tasks.TASKS))
     p.add_argument("--run")
     p.add_argument("--redo", action="store_true", help="chấm lại cả các run đã có điểm validation")

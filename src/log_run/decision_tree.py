@@ -1,5 +1,4 @@
-"""Nhật ký dựng cây quyết định: mỗi nút ghi độ hỗn loạn (bước 1), Gain từng thuộc tính (bước 2), cách chia (bước 3).
-File train gọi lần lượt: bat_dau -> (nut -> la_dung | (ung_vien ... -> buoc_2 -> la_khong_chia | chia)) ... -> ket_thuc."""
+# Nhật ký dựng cây quyết định
 import numpy as np
 
 from src.log_run import nhat_ky
@@ -31,7 +30,7 @@ class NhatKyCay:
                  "nhất của từng thuộc tính (thử mọi ngưỡng), Bước 3 chọn thuộc tính có Gain lớn nhất hoặc dừng thành lá.")
 
     def nut(self, node, n, counts, imp, depth):
-        """Bắt đầu xét một nút; các lệnh sau (tới lần gọi nut kế tiếp) nói về nút này."""
+        # Bắt đầu xét một nút
         if not self.log.active:
             return
         self.node, self.n, self.counts, self.imp, self.depth = node, n, counts, imp, depth
@@ -47,7 +46,7 @@ class NhatKyCay:
                       f"xác suất = {self.counts[k] / self.counts.sum():.4f}")
 
     def la_dung(self):
-        """Nút thành lá vì chạm điều kiện dừng."""
+        # Lá do điều kiện dừng
         if not self.log.active:
             return
         md = self.model
@@ -57,7 +56,7 @@ class NhatKyCay:
                  else f"{self.n} < 2 × min_samples_leaf = {2 * md.min_samples_leaf}")
 
     def ung_vien(self, gain, f, t, so_nguong):
-        """Ngưỡng tốt nhất của một thuộc tính tại nút đang xét."""
+        # Ngưỡng tốt nhất của một thuộc tính
         if self.log.active:
             self.cac_ung_vien.append((float(gain), int(f), t, so_nguong))
 
@@ -72,13 +71,13 @@ class NhatKyCay:
                           f"({so_nguong} ngưỡng thử)")
 
     def la_khong_chia(self, f, weighted_gain):
-        """Nút thành lá vì không có cách chia nào đủ tốt."""
+        # Lá do không chia được
         if self.log.active:
             self._la("không có cách chia nào làm giảm độ hỗn loạn" if f is None else
                      f"(n_nút/n)·Gain = {weighted_gain:.6f} < min_impurity_decrease = {self.model.min_impurity_decrease}")
 
     def chia(self, f, t, gain, weighted_gain, children):
-        """children: [(nút trái, chỉ số mẫu), (nút phải, chỉ số mẫu)]."""
+        # children: [(nút trái, chỉ số mẫu), (nút phải, chỉ số mẫu)]
         log = self.log
         if not log.active:
             return

@@ -1,8 +1,8 @@
-"""Cấu hình chung của 5 task: đường dẫn, cột, nhãn, ngưỡng, lưới siêu tham số. Mọi con số chỉnh được đều nằm ở đây."""
+# Cấu hình chung: đường dẫn, cột, nhãn, ngưỡng, lưới siêu tham số
 import os
 from pathlib import Path
 
-# ---------------------------------------------------------------- Đường dẫn
+# Đường dẫn
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"   # chỉ chứa 2 bảng sạch (mỗi bảng .parquet cho code, .csv để xem)
@@ -22,16 +22,14 @@ BOOKING_CSV = RAW_DIR / "hotel_bookings.csv"
 REVIEW_CSV = RAW_DIR / "tripadvisor_hotel_reviews.csv"
 
 RANDOM_STATE = 42
-# Chia cứng train / validation / test = 70 / 15 / 15 (không dùng cross-validation).
-# validation: chọn siêu tham số, ngưỡng, hiệu chỉnh xác suất. test: chỉ dùng một lần ở cuối.
+# Chia train / val / test = 70 / 15 / 15; test chỉ dùng một lần
 TEST_SIZE = 0.15
 VAL_SIZE = 0.15
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
-# ---------------------------------------------------------------- Nhãn (mục 2.2)
-# cancel_timing: gap = arrival_date - reservation_status_date (ngày)
+# Nhãn: gap = arrival_date - reservation_status_date (ngày)
 LATE_DAYS = 7      # gap <= 7 hoặc No-Show -> Sat_ngay
 EARLY_DAYS = 30    # gap > 30 -> Som; còn lại (8..30) -> Vua
 TIMING_CLASSES = ["Som", "Vua", "Sat_ngay"]
@@ -39,7 +37,7 @@ TIMING_CLASSES = ["Som", "Vua", "Sat_ngay"]
 URGENT_MAX_RATING = 1          # chỉ 1 sao -> urgent = 1 (khác nhãn "tiêu cực" = 1-2 sao của task cảm xúc)
 SENTIMENT_CLASSES = ["Tieu_cuc", "Trung_lap", "Tich_cuc"]
 
-# ---------------------------------------------------------------- Làm sạch (mục 3.1)
+# Làm sạch (mục 3.1)
 ADR_MAX = 1000                 # adr > 1000 là phi lý
 MAX_GUESTS = 5                 # 1 đơn = 1 phòng: EDA cho thấy số khách nhảy từ 5 lên 6-55 (gõ nhầm hoặc đơn giữ chỗ giá 0)
 MEAL_ALIASES = {"Undefined": "SC"}   # tài liệu bộ dữ liệu: Undefined/SC đều là "không kèm bữa ăn"
@@ -47,15 +45,14 @@ COUNTRY_MISSING = "Unknown"    # không điền PRT: đơn thiếu country hủy
 LEAK_COLS = ["reservation_status", "reservation_status_date", "assigned_room_type"]
 DROP_AFTER_LABEL = LEAK_COLS + ["agent", "company"]
 
-# ---------------------------------------------------------------- Đặc trưng của xac_suat_huy, thoi_diem_huy
+# Đặc trưng của xac_suat_huy, thoi_diem_huy
 NUM_FEATURES = ["lead_time", "adr", "previous_cancellations", "previous_bookings_not_canceled",
                 "total_of_special_requests", "total_nights", "total_guests", "has_children", "has_agent",
                 "has_company", "is_repeated_guest"]
 CAT_FEATURES = ["deposit_type", "market_segment", "distribution_channel", "customer_type",
                 "hotel", "arrival_date_month", "meal", "reserved_room_type"]
 COUNTRY_COL = "country"
-# Đặc trưng thêm, bật/tắt theo nhóm (ô "them_..." trên giao diện train). Không gộp vào NUM/CAT_FEATURES: hai danh sách
-# đó là khóa chia train/val/test (clean.split_bookings), thêm vào sẽ làm đổi tập test.
+# Đặc trưng thêm, bật/tắt theo nhóm. Không gộp vào NUM/CAT_FEATURES (sẽ đổi tập test)
 AGENT_COL = "agent_id"
 AGENT_NONE = "Khong_co"        # đơn không qua đại lý
 AGENT_MAX_CATEGORIES = 21      # số nhóm đại lý khi one-hot (đại lý ít đơn trên train gộp thành "khác")
@@ -91,35 +88,34 @@ EXTRA_DEFAULTS = {"xac_suat_huy": ["them_dai_ly", "them_lich"],
 CHANGEABLE_FEATURES = ["booking_changes", "days_in_waiting_list", "required_car_parking_spaces"]
 USE_CHANGEABLE = False
 
-# Cột bị cắt ngoại lệ bằng IQRClipper (chỉ trong pipeline tuyến tính).
-# days_in_waiting_list có Q1 = Q3 = 0 -> IQR = 0 -> cắt sẽ biến cả cột thành 0 (xem EDA),
-# nên không đưa vào danh sách cắt.
+# Cột bị cắt ngoại lệ (mô hình tuyến tính)
+# Bỏ days_in_waiting_list vì IQR = 0
 IQR_COLS = ["lead_time", "adr", "total_nights"]
 IQR_K = 1.5
 COUNTRY_MAX_CATEGORIES = 11
 
-# ---------------------------------------------------------------- Ngưỡng rủi ro xac_suat_huy (mục 5), chọn trên validation
+# Ngưỡng rủi ro xac_suat_huy (mục 5), chọn trên validation
 HIGH_RISK_PRECISION = 0.80     # ngưỡng Cao: xác suất nhỏ nhất có precision lớp Hủy >= 0.80
 LOW_RISK_CANCEL_RATE = 0.07    # ngưỡng Thấp: xác suất lớn nhất mà dưới đó tỷ lệ hủy thực <= 7%
 
-# ---------------------------------------------------------------- Ghép kết quả các model (src/huy_phong.py, src/danh_gia.py)
+# Ghép kết quả các model (src/huy_phong.py, src/danh_gia.py)
 CANCEL_THRESHOLD = 0.5         # "Có hủy" khi xác suất hủy (đã hiệu chỉnh) >= 50%
 STAR_NEGATIVE = 2.5            # số sao dự đoán < 2.5 mà cảm xúc Tích cực -> mâu thuẫn
 STAR_POSITIVE = 3.5            # số sao dự đoán >= 3.5 mà cảm xúc Tiêu cực -> mâu thuẫn
 
-# ---------------------------------------------------------------- Văn bản (mục 3.2)
+# Văn bản (mục 3.2)
 TEXT_MAX_FEATURES = 10000
 TEXT_MIN_DF = 2
 URGENT_RECALL = 0.90           # ngưỡng review_khan (chọn trên validation): xác suất lớn nhất mà recall lớp khẩn >= 0.90
 
-# ---------------------------------------------------------------- Mô hình chính của từng bài
+# Mô hình chính của từng bài
 # Ứng dụng và đánh giá cả chuỗi dùng mô hình đã chốt có tên này (models/final/<bài>__<tên>.pkl).
 MAIN_ALGO = {
     "xac_suat_huy": "random_forest", "thoi_diem_huy": "random_forest",
     "so_sao": "lasso", "cam_xuc": "softmax", "review_khan": "logistic",
 }
 
-# ---------------------------------------------------------------- Lưới siêu tham số (mục 4.1)
+# Lưới siêu tham số (mục 4.1)
 # logistic, softmax, lasso train bằng mini-batch gradient descent (viết trong từng src/train_*.py): lưới gồm learning rate
 _LOGIT = {"learning_rate": [0.001, 0.01, 0.1], "alpha": [1e-5, 1e-4, 1e-3], "class_weight": [None, "balanced"]}
 GRIDS = {

@@ -1,7 +1,6 @@
-"""Giao diện desktop (Tkinter) để train và validation: chỉnh mọi tham số, train trên tập train, chấm validation, chốt.
-Không có nút chạy tập test (chạy riêng một lần: python -m src.test). Chạy: python app/train_ui.py"""
 import ast
 import importlib
+import inspect
 import json
 import queue
 import sys
@@ -46,8 +45,7 @@ METRIC_HELP = {
 LOWER_BETTER = {"brier", "log_loss", "mae", "rmse", "median_ae", "max_error"}
 SKIP_GAP = {"n", "threshold", "positive_rate", "predicted_positive_rate", "bias"}
 
-# ---------------------------------------------------------------- Tham số của các mô hình tự viết
-# Tham số có trong các bước của tài liệu (buổi 3-12); các tham số còn lại của file train là phần mở rộng.
+# Tham số có trong tài liệu (buổi 3-12), còn lại là phần mở rộng
 CORE_PARAMS = {
     "logistic": ["learning_rate", "epochs"],
     "softmax": ["learning_rate", "epochs"],
@@ -114,7 +112,7 @@ RULES = {
 
 
 def check_value(name, value, choices=None):
-    """Lỗi (chuỗi) nếu giá trị không hợp lệ, None nếu hợp lệ."""
+    # Trả về chuỗi lỗi, hoặc None nếu hợp lệ
     if name in ENUM_PARAMS and choices and value not in choices:
         return f"{name} phải là một trong {choices} (đang là {value!r})"
     rule = RULES.get(name)
@@ -436,7 +434,7 @@ class TrainApp(tk.Tk):
         self.refresh()
 
     def _param_widgets(self, frame, spec, per_row):
-        """spec: {tên: (mặc định, danh sách gợi ý, giải thích)}. Tham số trong ENUM_PARAMS chỉ chọn trong danh sách."""
+        # spec: {tên: (mặc định, gợi ý, giải thích)}
         for w in frame.winfo_children():
             w.destroy()
         for i, (name, (default, choices, helptext)) in enumerate(spec.items()):
@@ -473,7 +471,7 @@ class TrainApp(tk.Tk):
         return runs._parse_value(val.strip()) if isinstance(val, str) else val
 
     def _wire_dependencies(self):
-        """Làm xám tham số không có tác dụng với lựa chọn hiện tại (ví dụ power_t khi lr_schedule khác invscaling)."""
+        # Làm xám tham số không có tác dụng
         for name, (ctrl, cond, _) in DEPENDS.items():
             if name not in self.param_vars or ctrl not in self.param_vars:
                 continue
@@ -494,7 +492,7 @@ class TrainApp(tk.Tk):
         algo, task = self.algo_var.get(), self.task
         mod = module(algo)
         self.param_vars, self.param_choices, self.param_widgets = {}, {}, {}
-        doc = (mod.__doc__ or "").strip()
+        doc = "\n".join(s.removeprefix("#").removeprefix(" ") for s in (inspect.getcomments(mod) or "").splitlines())
         self.algo_doc.config(text=doc.splitlines()[0] if doc else "")
         self.theory_text.delete("1.0", "end")
         self.theory_text.insert("1.0", f"src/train_{algo}.py\n\n{doc}")
@@ -532,7 +530,6 @@ class TrainApp(tk.Tk):
             self.grid_count.config(text=str(e)[:90], foreground="#b00020")
 
     def params(self):
-        """Đọc giá trị các ô, kiểm tra miền hợp lệ; báo mọi lỗi một lần."""
         out, errors = {}, []
         for k in self.param_vars:
             out[k] = self._value(k)

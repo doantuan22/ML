@@ -1,15 +1,9 @@
-"""Huấn luyện Random Forest trên tập train (xac_suat_huy xác suất hủy, thoi_diem_huy thời điểm hủy).
-Từng cây dùng lại DecisionTree tự viết trong src/train_decision_tree.py; phần rừng viết trong file này theo tài liệu:
-
-    Bước 1: tạo mẫu bootstrap: với mỗi cây, lấy ngẫu nhiên CÓ HOÀN LẠI M dòng từ tập train M dòng. Mỗi mẫu chứa
-            khoảng 63% số dòng khác nhau, nên các cây học từ dữ liệu không giống nhau.
-    Bước 2: xây các cây quyết định độc lập, mỗi cây trên một mẫu bootstrap. Ở mỗi nút chỉ xét ngẫu nhiên m trong
-            n đặc trưng rồi chọn cách chia tốt nhất trong đó; bài phân loại dùng m ≈ √n (max_features = "sqrt").
-    Bước 3: tổng hợp: mỗi cây bỏ một phiếu cho một lớp, nhãn dự đoán là lớp được nhiều cây bỏ phiếu nhất.
-            Xác suất của một lớp = số phiếu của lớp đó / tổng số cây.
-
-Mở rộng so với tài liệu: voting = "soft" lấy trung bình xác suất ở lá của các cây thay vì đếm phiếu (xác suất mịn hơn).
-Các cây độc lập nên được dựng song song trên nhiều nhân CPU; kết quả không phụ thuộc số nhân vì mỗi cây có hạt giống riêng."""
+# Random Forest, dùng DecisionTree trong src/train_decision_tree.py
+#     Bước 1: lấy mẫu bootstrap (M dòng, có hoàn lại) cho mỗi cây
+#     Bước 2: mỗi cây một mẫu, mỗi nút chỉ xét m ≈ √n đặc trưng ngẫu nhiên
+#     Bước 3: bỏ phiếu đa số; xác suất = số phiếu / số cây
+#
+# Mở rộng: voting="soft" lấy trung bình xác suất ở lá.
 import os
 
 import numpy as np
@@ -42,7 +36,7 @@ HELP = {"n_estimators": "số cây trong rừng; nhiều cây = ổn định hơ
 
 
 def _fit_tree(X, y, params, seed):
-    """Bước 1 + 2 cho một cây. Trả về (cây, tỷ lệ dòng train khác nhau có trong mẫu bootstrap)."""
+    # Trả về (cây, tỷ lệ dòng khác nhau trong mẫu bootstrap)
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(y), size=len(y))                  # Bước 1: lấy M dòng có hoàn lại
     tree = DecisionTree(**params, random_state=int(rng.integers(2**31)))
@@ -87,9 +81,9 @@ class RandomForest(ClassifierMixin, BaseEstimator):
         nk.ket_thuc()
         return self
 
-    # ------------------------------------------------------------ dự đoán (Bước 3)
+    # dự đoán (Bước 3)
     def predict_proba(self, X):
-        """hard: tỷ lệ phiếu của từng lớp; soft: trung bình xác suất ở lá."""
+        # hard: tỷ lệ phiếu; soft: trung bình xác suất ở lá
         X = ve_mang(X)
         K = len(self.classes_)
         total = np.zeros((len(X), K))
@@ -119,8 +113,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

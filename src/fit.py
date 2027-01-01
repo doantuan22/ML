@@ -1,6 +1,4 @@
-"""Fit một mô hình trên tập train, ghi lại thông số đầu ra của lần fit và chỉ số trên train, rồi lưu thành run.
-Mỗi lần train ghi log chi tiết (src/log_run/). Chạy qua dòng lệnh / train_ui thì mọi run của một lần chạy
-được gom vào MỘT file models/logs/<bài>/train__<thuật toán>__<thời điểm>.log (mỗi run là một phần)."""
+# Fit mô hình trên train, ghi log và lưu thành run
 import time
 import warnings
 
@@ -16,7 +14,6 @@ def inner(model):
 
 
 def fit_info(model):
-    """Thông số đầu ra của lần fit: số epoch, hội tụ, kích thước mô hình, số hệ số khác 0, độ sâu cây..."""
     est, info = inner(model), {}
     steps = getattr(model, "named_steps", {})
     for name in ("vec", "tfidf"):

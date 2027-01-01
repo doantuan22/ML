@@ -1,6 +1,5 @@
-"""Chốt run đã chọn làm model của một task (models/final/<task>__<thuật toán>.pkl).
-Hiệu chỉnh xác suất (task 1, 2), ngưỡng rủi ro (task 1) và ngưỡng khẩn (task 5) đều chọn trên validation.
-Chạy: python -m src.finalize --task xac_suat_huy --run <run_id>   hoặc   python -m src.finalize --best [--task xac_suat_huy]"""
+# Chốt model vào models/final; ngưỡng chọn trên validation
+# Chạy: python -m src.finalize --task <task> --run <run_id>  |  --best
 import argparse
 
 import numpy as np
@@ -14,8 +13,7 @@ from src.config import (CANCEL_THRESHOLD, HIGH_RISK_PRECISION, LOW_RISK_CANCEL_R
 
 
 def _group_end(p_sorted):
-    """True ở phần tử cuối của mỗi nhóm xác suất bằng nhau. Cây cho mọi mẫu cùng lá một xác suất, nên ngưỡng chỉ được
-    đặt ở cuối nhóm; đặt giữa nhóm thì cả nhóm vẫn lọt vào và mục tiêu không còn đúng."""
+    # Ngưỡng chỉ đặt ở cuối nhóm xác suất bằng nhau
     return np.r_[p_sorted[1:] != p_sorted[:-1], True]
 
 
@@ -108,7 +106,7 @@ def finalize(task, run_id, name=None):
 
 
 def best_runs(task):
-    """Run có điểm validation tốt nhất cho mỗi thuật toán (xac_suat_huy/thoi_diem_huy: tách riêng bản có/không có cột có thể đổi)."""
+    # Run validation tốt nhất của mỗi thuật toán
     metric, best = tasks.TASKS[task]["metric"], {}
     sign = 1 if tasks.higher_is_better(task) else -1
     for m in runs.list_runs(task):
@@ -123,7 +121,6 @@ def best_runs(task):
 
 
 def finalize_best(task):
-    """Chốt run tốt nhất của mỗi thuật toán; tất cả ghi vào MỘT file log: models/logs/<bài>/finalize__<thời điểm>.log."""
     best = best_runs(task)
     if not best:
         return []
@@ -133,7 +130,7 @@ def finalize_best(task):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description="Chốt model của một task")
     p.add_argument("--task", choices=list(tasks.TASKS))
     p.add_argument("--run")
     p.add_argument("--name")

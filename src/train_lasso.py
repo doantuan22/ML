@@ -1,21 +1,12 @@
-"""Huấn luyện Lasso Regression (MSE + điều chuẩn L1) trên tập train (so_sao số sao).
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 4 (Linear Regression) + buổi 6 (Lasso thay bước 3-5):
-
-    Bước 1: khởi tạo w = 0 (n phần tử), b = 0
-    Bước 2: tính giá trị dự đoán  ŷ = X·w + b
-    Bước 3: sai số  e = ŷ - y,  hàm mất mát  J = (1/2m) Σ e² + α·Σ_j |w_j|
-    Bước 4: đạo hàm phần MSE  dw = (1/m) Xᵀ·e,  db = (1/m) Σ e;  đạo hàm phần L1 là α·sign(w_j)
-    Bước 5: cập nhật  w = w - η·dw,  b = b - η·db, rồi áp phần L1 bằng "soft-threshold":
-                w_j = sign(w_j)·max(|w_j| - η·α, 0)
-            tương đương trừ η·α·sign(w_j), nhưng hệ số nào nhỏ hơn η·α thì về ĐÚNG 0 thay vì dao động quanh 0,
-            nên Lasso chọn được đặc trưng (nhiều hệ số bằng 0).
-    Bước 6: sau mỗi epoch tính loss, nếu early_stopping thì tính loss trên phần holdout (tách từ tập train)
-            và giữ bộ (w, b) tốt nhất.
-
-Mở rộng so với tài liệu: mini-batch (bước 2-5 chạy trên từng nhóm batch_size mẫu), momentum
-(v = momentum·v - η·dw, w = w + v; momentum = 0 -> đúng bước 5).
-Nhãn y được chuẩn hóa (trừ trung bình, chia độ lệch chuẩn) khi train để learning rate không phụ thuộc đơn vị
-của nhãn; hệ số trả về theo đơn vị gốc. Loss ghi lại là MSE trên thang đã chuẩn hóa."""
+# Lasso Regression: MSE + điều chuẩn L1 
+#     Bước 1: w = 0, b = 0
+#     Bước 2: ŷ = X·w + b
+#     Bước 3: e = ŷ - y,  J = (1/2m) Σ e² + α·Σ|w_j|
+#     Bước 4: dw = (1/m) Xᵀ·e,  db = (1/m) Σ e
+#     Bước 5: w = w - η·dw, b = b - η·db, rồi w_j = sign(w_j)·max(|w_j| - η·α, 0)
+#     Bước 6: tính loss mỗi epoch, giữ (w, b) tốt nhất
+#
+# Mở rộng: mini-batch, momentum. Nhãn được chuẩn hóa khi train.
 import warnings
 
 import numpy as np
@@ -56,7 +47,8 @@ HELP = {
 
 
 class ConvergenceWarning(UserWarning):
-    """Cảnh báo chưa hội tụ / phân kỳ (fit.py nhận ra qua tên lớp)."""
+    # Chưa hội tụ / phân kỳ
+    pass
 
 
 class LassoRegressionGD(RegressorMixin, BaseEstimator):
@@ -78,20 +70,20 @@ class LassoRegressionGD(RegressorMixin, BaseEstimator):
         self.random_state = random_state
         self.alpha = alpha
 
-    # ---------------------------------------------------------------- Bước 2: giá trị dự đoán
+    # Bước 2: giá trị dự đoán
     def du_doan(self, X, w, b):
         return np.asarray(X @ w).ravel() + b
 
-    # ---------------------------------------------------------------- Bước 3: sai số và MSE
+    # Bước 3: sai số và MSE
     def ham_mat_mat(self, X, y, w, b):
         e = self.du_doan(X, w, b) - y
         return float(np.mean(e ** 2))
 
     def dieu_chuan(self, w):
-        """Phần L1 của bước 3: α·‖w‖₁."""
+        # α·‖w‖₁
         return self.alpha * float(np.sum(np.abs(w)))
 
-    # ---------------------------------------------------------------- Bước 4: đạo hàm của J
+    # Bước 4: đạo hàm của J
     def dao_ham(self, X, y, w, b):
         e = self.du_doan(X, w, b) - y
         m = len(y)
@@ -99,7 +91,7 @@ class LassoRegressionGD(RegressorMixin, BaseEstimator):
         db = np.sum(e) / m
         return dw, db
 
-    # ---------------------------------------------------------------- Bước 5: cập nhật tham số
+    # Bước 5: cập nhật tham số
     def cap_nhat(self, w, b, dw, db, vw, vb, lr):
         vw = self.momentum * vw - lr * dw
         w = w + vw
@@ -110,7 +102,7 @@ class LassoRegressionGD(RegressorMixin, BaseEstimator):
         w = np.sign(w) * np.maximum(np.abs(w) - lr * self.alpha, 0.0)
         return w, b, vw, vb
 
-    # ---------------------------------------------------------------- Huấn luyện
+    # Huấn luyện
     def fit(self, X, y):
         X = X.tocsr() if sp.issparse(X) else np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float)
@@ -197,7 +189,7 @@ class LassoRegressionGD(RegressorMixin, BaseEstimator):
         self.n_features_in_ = n
         return self
 
-    # ---------------------------------------------------------------- Dự đoán
+    # Dự đoán
     def predict(self, X):
         return np.asarray(X @ self.coef_).ravel() + self.intercept_
 
@@ -212,8 +204,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

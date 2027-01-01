@@ -1,4 +1,3 @@
-"""Nạp 5 model đã chốt (models/final) và các tên hiển thị dùng chung cho mọi màn hình."""
 from src import runs, tasks
 from src.config import MAIN_ALGO
 from src.danh_gia import predict_reviews
@@ -11,12 +10,11 @@ TIMING = {"Som": "Sớm", "Vua": "Vừa", "Sat_ngay": "Sát ngày"}
 
 
 def model_label(task):
-    """Ví dụ 'Model 1 – Random Forest': hai task cùng thuật toán vẫn là hai model khác nhau."""
+    # Ví dụ: 'Model 1 – Random Forest'
     return f"Model {tasks.TASKS[task]['so']} – {ALGO[MAIN_ALGO[task]]}"
 
 
 def task_rows(function):
-    """[(task, 'Task 1 · Có hủy không', 'Model 1 – Random Forest')] của một chức năng."""
     return [(t, f"Task {s['so']} · {s['name']}", model_label(t)) for t, s in tasks.TASKS.items()
             if s["chuc_nang"] == function]
 

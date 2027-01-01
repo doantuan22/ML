@@ -1,17 +1,12 @@
-"""Huấn luyện Softmax Regression trên tập train (cam_xuc cảm xúc 3 mức).
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 8 (m mẫu, n đặc trưng, K lớp, η là learning rate):
-
-    Bước 1: khởi tạo ma trận trọng số W (n × K) = 0, bias b (K) = 0; nhãn mã hóa one-hot Y (m × K)
-    Bước 2: Z = X·W + b;  xác suất  ŷ_ik = e^(z_ik) / Σ_j e^(z_ij)   (softmax theo từng dòng)
-    Bước 3: hàm mất mát cross-entropy  J = -(1/m) Σ_i Σ_k y_ik·log(ŷ_ik)
-    Bước 4: đạo hàm  dW = (1/m) Xᵀ(Ŷ - Y),  db = (1/m) Σ_i (ŷ_i - y_i)
-    Bước 5: cập nhật  W = W - η·dW,  b = b - η·db
-    Bước 6: sau mỗi epoch tính loss, nếu early_stopping thì tính loss trên phần holdout (tách từ tập train)
-            và giữ bộ (W, b) tốt nhất.
-
-Mở rộng so với tài liệu (đều có thể tắt về đúng công thức gốc): mini-batch, momentum,
-điều chuẩn α·[(1 - l1_ratio)/2·‖W‖² + l1_ratio·‖W‖₁], class_weight = "balanced" (trọng số m / (K·m_lớp)).
-Chỉnh được learning rate, số epoch, batch size, momentum; loss sau từng epoch được lưu để vẽ biểu đồ."""
+# Softmax Regression, K lớp 
+#     Bước 1: W = 0, b = 0, nhãn one-hot Y
+#     Bước 2: Z = X·W + b,  ŷ_ik = e^(z_ik) / Σ_j e^(z_ij)
+#     Bước 3: J = -(1/m) Σ_i Σ_k y_ik·log(ŷ_ik)
+#     Bước 4: dW = (1/m) Xᵀ(Ŷ - Y),  db = (1/m) Σ_i (ŷ_i - y_i)
+#     Bước 5: W = W - η·dW,  b = b - η·db
+#     Bước 6: tính loss mỗi epoch, giữ (W, b) tốt nhất
+#
+# Mở rộng (tắt được): mini-batch, momentum, điều chuẩn L1/L2, class_weight.
 import warnings
 
 import numpy as np
@@ -55,7 +50,8 @@ HELP = {
 
 
 class ConvergenceWarning(UserWarning):
-    """Cảnh báo chưa hội tụ / phân kỳ (fit.py nhận ra qua tên lớp)."""
+    # Chưa hội tụ / phân kỳ
+    pass
 
 
 def softmax(Z):
@@ -85,12 +81,12 @@ class SoftmaxRegressionGD(ClassifierMixin, BaseEstimator):
         self.l1_ratio = l1_ratio
         self.class_weight = class_weight
 
-    # ---------------------------------------------------------------- Bước 2: xác suất dự đoán
+    # Bước 2: xác suất dự đoán
     def du_doan(self, X, W, b):
         Z = np.asarray(X @ W) + b
         return softmax(Z)
 
-    # ---------------------------------------------------------------- Bước 3: cross-entropy
+    # Bước 3: cross-entropy
     def ham_mat_mat(self, X, Y, sw, W, b):
         P = np.clip(self.du_doan(X, W, b), 1e-15, 1.0)
         ce = -np.sum(Y * np.log(P), axis=1)
@@ -99,7 +95,7 @@ class SoftmaxRegressionGD(ClassifierMixin, BaseEstimator):
     def dieu_chuan(self, W):
         return self.alpha * (0.5 * (1 - self.l1_ratio) * np.sum(W ** 2) + self.l1_ratio * np.sum(np.abs(W)))
 
-    # ---------------------------------------------------------------- Bước 4: đạo hàm
+    # Bước 4: đạo hàm
     def dao_ham(self, X, Y, sw, W, b):
         E = (self.du_doan(X, W, b) - Y) * sw[:, None]          # Ŷ - Y (nhân trọng số mẫu)
         m = np.sum(sw)
@@ -107,7 +103,7 @@ class SoftmaxRegressionGD(ClassifierMixin, BaseEstimator):
         db = E.sum(axis=0) / m
         return dW, db
 
-    # ---------------------------------------------------------------- Bước 5: cập nhật tham số
+    # Bước 5: cập nhật tham số
     def cap_nhat(self, W, b, dW, db, vW, vb, lr):
         vW = self.momentum * vW - lr * dW
         W = W + vW
@@ -118,9 +114,9 @@ class SoftmaxRegressionGD(ClassifierMixin, BaseEstimator):
             W = np.sign(W) * np.maximum(np.abs(W) - lr * self.alpha * self.l1_ratio, 0.0)
         return W, b, vW, vb
 
-    # ---------------------------------------------------------------- Huấn luyện
+    # Huấn luyện
     def tach_holdout(self, labels):
-        """Tách validation_fraction mẫu của mỗi lớp làm holdout (giữ tỷ lệ lớp)."""
+        # Tách holdout, giữ tỷ lệ lớp
         rng = np.random.default_rng(self.random_state)
         hold = []
         for c in np.unique(labels):
@@ -217,7 +213,7 @@ class SoftmaxRegressionGD(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = n
         return self
 
-    # ---------------------------------------------------------------- Dự đoán
+    # Dự đoán
     def decision_function(self, X):
         return np.asarray(X @ self.coef_.T) + self.intercept_
 
@@ -238,8 +234,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

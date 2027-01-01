@@ -1,20 +1,12 @@
-"""Huấn luyện Logistic Regression trên tập train (review_khan cờ khẩn).
-Toàn bộ thuật toán viết trong file này theo lý thuyết buổi 7-8 (phân loại 2 lớp, nhãn y ∈ {0, 1}):
-
-    Bước 1: khởi tạo w = 0 (n phần tử), b = 0
-    Bước 2: tính z = X·w + b, xác suất dự đoán lớp 1:  ŷ = σ(z) = 1 / (1 + e^(-z))
-    Bước 3: hàm mất mát BCE  J = -(1/m) Σ [y·log(ŷ) + (1 - y)·log(1 - ŷ)]
-    Bước 4: đạo hàm  dw = (1/m) Xᵀ(ŷ - y),  db = (1/m) Σ (ŷ - y)
-    Bước 5: cập nhật  w = w - η·dw,  b = b - η·db
-    Bước 6 (buổi 8): sau mỗi epoch tính loss, nếu early_stopping thì tính loss trên phần holdout
-            (tách từ tập train) và giữ bộ (w, b) tốt nhất.
-
-Mở rộng so với tài liệu (đều có thể tắt về đúng công thức gốc):
-    - mini-batch: bước 2-5 chạy trên từng nhóm batch_size mẫu thay vì toàn bộ m mẫu
-    - momentum: v = momentum·v - η·dw, w = w + v   (momentum = 0 -> đúng bước 5)
-    - điều chuẩn: J + α·[(1 - l1_ratio)/2·‖w‖² + l1_ratio·‖w‖₁]   (alpha = 0 -> BCE thuần)
-    - class_weight = "balanced": mẫu lớp ít được nhân trọng số m / (2·m_lớp) trong J và đạo hàm
-Chỉnh được learning rate, số epoch, batch size, momentum; loss sau từng epoch được lưu để vẽ biểu đồ."""
+# Logistic Regression, 2 lớp 
+#     Bước 1: w = 0, b = 0
+#     Bước 2: ŷ = σ(X·w + b),  σ(z) = 1 / (1 + e^(-z))
+#     Bước 3: J = -(1/m) Σ [y·log(ŷ) + (1 - y)·log(1 - ŷ)]
+#     Bước 4: dw = (1/m) Xᵀ(ŷ - y),  db = (1/m) Σ (ŷ - y)
+#     Bước 5: w = w - η·dw,  b = b - η·db
+#     Bước 6: tính loss mỗi epoch, giữ (w, b) tốt nhất
+#
+# Mở rộng (tắt được): mini-batch, momentum, điều chuẩn L1/L2, class_weight.
 import warnings
 
 import numpy as np
@@ -58,7 +50,8 @@ HELP = {
 
 
 class ConvergenceWarning(UserWarning):
-    """Cảnh báo chưa hội tụ / phân kỳ (fit.py nhận ra qua tên lớp)."""
+    # Chưa hội tụ / phân kỳ
+    pass
 
 
 def sigmoid(z):
@@ -86,12 +79,12 @@ class LogisticRegressionGD(ClassifierMixin, BaseEstimator):
         self.l1_ratio = l1_ratio
         self.class_weight = class_weight
 
-    # ---------------------------------------------------------------- Bước 2: xác suất dự đoán
+    # Bước 2: xác suất dự đoán
     def du_doan(self, X, w, b):
         z = np.asarray(X @ w).ravel() + b
         return sigmoid(z)
 
-    # ---------------------------------------------------------------- Bước 3: hàm mất mát BCE
+    # Bước 3: hàm mất mát BCE
     def ham_mat_mat(self, X, y, sw, w, b):
         p = np.clip(self.du_doan(X, w, b), 1e-15, 1 - 1e-15)
         bce = -(y * np.log(p) + (1 - y) * np.log(1 - p))
@@ -100,7 +93,7 @@ class LogisticRegressionGD(ClassifierMixin, BaseEstimator):
     def dieu_chuan(self, w):
         return self.alpha * (0.5 * (1 - self.l1_ratio) * np.sum(w ** 2) + self.l1_ratio * np.sum(np.abs(w)))
 
-    # ---------------------------------------------------------------- Bước 4: đạo hàm
+    # Bước 4: đạo hàm
     def dao_ham(self, X, y, sw, w, b):
         e = (self.du_doan(X, w, b) - y) * sw                  # ŷ - y (nhân trọng số mẫu)
         m = np.sum(sw)
@@ -108,7 +101,7 @@ class LogisticRegressionGD(ClassifierMixin, BaseEstimator):
         db = np.sum(e) / m
         return dw, db
 
-    # ---------------------------------------------------------------- Bước 5: cập nhật tham số
+    # Bước 5: cập nhật tham số
     def cap_nhat(self, w, b, dw, db, vw, vb, lr):
         vw = self.momentum * vw - lr * dw
         w = w + vw
@@ -119,9 +112,9 @@ class LogisticRegressionGD(ClassifierMixin, BaseEstimator):
             w = np.sign(w) * np.maximum(np.abs(w) - lr * self.alpha * self.l1_ratio, 0.0)
         return w, b, vw, vb
 
-    # ---------------------------------------------------------------- Huấn luyện
+    # Huấn luyện
     def tach_holdout(self, y):
-        """Tách validation_fraction mẫu của mỗi lớp làm holdout (giữ tỷ lệ lớp)."""
+        # Tách holdout, giữ tỷ lệ lớp
         rng = np.random.default_rng(self.random_state)
         hold = []
         for c in np.unique(y):
@@ -221,7 +214,7 @@ class LogisticRegressionGD(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = n
         return self
 
-    # ---------------------------------------------------------------- Dự đoán
+    # Dự đoán
     def decision_function(self, X):
         return np.asarray(X @ self.coef_[0]).ravel() + self.intercept_[0]
 
@@ -243,8 +236,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

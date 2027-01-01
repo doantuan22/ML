@@ -1,11 +1,6 @@
-"""Huấn luyện mô hình mốc (baseline) trên tập train.
-Mô hình mốc không nhìn vào đặc trưng; dùng để biết mô hình thật hơn "đoán bừa" bao nhiêu. Viết trong file này:
-    Phân lớp (BaselineClassifier):
-        prior:         xác suất mỗi lớp = tỷ lệ lớp trên train, nhãn dự đoán = lớp nhiều nhất
-        most_frequent: luôn dự đoán lớp nhiều nhất (xác suất 1 cho lớp đó)
-        stratified:    rút ngẫu nhiên nhãn theo tỷ lệ lớp trên train
-        uniform:       rút ngẫu nhiên nhãn, các lớp đều nhau
-    Hồi quy (BaselineRegressor): luôn dự đoán một hằng số tính trên train: mean / median / quantile."""
+# Mô hình mốc (baseline), không nhìn vào đặc trưng
+#     Phân lớp: prior, most_frequent, stratified, uniform
+#     Hồi quy:  mean, median, quantile
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 
@@ -99,8 +94,6 @@ def train(task, **params):
 
 
 if __name__ == "__main__":
-    # Gọi train qua module src.train_<thuật toán> (không phải __main__) để file .pkl ghi đúng đường dẫn
-    # lớp mô hình; nếu không, validate / app sẽ không nạp lại được mô hình.
     import importlib
 
     from src import runs

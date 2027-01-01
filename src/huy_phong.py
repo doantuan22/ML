@@ -1,9 +1,6 @@
-"""Chức năng 1 - Dự đoán hủy phòng: một đơn đặt phòng -> task 1 (có hủy không) + task 2 (thời điểm hủy) -> một kết quả.
-
-    khả năng hủy sát ngày = P(hủy) × P(sát ngày | hủy)
-    tiền nguy cơ mất      = khả năng hủy sát ngày × giá trị đơn    (0 nếu cọc không hoàn lại)
-
-Giả định khi tính tiền: phòng bị hủy sớm hoặc vừa vẫn bán lại được, chỉ hủy sát ngày mới mất doanh thu."""
+# Chức năng 1: task 1 (có hủy không) + task 2 (thời điểm hủy)
+# P(hủy sát ngày) = P(hủy) × P(sát ngày | hủy)
+# Tiền nguy cơ mất = P(hủy sát ngày) × giá trị đơn (0 nếu cọc không hoàn lại)
 import numpy as np
 
 from src.clean import add_derived
@@ -18,12 +15,12 @@ def risk_level(p_cancel, low, high):
 
 
 def money_at_risk(p_late, value, deposit_type):
-    """p_late = P(hủy) × P(sát ngày | hủy)."""
+    # p_late = P(hủy sát ngày)
     return np.where(np.asarray(deposit_type) == "Non Refund", 0.0, np.asarray(p_late, float) * np.asarray(value, float))
 
 
 def suggest_action(risk, timing, deposit_type):
-    """Việc nên làm: quy tắc cố định dựa trên mức rủi ro (task 1) và thời điểm hủy dễ xảy ra nhất (task 2)."""
+    # Quy tắc cố định theo mức rủi ro và thời điểm hủy
     if risk == "Thấp":
         return "Không cần hành động"
     if risk == "Trung bình":
@@ -36,8 +33,7 @@ def suggest_action(risk, timing, deposit_type):
 
 
 def predict_bookings(df, cancel_model, timing_model, thresholds):
-    """df: đơn cùng cột với hotel_bookings.csv (không cần is_canceled, reservation_status).
-    Trả về df thêm các cột kết quả, xếp theo tiền nguy cơ mất giảm dần."""
+    # Trả về df thêm cột kết quả, xếp theo tiền nguy cơ mất giảm dần
     d = add_derived(df)
     X = booking_X(d, USE_CHANGEABLE)
     p_cancel = cancel_model.predict_proba(X)[:, 1]                       # task 1

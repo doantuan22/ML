@@ -1,4 +1,3 @@
-"""Hàm và widget dùng chung cho hai giao diện desktop: khung trang, bảng kết quả, bảng Treeview, bật DPI cho Windows."""
 import tkinter as tk
 from tkinter import ttk
 
@@ -16,7 +15,6 @@ def enable_dpi():
 
 
 def plain(markdown):
-    """Đổi bảng markdown thành bảng chữ thẳng cột để hiện trong ô Text."""
     out, block = [], []
 
     def flush():
@@ -65,13 +63,12 @@ def cell(v, f=None):
 
 
 def fill_tree(tree, df, columns):
-    """Hiện DataFrame trong Treeview. columns: {tên cột: (tiêu đề, độ rộng, định dạng)}, theo thứ tự hiển thị.
-    Cột số canh phải; cột cuối giãn theo chiều rộng bảng."""
+    # columns: {tên cột: (tiêu đề, độ rộng, định dạng)}
     tree.delete(*tree.get_children())
     cols = list(columns)
     tree["columns"] = cols
     numeric = {c for c in cols if pd.api.types.is_numeric_dtype(df[c])}
-    pad = {c: "  " if c in numeric else "" for c in cols}      # chừa khoảng giữa cột số và cột chữ kế bên
+    pad = {c: "  " if c in numeric else "" for c in cols}
     for c in cols:
         title, width, _ = columns[c]
         anchor = "e" if c in numeric else "w"
@@ -82,7 +79,6 @@ def fill_tree(tree, df, columns):
 
 
 class Tooltip:
-    """Hiện lời giải thích khi rê chuột lên một widget."""
 
     def __init__(self, widget, text):
         self.widget, self.text, self.tip = widget, text, None
@@ -105,14 +101,12 @@ class Tooltip:
             self.tip = None
 
 
-# ---------------------------------------------------------------- Khung trang và bảng kết quả của ứng dụng
 def rule(parent):
-    """Đường kẻ mảnh 1 px (ttk.Separator của theme clam quá đậm)."""
     return tk.Frame(parent, background=gd.LINE, width=1, height=1)
 
 
 def card(parent, title="", padding=(14, 10)):
-    """Khung trắng viền mảnh. Trả về (khung ngoài để pack/grid, khung trong để đặt nội dung)."""
+    # Trả về (khung ngoài, khung trong)
     outer = tk.Frame(parent, background=gd.CARD, highlightthickness=1, highlightbackground=gd.LINE)
     if title:
         ttk.Label(outer, text=title, style="CardTitle.TLabel").pack(anchor="w", padx=14, pady=(8, 6))
@@ -123,7 +117,6 @@ def card(parent, title="", padding=(14, 10)):
 
 
 def table_card(parent, height=10):
-    """Bảng Treeview nằm trong khung trắng."""
     outer, inner = card(parent, padding=0)
     frame, tree = make_tree(inner, height=height)
     frame.pack(fill="both", expand=True)
@@ -149,7 +142,6 @@ def set_text(widget, content):
 
 
 def metric_row(parent, labels):
-    """Hàng chỉ số trong một khung trắng: nhãn nhỏ ở trên, giá trị ở dưới, các ô chia đều chiều rộng."""
     outer, row = card(parent, padding=(0, 8))
     outer.pack(fill="x", pady=12)
     out = {}
@@ -166,7 +158,6 @@ def metric_row(parent, labels):
 
 
 class Page(ttk.Frame):
-    """Khung chung của mỗi màn hình: tiêu đề, dòng mô tả, nội dung."""
     TITLE = DESC = ""
 
     def __init__(self, master, models):
@@ -177,8 +168,6 @@ class Page(ttk.Frame):
 
 
 class ResultTable(tk.Frame):
-    """Bảng kết quả của một mẫu: mỗi dòng một task, ghi rõ model nào cho ra kết quả; phần ghép các model nằm bên dưới.
-    tasks: [(khóa, tên task, tên model)], combined: [(khóa, tên)]."""
 
     def __init__(self, master, tasks, combined):
         super().__init__(master, background=gd.CARD, highlightthickness=1, highlightbackground=gd.LINE)
@@ -211,7 +200,7 @@ class ResultTable(tk.Frame):
         ttk.Label(self, text=model, style="Card.TLabel").grid(row=r, column=3, sticky="w", padx=14)
 
     def set(self, key, value, detail="", tone=""):
-        """tone: "xau", "canh_bao", "tot" hoặc "" (màu chữ thường), xem giao_dien.TONE."""
+        # tone: "xau", "canh_bao", "tot" hoặc ""
         self.value[key].config(text=value, foreground=gd.TONE[tone])
         self.detail[key].config(text=detail)
 

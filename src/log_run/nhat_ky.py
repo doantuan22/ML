@@ -1,20 +1,4 @@
-"""Nhật ký (log) chi tiết của mỗi lần chạy train / validation / chốt / test, phục vụ viết báo cáo.
-
-Mỗi lần chạy ghi một file văn bản: thông tin lần chạy, tham số, dữ liệu, rồi TUẦN TỰ từng bước đã chạy và kết quả
-của bước đó (có mốc thời gian tính từ lúc bắt đầu). Mô hình học theo epoch ghi từng epoch và từng mini-batch
-(bước 2 dự đoán, bước 3 loss, bước 4 đạo hàm, bước 5 cập nhật, bước 6 so sánh / quyết định dừng).
-
-Nơi lưu (config.LOG_DIR):
-    logs/<bài>/<run_id>__train.log        logs/<bài>/<run_id>__validation.log
-    logs/<bài>/finalize__<tên>__<thời gian>.log      logs/test/test__<thời gian>.log
-
-Cách dùng:
-    with log_run.start(path, "TRAIN ...") as log:    # mở log; lỗi xảy ra trong khối được ghi kèm traceback
-        log.section("THAM SỐ"); log.kv(params)
-        with log.block("Bước 1: ..."):               # bước lớn, các dòng bên trong thụt vào
-            log.line("...")
-Các file ghi log của từng thuật toán lấy log đang mở bằng get(). Khi không có log nào đang mở, get() trả về NullLog (mọi lệnh không làm gì,
-log.active = False) nên mô hình vẫn dùng bình thường ở ứng dụng mà không tốn thêm thời gian."""
+# Ghi log chi tiết mỗi lần chạy. Dùng log_run.start() để mở, get() để lấy log đang mở
 import contextlib
 import platform
 import sys
@@ -31,7 +15,6 @@ WIDTH = 110
 
 
 def fmt(v, digits=6):
-    """Định dạng một giá trị để ghi log: số thực gọn, mảng ngắn ghi đủ, mảng dài ghi tóm tắt."""
     if isinstance(v, (bool, np.bool_)):
         return "True" if v else "False"
     if isinstance(v, (int, np.integer)):
@@ -50,7 +33,6 @@ def fmt(v, digits=6):
 
 
 def summary(a):
-    """Tóm tắt một mảng số: kích thước, min, max, trung bình, chuẩn L2."""
     a = np.asarray(a, dtype=float)
     if a.size == 0:
         return f"mảng rỗng {a.shape}"
@@ -62,7 +44,7 @@ class RunLog:
     active = True
 
     def __init__(self, path, title, every_batch=True, parent=None):
-        """parent = None: mở file mới. parent = file phiên: ghi nối thành một PHẦN của file đó."""
+        # parent: ghi nối thành một phần của file phiên
         self.parent = parent
         self.t0 = time.perf_counter()
         self.n = 0
@@ -95,7 +77,7 @@ class RunLog:
         self.f.write(text)
         self.root.lines += text.count("\n")
 
-    # ------------------------------------------------------------ ghi
+    # ghi
     def _elapsed(self):
         return f"+{time.perf_counter() - self.t0:9.3f}s"
 
@@ -108,7 +90,6 @@ class RunLog:
         self._w("\n" + "=" * WIDTH + "\n" + f"{title}" + "\n" + "=" * WIDTH + "\n")
 
     def step(self, text):
-        """Một bước: ở mức ngoài cùng được đánh số [Bước k]; bên trong một khối ghi '•'."""
         if self.depth == 0:
             self.n += 1
             head = f"[{self._elapsed()}] [Bước {self.n}] "
@@ -136,7 +117,7 @@ class RunLog:
             self.line(f"  {str(k).ljust(w)} : {fmt(v, digits)}")
 
     def table(self, rows, columns, digits=5):
-        """Bảng chữ thẳng cột. rows: list các list giá trị."""
+        # rows: list các list giá trị
         cells = [[fmt(v, digits) if not isinstance(v, str) else v for v in r] for r in rows]
         widths = [max([len(str(c))] + [len(r[i]) for r in cells]) for i, c in enumerate(columns)]
         self.line("  " + " | ".join(str(c).rjust(w) for c, w in zip(columns, widths)))
@@ -145,7 +126,6 @@ class RunLog:
             self.line("  " + " | ".join(v.rjust(w) for v, w in zip(r, widths)))
 
     def metrics(self, m, title=None):
-        """Ghi các chỉ số (số) và ma trận nhầm lẫn (nếu có)."""
         if title:
             self.line(title)
         self.kv({k: v for k, v in m.items() if isinstance(v, (int, float, np.number)) and not isinstance(v, bool)})
@@ -155,7 +135,7 @@ class RunLog:
             self.table([[lab] + list(row) for lab, row in zip(labels, m["confusion"])], ["thật \\ đoán"] + labels)
 
     def name(self, f):
-        """Tên đặc trưng thứ f (nếu biết), dùng khi mô hình ghi hệ số / điểm chia."""
+        # Tên đặc trưng thứ f
         if self.feature_names is not None and 0 <= f < len(self.feature_names):
             return f"{self.feature_names[f]} (#{f})"
         return f"x{f}"
@@ -176,7 +156,7 @@ class RunLog:
 
 
 class NullLog:
-    """Không ghi gì: dùng khi mô hình được fit ngoài một lần chạy có log (ví dụ trong ứng dụng)."""
+    # Không ghi gì
     active = False
     every_batch = False
     feature_names = None
@@ -203,7 +183,7 @@ def get():
 
 @contextlib.contextmanager
 def tat():
-    """Tạm tắt ghi log trong khối with (ví dụ khi dựng từng cây của rừng)."""
+    # Tạm tắt ghi log
     _stack.append(NULL)
     try:
         yield
@@ -243,8 +223,7 @@ def _run(log):
 
 @contextlib.contextmanager
 def start(path, title):
-    """Một lần train / validation / chốt. Nếu đang có phiên (session) thì ghi nối vào file của phiên,
-    ngược lại mở file riêng tại path."""
+    # Đang có phiên thì ghi nối, không thì mở file tại path
     if _session is not None:
         log = RunLog(None, title, every_batch=config.LOG_EVERY_BATCH, parent=_session)
     else:
@@ -255,8 +234,7 @@ def start(path, title):
 
 @contextlib.contextmanager
 def session(path, title):
-    """Gom mọi lần chạy bên trong vào MỘT file log (mỗi lần chạy là một phần, cuối file có mục lục).
-    Phiên lồng trong phiên thì dùng chung file của phiên ngoài."""
+    # Gom mọi lần chạy bên trong vào một file log
     global _session
     if _session is not None:
         yield _session

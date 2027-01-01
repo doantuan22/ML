@@ -1,4 +1,4 @@
-"""Kiểm tra chống rò rỉ dữ liệu và tiền xử lý. Chạy: pytest -q"""
+# Kiểm tra rò rỉ dữ liệu và tiền xử lý. Chạy: pytest -q
 import inspect
 
 import numpy as np

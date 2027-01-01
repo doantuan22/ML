@@ -1,4 +1,3 @@
-"""Trang phụ: 5 task, model đang dùng và điểm trên tập validation."""
 import pandas as pd
 
 from mo_hinh import model_label

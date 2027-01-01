@@ -1,10 +1,5 @@
-"""Tạo file demo cho ứng dụng app/hotel_app.py: data/demo/upcoming_bookings.csv (500 đơn MÔ PHỎNG đến trong 30 ngày
-sau 27/12/2026), data/demo/demo_today.txt và data/demo/reviews_batch.csv (300 review tập test, chỉ cột
-Review). Chạy: python -m src.make_demo
-
-Đơn demo không lấy nguyên văn từ dữ liệu gốc: khuôn là đơn tập test, đổi ngày đến, xê dịch nhẹ giá và lead_time;
-số đơn mỗi ngày theo cùng kỳ 2016.
-Đơn được dựng ở mốc 31/8/2017 (ngay sau dữ liệu gốc) rồi chỉ dời ngày đến sang hiện tại; giá, khách giữ kiểu 2015-2017. Không dùng file này để chấm điểm mô hình."""
+# Tạo dữ liệu demo mô phỏng trong data/demo (không dùng để chấm điểm)
+# Chạy: python -m src.make_demo
 import numpy as np
 import pandas as pd
 
@@ -17,7 +12,7 @@ MAX_INHOUSE_DAYS = 14                    # khách đang ở: đến trong 14 ng�
 
 
 def daily_counts(raw, today, days):
-    """Số đơn còn hiệu lực theo (khách sạn, ngày đến) của cùng kỳ năm trước."""
+    # Cùng kỳ năm trước
     t = today - YEAR_SHIFT
     gone = raw.reservation_status.eq("Canceled") & (pd.to_datetime(raw.reservation_status_date) <= t)
     departure = raw.arrival_date + pd.to_timedelta(raw.total_nights, unit="D")
@@ -28,7 +23,7 @@ def daily_counts(raw, today, days):
 
 
 def templates(raw):
-    """Đơn khuôn: chỉ lấy từ tập test, đến trong tháng 8-10."""
+    # Chỉ lấy từ tập test, tháng 8-10
     b = load_bookings()
     p = raw.loc[b.index[b.split == "test"]].copy()
     p["gap"] = b.cancel_gap.reindex(p.index)
@@ -37,7 +32,7 @@ def templates(raw):
 
 
 def set_arrival(x, d, nights):
-    """Ghi ngày đến mới `d` vào mọi cột ngày; chia lại đêm trong tuần / cuối tuần cho khớp, tổng số đêm không đổi."""
+    # Đổi ngày đến, giữ tổng số đêm
     weekend = [sum((a + pd.Timedelta(days=i)).day_of_week >= 5 for i in range(n)) for a, n in zip(d, nights)]
     return x.assign(arrival_date_year=d.dt.year, arrival_date_month=d.dt.month_name(), arrival_date_day_of_month=d.dt.day,
                     arrival_date_week_number=d.map(week_number), stays_in_weekend_nights=weekend,

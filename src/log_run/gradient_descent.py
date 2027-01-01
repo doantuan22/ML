@@ -1,5 +1,4 @@
-"""Nhật ký huấn luyện của bốn mô hình học bằng gradient descent: logistic, softmax, ridge, lasso.
-File train gọi lần lượt: bat_dau -> (epoch_moi -> batch ... -> cuoi_epoch -> giam_lr / dung / chay_tiep) ... -> ket_thuc."""
+# Nhật ký gradient descent: logistic, softmax, ridge, lasso
 import numpy as np
 
 from src.log_run import nhat_ky
@@ -7,15 +6,15 @@ from src.log_run import nhat_ky
 
 class NhatKyGradient:
     def __init__(self, model, ten_loss, w="w"):
-        """ten_loss: tên hàm mất mát ghi trong log; w: ký hiệu trọng số ("W" với softmax vì là ma trận)."""
+        # ten_loss: tên hàm mất mát; w: ký hiệu trọng số
         self.log = nhat_ky.get()
         self.model, self.ten_loss, self.w = model, ten_loss, w
         self.nhieu_lop = w == "W"
         self.ten_monitor = "loss_holdout" if model.early_stopping else "hàm mục tiêu"
 
-    # ---------------------------------------------------------------- trước vòng lặp
+    # trước vòng lặp
     def bat_dau(self, X, y, sw=None, so_holdout=0):
-        """X, y, sw: phần dữ liệu dùng để cập nhật trọng số (đã bỏ holdout)."""
+        # X, y, sw: phần dùng để cập nhật (đã bỏ holdout)
         log, md, w = self.log, self.model, self.w
         if not log.active:
             return
@@ -44,7 +43,6 @@ class NhatKyGradient:
             f"  batch |    m_b |    B2 ŷ tb |    B3 loss |   B4 ‖d{w}‖ |     B4 db |  B5 ‖Δ{w}‖ |       ‖{w}‖ |       b")
 
     def _nhan(self, y, sw):
-        """Cách mã hóa nhãn và trọng số mẫu của từng loại mô hình."""
         log, md = self.log, self.model
         if hasattr(md, "y_mean_"):                               # hồi quy
             log.step(f"Chuẩn hóa nhãn: y' = (y - {md.y_mean_:.6g}) / {md.y_scale_:.6g} "
@@ -64,14 +62,14 @@ class NhatKyGradient:
                         f"lớp 1 -> {sw[y == 1][0]:.4f}" if can_bang else "")
         log.step("Trọng số mẫu: " + (trong_so or "bằng 1 cho mọi mẫu"))
 
-    # ---------------------------------------------------------------- trong một epoch
+    # trong một epoch
     def epoch_moi(self, epoch, lr):
         if self.log.active:
             self.log.step(f"EPOCH {epoch + 1}/{self.model.epochs}  (η = {lr:g}, {self.n_batch} mini-batch)")
             self.log.line("    " + self.tieu_de)
 
     def batch(self, start, du_lieu, cu, dao_ham, moi):
-        """Một dòng cho một mini-batch. du_lieu = (X, y[, sw]) của batch; cu, moi = (w, b) trước và sau cập nhật."""
+        # du_lieu = (X, y[, sw]); cu, moi = (w, b) trước và sau cập nhật
         log, md = self.log, self.model
         if not log.active or not (log.every_batch or start == 0 or start + md.batch_size >= self.m):
             return
@@ -87,13 +85,13 @@ class NhatKyGradient:
             log.line(dau + f"{p.mean():>10.4f} | {loss:>10.6f} | {np.linalg.norm(dw):>9.3e} | "
                      f"{db:>+9.2e} | " + giua + f"{b:>+7.4f}")
 
-    # ---------------------------------------------------------------- sau mỗi epoch (bước 6)
+    # sau mỗi epoch (bước 6)
     def phan_ky(self, epoch, loss, objective):
         self.log.line(f"    Kết thúc epoch {epoch + 1}: loss = {loss:.6g}, hàm mục tiêu = {objective:.6g} -> PHÂN KỲ. "
                       f"Dừng, dùng bộ tham số của epoch tốt nhất trước đó ({self.model.best_epoch_}).")
 
     def cuoi_epoch(self, epoch, loss, objective, monitor, w, best, no_improve, cai_thien):
-        """Gọi TRƯỚC khi cập nhật best, no_improve: hai giá trị này là của các epoch trước."""
+        # Gọi trước khi cập nhật best, no_improve
         log, md = self.log, self.model
         if not log.active:
             return
@@ -117,7 +115,7 @@ class NhatKyGradient:
         self.log.line("    Quyết định: " + ("chưa đủ điều kiện dừng -> chạy epoch tiếp theo"
                                             if epoch + 1 < self.model.epochs else "đã chạy hết số epoch tối đa -> dừng"))
 
-    # ---------------------------------------------------------------- sau vòng lặp
+    # sau vòng lặp
     def ket_thuc(self, so_epoch):
         log, md = self.log, self.model
         if not log.active:

@@ -1,4 +1,4 @@
-"""In tiếng Việt được cả khi đầu ra bị chuyển hướng (Windows mặc định cp1252 -> UnicodeEncodeError)."""
+# In được tiếng Việt khi chuyển hướng đầu ra trên Windows
 import sys
 
 for _stream in (sys.stdout, sys.stderr):
