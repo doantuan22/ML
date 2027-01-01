@@ -1,2 +1,0 @@
-# [P1286] LINK GITHUB
-[P1287] Mã nguồn của dự án: https://github.com/doantuan22/ML
