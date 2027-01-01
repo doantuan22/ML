@@ -1,0 +1,31 @@
+# [P1288] HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI
+[P1289] Bước 1. Mở Command Prompt trên Windows có cài Git và Python 3.14. Tải mã nguồn, tạo môi trường ảo và cài đúng phiên bản thư viện trong requirements.txt để nạp các tệp .pkl.
+[P1290] git clone https://github.com/doantuan22/ML.git
+[P1291] cd ML
+[P1292] python -m venv .venv
+[P1293] .venv\Scripts\activate.bat
+[P1294] python -m pip install -r requirements.txt
+[P1295] Bước 2. Chuẩn bị dữ liệu. Kho mã đã có data/raw/hotel_bookings.csv. Chép tệp tripadvisor_hotel_reviews.csv vào data/raw/. Tệp này gồm hai cột Review và Rating, chứa 150.000 đánh giá lấy mẫu phân tầng theo Rating từ bộ Hotel Reviews [5].
+[P1296] Bước 3. Làm sạch dữ liệu, chia tập và lưu kết quả vào data/processed/. Chạy kiểm thử rồi tạo dữ liệu minh họa trong data/demo/.
+[P1297] python -m src.clean
+[P1298] python -m pytest -q tests
+[P1299] python -m src.make_demo
+[P1300] Tệp upcoming_bookings.csv chứa các đơn mô phỏng với ngày tham chiếu ghi trong demo_today.txt. Tệp reviews_batch.csv chỉ chứa nội dung đánh giá.
+[P1301] Bước 4. Chạy lệnh thứ nhất để mở ứng dụng khách sạn hoặc lệnh thứ hai để mở giao diện huấn luyện. Ứng dụng nạp trực tiếp các tệp trong models/final/.
+[P1302] python app/hotel_app.py
+[P1303] python app/train_ui.py
+[P1304] Bước 5 (tùy chọn). Huấn luyện lại Logistic Regression cho Task 5 (Cần phản hồi gấp) theo trường params trong models/final/review_khan__logistic.json. Sao lưu models/final/ trước khi chốt vì lệnh src.finalize ghi đè các tệp cùng tên.
+[P1305] python -m src.train_logistic --task review_khan ^
+[P1306]     --max_features 20000 --min_df 3 --ngram_max 2 --sublinear_tf True ^
+[P1307]     --them_khen_che False --them_phu_dinh False --them_do_dai False ^
+[P1308]     --learning_rate 0.5 --lr_schedule adaptive --power_t 0.5 ^
+[P1309]     --epochs 200 --batch_size 256 --momentum 0.9 ^
+[P1310]     --early_stopping False --validation_fraction 0.1 ^
+[P1311]     --n_iter_no_change 5 --tol 0.0001 --fit_intercept True ^
+[P1312]     --shuffle True --random_state 42 --alpha 0.00001 ^
+[P1313]     --l1_ratio 0.0 --class_weight None
+[P1314] Trên dòng kết quả bắt đầu bằng review_khan, sao chép chuỗi đứng ngay sau tên task. Thay RUN_ID trong cả hai lệnh bằng chuỗi đó để đánh giá trên tập validation rồi chốt đúng kết quả vừa huấn luyện.
+[P1315] python -m src.validate --task review_khan --run RUN_ID
+[P1316] python -m src.finalize --task review_khan --run RUN_ID
+[P1317] Trong Bash, lệnh bash run_all.sh chạy khảo sát dữ liệu, làm sạch, chia tập, kiểm thử, huấn luyện theo lưới, đánh giá trên tập validation, chốt kết quả và tạo dữ liệu minh họa. Lệnh có thể ghi đè các tệp trong models/final/. Lưới mặc định không chứa toàn bộ cấu hình đã chốt. Chẳng hạn, learning rate 0,5 của Task 5 nằm ngoài lưới của Logistic Regression.
+[P1318] Sau khi tạo dữ liệu minh họa, có thể chạy bash run_all.sh --smoke trên dữ liệu rút gọn. Chế độ này bỏ qua khảo sát, làm sạch, kiểm thử và tạo dữ liệu minh họa. Nếu chưa đặt biến HOTEL_ML_MODEL_DIR, chương trình ghi mô hình vào thư mục tạm.

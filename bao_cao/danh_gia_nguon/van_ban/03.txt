@@ -1,0 +1,1380 @@
+# [P323] MÔ HÌNH TRIỂN KHAI / ĐỀ XUẤT
+## [P324] Kiến trúc tổng thể
+### [P325] Sơ đồ kiến trúc
+[P326] Hệ thống có hai chức năng: Dự đoán hủy phòng và Phân tích đánh giá. Hai nguồn dữ liệu không có khóa chung để ghép một nhận xét với một đơn đặt phòng cụ thể. Mỗi chức năng là một luồng xử lý độc lập, từ dữ liệu nhập vào đến kết quả hiển thị cho nhân viên khách sạn.
+[P327] [HINH]
+[P328] Hình 3.1: Kiến trúc sáu tầng của hai chức năng khi dự đoán
+### [P329] Các thành phần chính
+[P330] Kiến trúc tách các phép biến đổi đã học khi huấn luyện khỏi các quy tắc nghiệp vụ. Tầng biến đổi đặc trưng và tầng mô hình được lưu chung thành một chuỗi xử lý, gọi là pipeline, riêng cho từng task. Tầng hậu xử lý nhận kết quả của các pipeline thuộc cùng chức năng.
+[P331] Bảng 3.1: Đầu vào, nhiệm vụ và kết quả của từng tầng
+[TABLE 1]
+| Tầng | Nhiệm vụ | Kết quả |
+| Dữ liệu gốc | Nhận dữ liệu nhập trực tiếp hoặc đọc tệp CSV | Đơn đặt phòng hoặc nhận xét tiếng Anh |
+| Tiền xử lý | Chuẩn hóa mã, tính đặc trưng của đơn hoặc chuẩn hóa văn bản | Các trường của đơn hoặc văn bản đã làm sạch |
+| Biến đổi đặc trưng | Mã hóa biến phân loại, giữ nguyên biến số hoặc biểu diễn văn bản bằng TF-IDF và thống kê văn bản | Ma trận đặc trưng của từng task |
+| Mô hình | Ước tính xác suất các lớp hoặc hồi quy số sao | Xác suất hoặc số sao dự đoán |
+| Hậu xử lý | Hiệu chỉnh xác suất của Task 1 và Task 2, áp dụng ngưỡng và đối chiếu dự đoán | Thời điểm hủy, khả năng hủy sát ngày, mức rủi ro, tiền nguy cơ mất, việc nên làm hoặc cờ khẩn và cảnh báo mâu thuẫn |
+| Ứng dụng | Hiển thị từng kết quả hoặc sắp xếp danh sách | Chi tiết một mẫu hoặc danh sách theo thứ tự ưu tiên |
+[P333] Bốn mô hình đảm nhiệm năm task. Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) với hai nhãn và hai cấu hình khác nhau. Task 1 học trên cả đơn hủy và đơn không hủy. Task 2 chỉ học trên đơn đã hủy.
+[P334] Bảng 3.2: Nhãn, mô hình và đầu ra của từng task
+[TABLE 2]
+| Task | Nhãn | Mô hình | Số đặc trưng | Đầu ra |
+| Task 1: Có hủy không | is_canceled | Random Forest | 144 | Xác suất hủy |
+| Task 2: Thời điểm hủy | cancel_timing | Random Forest | 69 | Xác suất Sớm, Vừa, Sát ngày nếu hủy |
+| Task 3: Số sao | Rating | Lasso Regression | 10.004 | Số thực từ 1 đến 5 |
+| Task 4: Cảm xúc | sentiment | Softmax Regression | 20.007 | Xác suất Tiêu cực, Trung lập, Tích cực |
+| Task 5: Cần phản hồi gấp | urgent | Logistic Regression | 20.000 | Xác suất cần phản hồi gấp |
+### [P335] Luồng dữ liệu
+[P336] Luồng đơn đặt phòng.
+[P337] Hệ thống chuẩn hóa mã bữa ăn và quốc gia, tính tổng số đêm, tổng số khách, các thông tin lịch và các cờ trẻ em, đại lý, công ty.
+[P338] Hai pipeline cùng nhận dữ liệu của đơn. Mỗi pipeline chọn và mã hóa các trường theo cấu hình riêng.
+[P339] Ứng dụng dự đoán có hủy khi xác suất hủy đã hiệu chỉnh từ 0,5 trở lên. Thời điểm hủy là lớp có xác suất đã hiệu chỉnh cao nhất trong ba lớp của Task 2 và luôn được hiểu theo điều kiện khách hủy đơn.
+[P340] Khi xử lý tệp CSV, ứng dụng chỉ hiển thị các đơn có ngày đến sau ngày được chọn và xếp theo tiền nguy cơ mất giảm dần. Nhân viên có thể xuất danh sách ra tệp CSV.
+[P341] Luồng đánh giá.
+[P342] Hệ thống chuyển nhận xét về chữ thường, sửa ký tự lỗi và thống nhất cách viết phủ định. Khi kiểm tra một đánh giá, ứng dụng báo không phân tích được nếu không nhận ra từ nào trong bộ từ vựng của Task 4.
+[P343] Ba pipeline nhận cùng văn bản đã chuẩn hóa. Task 3 và Task 4 bổ sung thống kê văn bản vào biểu diễn TF-IDF. Task 5 chỉ dùng TF-IDF.
+[P344] Ứng dụng giới hạn số sao dự đoán trong đoạn từ 1 đến 5, lấy cảm xúc có xác suất cao nhất và gắn cờ khẩn khi xác suất của Task 5 đạt ngưỡng 0,1366.
+[P345] Với một nhận xét, ứng dụng hiển thị tối đa 10 từ khóa hoặc đặc điểm có đóng góp lớn nhất theo giá trị tuyệt đối vào số sao. Với tệp CSV, ứng dụng xếp nhận xét theo mức khẩn giảm dần và cho phép lọc riêng các đánh giá cần phản hồi gấp.
+### [P346] Mối quan hệ giữa các thành phần
+[P347] Khả năng hủy sát ngày và tiền nguy cơ mất. Task 1 ước tính xác suất hủy . Task 2 ước tính xác suất  để đơn thuộc lớp Sát ngày với điều kiện khách hủy đơn. Từ hai xác suất đã hiệu chỉnh, hệ thống tính khả năng hủy sát ngày:
+[P348]   (3.1)
+[P349] Phép tính vẫn dùng  khi lớp có xác suất cao nhất là Sớm hoặc Vừa. Việc ước tính doanh thu dựa trên giả định phòng hủy Sớm hoặc Vừa vẫn bán lại được. Với giá mỗi đêm  và số đêm lưu trú , tiền nguy cơ mất của đơn không thuộc loại cọc Non Refund là:
+[P350]   (3.2)
+[P351] Với loại cọc Non Refund, ứng dụng đặt  nhưng vẫn xếp mức rủi ro của đơn theo .
+[P352] Mức rủi ro và việc nên làm. Ứng dụng xếp mức Thấp khi , mức Cao khi  và mức Trung bình khi  nằm giữa hai ngưỡng. Với mức Cao, quy tắc về loại cọc được xét trước quy tắc về thời điểm hủy.
+[P353] Bảng 3.3: Việc nên làm theo mức rủi ro của đơn
+[TABLE 3]
+| Rủi ro | Điều kiện bổ sung | Việc nên làm |
+| Thấp | Mọi trường hợp | Không cần hành động |
+| Trung bình | Mọi trường hợp | Gửi email hoặc SMS nhắc xác nhận |
+| Cao | Cọc Non Refund | Gọi điện xác nhận, chuẩn bị bán lại phòng |
+| Cao | Cọc khác, dự đoán Sát ngày | Đề nghị đặt cọc, gọi điện xác nhận trước ngày đến |
+| Cao | Cọc khác, dự đoán Sớm hoặc Vừa | Gọi điện xác nhận sớm, đề nghị đặt cọc |
+[P355] Đối chiếu kết quả phân tích đánh giá. Ba pipeline dự đoán độc lập. Ứng dụng kiểm tra lần lượt ba điều kiện mâu thuẫn:
+[P356] Cảm xúc Tiêu cực nhưng số sao dự đoán từ 3,5 trở lên.
+[P357] Cảm xúc Tích cực nhưng số sao dự đoán dưới 2,5.
+[P358] Đánh giá cần phản hồi gấp nhưng cảm xúc Tích cực.
+[P359] Ứng dụng hiển thị lý do đầu tiên thỏa điều kiện để nhân viên đọc lại nhận xét và giữ nguyên cả ba kết quả dự đoán.
+## [P360] Các bước triển khai
+[P361] Quy trình triển khai gồm mười bước. Năm bước đầu xử lý riêng đơn đặt phòng và đánh giá. Từ khâu huấn luyện, mỗi task được thực hiện theo cùng một quy trình. Khi cần thử cấu hình khác, quy trình quay lại khâu biến đổi đặc trưng và giữ nguyên cách chia tập.
+[P362] Khâu đánh giá trên tập test và khâu đưa mô hình vào ứng dụng cùng sử dụng các pipeline đã chốt. Đến thời điểm viết báo cáo, các mô hình đã chốt chưa được đánh giá trên tập test; ứng dụng nạp trực tiếp các mô hình này.
+[P363] [HINH]
+[P364] Hình 3.2: Quy trình triển khai từ dữ liệu gốc đến đánh giá độc lập và ứng dụng
+### [P365] Bước 1: Thu thập dữ liệu và xác định bài toán
+[P366] Bộ Hotel Booking Demand [1], [2] có 119.390 dòng và 32 cột. Mỗi dòng là một đơn của City Hotel hoặc Resort Hotel, với ngày đến từ 01/07/2015 đến 31/08/2017. Dữ liệu đánh giá gồm 150.000 nhận xét tiếng Anh, lấy mẫu phân tầng theo số sao từ bộ Hotel Reviews [5]. Mỗi dòng có nội dung Review và số sao Rating.
+[P367] Năm task thuộc ba loại bài toán:
+[P368] Phân loại nhị phân: Task 1 (Có hủy không) và Task 5 (Cần phản hồi gấp).
+[P369] Phân loại ba lớp: Task 2 (Thời điểm hủy) và Task 4 (Cảm xúc).
+[P370] Hồi quy: Task 3 (Số sao).
+### [P371] Bước 2: Phân tích khám phá dữ liệu (EDA)
+[P372] Trước hết, dữ liệu gốc được kiểm tra số dòng, giá trị thiếu và dòng trùng. Các thống kê về quan hệ giữa đặc trưng và nhãn chỉ tính trên phần dữ liệu thuộc tập train. Trong 16.792 đơn hủy của tập train, lớp Sớm có 8.985 đơn, lớp Vừa có 4.493 đơn và lớp Sát ngày có 3.314 đơn.
+[P373] [HINH]
+[P374] Hình 3.3: Phân bố thời điểm hủy của các đơn đã hủy trong tập train
+[P375] Trung vị số ngày đặt trước của ba lớp Sớm, Vừa và Sát ngày lần lượt là 130, 35 và 18 ngày. Tỷ lệ hủy cũng thay đổi theo khoảng thời gian đặt trước (lead_time).
+[P376] Bảng 3.4: Phát hiện từ EDA và cách xử lý dữ liệu
+[TABLE 4]
+| Dữ liệu | Phát hiện | Cách xử lý |
+| Đơn | 31.994 dòng trùng trên cả 32 cột (26,8%) | Bỏ dòng trùng trước khi loại cột |
+| Đơn | 185 đơn vi phạm ít nhất một điều kiện: từ 1 đến 5 khách, giá mỗi đêm từ 0 đến 1.000 | Loại các đơn này khỏi dữ liệu huấn luyện và đánh giá |
+| Đơn | 5.650 đơn giống đơn khác ở mọi đặc trưng cơ bản | Giữ các đơn có cùng đặc trưng cơ bản trong cùng một tập |
+| Đơn | Tỷ lệ hủy là 7,1% khi thiếu quốc gia và 35,6% với mã PRT | Gán Unknown cho quốc gia bị thiếu, không thay bằng PRT |
+| Đơn | Tỷ lệ hủy là 8,2% khi đặt trước từ 0 đến 7 ngày và 41,9% khi đặt trước trên 365 ngày | Giữ lead_time cho cả hai task |
+| Đơn | Không có đơn nào yêu cầu chỗ đỗ xe bị hủy trên tập train | Loại trường này vì giá trị có thể thay đổi sau khi đặt |
+| Đánh giá | Tỷ lệ khẩn là 8,7% khi có từ “not” và 2,3% khi không có từ này | Chuẩn hóa dạng phủ định và giữ “not” khi tách từ |
+| Đánh giá | Chỉ 9.707 trong 150.000 đánh giá có 1 sao (6,5%) | Phân tầng theo số sao và đánh giá Task 5 bằng PR-AUC |
+### [P377] Bước 3: Tiền xử lý dữ liệu
+[P378] Bước đầu là làm sạch, Hệ thống loại dòng trùng trên bảng đơn gốc, gộp mã bữa ăn Undefined vào SC và điền Unknown cho quốc gia bị thiếu. Khi tính số khách, hệ thống coi số trẻ em bị thiếu là 0. Sau khi loại các đơn không hợp lệ, dữ liệu còn 87.211 đơn, trong đó có 23.993 đơn hủy.
+[P379] Văn bản được chuyển về chữ thường, loại ký tự lỗi và chuẩn hóa khoảng trắng. Các dạng “didn't” và “didnt” cùng chuyển thành “did not”. Hệ thống loại nhận xét rỗng sau chuẩn hóa.
+[P380] Tiếp đến là tạo nhãn, Task 2 chỉ có nhãn khi đơn đã hủy. Với đánh giá, cùng một số sao gốc xác định cả ba nhãn. Đánh giá 2 sao có cảm xúc Tiêu cực nhưng không mang nhãn khẩn.
+[P381] Bảng 3.5: Quy tắc tạo nhãn
+[TABLE 5]
+| Task | Quy tắc |
+| 1. Có hủy không | is_canceled bằng 1 nếu hủy, kể cả khách không đến; bằng 0 nếu không hủy |
+| 2. Thời điểm hủy | cancel_timing tính theo số ngày từ lúc hủy đến ngày đến. Sớm: trên 30 ngày; Vừa: 8 đến 30 ngày; Sát ngày: từ 7 ngày trở xuống hoặc khách không đến |
+| 3. Số sao | Rating nhận giá trị từ 1 đến 5 |
+| 4. Cảm xúc | sentiment: 1 hoặc 2 sao là Tiêu cực, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực |
+| 5. Cần phản hồi gấp | urgent bằng 1 nếu đánh giá có 1 sao, bằng 0 trong các trường hợp còn lại |
+[P383] Bước tiếp theo tạo đặc trưng, Các quy tắc tạo đặc trưng chỉ cần dữ liệu của từng mẫu và từ điển cố định. Hệ thống tạo các cột suy ra của đơn trước khi chia tập. Với đánh giá, pipeline tính các thống kê trên từng nhận xét đã chuẩn hóa để dùng cùng quy tắc khi huấn luyện và dự đoán.
+[P384] Bảng 3.6: Đặc trưng tính theo quy tắc cố định
+[TABLE 6]
+| Dữ liệu | Đặc trưng | Cách tính |
+| Đơn | Lưu trú và khách | Cộng số đêm trong tuần và cuối tuần; cộng số người lớn, trẻ em và trẻ sơ sinh; ghi nhận có trẻ em hoặc trẻ sơ sinh |
+| Đơn | Kênh đặt | Kiểm tra sự hiện diện của mã đại lý và mã công ty; chuyển mã đại lý thành biến phân loại |
+| Đơn | Lịch | Tính ngày đặt bằng ngày đến trừ lead_time; xác định thứ của ngày đặt và ngày đến |
+| Đánh giá | Khen và chê | Tính tỷ lệ từ khen, tỷ lệ từ chê, mức lẫn lộn và độ cân bằng giữa lời khen và lời chê theo từ điển [3], [4] |
+| Đánh giá | Phủ định và độ dài | Tính tỷ lệ từ phủ định, tỷ lệ từ phủ định có từ khen trong hai từ tiếp theo và  với  là số từ |
+[P386] Task 1 dùng thêm mã đại lý và các đặc trưng lịch gồm thứ của ngày đặt, thứ của ngày đến, tuần đến trong năm và số đêm cuối tuần. Task 2 chỉ dùng các đặc trưng cơ bản. Task 3 dùng bốn thống kê khen và chê. Task 4 dùng cả bảy thống kê văn bản. Task 5 không dùng thống kê bổ sung.
+[P387] Về loại cột rò rỉ, Các trường reservation_status, reservation_status_date và assigned_room_type có thể tiết lộ kết quả của đơn. Các trường booking_changes, days_in_waiting_list và required_car_parking_spaces phản ánh trạng thái cuối của đơn. Cả sáu trường đều nằm ngoài tập đặc trưng dự đoán. Với đánh giá, đầu vào của ba task chỉ có nội dung nhận xét, không có Rating.
+### [P388] Bước 4: Chia tập train, validation và test
+[P389] Tỷ lệ chia là 70% cho tập train, 15% cho tập validation và 15% cho tập test, với random_state bằng 42. Các task trên cùng nguồn dữ liệu dùng chung một lần chia.
+[P390] Đơn đặt phòng: các đơn giống nhau ở mọi đặc trưng cơ bản có cùng một dòng đại diện. Hệ thống phân tầng các dòng đại diện theo bốn lớp Không hủy, Sớm, Vừa và Sát ngày, rồi gán từng đơn vào cùng tập với dòng đại diện. Ba tập lần lượt có 61.051, 13.090 và 13.070 đơn. Task 2 chỉ lấy 16.792, 3.600 và 3.601 đơn đã hủy tương ứng.
+[P391] Đánh giá: hệ thống phân tầng theo Rating. Ba tập lần lượt có 105.000, 22.500 và 22.500 đánh giá.
+### [P392] Bước 5: Biến đổi đặc trưng
+[P393] Mỗi pipeline chỉ học các tham số biến đổi trên tập train của task tương ứng. Khi xử lý tập validation, tập test hoặc dữ liệu mới, pipeline dùng lại các tham số này.
+[P394] Bảng 3.7: Các phép biến đổi học trên tập train
+[TABLE 7]
+| Task | Phép biến đổi | Phần học từ tập train |
+| 1 và 2 | One-hot Encoding cho biến phân loại; gộp mã quốc gia ít gặp ở cả hai task và mã đại lý ít gặp ở Task 1 | Danh mục và các mã được giữ riêng |
+| 3, 4 và 5 | TF-IDF cho từ đơn và cụm hai từ | Từ vựng và trọng số IDF |
+| 3 và 4 | Chia từng thống kê văn bản cho hệ số riêng, giới hạn kết quả trong đoạn từ −1 đến 1 | Phân vị 99% của giá trị tuyệt đối từng cột; dùng 1 nếu phân vị bằng 0 |
+[P396] Hai Random Forest giữ nguyên các biến số. Với quốc gia và đại lý, mã mới được gộp vào danh mục ít gặp nếu danh mục này tồn tại. Nếu không có danh mục này, các cột mã hóa của biến đó đều bằng 0. Các biến phân loại còn lại cũng nhận dãy số 0 khi gặp mã mới.
+[P397] Task 3 dùng tần suất từ gốc. Task 4 và Task 5 thay tần suất dương  bằng  trước khi nhân với IDF. Chuẩn hóa z-score chỉ áp dụng cho nhãn số sao khi huấn luyện Task 3. Sau huấn luyện, hệ số hồi quy được chuyển về thang đo số sao ban đầu.
+### [P398] Bước 6: Huấn luyện mô hình
+[P399] Mỗi lần huấn luyện sử dụng một cấu hình xác định của bộ biến đổi và mô hình. Trình tự thực hiện gồm:
+[P400] Huấn luyện Dummy trên tập train để tạo baseline cho từng task.
+[P401] Với Task 1 và Task 2, dựng từng cây trên một mẫu Bootstrap. Mỗi nút xét một tập con đặc trưng chọn ngẫu nhiên. Random Forest tổng hợp xác suất của các cây bằng Soft Voting.
+[P402] Với Task 3, Task 4 và Task 5, cập nhật trọng số bằng Mini-batch Gradient Descent kết hợp Momentum. Lasso Regression dùng phạt L1. Softmax Regression và Logistic Regression dùng phạt L2.
+[P403] Tính các chỉ số trên tập train để đối chiếu với tập validation.
+[P404] Lưu pipeline, cấu hình, chỉ số và nhật ký của lần huấn luyện.
+[P405] Task 1, Task 2 và Task 4 dùng trọng số lớp để xử lý mất cân bằng. Với ba mô hình văn bản, cấu hình đã chốt giữ trọng số của epoch cuối khi dừng bình thường. Chỉ khi hàm mục tiêu phân kỳ, thuật toán mới khôi phục bộ trọng số tốt nhất đã lưu.
+### [P406] Bước 7: Đánh giá trên tập validation và tinh chỉnh
+[P407] Các cấu hình của cùng một task được so sánh trên cùng tập validation. Bước này sử dụng xác suất chưa hiệu chỉnh. Các chỉ số cần nhãn nhị phân dùng ngưỡng 0,5.
+[P408] Bảng 3.8: Chỉ số chính dùng để so sánh cấu hình
+[TABLE 8]
+| Task | Chỉ số chính | Ý nghĩa |
+| 1. Có hủy không | F1 | Cân bằng precision và recall của lớp Hủy |
+| 2. Thời điểm hủy và 4. Cảm xúc | macro-F1 | Tính trung bình F1 của ba lớp với trọng số bằng nhau |
+| 3. Số sao | MAE | Đo sai số tuyệt đối trung bình theo đơn vị sao |
+| 5. Cần phản hồi gấp | PR-AUC | Đánh giá quan hệ giữa precision và recall của lớp khẩn qua nhiều ngưỡng |
+[P410] Kết quả trên tập validation được đối chiếu với baseline và với kết quả trên tập train. Các cấu hình thử nghiệm thay đổi số mẫu tối thiểu mỗi lá, độ sâu của cây, kích thước từ vựng hoặc hệ số phạt. Khi thay đổi cấu hình, quy trình lặp lại từ khâu biến đổi đặc trưng. Ngoài chỉ số chính, việc so sánh còn xét các chỉ số phụ, số đặc trưng và chênh lệch giữa tập train và tập validation.
+### [P411] Bước 8: Hậu xử lý và chốt mô hình
+[P412] Các pipeline đã huấn luyện trên tập train được giữ nguyên. Tập validation được dùng để hiệu chỉnh xác suất và chọn ngưỡng:
+[P413] Task 1: Sigmoid Calibration hiệu chỉnh xác suất hủy. Ngưỡng Thấp là giá trị lớn nhất sao cho tỷ lệ hủy của các đơn từ ngưỡng này trở xuống không quá 7%. Ngưỡng Cao là giá trị nhỏ nhất sao cho tỷ lệ hủy của các đơn từ ngưỡng này trở lên đạt ít nhất 80%.
+[P414] Task 2: Sigmoid Calibration hiệu chỉnh xác suất từng lớp trên các đơn đã hủy. Ứng dụng chọn lớp có xác suất sau hiệu chỉnh cao nhất.
+[P415] Task 5: ngưỡng khẩn là giá trị lớn nhất vẫn bảo đảm recall của lớp khẩn đạt ít nhất 90% trên tập validation.
+[P416] Các pipeline đã chốt cùng thông số hậu xử lý được lưu theo từng task. Tập validation không được gộp vào tập train để huấn luyện lại mô hình.
+### [P417] Bước 9: Đánh giá độc lập trên tập test
+[P418] Tập test được dành cho lần đánh giá độc lập sau khi cố định cấu hình, phép hiệu chỉnh và ngưỡng quyết định. Kết quả của bước này không dùng để tinh chỉnh mô hình. Các kết quả trong báo cáo được tính trên tập train và tập validation.
+### [P419] Bước 10: Đưa mô hình vào ứng dụng
+[P420] Ứng dụng nạp các pipeline và ngưỡng đã lưu khi chốt mô hình. Mỗi mẫu mới được chuẩn hóa theo cùng quy tắc tiền xử lý rồi đi qua bộ biến đổi đã học trên tập train.
+[P421] Dự đoán hủy phòng: nhân viên kiểm tra một đơn hoặc tải tệp CSV để xem danh sách đơn sắp đến, mức rủi ro, tiền nguy cơ mất và việc nên làm.
+[P422] Phân tích đánh giá: nhân viên kiểm tra một nhận xét hoặc tải tệp CSV để tổng hợp cảm xúc, lọc đánh giá khẩn và xem các trường hợp có kết quả mâu thuẫn.
+## [P423] Minh họa hoạt động của mô hình
+[P424] Bốn mô hình được tính tay từng bước trên các mẫu nhỏ lấy từ dữ liệu thật, để thấy rõ mỗi mô hình học và đưa ra kết quả như thế nào. Mỗi task có một ví dụ riêng. Ở cuối ví dụ, kết quả của mô hình chạy tay được đặt cạnh kết quả của mô hình đã chốt trên cùng một mẫu.
+### [P425] Dự đoán xác suất hủy với Random Forest
+#### [P426] Mô tả dữ liệu đầu vào
+[P427] Task 1 (Có hủy không) dùng Random Forest để dự đoán xác suất một đơn đặt phòng bị hủy, với nhãn 1 là hủy và 0 là không hủy. Phần chạy tay sử dụng 8 đơn thật lấy từ tập train, gồm 5 đơn không hủy và 3 đơn hủy. Dữ liệu được tiền xử lý giống mô hình đã chốt: cột phân loại được mã hóa One-hot, cột số giữ nguyên. Để có thể tính tay, mỗi đơn chỉ giữ 7 đặc trưng:
+[P428] : số ngày đặt trước (lead_time).
+[P429] : khách đến từ Bồ Đào Nha (quốc gia PRT), bằng 1 nếu đúng và bằng 0 nếu khác.
+[P430] : giá phòng mỗi đêm (adr).
+[P431] : số yêu cầu đặc biệt (total_of_special_requests).
+[P432] : tuần đến trong năm (arrival_date_week_number).
+[P433] : đơn thuộc phân khúc Online TA, bằng 1 nếu đúng và bằng 0 nếu khác.
+[P434] : tổng số đêm lưu trú (total_nights).
+[P435] Bảng 3.9: Tám đơn train và bảy đặc trưng sau tiền xử lý
+[TABLE 9]
+| Đơn | Dòng | Quốc gia | Phân khúc |  |  |  |  |  |  |  |  |
+| D1 | 10216 | DEU | Direct | 6 | 0 | 68 | 1 | 8 | 0 | 3 | 1 |
+| D2 | 22641 | PRT | Online TA | 14 | 1 | 51,3 | 1 | 14 | 1 | 3 | 0 |
+| D3 | 27705 | PRT | Direct | 186 | 1 | 159,6 | 0 | 36 | 0 | 6 | 0 |
+| D4 | 53632 | GBR | Online TA | 98 | 0 | 91,5 | 0 | 27 | 1 | 3 | 1 |
+| D5 | 55135 | FRA | Online TA | 147 | 0 | 114,3 | 1 | 32 | 1 | 1 | 1 |
+| D6 | 94337 | GBR | Online TA | 4 | 0 | 121 | 1 | 32 | 1 | 1 | 0 |
+| D7 | 101212 | JPN | Online TA | 13 | 0 | 134,75 | 1 | 46 | 1 | 2 | 0 |
+| D8 | 118552 | AGO | Online TA | 2 | 0 | 204,5 | 1 | 34 | 1 | 2 | 0 |
+[P437] Một số tham số của mô hình chạy tay được thu nhỏ so với mô hình đã chốt do mẫu chỉ có 8 đơn.
+[P438] Bảng 3.10: Tham số mô hình đã chốt và mô hình chạy tay (Task 1)
+[TABLE 10]
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+| Số cây | 100 | 3 | Đủ để trình bày trọn vẹn từng cây |
+| Đặc trưng xét mỗi nút | 33%, tức 47 | 33%, tức 2 | Giữ nguyên tỷ lệ, số cột giảm từ 144 xuống 7 |
+| Độ đo chia nút | Entropy | Entropy | Giữ nguyên |
+| Độ sâu tối đa | Không giới hạn | Không giới hạn | Giữ nguyên |
+| Số mẫu tối thiểu để chia nút | 2 | 2 | Giữ nguyên |
+| Số mẫu tối thiểu mỗi lá | 7 | 2 | Thu nhỏ, vì với 8 đơn mà mỗi lá cần 7 đơn thì cây không chia được |
+| Mức giảm độ hỗn tạp tối thiểu | 0 | 0 | Giữ nguyên |
+| Cân bằng lớp | Có | Có | Giữ nguyên |
+| Cách gộp kết quả | Soft Voting | Soft Voting | Giữ nguyên |
+| Hạt giống ngẫu nhiên | 42 | 28 | Chọn hạt giống nhỏ nhất để mẫu Bootstrap của cả ba cây đều có đủ hai lớp, cả ba cây đều chia được và cây 1 sâu ít nhất 3 tầng |
+| Số đặc trưng | 144 | 7 | Chỉ giữ 7 đặc trưng đã nêu để tính tay |
+| Tiền xử lý | Gộp còn 31 nhóm quốc gia, 51 nhóm đại lý; có đặc trưng lịch | Như mô hình đã chốt | Giữ nguyên |
+[P440] Các phép tính dùng số chưa làm tròn, nên khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị. So với tài liệu môn học, cách cài đặt trong đề tài có thêm trọng số cân bằng lớp, xét 33% số đặc trưng ở mỗi nút thay cho , gộp cây bằng Soft Voting và hiệu chỉnh xác suất bằng Sigmoid Calibration ở mô hình đã chốt.
+#### [P441] Bước 1: Tạo mẫu Bootstrap
+[P442] Mỗi cây rút ngẫu nhiên có hoàn lại 8 lượt từ 8 đơn. Gọi ,  là số lượt rút thuộc lớp không hủy và lớp hủy, ,  là trọng số tương ứng của hai lớp.
+[P443] Bảng 3.11: Mẫu Bootstrap của ba cây
+[TABLE 11]
+| Cây | 8 lượt rút (theo thứ tự) | Đơn vắng mặt | Số đơn khác nhau | Tỷ lệ |   |   |
+| 1 | D2, D1, D3, D5, D6, D4, D7, D6 | D8 | 7 | 87,5% | 5 / 3 | 0,8000 / 1,3333 |
+| 2 | D4, D2, D5, D3, D2, D4, D1, D7 | D6, D8 | 6 | 75% | 4 / 4 | 1,0000 / 1,0000 |
+| 3 | D8, D3, D2, D7, D1, D2, D7, D8 | D4, D5, D6 | 5 | 62,5% | 7 / 1 | 0,5714 / 4,0000 |
+#### [P444] Bước 2: Dựng ba cây
+[P445] Tại mỗi nút, thuật toán rút ngẫu nhiên  đặc trưng để tìm cách chia. Trọng số lớp, tỷ trọng của lớp và Entropy tại nút  được tính với quy ước :
+[P447] Ngưỡng  là trung điểm của hai giá trị liền kề  và . Khi độ đo là Entropy, mức giảm độ hỗn tạp  được gọi là Information Gain, ký hiệu :
+[P449] Cây 1 có , . Các nút được xét theo thứ tự 0, 1, 3, 4, 5, 6, 2.
+[P451] Nút 0 (nút gốc) chứa D1, D2, D3, D4, D5, D6 (2 lần) và D7. Tổng trọng số hai lớp là  và , nên . Hai đặc trưng được rút là  và .
+[P453] Bảng 3.12: Mọi ngưỡng hợp lệ tại nút 0 của cây 1 (Task 1)
+[TABLE 12]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Trái:  |  | Phải:  |  |  |
+|  | 0 và 1 | 0,5 | 0,8000 / 1,3333 | 0,9544 | 3,2000 / 2,6667 | 0,9940 | 0,0165 |
+|  | 0 và 1 | 0,5 | 2,4000 / 4,0000 | 0,9544 | 1,6000 / 0,0000 | 0,0000 | 0,2365 |
+[P455] Cách chia tốt nhất là , tạo thành nút 1 (D1, D4, D5, D6 hai lần, D7) và nút 2 (D2, D3):
+[P457] Nút 1 (độ sâu 1, ) chứa D1, D4, D5, D6 (2 lần) và D7, với ,  và . Hai đặc trưng được rút là  và .
+[P459] Bảng 3.13: Mọi ngưỡng hợp lệ tại nút 1 của cây 1
+[TABLE 13]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Trái:  |  | Phải:  |  |  |
+|  | 4 và 6 | 5,0 | 1,6000 / 0,0000 | 0,0000 | 0,8000 / 4,0000 | 0,6500 | 0,4669 |
+|  | 6 và 13 | 9,5 | 1,6000 / 1,3333 | 0,9940 | 0,8000 / 2,6667 | 0,7793 | 0,0767 |
+|  | 13 và 98 | 55,5 | 2,4000 / 1,3333 | 0,9403 | 0,0000 / 2,6667 | 0,0000 | 0,4059 |
+|  | 1 và 2 | 1,5 | 1,6000 / 1,3333 | 0,9940 | 0,8000 / 2,6667 | 0,7793 | 0,0767 |
+|  | 2 và 3 | 2,5 | 2,4000 / 1,3333 | 0,9403 | 0,0000 / 2,6667 | 0,0000 | 0,4059 |
+[P461] Cách chia tốt nhất là , tạo thành nút 3 (D6 hai lần) và nút 4 (D1, D4, D5, D7):
+[P463] Nút 2 (độ sâu 1, ) chứa D2 và D3, với ,  và . Nút chỉ còn một lớp nên trở thành lá:
+[P465] Nút 3 (độ sâu 2,  và ) chứa D6 (2 lần), với ,  và . Nút chỉ còn một lớp nên trở thành lá:
+[P467] Nút 4 (độ sâu 2,  và ) chứa D1, D4, D5 và D7, với ,  và . Hai đặc trưng được rút là  và .
+[P469] Bảng 3.14: Mọi ngưỡng hợp lệ tại nút 4 của cây 1
+[TABLE 14]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng   | Trái:   |   | Phải:   |   |   |
+|   | 13 và 98 | 55,5 | 0,8000 / 1,3333 | 0,9544 | 0,0000 / 2,6667 | 0,0000 | 0,2258 |
+[P471] Cách chia tốt nhất là , tạo thành nút 5 (D1, D7) và nút 6 (D4, D5):
+[P473] Nút 5 (độ sâu 3,  và ) chứa D1 và D7, với ,  và . Nút chỉ có 2 mẫu, ít hơn 4 mẫu cần có để hai nhánh con đều đủ 2 mẫu mỗi lá, nên trở thành lá:
+[P476] Nút 6 (độ sâu 3,  và ) chứa D4 và D5, với ,  và . Nút chỉ còn một lớp nên trở thành lá:
+[P478] Cây 2 có , . Các nút được xét theo thứ tự 0, 1, 2, 3, 4.
+[P481] Bảng 3.15: Các nút của cây 2 (Task 1)
+[TABLE 15]
+| Nút | Điều kiện từ gốc | Đơn trong nút |   |   | Đặc trưng được rút | Kết quả |
+| 0 | Gốc | D1, D2 (2 lần), D3, D4 (2 lần), D5, D7 | 4,0000 / 4,0000 | 1,0000 | ,   | Chia theo ;   |
+| 1 |   | D2 (2 lần) | 2,0000 / 0,0000 | 0,0000 | — | Lá: chỉ còn một lớp |
+| 2 |   | D1, D3, D4 (2 lần), D5, D7 | 2,0000 / 4,0000 | 0,9183 | ,   | Chia theo ;   |
+| 3 |   | D1, D4 (2 lần), D5 | 0,0000 / 4,0000 | 0,0000 | — | Lá: chỉ còn một lớp |
+| 4 |   | D3, D7 | 2,0000 / 0,0000 | 0,0000 | — | Lá: chỉ còn một lớp |
+[P483] Bảng 3.16: Mọi ngưỡng hợp lệ của cây 2
+[TABLE 16]
+| Nút | Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Trái:  |  | Phải:  |  |  |
+| 0 |  | 2 và 3 | 2,5 | 1,0000 / 1,0000 | 1,0000 | 3,0000 / 3,0000 | 1,0000 | 0,0000 |
+| 0 |  | 51,3 và 68 | 59,65 | 2,0000 / 0,0000 | 0,0000 | 2,0000 / 4,0000 | 0,9183 | 0,3113 |
+| 0 |  | 68 và 91,5 | 79,75 | 2,0000 / 1,0000 | 0,9183 | 2,0000 / 3,0000 | 0,9710 | 0,0488 |
+| 0 |  | 91,5 và 114,3 | 102,9 | 2,0000 / 3,0000 | 0,9710 | 2,0000 / 1,0000 | 0,9183 | 0,0488 |
+| 0 |  | 114,3 và 134,75 | 124,525 | 2,0000 / 4,0000 | 0,9183 | 2,0000 / 0,0000 | 0,0000 | 0,3113 |
+| 2 |  | 91,5 và 114,3 | 102,9 | 0,0000 / 3,0000 | 0,0000 | 2,0000 / 1,0000 | 0,9183 | 0,4591 |
+| 2 |  | 114,3 và 134,75 | 124,525 | 0,0000 / 4,0000 | 0,0000 | 2,0000 / 0,0000 | 0,0000 | 0,9183 |
+| 2 |  | 0 và 1 | 0,5 | 1,0000 / 1,0000 | 1,0000 | 1,0000 / 3,0000 | 0,8113 | 0,0441 |
+[P485] Cây 3 có , . Các nút được xét theo thứ tự 0, 1, 2.
+[P488] Bảng 3.17: Các nút của cây 3 (Task 1)
+[TABLE 17]
+| Nút | Điều kiện từ gốc | Đơn trong nút |   |   | Đặc trưng được rút | Kết quả |
+| 0 | Gốc | D1, D2 (2 lần), D3, D7 (2 lần), D8 (2 lần) | 4,0000 / 4,0000 | 1,0000 | ,   | Chia theo ;   |
+| 1 |   | D1, D3 | 0,5714 / 4,0000 | 0,5436 | — | Lá: không đủ mẫu để chia |
+| 2 |   | D2 (2 lần), D7 (2 lần), D8 (2 lần) | 3,4286 / 0,0000 | 0,0000 | — | Lá: chỉ còn một lớp |
+[P490] Bảng 3.18: Mọi ngưỡng hợp lệ của cây 3
+[TABLE 18]
+| Nút | Đặc trưng | Hai giá trị liền kề | Ngưỡng   | Trái:   |   | Phải:   |   |   |
+| 0 |   | 0 và 1 | 0,5 | 0,5714 / 4,0000 | 0,5436 | 3,4286 / 0,0000 | 0,0000 | 0,6894 |
+| 0 |   | 0 và 1 | 0,5 | 2,2857 / 4,0000 | 0,9457 | 1,7143 / 0,0000 | 0,0000 | 0,2570 |
+#### [P491] Kết quả trung gian: ba cây và độ quan trọng của đặc trưng
+[P492] Bảng 3.19: Ba cây của mô hình chạy tay
+[TABLE 19]
+| Cây |   |   | Số nút chia | Số lá | Độ sâu | Đặc trưng dùng để chia |
+| 1 | 5 / 3 | 0,8000 / 1,3333 | 3 | 4 | 3 | ,   |
+| 2 | 4 / 4 | 1,0000 / 1,0000 | 2 | 3 | 2 |   |
+| 3 | 7 / 1 | 0,5714 / 4,0000 | 1 | 2 | 1 |   |
+[P494] Bảng 3.20: Các lá của ba cây
+[TABLE 20]
+| Cây | Lá | Điều kiện từ gốc | Đơn trong lá |   |   |   |
+| 1 | 2 |   | D2, D3 | 1,6000 / 0,0000 | 1,0000 | 0,0000 |
+| 1 | 3 | ;   | D6 (2 lần) | 1,6000 / 0,0000 | 1,0000 | 0,0000 |
+| 1 | 5 | ;   | D1, D7 | 0,8000 / 1,3333 | 0,3750 | 0,6250 |
+| 1 | 6 | ;   | D4, D5 | 0,0000 / 2,6667 | 0,0000 | 1,0000 |
+| 2 | 1 |   | D2 (2 lần) | 2,0000 / 0,0000 | 1,0000 | 0,0000 |
+| 2 | 3 |   | D1, D4 (2 lần), D5 | 0,0000 / 4,0000 | 0,0000 | 1,0000 |
+| 2 | 4 |   | D3, D7 | 2,0000 / 0,0000 | 1,0000 | 0,0000 |
+| 3 | 1 |   | D1, D3 | 0,5714 / 4,0000 | 0,1250 | 0,8750 |
+| 3 | 2 |   | D2 (2 lần), D7 (2 lần), D8 (2 lần) | 3,4286 / 0,0000 | 1,0000 | 0,0000 |
+[P496] Trong cây thứ , độ quan trọng  của đặc trưng  là tổng  tại các nút được chia theo , có trọng số theo kích thước nút so với nút gốc . Giá trị này được chuẩn hóa để tổng bằng 1 trên từng cây, sau đó lấy trung bình trên  cây:
+[P498] Thay số cho cây 1:
+[P502] Thay số cho cây 2 và cây 3:
+[P505] Bảng 3.21: Độ quan trọng của bảy đặc trưng ở từng cây và trung bình (Task 1)
+[TABLE 21]
+| Đặc trưng | Cây 1 | Cây 2 | Cây 3 | Trung bình |
+|  (số ngày đặt trước) | 0,6828 | 0,0000 | 0,0000 | 0,2276 |
+|  (quốc gia PRT) | 0,3172 | 0,0000 | 0,0000 | 0,1057 |
+|  (giá phòng mỗi đêm) | 0,0000 | 1,0000 | 0,0000 | 0,3333 |
+|  (số yêu cầu đặc biệt) | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
+|  (tuần đến trong năm) | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
+|  (phân khúc Online TA) | 0,0000 | 0,0000 | 1,0000 | 0,3333 |
+|  (tổng số đêm) | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
+#### [P506] Bước 3: Tổng hợp xác suất bằng Soft Voting
+[P507] Gọi  là lá mà đơn  đi tới trong cây thứ . Xác suất của từng cây và xác suất tổng hợp là:
+[P509] Nhãn dự đoán là 1 khi . Cả 8 đơn train đều được dự đoán đúng.
+[P510] Bảng 3.22: Xác suất lá và tổng hợp của ba cây trên 8 đơn train
+[TABLE 22]
+| Đơn | Cây 1: lá;   | Cây 2: lá;   | Cây 3: lá;   |   | Dự đoán |   |
+| D1 | 5; 0,6250 | 3; 1,0000 | 1; 0,8750 | 0,8333 | 1 | 1 |
+| D2 | 2; 0,0000 | 1; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0 |
+| D3 | 2; 0,0000 | 4; 0,0000 | 1; 0,8750 | 0,2917 | 0 | 0 |
+| D4 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 1 |
+| D5 | 6; 1,0000 | 3; 1,0000 | 2; 0,0000 | 0,6667 | 1 | 1 |
+| D6 | 3; 0,0000 | 3; 1,0000 | 2; 0,0000 | 0,3333 | 0 | 0 |
+| D7 | 5; 0,6250 | 4; 0,0000 | 2; 0,0000 | 0,2083 | 0 | 0 |
+| D8 | 3; 0,0000 | 4; 0,0000 | 2; 0,0000 | 0,0000 | 0 | 0 |
+#### [P511] Giải thích cách mô hình tạo ra kết quả đầu ra
+[P512] Khi nhận một đơn mới, mô hình đưa đơn đi từ gốc đến một lá trên từng cây để lấy xác suất hủy, rồi lấy trung bình cộng các xác suất này. Ở mô hình đã chốt gồm 100 cây, xác suất thô tiếp tục được hiệu chỉnh bằng Sigmoid Calibration. Ứng dụng kết luận có hủy khi xác suất đã hiệu chỉnh từ 0,5 trở lên và xếp mức rủi ro theo hai ngưỡng.
+[P513] Ví dụ minh họa là đơn ở dòng 69 của tập validation, có . Khách đến từ PRT, đặt qua phân khúc Online TA và thực tế đã hủy đơn.
+[P514] Cây 1: tại nút 0,  nên đơn sang nút 2. Lá này cho  và .
+[P515] Cây 2: tại nút 0,  nên đơn sang nút 2; tại nút 2,  nên đơn sang nút 3. Lá này cho  và .
+[P516] Cây 3: tại nút 0,  nên đơn sang nút 2. Lá này cho  và .
+[P518] Mô hình nhỏ dự đoán không hủy vì . Đơn thực tế bị hủy, nên dự đoán này sai.
+[P519] Kết quả của mô hình đã chốt. Trên cùng đơn này, 100 cây cho xác suất thô . Với hai tham số hiệu chỉnh  và , xác suất sau hiệu chỉnh là:
+[P523] Vì , ứng dụng kết luận có hủy, đúng với thực tế. Giá trị này nằm giữa hai ngưỡng rủi ro 0,2648 và 0,6457 nên đơn được xếp mức Trung bình. Các kết quả tính tay đã được đối chiếu và khớp với chương trình của đề tài.
+### [P524] Phân loại thời điểm hủy với Random Forest
+#### [P525] Mô tả dữ liệu đầu vào
+[P526] Task 2 (Thời điểm hủy) phân loại các đơn đã hủy thành ba lớp Sát ngày, Sớm và Vừa. Nhãn được xác định từ số ngày hủy trước khi đến, ký hiệu . Đại lượng này chỉ dùng để tạo nhãn, không nằm trong các đặc trưng đầu vào:
+[P527] Sát ngày:  hoặc khách không đến (No-Show).
+[P528] Vừa: .
+[P529] Sớm: .
+[P530] Phần chạy tay sử dụng 9 đơn thật lấy từ tập train, gồm 2 đơn Sát ngày, 4 đơn Sớm và 3 đơn Vừa. Dữ liệu được tiền xử lý giống mô hình đã chốt: cột phân loại được mã hóa One-hot, cột số giữ nguyên. Mỗi đơn chỉ giữ 7 đặc trưng:
+[P531] : số ngày đặt trước (lead_time).
+[P532] : giá phòng mỗi đêm (adr).
+[P533] : tổng số đêm lưu trú (total_nights).
+[P534] : đơn đặt qua kênh phân phối TA/TO, bằng 1 nếu đúng và bằng 0 nếu khác.
+[P535] : số yêu cầu đặc biệt (total_of_special_requests).
+[P536] : đơn thuộc phân khúc Online TA, bằng 1 nếu đúng và bằng 0 nếu khác.
+[P537] : tổng số khách (total_guests).
+[P538] Bảng 3.23: Chín đơn train và bảy đặc trưng sau tiền xử lý
+[TABLE 23]
+| Đơn | Dòng |  | Cọc |  |  |  |  |  |  |  | Lớp |
+| D1 | 8365 | 128 | No Deposit | 289 | 64 | 3 | 1 | 0 | 0 | 2 | Sớm |
+| D2 | 10108 | 134 | No Deposit | 134 | 26 | 14 | 1 | 0 | 0 | 2 | Sớm |
+| D3 | 12887 | 61 | No Deposit | 151 | 151 | 7 | 1 | 0 | 0 | 2 | Sớm |
+| D4 | 52177 | 26 | No Deposit | 77 | 116,1 | 3 | 1 | 0 | 1 | 2 | Vừa |
+| D5 | 60131 | 5 | No Deposit | 28 | 148,91 | 10 | 1 | 1 | 1 | 1 | Sát ngày |
+| D6 | 63085 | 14 | No Deposit | 19 | 88 | 2 | 1 | 1 | 1 | 2 | Vừa |
+| D7 | 65932 | 75 | No Deposit | 77 | 101,25 | 4 | 0 | 1 | 0 | 2 | Sớm |
+| D8 | 68173 | 0 | No Deposit | 68 | 110 | 3 | 0 | 0 | 0 | 1 | Sát ngày |
+| D9 | 71093 | 21 | No Deposit | 170 | 117 | 2 | 1 | 0 | 1 | 2 | Vừa |
+[P540] Trong các phép tính, ba lớp được viết theo thứ tự Sát ngày, Sớm, Vừa và đánh số .
+[P541] Bảng 3.24: Tham số mô hình đã chốt và mô hình chạy tay (Task 2)
+[TABLE 24]
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+| Số cây | 100 | 3 | Đủ để trình bày trọn vẹn từng cây |
+| Độ sâu tối đa | 12 | 12 | Giữ nguyên |
+| Đặc trưng xét mỗi nút | 33%, tức 22 | 33%, tức 2 | Giữ nguyên tỷ lệ, số cột giảm từ 69 xuống 7 |
+| Độ đo chia nút | Gini | Gini | Giữ nguyên |
+| Số mẫu tối thiểu để chia nút | 2 | 2 | Giữ nguyên |
+| Số mẫu tối thiểu mỗi lá | 2 | 2 | Giữ nguyên |
+| Mức giảm độ hỗn tạp tối thiểu | 0 | 0 | Giữ nguyên |
+| Cân bằng lớp | Có | Có | Giữ nguyên |
+| Cách gộp kết quả | Soft Voting | Soft Voting | Giữ nguyên |
+| Hạt giống ngẫu nhiên | 42 | 20 | Đổi hạt giống để ba mẫu Bootstrap đều có đủ ba lớp và cả ba cây đều chia được |
+| Số đặc trưng | 69 | 7 | Chỉ giữ 7 đặc trưng đã nêu để tính tay |
+| Tiền xử lý | Gộp còn 11 nhóm quốc gia; không dùng mã đại lý và đặc trưng lịch | Như mô hình đã chốt | Giữ nguyên |
+[P543] Các phép tính dùng số chưa làm tròn, nên khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị. So với tài liệu môn học, cách cài đặt trong đề tài có thêm trọng số cân bằng lớp, xét 33% số đặc trưng ở mỗi nút thay cho , gộp cây bằng Soft Voting và hiệu chỉnh xác suất bằng Sigmoid Calibration ở mô hình đã chốt.
+#### [P544] Bước 1: Tạo mẫu Bootstrap
+[P545] Mỗi cây rút ngẫu nhiên có hoàn lại  lượt từ 9 đơn, mỗi lượt các đơn có xác suất được chọn như nhau. Gọi  là số lượt rút thuộc lớp  và  là trọng số của lớp đó.
+[P546] Bảng 3.25: Ba mẫu Bootstrap và trọng số lớp của ba cây
+[TABLE 25]
+| Cây | 9 lượt rút (theo thứ tự) | Đơn vắng mặt | Tỷ lệ |   |   |
+| 1 | D7, D2, D6, D2, D5, D9, D5, D2, D5 | D1, D3, D4, D8 |   | 3 / 4 / 2 | 1 / 0,75 / 1,5 |
+| 2 | D7, D5, D7, D6, D8, D1, D7, D3, D2 | D4, D9 |   | 2 / 6 / 1 | 1,5 / 0,5 / 3 |
+| 3 | D1, D8, D4, D6, D2, D1, D3, D9, D4 | D5, D7 |   | 1 / 4 / 4 | 3 / 0,75 / 0,75 |
+#### [P547] Bước 2: Dựng ba cây độc lập
+[P548] Trọng số lớp, tỷ trọng của lớp và chỉ số Gini tại nút  là:
+[P550] Ngưỡng  là trung điểm của hai giá trị liền kề  và . Khi độ đo là Gini, mức giảm độ hỗn tạp  được gọi là Gini Gain, ký hiệu :
+[P552] Tổng trọng số tại một nút được viết là  theo thứ tự ba lớp Sát ngày, Sớm, Vừa.
+[P553] Cây 1 có trọng số lớp .
+[P554] Nút 0 (nút gốc) có 9 mẫu,  với tổng bằng 9. Hai đặc trưng được rút là  và .
+[P556] Bảng 3.26: Mọi ngưỡng hợp lệ tại nút 0 của cây 1 (Task 2)
+[TABLE 26]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng   | Nhánh trái: Sát ngày / Sớm / Vừa |   | Nhánh phải: Sát ngày / Sớm / Vừa |   |   |
+|   | 0 và 1 | 0,5 | 0 / 3 / 0 | 0,0000 | 3 / 0 / 3 | 0,5000 | 0,3333 |
+|   | 26 và 88 | 57 | 0 / 2,25 / 0 | 0,0000 | 3 / 0,75 / 3 | 0,5926 | 0,2222 |
+|   | 88 và 101,25 | 94,625 | 0 / 2,25 / 1,5 | 0,4800 | 3 / 0,75 / 1,5 | 0,5714 | 0,1333 |
+|   | 101,25 và 117 | 109,125 | 0 / 3 / 1,5 | 0,4444 | 3 / 0 / 1,5 | 0,4444 | 0,2222 |
+|   | 117 và 148,91 | 132,955 | 0 / 3 / 3 | 0,5000 | 3 / 0 / 0 | 0,0000 | 0,3333 |
+[P558] Cách chia được chọn là , tạo thành nút 1 và nút 2:
+[P562] Nút 1 có 4 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P563] Nút 2 (độ sâu 1) có 5 mẫu,  với tổng bằng 6. Hai đặc trưng được rút là  và .
+[P565] Bảng 3.27: Mọi ngưỡng hợp lệ tại nút 2 của cây 1
+[TABLE 27]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng   | Nhánh trái: Sát ngày / Sớm / Vừa |   | Nhánh phải: Sát ngày / Sớm / Vừa |   |   |
+|   | 117 và 148,91 | 132,955 | 0 / 0 / 3 | 0,0000 | 3 / 0 / 0 | 0,0000 | 0,5000 |
+|   | 2 và 10 | 6 | 0 / 0 / 3 | 0,0000 | 3 / 0 / 0 | 0,0000 | 0,5000 |
+[P567] Cách chia được chọn là , tạo thành nút 3 và nút 4:
+[P571] Nút 3 có 2 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P572] Nút 4 có 3 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P573] Cây 2 có trọng số lớp .
+[P574] Nút 0 (nút gốc) có 9 mẫu, . Hai đặc trưng được rút là  và .
+[P576] Bảng 3.28: Mọi ngưỡng hợp lệ tại nút 0 của cây 2
+[TABLE 28]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Nhánh trái: Sát ngày / Sớm / Vừa |  | Nhánh phải: Sát ngày / Sớm / Vừa |  |  |
+|  | 0 và 1 | 0,5 | 1,5 / 1,5 / 0 | 0,5000 | 1,5 / 1,5 / 3 | 0,6250 | 0,0833 |
+|  | 1 và 2 | 1,5 | 3 / 0 / 0 | 0,0000 | 0 / 3 / 3 | 0,5000 | 0,3333 |
+[P578] Cách chia được chọn là , tạo thành nút 1 và nút 2:
+[P580] Nút 1 có 2 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P581] Nút 2 (độ sâu 1) có 7 mẫu,  và . Hai đặc trưng được rút là  và .
+[P582] Bảng 3.29: Mọi ngưỡng hợp lệ tại nút 2 của cây 2
+[TABLE 29]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Nhánh trái: Sát ngày / Sớm / Vừa |  | Nhánh phải: Sát ngày / Sớm / Vừa |  |  |
+|  | 0 và 1 | 0,5 | 0 / 1,5 / 0 | 0,0000 | 0 / 1,5 / 3 | 0,4444 | 0,1667 |
+[P584] Cách chia được chọn là , tạo thành nút 3 và nút 4:
+[P586] Nút 3 có 3 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P587] Nút 4 có 4 mẫu,  và . Nút không còn ngưỡng chia hợp lệ nên trở thành lá, với .
+[P588] Cây 3 có trọng số lớp .
+[P589] Nút 0 (nút gốc) có 9 mẫu, . Hai đặc trưng được rút là  và .
+[P591] Bảng 3.30: Mọi ngưỡng hợp lệ tại nút 0 của cây 3
+[TABLE 30]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Nhánh trái: Sát ngày / Sớm / Vừa |  | Nhánh phải: Sát ngày / Sớm / Vừa |  |  |
+|  | 68 và 77 | 72,5 | 3 / 0 / 0,75 | 0,3200 | 0 / 3 / 2,25 | 0,4898 | 0,2476 |
+|  | 77 và 134 | 105,5 | 3 / 0 / 2,25 | 0,4898 | 0 / 3 / 0,75 | 0,3200 | 0,2476 |
+|  | 134 và 151 | 142,5 | 3 / 0,75 / 2,25 | 0,5938 | 0 / 2,25 / 0,75 | 0,3750 | 0,1458 |
+|  | 151 và 170 | 160,5 | 3 / 1,5 / 2,25 | 0,6420 | 0 / 1,5 / 0,75 | 0,4444 | 0,0741 |
+|  | 170 và 289 | 229,5 | 3 / 1,5 / 3 | 0,6400 | 0 / 1,5 / 0 | 0,0000 | 0,1333 |
+[P593] Cách chia được chọn là , tạo thành nút 1 và nút 2:
+[P595] Nút 1 có 2 mẫu,  và . Nút không đủ 4 mẫu để hai nhánh con đều có ít nhất 2 mẫu nên trở thành lá, với .
+[P596] Nút 2 (độ sâu 1) có 7 mẫu,  và . Hai đặc trưng được rút là  và .
+[P597] Bảng 3.31: Mọi ngưỡng hợp lệ tại nút 2 của cây 3
+[TABLE 31]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng  | Nhánh trái: Sát ngày / Sớm / Vừa |  | Nhánh phải: Sát ngày / Sớm / Vừa |  |  |
+|  | 64 và 116,1 | 90,05 | 0 / 2,25 / 0 | 0,0000 | 0 / 0,75 / 2,25 | 0,3750 | 0,2755 |
+|  | 116,1 và 117 | 116,55 | 0 / 2,25 / 1,5 | 0,4800 | 0 / 0,75 / 0,75 | 0,5000 | 0,0041 |
+|  | 3 và 7 | 5 | 0 / 1,5 / 2,25 | 0,4800 | 0 / 1,5 / 0 | 0,0000 | 0,1469 |
+[P599] Cách chia được chọn là , tạo thành nút 3 và nút 4:
+[P601] Nút 3 có 3 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P602] Nút 4 (độ sâu 2) có 4 mẫu,  và . Hai đặc trưng được rút là  và .
+[P603] Bảng 3.32: Mọi ngưỡng hợp lệ tại nút 4 của cây 3
+[TABLE 32]
+| Đặc trưng | Hai giá trị liền kề | Ngưỡng   | Nhánh trái: Sát ngày / Sớm / Vừa |   | Nhánh phải: Sát ngày / Sớm / Vừa |   |   |
+|   | 77 và 151 | 114 | 0 / 0 / 1,5 | 0,0000 | 0 / 0,75 / 0,75 | 0,5000 | 0,1250 |
+[P605] Cách chia được chọn là , tạo thành nút 5 và nút 6:
+[P607] Nút 5 có 2 mẫu,  và . Nút chỉ còn một lớp nên trở thành lá, với .
+[P608] Nút 6 có 2 mẫu,  và . Nút không đủ mẫu để chia tiếp nên trở thành lá, với .
+#### [P609] Bước 3: Tổng hợp ba cây theo Soft Voting
+[P610] Gọi  là lá mà đơn  đi tới trong cây thứ . Xác suất của từng cây và xác suất tổng hợp là:
+[P612] Bảng 3.33: Xác suất ba lớp tại các lá của ba cây
+[TABLE 33]
+| Cây | Lá | Số mẫu | Sát ngày / Sớm / Vừa |  |  |  | Lớp |
+| 1 | 1 | 4 | 0 / 3 / 0 | 0,0000 | 1,0000 | 0,0000 | Sớm |
+| 1 | 3 | 2 | 0 / 0 / 3 | 0,0000 | 0,0000 | 1,0000 | Vừa |
+| 1 | 4 | 3 | 3 / 0 / 0 | 1,0000 | 0,0000 | 0,0000 | Sát ngày |
+| 2 | 1 | 2 | 3 / 0 / 0 | 1,0000 | 0,0000 | 0,0000 | Sát ngày |
+| 2 | 3 | 3 | 0 / 1,5 / 0 | 0,0000 | 1,0000 | 0,0000 | Sớm |
+| 2 | 4 | 4 | 0 / 1,5 / 3 | 0,0000 | 0,3333 | 0,6667 | Vừa |
+| 3 | 1 | 2 | 3 / 0 / 0,75 | 0,8000 | 0,0000 | 0,2000 | Sát ngày |
+| 3 | 3 | 3 | 0 / 2,25 / 0 | 0,0000 | 1,0000 | 0,0000 | Sớm |
+| 3 | 5 | 2 | 0 / 0 / 1,5 | 0,0000 | 0,0000 | 1,0000 | Vừa |
+| 3 | 6 | 2 | 0 / 0,75 / 0,75 | 0,0000 | 0,5000 | 0,5000 | Sớm |
+#### [P613] Kết quả trung gian: ba cây và độ quan trọng của đặc trưng
+[P614] Bảng 3.34: Các nút của cây 1
+[TABLE 34]
+| Nút | Điều kiện từ gốc | Số mẫu | Sát ngày / Sớm / Vừa | Gini | Kết quả |
+| 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | Chia theo ;  |
+| 1 |  | 4 | 0 / 3 / 0 | 0,0000 | Lá: chỉ còn một lớp |
+| 2 |  | 5 | 3 / 0 / 3 | 0,5000 | Chia theo ;  |
+| 3 | ;  | 2 | 0 / 0 / 3 | 0,0000 | Lá: chỉ còn một lớp |
+| 4 | ;  | 3 | 3 / 0 / 0 | 0,0000 | Lá: chỉ còn một lớp |
+[P616] Bảng 3.35: Các nút của cây 2 (Task 2)
+[TABLE 35]
+| Nút | Điều kiện từ gốc | Số mẫu | Sát ngày / Sớm / Vừa | Gini | Kết quả |
+| 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | Chia theo ;  |
+| 1 |  | 2 | 3 / 0 / 0 | 0,0000 | Lá: chỉ còn một lớp |
+| 2 |  | 7 | 0 / 3 / 3 | 0,5000 | Chia theo ;  |
+| 3 | ;  | 3 | 0 / 1,5 / 0 | 0,0000 | Lá: chỉ còn một lớp |
+| 4 | ;  | 4 | 0 / 1,5 / 3 | 0,4444 | Lá: không còn ngưỡng hợp lệ |
+[P618] Bảng 3.36: Các nút của cây 3 (Task 2)
+[TABLE 36]
+| Nút | Điều kiện từ gốc | Số mẫu | Sát ngày / Sớm / Vừa | Gini | Kết quả |
+| 0 | Gốc | 9 | 3 / 3 / 3 | 0,6667 | Chia theo ;  |
+| 1 |  | 2 | 3 / 0 / 0,75 | 0,3200 | Lá: không đủ mẫu để chia |
+| 2 |  | 7 | 0 / 3 / 2,25 | 0,4898 | Chia theo ;  |
+| 3 | ;  | 3 | 0 / 2,25 / 0 | 0,0000 | Lá: chỉ còn một lớp |
+| 4 | ;  | 4 | 0 / 0,75 / 2,25 | 0,3750 | Chia theo ;  |
+| 5 | ;  | 2 | 0 / 0 / 1,5 | 0,0000 | Lá: chỉ còn một lớp |
+| 6 | ;  | 2 | 0 / 0,75 / 0,75 | 0,5000 | Lá: không đủ mẫu để chia |
+[P620] Độ quan trọng của đặc trưng  trong cây thứ  là tổng  tại các nút được chia theo , có trọng số theo kích thước nút so với nút gốc . Giá trị này được chuẩn hóa để tổng bằng 1 trên từng cây, sau đó lấy trung bình trên  cây:
+[P622] Thay số cho cây 1:
+[P625] Bảng 3.37: Độ quan trọng của bảy đặc trưng ở từng cây và trung bình (Task 2)
+[TABLE 37]
+| Cây |  |  |  |  |  |  |  |
+| Cây 1 | 0,0000 | 0,5000 | 0,0000 | 0,0000 | 0,0000 | 0,5000 | 0,0000 |
+| Cây 2 | 0,0000 | 0,0000 | 0,0000 | 0,2500 | 0,0000 | 0,0000 | 0,7500 |
+| Cây 3 | 0,6429 | 0,3571 | 0,0000 | 0,0000 | 0,0000 | 0,0000 | 0,0000 |
+| Trung bình | 0,2143 | 0,2857 | 0,0000 | 0,0833 | 0,0000 | 0,1667 | 0,2500 |
+#### [P626] Giải thích cách mô hình tạo ra kết quả đầu ra
+[P627] Với mỗi đơn mới, Random Forest cho đơn đi qua từng cây để lấy xác suất ba lớp tại lá, tính trung bình các xác suất này rồi chọn lớp lớn nhất. Ở mô hình đã chốt gồm 100 cây, xác suất thô được hiệu chỉnh bằng Sigmoid Calibration trước khi kết luận. Lớp có xác suất đã hiệu chỉnh lớn nhất là thời điểm hủy dự đoán, còn xác suất Sát ngày đã hiệu chỉnh được dùng để tính khả năng hủy sát ngày.
+[P628] Ví dụ minh họa là đơn ở dòng 69 của tập validation, có . Đơn không đặt cọc, bị hủy trước ngày đến 15 ngày nên thuộc lớp Vừa.
+[P629] Cây 1: tại nút 0,  nên đơn sang nút 2; tại nút 2,  nên đơn sang nút 3. Lá này cho .
+[P630] Cây 2: tại nút 0,  nên đơn sang nút 2; tại nút 2,  nên đơn sang nút 4. Lá này cho .
+[P631] Cây 3: tại nút 0,  nên đơn sang nút 1. Lá này cho .
+[P632] Lấy trung bình ba vectơ xác suất theo từng lớp:
+[P636] Lớp có xác suất lớn nhất là Vừa, đúng với thực tế.
+[P637] Kết quả của mô hình đã chốt. Trên cùng đơn này, 100 cây cho xác suất thô . Mỗi lớp có một cặp tham số hiệu chỉnh ,  riêng:
+[P639] Bảng 3.38: Sigmoid Calibration cho đơn ở dòng 69 của tập validation
+[TABLE 38]
+| Lớp |   |   |   |   |   |   |
+| Sát ngày | −1,2657 | 0,2778 | 0,0953 | −2,2504 | 0,0420 | 0,0391 |
+| Sớm | −1,2713 | −0,6084 | 0,4129 | −0,3520 | 0,5401 | 0,5023 |
+| Vừa | −1,3390 | −0,0162 | 0,4918 | −0,0328 | 0,4931 | 0,4586 |
+[P641] Sau hiệu chỉnh, . Lớp có xác suất lớn nhất là Sớm, nên ứng dụng kết luận thời điểm hủy là Sớm. Kết luận này khác với lớp có xác suất thô lớn nhất (Vừa) và khác với thực tế (Vừa).
+#### [P642] Ghép kết quả của Task 1 và Task 2
+[P643] Task 1 (Có hủy không) cho xác suất đơn bị hủy, còn Task 2 cho xác suất từng thời điểm với điều kiện khách hủy đơn. Hai kết quả đã hiệu chỉnh được ghép trên cùng đơn ở dòng 69, có giá phòng  mỗi đêm, số đêm  và không đặt cọc.
+[P644] Với câu hỏi có hủy hay không thì Task 1 cho , nên ứng dụng kết luận có hủy.
+[P645] Còn với câu hỏi vào thời điểm hủy, Trong ba xác suất ,  và , giá trị lớn nhất là , nên thời điểm hủy là Sớm.
+[P646] Vào khả năng hủy sát ngày là tích của xác suất hủy và xác suất Sát ngày có điều kiện :
+[P648] Với tiền nguy cơ mất, nếu đơn không thuộc loại cọc Non Refund nên tiền nguy cơ mất là tích của khả năng hủy sát ngày và giá trị của đơn. Giá trị của đơn là . Phép nhân dùng  chưa làm tròn:
+[P650] Mức rủi ro. Vì , đơn được xếp mức Trung bình.
+[P651] Việc nên làm. Đơn có mức rủi ro Trung bình được đề nghị gửi email hoặc SMS nhắc xác nhận.
+[P652] Đơn thực tế đã bị hủy, thuộc lớp Vừa. Các kết quả tính tay đã được đối chiếu và khớp với chương trình của đề tài.
+[P653] Bảng 3.39: Kết quả ghép Task 1 và Task 2 trên đơn ở dòng 69
+[TABLE 39]
+| Nội dung | Kết quả |
+| Có hủy không | Có |
+| Thời điểm nếu hủy | Sớm |
+| Khả năng hủy sát ngày | 0,0219 |
+| Tiền nguy cơ mất | 3,5940 EUR |
+| Mức rủi ro | Trung bình |
+| Việc nên làm | Gửi email hoặc SMS nhắc xác nhận |
+### [P654] Dự đoán số sao với Lasso Regression
+#### [P655] Mô tả dữ liệu đầu vào
+[P656] Task 3 (Số sao) ước lượng số sao từ nội dung nhận xét. Phần chạy tay sử dụng sáu đánh giá ngắn lấy từ tập train, được chọn sao cho có đủ các mức từ 1 đến 5 sao, có từ lặp lại và có câu vừa khen vừa chê. Mỗi đánh giá được biểu diễn bằng ba cột TF-IDF và bốn cột khen chê.
+[P657] Bảng 3.40: Sáu đánh giá train dùng cho phần chạy tay (Task 3)
+[TABLE 40]
+| Mã | Dòng | Nội dung nhận xét | Sao |
+| D1 | 4206 | great hotel for the price you pay. very clean, good beds, great service. | 5 |
+| D2 | 3268 | room was clean and staff was great. | 4 |
+| D3 | 5020 | we had great rooms for price paid. very clean. would stay here again | 4 |
+| D4 | 64311 | did not like how they handled my bill -- very questionable | 1 |
+| D5 | 119644 | not clean. staff unattentive. rooms are small. will not stay here again. will not recommend. | 2 |
+| D6 | 35059 | not great. clean, loud due to tenants, convenient to restaurants...you get what you pay for | 3 |
+[P659] Bảng 3.41: Cấu hình của mô hình đã chốt và mô hình chạy tay (Task 3)
+[TABLE 41]
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+| Số đánh giá train | 105.000 | 6 | Đủ các mức sao và chia được hai batch |
+| Số từ và cụm từ TF-IDF | 10.000 | 3 | Giới hạn số tích khi tính tay |
+| Số văn bản tối thiểu chứa từ | 2 | 2 | Giữ nguyên |
+| Số từ tối đa trong một cụm | 2 | 2 | Giữ nguyên |
+| Lấy logarit của tần suất | Không | Không | Giữ nguyên |
+| Đặc trưng khen chê | Có | Có | Giữ nguyên |
+| Đặc trưng phủ định | Không | Không | Giữ nguyên |
+| Đặc trưng độ dài | Không | Không | Giữ nguyên |
+| Learning rate   | 0,1 | 0,1 | Giữ nguyên |
+| Cách điều chỉnh learning rate | Cố định | Cố định | Giữ nguyên |
+| Số epoch tối đa | 200 | 200 | Giữ nguyên |
+| Batch size | 256 | 3 | Hai lần cập nhật mỗi epoch |
+| Hệ số Momentum   | 0,9 | 0,9 | Giữ nguyên |
+| Tách riêng dữ liệu để dừng sớm | Không | Không | Giữ nguyên |
+| Số epoch chờ | 5 | 5 | Giữ nguyên |
+| Ngưỡng cải thiện (tol) | 0,001 | 0,001 | Giữ nguyên |
+| Hệ số chặn | Có | Có | Giữ nguyên |
+| Xáo trộn ở mỗi epoch | Có | Có | Giữ nguyên |
+| Hạt giống ngẫu nhiên | 42 | 42 | Giữ nguyên |
+| Hệ số phạt   | 0,000001 | 0,000001 | Giữ nguyên |
+[P661] Các phép tính dùng số chưa làm tròn, nên khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị. So với tài liệu môn học, cách cài đặt trong đề tài có thêm Mini-batch Gradient Descent, xáo trộn dữ liệu trước mỗi epoch và Momentum. Mức phạt L1 được xử lý bằng Soft-thresholding.
+#### [P662] Tiền xử lý
+[P663] Bước 1: TF-IDF. Văn bản được chuyển về chữ thường, sau đó tách thành các từ có ít nhất hai ký tự và các cặp từ liên tiếp. Với  đánh giá train, chỉ giữ các mục xuất hiện trong ít nhất 2 đánh giá, chọn ba mục có tổng số lần xuất hiện lớn nhất rồi sắp theo thứ tự chữ cái. Gọi  là số lần từ  xuất hiện trong đánh giá  và  là số đánh giá chứa từ . Phần TF-IDF của từng đánh giá được chuẩn hóa L2 riêng:
+[P665] Bảng 3.42: Từ vựng học trên sáu đánh giá (Task 3)
+[TABLE 42]
+| Từ | Tổng số lần xuất hiện | df | idf |
+| “clean” | 5 | 5 | 1,1542 |
+| “great” | 5 | 4 | 1,3365 |
+| “not” | 5 | 3 | 1,5596 |
+[P667] Ví dụ với từ “great” ở D1, từ này xuất hiện 2 lần trong đánh giá và có mặt trong 4 đánh giá:
+[P670] Val là ký hiệu của đánh giá ở dòng 10537 của tập validation, chỉ dùng để dự đoán; từ vựng, idf và thang đo đều học trên D1 đến D6.
+[P671] Bảng 3.43: TF-IDF của ba từ “clean”, “great”, “not” (Task 3)
+[TABLE 43]
+| Mã | tf |   | Chuẩn L2 |   |
+| D1 | 1; 2; 0 | 1,1542; 2,6729; 0,0000 | 2,9115 | 0,3964; 0,9181; 0,0000 |
+| D2 | 1; 1; 0 | 1,1542; 1,3365; 0,0000 | 1,7658 | 0,6536; 0,7568; 0,0000 |
+| D3 | 1; 1; 0 | 1,1542; 1,3365; 0,0000 | 1,7658 | 0,6536; 0,7568; 0,0000 |
+| D4 | 0; 0; 1 | 0,0000; 0,0000; 1,5596 | 1,5596 | 0,0000; 0,0000; 1,0000 |
+| D5 | 1; 0; 3 | 1,1542; 0,0000; 4,6788 | 4,8191 | 0,2395; 0,0000; 0,9709 |
+| D6 | 1; 1; 1 | 1,1542; 1,3365; 1,5596 | 2,3560 | 0,4899; 0,5673; 0,6620 |
+| Val | 1; 1; 0 | 1,1542; 1,3365; 0,0000 | 1,7658 | 0,6536; 0,7568; 0,0000 |
+[P673] Bước 2: Đặc trưng khen chê. Gọi  là số từ trong đánh giá, tính cả từ có một ký tự, và . Hai đại lượng  và  là số lần xuất hiện của từ khen và từ chê theo từ điển [3], [4].
+[P674] Bảng 3.44: Số từ, số từ khen và số từ chê trong từng đánh giá
+[TABLE 44]
+| Mã |   |   |   |
+| D1 | 13 | 4 | 0 |
+| D2 | 7 | 2 | 0 |
+| D3 | 13 | 2 | 0 |
+| D4 | 10 | 1 | 1 |
+| D5 | 15 | 2 | 0 |
+| D6 | 16 | 3 | 1 |
+| Val | 14 | 2 | 0 |
+[P676] Bảng 3.45: Công thức và giá trị thô của đặc trưng khen chê trên D6
+[TABLE 45]
+| Cột | Đặc trưng | Công thức | Thay số | Giá trị |
+|   | Tỷ lệ từ khen |   |   | 0,1875 |
+|   | Tỷ lệ từ chê |   |   | 0,0625 |
+|   | Mức lẫn lộn khen chê |   |   | 0,0625 |
+|   | Độ cân bằng khen chê |   |   | 0,5000 |
+[P678] Bước 3: Đưa đặc trưng khen chê về cùng thang đo. Với mỗi cột , gọi  là giá trị thô và  là phân vị 99% của trị tuyệt đối trên tập train. Hệ số tỷ lệ  bằng , hoặc bằng 1 nếu . Thương được giới hạn trong đoạn  trước khi ghép vào sau ba cột TF-IDF:
+[P680] Với 6 đánh giá, phân vị 99% nằm ở vị trí , tức là giữa giá trị thứ 5 và thứ 6 sau khi sắp tăng dần. Thay số cho cột 4:
+[P683] Bảng 3.46: Phân vị 99% và hệ số tỷ lệ của từng cột (Task 3)
+[TABLE 46]
+| Cột | Giá trị thứ 5 | Giá trị thứ 6 |  |  |
+|  | 0,2857 | 0,3077 | 0,3066 | 0,3066 |
+|  | 0,0625 | 0,1000 | 0,0981 | 0,0981 |
+|  | 0,0625 | 0,1000 | 0,0981 | 0,0981 |
+|  | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
+[P685] Bảng 3.47: Giá trị thô của các cột khen chê
+[TABLE 47]
+| Mã |  |  |  |  |
+| D1 | 0,3077 | 0,0000 | 0,0000 | 1,0000 |
+| D2 | 0,2857 | 0,0000 | 0,0000 | 1,0000 |
+| D3 | 0,1538 | 0,0000 | 0,0000 | 1,0000 |
+| D4 | 0,1000 | 0,1000 | 0,1000 | 0,0000 |
+| D5 | 0,1333 | 0,0000 | 0,0000 | 1,0000 |
+| D6 | 0,1875 | 0,0625 | 0,0625 | 0,5000 |
+| Val | 0,1429 | 0,0000 | 0,0000 | 1,0000 |
+[P687] Bảng 3.48: Giá trị của các cột khen chê sau khi đưa về cùng thang đo
+[TABLE 48]
+| Mã |  |  |  |  |
+| D1 | 1,0000 | 0,0000 | 0,0000 | 1,0000 |
+| D2 | 0,9319 | 0,0000 | 0,0000 | 1,0000 |
+| D3 | 0,5018 | 0,0000 | 0,0000 | 1,0000 |
+| D4 | 0,3262 | 1,0000 | 1,0000 | 0,0000 |
+| D5 | 0,4349 | 0,0000 | 0,0000 | 1,0000 |
+| D6 | 0,6116 | 0,6369 | 0,6369 | 0,5000 |
+| Val | 0,4659 | 0,0000 | 0,0000 | 1,0000 |
+[P689] Bước 4: Chuẩn hóa nhãn. Số sao được trừ trung bình  và chia cho độ lệch chuẩn  của sáu nhãn train, để learning rate không phụ thuộc vào thang sao:
+[P693] Thực hành chạy
+#### [P694] Bước 1: Khởi tạo
+[P695] Bảy hệ số, hệ số chặn và các vận tốc đều bắt đầu từ 0. Ở mỗi epoch, sáu đánh giá được xáo trộn rồi chia thành hai mini-batch, mỗi mini-batch có ba đánh giá.
+#### [P697] Bước 2: Tính giá trị dự đoán
+[P699] Epoch 1, mini-batch 1 gồm D4, D3 và D6. Vì mọi hệ số đang bằng 0 nên các dự đoán đều bằng 0:
+#### [P702] Bước 3: Tính sai số và hàm mất mát
+[P703] Sai số  được dùng ngay để tính đạo hàm trong mini-batch. Sai số bình phương trung bình (MSE) và hàm mục tiêu  được tính trên toàn bộ  đánh giá sau mỗi epoch:
+[P705] Hàm mất mát trong tài liệu môn học có dạng tương đương, với :
+[P707] Việc nhân hàm mất mát với  không làm thay đổi điểm cực tiểu, đồng thời triệt tiêu hệ số 2 khi lấy đạo hàm phần bình phương. Với mini-batch đang xét:
+#### [P709] Bước 4: Tính đạo hàm của một nửa MSE
+[P710] Gọi  là số đánh giá trong mini-batch . Đạo hàm theo hệ số và theo hệ số chặn là:
+#### [P714] Bước 5: Cập nhật tham số và áp dụng Soft-thresholding
+[P715] Vận tốc  giữ lại một phần bước cập nhật trước. Mức phạt L1 được xử lý sau bước Momentum: hệ số tạm  có trị tuyệt đối không vượt  được đưa về 0. Vận tốc giữ nguyên và hệ số chặn không bị phạt.
+[P718] Thay số cho hệ số  và hệ số chặn , với :
+[P722] Bảng 3.49: Cập nhật ở epoch 1, mini-batch 1
+[TABLE 49]
+| Tham số | Giá trị cũ | Đạo hàm |  cũ |  mới |  | Giá trị mới |
+|  | 0,0000 | −0,1149 | 0,0000 | 0,0115 | 0,0115 | 0,0115 |
+|  | 0,0000 | −0,1330 | 0,0000 | 0,0133 | 0,0133 | 0,0133 |
+|  | 0,0000 | 0,5649 | 0,0000 | −0,0565 | −0,0565 | −0,0565 |
+|  | 0,0000 | 0,0969 | 0,0000 | −0,0097 | −0,0097 | −0,0097 |
+|  | 0,0000 | 0,5638 | 0,0000 | −0,0564 | −0,0564 | −0,0564 |
+|  | 0,0000 | 0,5638 | 0,0000 | −0,0564 | −0,0564 | −0,0564 |
+|  | 0,0000 | −0,1861 | 0,0000 | 0,0186 | 0,0186 | 0,0186 |
+|  | 0,0000 | 0,3721 | 0,0000 | −0,0372 | −0,0372 | −0,0372 |
+#### [P723] Lặp lại các bước tính cho mini-batch thứ hai
+[P724] Epoch 1, mini-batch 2 gồm D5, D2 và D1. Dự đoán cho D5 là:
+[P728] Dự đoán, nhãn và sai số của cả mini-batch là:
+[P731] Đạo hàm và các giá trị sau cập nhật:
+[P737] Bảng 3.50: Cập nhật ở epoch 1, mini-batch 2
+[TABLE 50]
+| Tham số | Giá trị cũ | Đạo hàm |  cũ |  mới |  | Giá trị mới |
+|  | 0,0115 | −0,2558 | 0,0115 | 0,0359 | 0,0474 | 0,0474 |
+|  | 0,0133 | −0,5801 | 0,0133 | 0,0700 | 0,0833 | 0,0833 |
+|  | −0,0565 | 0,2567 | −0,0565 | −0,0765 | −0,1330 | −0,1330 |
+|  | −0,0097 | −0,5394 | −0,0097 | 0,0452 | 0,0355 | 0,0355 |
+|  | −0,0564 | 0,0000 | −0,0564 | −0,0507 | −0,1071 | −0,1071 |
+|  | −0,0564 | 0,0000 | −0,0564 | −0,0507 | −0,1071 | −0,1071 |
+|  | 0,0186 | −0,4043 | 0,0186 | 0,0572 | 0,0758 | 0,0758 |
+|  | −0,0372 | −0,4043 | −0,0372 | 0,0069 | −0,0303 | −0,0303 |
+#### [P738] Bước 6: Tính hàm mục tiêu sau mỗi epoch và xét điều kiện dừng
+[P739] Nếu  nhỏ hơn giá trị tốt nhất trước đó trừ đi tol, giá trị tốt nhất được cập nhật và bộ đếm trở về 0. Ngược lại, bộ đếm tăng thêm 1. Learning rate giữ cố định và quá trình huấn luyện dừng khi bộ đếm đạt 5.
+[P742] Ở epoch 1 chưa có giá trị tốt nhất trước đó nên  được lưu lại và bộ đếm bằng 0.
+#### [P743] Kết quả trung gian của epoch 2
+[P744] Epoch 2, mini-batch 1 gồm D3, D5 và D1.
+[P745] Bảng 3.51: Dự đoán và sai số ở epoch 2, mini-batch 1 trước khi cập nhật
+[TABLE 51]
+| Mã | Nhãn chuẩn hóa  | Dự đoán  | Sai số  |
+| D3 | 0,6202 | 0,1573 | −0,4628 |
+| D5 | −0,8682 | −0,0568 | 0,8114 |
+| D1 | 1,3644 | 0,1763 | −1,1881 |
+[P747] Bảng 3.52: Cập nhật ở epoch 2, mini-batch 1 (Task 3)
+[TABLE 52]
+| Tham số | Giá trị cũ | Đạo hàm |  cũ |  mới |  | Giá trị mới |
+|  | 0,0474 | −0,1930 | 0,0359 | 0,0516 | 0,0990 | 0,0990 |
+|  | 0,0833 | −0,4803 | 0,0700 | 0,1110 | 0,1943 | 0,1943 |
+|  | −0,1330 | 0,2626 | −0,0765 | −0,0951 | −0,2281 | −0,2281 |
+|  | 0,0355 | −0,3558 | 0,0452 | 0,0763 | 0,1118 | 0,1118 |
+|  | −0,1071 | 0,0000 | −0,0507 | −0,0457 | −0,1528 | −0,1528 |
+|  | −0,1071 | 0,0000 | −0,0507 | −0,0457 | −0,1528 | −0,1528 |
+|  | 0,0758 | −0,2798 | 0,0572 | 0,0794 | 0,1552 | 0,1552 |
+|  | −0,0303 | −0,2798 | 0,0069 | 0,0342 | 0,0040 | 0,0040 |
+[P749] Epoch 2, mini-batch 2 gồm D2, D4 và D6.
+[P750] Bảng 3.53: Dự đoán và sai số ở epoch 2, mini-batch 2 trước khi cập nhật
+[TABLE 53]
+| Mã | Nhãn chuẩn hóa  | Dự đoán  | Sai số  |
+| D2 | 0,6202 | 0,4751 | −0,1450 |
+| D4 | −1,6125 | −0,4933 | 1,1192 |
+| D6 | −0,1240 | −0,0370 | 0,0871 |
+[P752] Bảng 3.54: Cập nhật ở epoch 2, mini-batch 2 (Task 3)
+[TABLE 54]
+| Tham số | Giá trị cũ | Đạo hàm |  cũ |  mới |  | Giá trị mới |
+|  | 0,0990 | −0,0174 | 0,0516 | 0,0482 | 0,1472 | 0,1472 |
+|  | 0,1943 | −0,0201 | 0,1110 | 0,1019 | 0,2962 | 0,2962 |
+|  | −0,2281 | 0,3923 | −0,0951 | −0,1248 | −0,3530 | −0,3530 |
+|  | 0,1118 | 0,0944 | 0,0763 | 0,0592 | 0,1710 | 0,1710 |
+|  | −0,1528 | 0,3915 | −0,0457 | −0,0803 | −0,2331 | −0,2331 |
+|  | −0,1528 | 0,3915 | −0,0457 | −0,0803 | −0,2331 | −0,2331 |
+|  | 0,1552 | −0,0338 | 0,0794 | 0,0749 | 0,2301 | 0,2301 |
+|  | 0,0040 | 0,3537 | 0,0342 | −0,0046 | −0,0006 | −0,0006 |
+[P754] Tính lại sai số trên cả sáu đánh giá sau epoch 2:
+[P757] Vì , hàm mục tiêu được coi là có cải thiện và bộ đếm vẫn bằng 0.
+#### [P758] Kết quả trung gian đến khi dừng
+[P759] Bảng 3.55: Hàm mục tiêu trên toàn bộ mẫu train qua từng epoch
+[TABLE 55]
+| Epoch | MSE |   |   | Bộ đếm |
+| 1 | 0,673052 | 0,336527 |   | 0 |
+| 2 | 0,313350 | 0,156676 | 0,335527 | 0 |
+| 3 | 0,132154 | 0,066080 | 0,155676 | 0 |
+| 4 | 0,153033 | 0,076520 | 0,065080 | 1 |
+| 5 | 0,251710 | 0,125859 | 0,065080 | 2 |
+| 6 | 0,264131 | 0,132070 | 0,065080 | 3 |
+| 7 | 0,145920 | 0,072964 | 0,065080 | 4 |
+| 8 | 0,067677 | 0,033842 | 0,065080 | 0 |
+| 9 | 0,046857 | 0,023431 | 0,032842 | 0 |
+| 10 | 0,079437 | 0,039721 | 0,022431 | 1 |
+| 11 | 0,106214 | 0,053110 | 0,022431 | 2 |
+| 12 | 0,084434 | 0,042220 | 0,022431 | 3 |
+| 13 | 0,058917 | 0,029461 | 0,022431 | 4 |
+| 14 | 0,044624 | 0,022315 | 0,022431 | 0 |
+| 15 | 0,047397 | 0,023702 | 0,021315 | 1 |
+| 16 | 0,053759 | 0,026883 | 0,021315 | 2 |
+| 17 | 0,055269 | 0,027638 | 0,021315 | 3 |
+| 18 | 0,043892 | 0,021949 | 0,021315 | 4 |
+| 19 | 0,044394 | 0,022200 | 0,021315 | 5 |
+[P761] Quá trình huấn luyện dừng ở epoch 19 khi bộ đếm bằng 5 và không xảy ra phân kỳ. Mô hình dùng bộ hệ số của epoch cuối:
+[P763] Các hệ số được quy đổi về đơn vị sao:
+#### [P766] Giải thích cách mô hình tạo ra kết quả đầu ra
+[P767] Ví dụ minh họa là đánh giá ở dòng 10537 của tập validation: “rooms very clean. service was great. wish they had movies to order on cable.” Khách cho đánh giá này 5 sao. Các giá trị đầu vào sau tiền xử lý là:
+[P770] Bỏ các tích bằng 0, dự đoán là:
+[P774] Giá trị này đã nằm trong đoạn từ 1 đến 5 nên được giữ nguyên. Mô hình nhỏ dự đoán 3,9769 sao, lệch 1,0231 sao so với thực tế. Trên cùng đánh giá, mô hình đã chốt dự đoán 4,5974 sao, lệch 0,4026 sao. Các kết quả tính tay đã được đối chiếu và khớp với chương trình của đề tài.
+### [P775] Phân loại cảm xúc với Softmax Regression
+#### [P776] Mô tả dữ liệu đầu vào
+[P777] Task 4 (Cảm xúc) phân loại nội dung nhận xét thành ba lớp Tích cực, Tiêu cực và Trung lập. Phần chạy tay sử dụng sáu đánh giá ngắn lấy từ tập train, được chọn sao cho có đủ ba lớp với số lượng khác nhau, có từ lặp lại và có từ phủ định đứng trước từ khen. Mỗi đánh giá được biểu diễn bằng ba cột TF-IDF và bảy cột bổ sung.
+[P778] Bảng 3.56: Sáu đánh giá train dùng cho phần chạy tay (Task 4)
+[TABLE 56]
+| Mã | Dòng | Nội dung nhận xét | Lớp |
+| D1 | 4206 | great hotel for the price you pay. very clean, good beds, great service. | Tích cực |
+| D2 | 3268 | room was clean and staff was great. | Tích cực |
+| D3 | 5020 | we had great rooms for price paid. very clean. would stay here again | Tích cực |
+| D4 | 64311 | did not like how they handled my bill -- very questionable | Tiêu cực |
+| D5 | 119644 | not clean. staff unattentive. rooms are small. will not stay here again. will not recommend. | Tiêu cực |
+| D6 | 35059 | not great. clean, loud due to tenants, convenient to restaurants...you get what you pay for | Trung lập |
+[P780] Bảng 3.57: Cấu hình của mô hình đã chốt và mô hình chạy tay (Task 4)
+[TABLE 57]
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+| Số đánh giá train | 105.000 | 6 | Đủ ba lớp và chia được hai batch |
+| Số từ và cụm từ TF-IDF | 20.000 | 3 | Giới hạn số tích khi tính tay |
+| Số văn bản tối thiểu chứa từ | 3 | 3 | Giữ nguyên |
+| Số từ tối đa trong một cụm | 2 | 2 | Giữ nguyên |
+| Lấy logarit của tần suất | Có | Có | Giữ nguyên |
+| Đặc trưng khen chê | Có | Có | Giữ nguyên |
+| Đặc trưng phủ định | Có | Có | Giữ nguyên |
+| Đặc trưng độ dài | Có | Có | Giữ nguyên |
+| Learning rate   | 0,5 | 0,5 | Giữ nguyên |
+| Cách điều chỉnh learning rate | Thích ứng | Thích ứng | Giữ nguyên |
+| Số epoch tối đa | 200 | 200 | Giữ nguyên |
+| Batch size | 256 | 3 | Hai lần cập nhật mỗi epoch |
+| Hệ số Momentum   | 0,9 | 0,9 | Giữ nguyên |
+| Tách riêng dữ liệu để dừng sớm | Không | Không | Giữ nguyên |
+| Số epoch chờ | 5 | 5 | Giữ nguyên |
+| Ngưỡng cải thiện (tol) | 0,0001 | 0,0001 | Giữ nguyên |
+| Hệ số chặn | Có | Có | Giữ nguyên |
+| Xáo trộn ở mỗi epoch | Có | Có | Giữ nguyên |
+| Hạt giống ngẫu nhiên | 42 | 42 | Giữ nguyên |
+| Hệ số phạt   | 0,00002 | 0,00002 | Giữ nguyên |
+| Loại phạt | L2 | L2 | Giữ nguyên |
+| Cân bằng lớp | Có | Có | Giữ nguyên |
+[P782] Các phép tính dùng số chưa làm tròn, nên khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị. So với tài liệu môn học, cách cài đặt trong đề tài có thêm Mini-batch Gradient Descent, xáo trộn dữ liệu trước mỗi epoch, Momentum, trọng số lớp, mức phạt L2 và learning rate thích ứng.
+#### [P783] Tiền xử lý
+[P784] Bước 1: TF-IDF. Văn bản được chuyển về chữ thường, sau đó tách thành các từ có ít nhất hai ký tự và các cặp từ liên tiếp. Với  đánh giá train, chỉ giữ các mục xuất hiện trong ít nhất 3 đánh giá, chọn ba mục có tổng số lần xuất hiện lớn nhất rồi sắp theo thứ tự chữ cái. Gọi  là số lần từ  xuất hiện trong đánh giá  và  là số đánh giá chứa từ . Tần suất được lấy logarit:  khi  và  khi . Phần TF-IDF của từng đánh giá được chuẩn hóa L2 riêng:
+[P786] Bảng 3.58: Từ vựng học trên sáu đánh giá (Task 4)
+[TABLE 58]
+| Từ | Tổng số lần xuất hiện | df | idf |
+| “clean” | 5 | 5 | 1,1542 |
+| “great” | 5 | 4 | 1,3365 |
+| “not” | 5 | 3 | 1,5596 |
+[P788] Ví dụ với từ “great” ở D1, từ này xuất hiện 2 lần trong đánh giá và có mặt trong 4 đánh giá:
+[P791] Val là ký hiệu của đánh giá ở dòng 10537 của tập validation, chỉ dùng để dự đoán; từ vựng, idf và thang đo đều học trên D1 đến D6.
+[P792] Bảng 3.59: Tần suất và trọng số trước chuẩn hóa của “clean”, “great”, “not”
+[TABLE 59]
+| Mã | tf |   |   |
+| D1 | 1; 2; 0 | 1,0000; 1,6931; 0,0000 | 1,1542; 2,2628; 0,0000 |
+| D2 | 1; 1; 0 | 1,0000; 1,0000; 0,0000 | 1,1542; 1,3365; 0,0000 |
+| D3 | 1; 1; 0 | 1,0000; 1,0000; 0,0000 | 1,1542; 1,3365; 0,0000 |
+| D4 | 0; 0; 1 | 0,0000; 0,0000; 1,0000 | 0,0000; 0,0000; 1,5596 |
+| D5 | 1; 0; 3 | 1,0000; 0,0000; 2,0986 | 1,1542; 0,0000; 3,2730 |
+| D6 | 1; 1; 1 | 1,0000; 1,0000; 1,0000 | 1,1542; 1,3365; 1,5596 |
+| Val | 1; 1; 0 | 1,0000; 1,0000; 0,0000 | 1,1542; 1,3365; 0,0000 |
+[P794] Bảng 3.60: Chuẩn L2 và TF-IDF của “clean”, “great”, “not”
+[TABLE 60]
+| Mã | Chuẩn L2 |   |
+| D1 | 2,5402 | 0,4544; 0,8908; 0,0000 |
+| D2 | 1,7658 | 0,6536; 0,7568; 0,0000 |
+| D3 | 1,7658 | 0,6536; 0,7568; 0,0000 |
+| D4 | 1,5596 | 0,0000; 0,0000; 1,0000 |
+| D5 | 3,4706 | 0,3326; 0,0000; 0,9431 |
+| D6 | 2,3560 | 0,4899; 0,5673; 0,6620 |
+| Val | 1,7658 | 0,6536; 0,7568; 0,0000 |
+[P796] Bước 2: Đặc trưng bổ sung. Gọi  là số từ trong đánh giá, tính cả từ có một ký tự, và . Các số đếm gồm:
+[P797]  và : số lần xuất hiện của từ khen và từ chê theo từ điển [3], [4].
+[P798] : số lần xuất hiện của “not”, “no” và “never”.
+[P799] : số lần trong  mà có ít nhất một từ khen ở một trong hai vị trí kế tiếp. Ví dụ, cụm “not great” ở D6 làm cả  và  tăng thêm một.
+[P800] Bảng 3.61: Số đếm trong từng đánh giá
+[TABLE 61]
+| Mã |   |   |   |   |   |
+| D1 | 13 | 4 | 0 | 0 | 0 |
+| D2 | 7 | 2 | 0 | 0 | 0 |
+| D3 | 13 | 2 | 0 | 0 | 0 |
+| D4 | 10 | 1 | 1 | 1 | 1 |
+| D5 | 15 | 2 | 0 | 3 | 2 |
+| D6 | 16 | 3 | 1 | 1 | 1 |
+| Val | 14 | 2 | 0 | 0 | 0 |
+[P802] Bảng 3.62: Công thức và giá trị thô của đặc trưng bổ sung trên D6
+[TABLE 62]
+| Cột | Đặc trưng | Công thức | Thay số | Giá trị |
+|   | Tỷ lệ từ khen |   |   | 0,1875 |
+|   | Tỷ lệ từ chê |   |   | 0,0625 |
+|   | Mức lẫn lộn khen chê |   |   | 0,0625 |
+|   | Độ cân bằng khen chê |   |   | 0,5000 |
+|   | Tỷ lệ từ phủ định |   |   | 0,0625 |
+|   | Tỷ lệ phủ định trước từ khen |   |   | 0,0625 |
+|   | Độ dài đánh giá |   |   | 2,8332 |
+[P804] Bước 3: Đưa đặc trưng bổ sung về cùng thang đo. Với mỗi cột , gọi  là giá trị thô và  là phân vị 99% của trị tuyệt đối trên tập train. Hệ số tỷ lệ  bằng , hoặc bằng 1 nếu . Thương được giới hạn trong đoạn  trước khi ghép vào sau ba cột TF-IDF:
+[P806] Với 6 đánh giá, phân vị 99% nằm ở vị trí , tức là giữa giá trị thứ 5 và thứ 6 sau khi sắp tăng dần. Thay số cho cột 4:
+[P809] Bảng 3.63: Phân vị 99% và hệ số tỷ lệ của từng cột (Task 4)
+[TABLE 63]
+| Cột | Giá trị thứ 5 | Giá trị thứ 6 |  |  |
+|  | 0,2857 | 0,3077 | 0,3066 | 0,3066 |
+|  | 0,0625 | 0,1000 | 0,0981 | 0,0981 |
+|  | 0,0625 | 0,1000 | 0,0981 | 0,0981 |
+|  | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
+|  | 0,1000 | 0,2000 | 0,1950 | 0,1950 |
+|  | 0,1000 | 0,1333 | 0,1317 | 0,1317 |
+|  | 2,7726 | 2,8332 | 2,8302 | 2,8302 |
+[P811] Bảng 3.64: Giá trị thô của các cột bổ sung
+[TABLE 64]
+| Mã |  |  |  |  |  |  |  |
+| D1 | 0,3077 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 2,6391 |
+| D2 | 0,2857 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 2,0794 |
+| D3 | 0,1538 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 2,6391 |
+| D4 | 0,1000 | 0,1000 | 0,1000 | 0,0000 | 0,1000 | 0,1000 | 2,3979 |
+| D5 | 0,1333 | 0,0000 | 0,0000 | 1,0000 | 0,2000 | 0,1333 | 2,7726 |
+| D6 | 0,1875 | 0,0625 | 0,0625 | 0,5000 | 0,0625 | 0,0625 | 2,8332 |
+| Val | 0,1429 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 2,7081 |
+[P813] Bảng 3.65: Giá trị của các cột bổ sung sau khi đưa về cùng thang đo
+[TABLE 65]
+| Mã |  |  |  |  |  |  |  |
+| D1 | 1,0000 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 0,9325 |
+| D2 | 0,9319 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 0,7347 |
+| D3 | 0,5018 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 0,9325 |
+| D4 | 0,3262 | 1,0000 | 1,0000 | 0,0000 | 0,5128 | 0,7595 | 0,8473 |
+| D5 | 0,4349 | 0,0000 | 0,0000 | 1,0000 | 1,0000 | 1,0000 | 0,9797 |
+| D6 | 0,6116 | 0,6369 | 0,6369 | 0,5000 | 0,3205 | 0,4747 | 1,0000 |
+| Val | 0,4659 | 0,0000 | 0,0000 | 1,0000 | 0,0000 | 0,0000 | 0,9568 |
+#### [P814] Bước 1: Khởi tạo tham số và mã hóa nhãn
+[P815] Ba lớp được đánh số theo thứ tự Tích cực, Tiêu cực, Trung lập. Nhãn được mã hóa One-hot:  nếu đánh giá  thuộc lớp  và  nếu không thuộc. Với  lớp và  đánh giá thuộc lớp , trọng số  của mỗi đánh giá làm cho tổng trọng số của các lớp bằng nhau trên tập train:
+[P817] Bảng 3.66: Nhãn và trọng số của từng đánh giá
+[TABLE 66]
+| Mã | Lớp |  |  |
+| D1 | Tích cực | 1; 0; 0 | 0,6667 |
+| D2 | Tích cực | 1; 0; 0 | 0,6667 |
+| D3 | Tích cực | 1; 0; 0 | 0,6667 |
+| D4 | Tiêu cực | 0; 1; 0 | 1,0000 |
+| D5 | Tiêu cực | 0; 1; 0 | 1,0000 |
+| D6 | Trung lập | 0; 0; 1 | 2,0000 |
+[P819] Ma trận hệ số  có 10 hàng và 3 cột. Toàn bộ hệ số, hệ số chặn và vận tốc bắt đầu từ 0:
+[P821] Ở mỗi epoch, sáu đánh giá được xáo trộn rồi chia thành hai mini-batch, mỗi mini-batch có ba đánh giá. Thứ tự ở epoch 1 là D4, D3, D6, D5, D2, D1.
+#### [P822] Bước 2: Tính điểm và xác suất Softmax
+[P823] Mỗi đánh giá có ba điểm , ứng với ba lớp. Trước khi lấy hàm mũ, các điểm được trừ đi điểm lớn nhất  của đánh giá đó để tránh tràn số; phép trừ này không làm thay đổi xác suất.
+[P825] Ở mini-batch đầu tiên, mọi hệ số bằng 0 nên cả ba lớp có xác suất bằng nhau. Với D4:
+#### [P827] Bước 3: Tính Cross-entropy có trọng số
+[P828] Cross-entropy được tính trên toàn bộ tập train sau mỗi epoch. Xác suất được giới hạn dưới bởi  để tránh lấy logarit của 0:
+#### [P830] Bước 4: Tính đạo hàm theo hệ số và hệ số chặn
+[P831] Mẫu số  là tổng trọng số của các đánh giá trong mini-batch . Mức phạt L2 chỉ tác động lên :
+[P834] Thay số cho mini-batch đầu tiên:
+[P837] Bảng 3.67: Điểm, xác suất và sai số có trọng số ở epoch 1, mini-batch 1
+[TABLE 67]
+| Mã | D4 | D3 | D6 |
+|   | 1,0000 | 0,6667 | 2,0000 |
+|   | 0,0000; 0,0000; 0,0000 | 0,0000; 0,0000; 0,0000 | 0,0000; 0,0000; 0,0000 |
+|   | 0,3333; 0,3333; 0,3333 | 0,3333; 0,3333; 0,3333 | 0,3333; 0,3333; 0,3333 |
+|   | 0,3333; −0,6667; 0,3333 | −0,4444; 0,2222; 0,2222 | 0,6667; 0,6667; −1,3333 |
+[P839] Đạo hàm theo  và  là:
+#### [P843] Bước 5: Cập nhật tham số bằng Momentum
+[P844] Vận tốc được cập nhật trước, sau đó cộng vào tham số:
+[P850] Mỗi hàng  gồm ba giá trị ứng với ba lớp Tích cực, Tiêu cực và Trung lập.
+[P851] Bảng 3.68: Đạo hàm, vận tốc và tham số mới ở epoch 1, mini-batch 1
+[TABLE 68]
+| Hệ số | Đạo hàm | Vận tốc | Giá trị mới |
+|   | 0,0098; 0,1287; −0,1385 | −0,0049; −0,0643; 0,0693 | −0,0049; −0,0643; 0,0693 |
+|   | 0,0114; 0,1490; −0,1604 | −0,0057; −0,0745; 0,0802 | −0,0057; −0,0745; 0,0802 |
+|   | 0,2113; −0,0615; −0,1498 | −0,1056; 0,0307; 0,0749 | −0,1056; 0,0307; 0,0749 |
+|   | 0,0800; 0,0823; −0,1623 | −0,0400; −0,0412; 0,0812 | −0,0400; −0,0412; 0,0812 |
+|   | 0,2067; −0,0660; −0,1407 | −0,1034; 0,0330; 0,0704 | −0,1034; 0,0330; 0,0704 |
+|   | 0,2067; −0,0660; −0,1407 | −0,1034; 0,0330; 0,0704 | −0,1034; 0,0330; 0,0704 |
+|   | −0,0303; 0,1515; −0,1212 | 0,0152; −0,0758; 0,0606 | 0,0152; −0,0758; 0,0606 |
+|   | 0,1049; −0,0350; −0,0699 | −0,0524; 0,0175; 0,0350 | −0,0524; 0,0175; 0,0350 |
+|   | 0,1554; −0,0518; −0,1036 | −0,0777; 0,0259; 0,0518 | −0,0777; 0,0259; 0,0518 |
+|   | 0,1458; 0,0843; −0,2301 | −0,0729; −0,0421; 0,1150 | −0,0729; −0,0421; 0,1150 |
+|   | 0,1515; 0,0606; −0,2121 | −0,0758; −0,0303; 0,1061 | −0,0758; −0,0303; 0,1061 |
+#### [P852] Lặp lại các bước tính cho mini-batch thứ hai
+[P853] Epoch 1, mini-batch 2 gồm D5, D2 và D1. Ba điểm của D5 là:
+[P863] Điểm lớn nhất là . Xác suất và sai số có trọng số của D5 là:
+[P866] Bảng 3.69: Điểm, xác suất và sai số có trọng số ở epoch 1, mini-batch 2
+[TABLE 69]
+| Mã | D5 | D2 | D1 |
+|   | 1,0000 | 0,6667 | 0,6667 |
+|   | −0,3808; −0,1143; 0,4951 | −0,1590; −0,2738; 0,4328 | −0,1759; −0,2821; 0,4580 |
+|   | 0,2125; 0,2774; 0,5102 | 0,2704; 0,2410; 0,4886 | 0,2643; 0,2376; 0,4981 |
+|   | 0,2125; −0,7226; 0,5102 | −0,4864; 0,1607; 0,3257 | −0,4905; 0,1584; 0,3321 |
+[P868] Đạo hàm theo ,  và các giá trị sau cập nhật:
+[P876] Bảng 3.70: Đạo hàm, vận tốc và tham số mới ở epoch 1, mini-batch 2
+[TABLE 70]
+| Hệ số | Đạo hàm | Vận tốc | Giá trị mới |
+|   | −0,2015; −0,0271; 0,2286 | 0,0963; −0,0443; −0,0520 | 0,0914; −0,1087; 0,0173 |
+|   | −0,3450; 0,1126; 0,2324 | 0,1674; −0,1234; −0,0440 | 0,1617; −0,1979; 0,0362 |
+|   | 0,0859; −0,2921; 0,2062 | −0,1380; 0,1737; −0,0357 | −0,2436; 0,2044; 0,0392 |
+|   | −0,3649; −0,0026; 0,3675 | 0,1464; −0,0357; −0,1107 | 0,1064; −0,0769; −0,0295 |
+|   | 0,0000; 0,0000; 0,0000 | −0,0930; 0,0297; 0,0633 | −0,1964; 0,0627; 0,1337 |
+|   | 0,0000; 0,0000; 0,0000 | −0,0930; 0,0297; 0,0633 | −0,1964; 0,0627; 0,1337 |
+|   | −0,3276; −0,1729; 0,5006 | 0,1774; 0,0183; −0,1957 | 0,1926; −0,0575; −0,1351 |
+|   | 0,0911; −0,3097; 0,2186 | −0,0927; 0,1706; −0,0779 | −0,1452; 0,1881; −0,0429 |
+|   | 0,0911; −0,3097; 0,2186 | −0,1154; 0,1782; −0,0627 | −0,1931; 0,2040; −0,0109 |
+|   | −0,2600; −0,1895; 0,4495 | 0,0644; 0,0568; −0,1212 | −0,0085; 0,0147; −0,0061 |
+|   | −0,3276; −0,1729; 0,5006 | 0,0956; 0,0592; −0,1548 | 0,0199; 0,0289; −0,0488 |
+#### [P877] Bước 6: Tính hàm mục tiêu và kiểm tra điều kiện dừng sau mỗi epoch
+[P878] Hàm mục tiêu gồm Cross-entropy có trọng số và mức phạt L2:
+[P880] Mất mát của D1 sau epoch 1 là .
+[P881] Bảng 3.71: Xác suất và mất mát trên cả tập train sau epoch 1
+[TABLE 71]
+| Mã |   |   |   |
+| D1 | 0,5123; 0,2270; 0,2607 | 0,6688 | 0,4459 |
+| D2 | 0,5090; 0,2292; 0,2618 | 0,6754 | 0,4502 |
+| D3 | 0,4914; 0,2405; 0,2681 | 0,7106 | 0,4737 |
+| D4 | 0,1271; 0,5194; 0,3535 | 0,6551 | 0,6551 |
+| D5 | 0,2339; 0,5145; 0,2517 | 0,6646 | 0,6646 |
+| D6 | 0,2582; 0,3911; 0,3507 | 1,0478 | 2,0956 |
+[P885] Hàm mục tiêu được coi là có cải thiện khi . Sau 5 epoch liên tiếp không cải thiện,  được chia cho 5 nếu ; ngược lại, quá trình huấn luyện dừng. Bộ đếm trở về 0 khi  cải thiện hoặc khi  giảm.
+#### [P886] Kết quả trung gian của epoch 2
+[P887] Thứ tự ở epoch 2 là D3, D5, D1, D2, D4, D6.
+[P888] Bảng 3.72: Điểm, xác suất và sai số có trọng số ở epoch 2, mini-batch 1
+[TABLE 72]
+| Mã | D3 | D5 | D1 |
+|   | 0,6667 | 1,0000 | 0,6667 |
+|   | 0,4400; −0,2742; −0,1658 | −0,2873; 0,5011; −0,2138 | 0,4965; −0,3174; −0,1791 |
+|   | 0,4914; 0,2405; 0,2681 | 0,2339; 0,5145; 0,2517 | 0,5123; 0,2270; 0,2607 |
+|   | −0,3391; 0,1604; 0,1787 | 0,2339; −0,4855; 0,2517 | −0,3251; 0,1513; 0,1738 |
+[P890] Bảng 3.73: Đạo hàm, vận tốc và tham số mới ở epoch 2, mini-batch 1
+[TABLE 73]
+| Hệ số | Đạo hàm | Vận tốc | Giá trị mới |
+|   | −0,1250; 0,0052; 0,1198 | 0,1492; −0,0425; −0,1067 | 0,2406; −0,1512; −0,0894 |
+|   | −0,2341; 0,1098; 0,1243 | 0,2677; −0,1659; −0,1018 | 0,4294; −0,3638; −0,0656 |
+|   | 0,0945; −0,1962; 0,1017 | −0,1715; 0,2544; −0,0830 | −0,4151; 0,4589; −0,0438 |
+|   | −0,1687; 0,0089; 0,1598 | 0,2161; −0,0366; −0,1795 | 0,3226; −0,1135; −0,2091 |
+|   | 0,0000; 0,0000; 0,0000 | −0,0837; 0,0267; 0,0570 | −0,2801; 0,0894; 0,1907 |
+|   | 0,0000; 0,0000; 0,0000 | −0,0837; 0,0267; 0,0570 | −0,2801; 0,0894; 0,1907 |
+|   | −0,1844; −0,0745; 0,2589 | 0,2519; 0,0537; −0,3056 | 0,4445; −0,0038; −0,4408 |
+|   | 0,1002; −0,2081; 0,1079 | −0,1336; 0,2576; −0,1240 | −0,2787; 0,4456; −0,1669 |
+|   | 0,1002; −0,2081; 0,1079 | −0,1540; 0,2644; −0,1104 | −0,3471; 0,4684; −0,1213 |
+|   | −0,1673; −0,0793; 0,2465 | 0,1416; 0,0908; −0,2323 | 0,1330; 0,1055; −0,2385 |
+|   | −0,1844; −0,0745; 0,2589 | 0,1783; 0,0905; −0,2688 | 0,1982; 0,1194; −0,3176 |
+[P892] Bảng 3.74: Điểm, xác suất và sai số có trọng số ở epoch 2, mini-batch 2
+[TABLE 74]
+| Mã | D2 | D4 | D6 |
+|   | 0,6667 | 1,0000 | 2,0000 |
+|   | 1,5232; −0,2867; −1,2365 | −0,9658; 1,3938; −0,4280 | 0,2264; 0,6561; −0,8825 |
+|   | 0,8150; 0,1334; 0,0516 | 0,0752; 0,7961; 0,1287 | 0,3488; 0,5361; 0,1151 |
+|   | −0,1233; 0,0889; 0,0344 | 0,0752; −0,2039; 0,1287 | 0,6977; 1,0721; −1,7698 |
+[P894] Bảng 3.75: Đạo hàm, vận tốc và tham số mới ở epoch 2, mini-batch 2
+[TABLE 75]
+| Hệ số | Đạo hàm | Vận tốc | Giá trị mới |
+|   | 0,0712; 0,1591; −0,2303 | 0,0986; −0,1178; 0,0192 | 0,3392; −0,2690; −0,0702 |
+|   | 0,0825; 0,1842; −0,2667 | 0,1997; −0,2414; 0,0417 | 0,6291; −0,6052; −0,0239 |
+|   | 0,1465; 0,1380; −0,2844 | −0,2275; 0,1600; 0,0675 | −0,6427; 0,6189; 0,0238 |
+|   | 0,0917; 0,1833; −0,2750 | 0,1487; −0,1246; −0,0241 | 0,4712; −0,2380; −0,2332 |
+|   | 0,1417; 0,1306; −0,2723 | −0,1462; −0,0413; 0,1874 | −0,4263; 0,0482; 0,3781 |
+|   | 0,1417; 0,1306; −0,2723 | −0,1462; −0,0413; 0,1874 | −0,4263; 0,0482; 0,3781 |
+|   | 0,0615; 0,1705; −0,2320 | 0,1960; −0,0369; −0,1591 | 0,6405; −0,0406; −0,5999 |
+|   | 0,0715; 0,0652; −0,1367 | −0,1560; 0,1992; −0,0432 | −0,4347; 0,6448; −0,2101 |
+|   | 0,1059; 0,0966; −0,2025 | −0,1915; 0,1897; 0,0019 | −0,5387; 0,6581; −0,1194 |
+|   | 0,1829; 0,2631; −0,4460 | 0,0359; −0,0498; 0,0139 | 0,1690; 0,0556; −0,2246 |
+|   | 0,1772; 0,2610; −0,4382 | 0,0719; −0,0490; −0,0228 | 0,2700; 0,0704; −0,3404 |
+[P896] Mất mát của D1 sau epoch 2 là .
+[P897] Bảng 3.76: Xác suất và mất mát trên cả tập train sau epoch 2
+[TABLE 76]
+| Mã |   |   |   |
+| D1 | 0,9334; 0,0433; 0,0233 | 0,0689 | 0,0459 |
+| D2 | 0,9255; 0,0481; 0,0264 | 0,0774 | 0,0516 |
+| D3 | 0,9053; 0,0624; 0,0323 | 0,0995 | 0,0664 |
+| D4 | 0,0346; 0,8047; 0,1607 | 0,2173 | 0,2173 |
+| D5 | 0,1195; 0,8512; 0,0293 | 0,1611 | 0,1611 |
+| D6 | 0,3678; 0,4810; 0,1512 | 1,8892 | 3,7784 |
+[P901] Vì , hàm mục tiêu được coi là có cải thiện.
+#### [P902] Kết quả trung gian đến khi dừng
+[P903] Bảng 3.77: Các mốc thay đổi learning rate và kết thúc huấn luyện
+[TABLE 77]
+| Epoch |  | CE |  |  | Trạng thái |
+| 1 | 0,50000000 | 0,797522 | 0,797528 |  | Cải thiện |
+| 2 | 0,50000000 | 0,720116 | 0,720166 | 0,797428 | Cải thiện |
+| 3 | 0,50000000 | 0,292394 | 0,292530 | 0,720066 | Cải thiện |
+| 49 | 0,50000000 | 0,003273 | 0,005089 | 0,005083 | Giảm  |
+| 55 | 0,10000000 | 0,003211 | 0,005038 | 0,004977 | Giảm  |
+| 60 | 0,02000000 | 0,003188 | 0,005019 | 0,004977 | Giảm  |
+| 65 | 0,00400000 | 0,003179 | 0,005011 | 0,004977 | Giảm  |
+| 70 | 0,00080000 | 0,003176 | 0,005009 | 0,004977 | Giảm  |
+| 75 | 0,00016000 | 0,003175 | 0,005008 | 0,004977 | Giảm  |
+| 80 | 0,00003200 | 0,003174 | 0,005007 | 0,004977 | Giảm  |
+| 85 | 0,00000640 | 0,003174 | 0,005007 | 0,004977 | Giảm  |
+| 90 | 0,00000128 | 0,003174 | 0,005007 | 0,004977 | Dừng |
+[P905] Quá trình huấn luyện dừng ở epoch 90 vì  và không xảy ra phân kỳ. Mô hình dùng  và  của epoch cuối, không khôi phục tham số ở epoch có  tốt nhất.
+[P906] Bảng 3.78: Hệ số của từng đặc trưng và hệ số chặn khi dừng
+[TABLE 78]
+| Đặc trưng | Tích cực | Tiêu cực | Trung lập |
+| Từ “clean” | 1,4028 | −3,2614 | 1,8585 |
+| Từ “great” | 2,8861 | −5,2363 | 2,3501 |
+| Từ “not” | −3,9502 | 3,6819 | 0,2683 |
+| Tỷ lệ từ khen | 2,0238 | −2,4920 | 0,4682 |
+| Tỷ lệ từ chê | −2,7398 | 0,8858 | 1,8540 |
+| Mức lẫn lộn khen chê | −2,7398 | 0,8858 | 1,8540 |
+| Độ cân bằng khen chê | 3,0790 | −2,0274 | −1,0517 |
+| Tỷ lệ từ phủ định | −2,5774 | 3,6327 | −1,0553 |
+| Tỷ lệ phủ định trước từ khen | −3,2432 | 3,8704 | −0,6272 |
+| Độ dài đánh giá | 0,1842 | −0,8564 | 0,6722 |
+| Hệ số chặn   | 0,8110 | −0,2484 | −0,5627 |
+#### [P907] Giải thích cách mô hình tạo ra kết quả đầu ra
+[P908] Ví dụ minh họa là đánh giá ở dòng 10537 của tập validation: “rooms very clean. service was great. wish they had movies to order on cable.” Đánh giá này thuộc lớp Tích cực. Các giá trị đầu vào sau tiền xử lý là:
+[P911] Bỏ các tích bằng 0, điểm của ba lớp là:
+[P918] Điểm lớn nhất là , từ đó tính được xác suất của ba lớp:
+[P922] Mô hình nhỏ dự đoán lớp Tích cực, đúng với thực tế. Mô hình đã chốt cũng dự đoán đúng lớp Tích cực trên cùng đánh giá này.
+[P923] Bảng 3.79: Xác suất ba lớp của mô hình chạy tay và mô hình đã chốt
+[TABLE 79]
+| Mô hình | Tích cực | Tiêu cực | Trung lập |
+| Chạy tay | 0,997185 |   | 0,002815 |
+| Đã chốt | 0,939133 | 0,001637 | 0,059230 |
+[P925] Các kết quả tính tay đã được đối chiếu và khớp với chương trình của đề tài.
+### [P926] Nhận diện đánh giá khẩn với Logistic Regression
+#### [P927] Mô tả dữ liệu đầu vào
+[P928] Task 5 (Cần phản hồi gấp) dùng Logistic Regression trên đặc trưng TF-IDF để nhận diện các đánh giá cần phản hồi gấp. Nhãn bằng 1 nếu đánh giá có 1 sao và bằng 0 nếu có từ 2 sao trở lên. Phần chạy tay sử dụng sáu đánh giá lấy từ tập train, mỗi đánh giá dài từ 5 đến 15 từ, gồm 3 đánh giá 1 sao và 3 đánh giá từ 4 đến 5 sao. Các đánh giá được chọn sao cho sau khi lọc còn đúng bốn từ: “great”, “hotel”, “is” và “not”.
+[P929] Bảng 3.80: Sáu đánh giá train dùng cho phần chạy tay (Task 5)
+[TABLE 80]
+| Mã | Dòng | Nội dung nhận xét | Số từ | Sao | Nhãn |
+| D1 | 14283 | great food- especially the breakfast buffet. pool is nice and service is quick and accomodating. | 15 | 5 | 0 |
+| D2 | 55150 | the hotel was small, old and dirty. i could not wait to check out | 14 | 1 | 1 |
+| D3 | 74304 | very noisy hotel!!!!!next to e.r.,lots of sirens!!!!!!tiny bathroom,not very clean!!!!!! | 10 | 1 | 1 |
+| D4 | 108210 | new lounge is great. friendly staff. soft bed. lots of shopping near by. stay here. | 15 | 5 | 0 |
+| D5 | 137415 | staff is nice, but completely incompetent. would not recommend this hotel. | 11 | 1 | 1 |
+| D6 | 137991 | great location has a starbucks bar has great drinks great service loved it!! | 13 | 4 | 0 |
+[P931] Bảng 3.81: Cấu hình của mô hình đã chốt và mô hình chạy tay (Task 5)
+[TABLE 81]
+| Tham số | Mô hình đã chốt | Chạy tay | Ghi chú |
+| Số đánh giá train | 105.000 | 6 | 3 đánh giá 1 sao và 3 đánh giá từ 4 đến 5 sao |
+| Số từ và cụm từ TF-IDF | 20.000 | 4 | Mẫu nhỏ chỉ còn 4 từ sau khi lọc |
+| Số văn bản tối thiểu chứa từ | 3 | 3 | Giữ nguyên |
+| Số từ tối đa trong một cụm | 2 | 2 | Giữ nguyên |
+| Lấy logarit của tần suất | Có | Có | Giữ nguyên |
+| Đặc trưng văn bản bổ sung | Không | Không | Giữ nguyên |
+| Learning rate   | 0,5 | 0,5 | Giữ nguyên |
+| Cách điều chỉnh learning rate | Thích ứng | Thích ứng | Giữ nguyên |
+| Số epoch tối đa | 200 | 200 | Giữ nguyên, thực tế dừng ở epoch 88 |
+| Batch size | 256 | 3 | Hai lần cập nhật mỗi epoch |
+| Hệ số Momentum   | 0,9 | 0,9 | Giữ nguyên |
+| Tách riêng dữ liệu để dừng sớm | Không | Không | Giữ nguyên |
+| Số epoch chờ | 5 | 5 | Giữ nguyên |
+| Ngưỡng cải thiện (tol) | 0,0001 | 0,0001 | Giữ nguyên |
+| Hệ số chặn | Có | Có | Giữ nguyên |
+| Xáo trộn ở mỗi epoch | Có | Có | Giữ nguyên |
+| Hạt giống ngẫu nhiên | 42 | 42 | Giữ nguyên |
+| Hệ số phạt   | 0,00001 | 0,00001 | Giữ nguyên |
+| Loại phạt | L2 | L2 | Giữ nguyên |
+| Cân bằng lớp | Không | Không | Giữ nguyên |
+| Ngưỡng gắn cờ khẩn   | 0,1366 | 0,1366 | Chọn trên tập validation để recall đạt ít nhất 90% |
+[P933] Các phép tính dùng số chưa làm tròn, nên khi thay số đã hiển thị, chữ số cuối có thể lệch một đơn vị. So với tài liệu môn học, cách cài đặt trong đề tài có thêm Mini-batch Gradient Descent, xáo trộn dữ liệu trước mỗi epoch, Momentum, mức phạt L2 và learning rate thích ứng.
+#### [P934] Tiền xử lý: TF-IDF
+[P935] Gọi  là số lần từ  xuất hiện trong đánh giá  và  là số đánh giá chứa từ . Tần suất được lấy logarit:  khi  và  khi . Với  đánh giá train:
+[P937] Bảng 3.82: Từ vựng còn lại sau khi lọc
+[TABLE 82]
+| Từ | df | Xuất hiện trong | Tổng số lần xuất hiện | idf |
+| “great” | 3 | D1, D4, D6 | 5 | 1,5596 |
+| “hotel” | 3 | D2, D3, D5 | 3 | 1,5596 |
+| “is” | 3 | D1, D4, D5 | 4 | 1,5596 |
+| “not” | 3 | D2, D3, D5 | 3 | 1,5596 |
+[P939] Bảng 3.83: Ma trận TF-IDF của sáu đánh giá
+[TABLE 83]
+| Mã | “great”   | “hotel”   | “is”   | “not”   | Nhãn   |
+| D1 | 0,5085 | 0,0000 | 0,8610 | 0,0000 | 0 |
+| D2 | 0,0000 | 0,7071 | 0,0000 | 0,7071 | 1 |
+| D3 | 0,0000 | 0,7071 | 0,0000 | 0,7071 | 1 |
+| D4 | 0,7071 | 0,0000 | 0,7071 | 0,0000 | 0 |
+| D5 | 0,0000 | 0,5774 | 0,5774 | 0,5774 | 1 |
+| D6 | 1,0000 | 0,0000 | 0,0000 | 0,0000 | 0 |
+[P941] Ví dụ với D2, chỉ có “hotel” và “not” xuất hiện, mỗi từ một lần:
+[P945] Với D6, từ “great” xuất hiện 3 lần và là từ duy nhất thuộc từ vựng:
+#### [P947] Bước 1: Khởi tạo tham số
+[P948] Bốn hệ số, hệ số chặn và các vận tốc đều bắt đầu từ 0:
+[P950] Ở mỗi epoch, sáu đánh giá được xáo trộn rồi chia thành hai mini-batch, mỗi mini-batch có ba đánh giá:
+[P951] Epoch 1: mini-batch 1 gồm D4, D3, D6; mini-batch 2 gồm D5, D2, D1.
+[P952] Epoch 2: mini-batch 1 gồm D3, D5, D1; mini-batch 2 gồm D2, D4, D6.
+#### [P953] Bước 2: Tính điểm và xác suất bằng hàm Sigmoid
+[P955] Epoch 1, mini-batch 1 (D4, D3, D6):
+[P957] Epoch 1, mini-batch 2 (D5, D2, D1) dùng các tham số sau lần cập nhật thứ nhất:
+#### [P960] Bước 3: Tính Cross-entropy nhị phân
+[P961] Cross-entropy nhị phân (BCE) được tính trên toàn bộ  đánh giá train sau mỗi epoch. Xác suất được giới hạn trong đoạn  để tránh lấy logarit của 0:
+#### [P964] Bước 4: Tính đạo hàm theo hệ số và hệ số chặn
+[P965] Gọi  là số đánh giá trong mini-batch . Mức phạt L2 chỉ tác động lên , không tác động lên :
+[P967] Epoch 1, mini-batch 1:
+[P972] Epoch 1, mini-batch 2:
+#### [P979] Bước 5: Cập nhật tham số bằng Momentum
+[P981] Epoch 1, mini-batch 1:
+[P986] Epoch 1, mini-batch 2:
+#### [P991] Bước 6: Tính hàm mục tiêu và điều chỉnh learning rate sau mỗi epoch
+[P993] Hàm mục tiêu được coi là có cải thiện khi , với . Sau 5 epoch liên tiếp không cải thiện,  được chia cho 5 nếu ; ngược lại, quá trình huấn luyện dừng. Bộ đếm trở về 0 khi  cải thiện hoặc khi  giảm.
+[P994] Sau epoch 1, với nhãn thật :
+[P1000] Giá trị này được lưu làm  và bộ đếm bằng 0.
+[P1001] Sau epoch 2, với  và :
+[P1007] Hàm mục tiêu tiếp tục cải thiện nên  và bộ đếm bằng 0.
+#### [P1008] Kết quả trung gian của epoch 2
+[P1009] Bảng 3.84: Điểm, xác suất và sai số của từng đánh giá ở epoch 2
+[TABLE 84]
+| Mini-batch | Mã |   |   |   |   |
+| 1 | D3 | 1 | 0,2470 | 0,5614 | −0,4386 |
+| 1 | D5 | 1 | 0,1165 | 0,5291 | −0,4709 |
+| 1 | D1 | 0 | −0,3305 | 0,4181 | 0,4181 |
+| 2 | D2 | 1 | 0,6884 | 0,6656 | −0,3344 |
+| 2 | D4 | 0 | −0,4577 | 0,3875 | 0,3875 |
+| 2 | D6 | 0 | −0,4586 | 0,3873 | 0,3873 |
+[P1011] Bảng 3.85: Đạo hàm của hai mini-batch ở epoch 2
+[TABLE 85]
+| Mini-batch |   |   |   |   |   |
+| 1 (D3, D5, D1) | 0,0709 | −0,1940 | 0,0294 | −0,1940 | −0,1638 |
+| 2 (D2, D4, D6) | 0,2204 | −0,0788 | 0,0913 | −0,0788 | 0,1468 |
+[P1013] Bảng 3.86: Cập nhật ở epoch 2, mini-batch 1 (Task 5)
+[TABLE 86]
+| Tham số | Giá trị cũ |  cũ | Đạo hàm |  mới | Giá trị mới |
+|   | −0,3083 | −0,1661 | 0,0709 | −0,1849 | −0,4932 |
+|   | 0,2202 | 0,1613 | −0,1940 | 0,2421 | 0,4623 |
+|   | −0,1270 | −0,0681 | 0,0294 | −0,0760 | −0,2030 |
+|   | 0,2202 | 0,1613 | −0,1940 | 0,2421 | 0,4623 |
+|   | −0,0644 | 0,0190 | −0,1638 | 0,0990 | 0,0346 |
+[P1015] Bảng 3.87: Cập nhật ở epoch 2, mini-batch 2 (Task 5)
+[TABLE 87]
+| Tham số | Giá trị cũ |  cũ | Đạo hàm |  mới | Giá trị mới |
+|   | −0,4932 | −0,1849 | 0,2204 | −0,2766 | −0,7698 |
+|   | 0,4623 | 0,2421 | −0,0788 | 0,2573 | 0,7196 |
+|   | −0,2030 | −0,0760 | 0,0913 | −0,1141 | −0,3171 |
+|   | 0,4623 | 0,2421 | −0,0788 | 0,2573 | 0,7196 |
+|   | 0,0346 | 0,0990 | 0,1468 | 0,0157 | 0,0502 |
+#### [P1016] Kết quả trung gian đến khi dừng
+[P1017] Quá trình huấn luyện kéo dài 88 epoch. Ký hiệu  đến  lần lượt là hệ số của “great”, “hotel”, “is” và “not”.
+[P1018] Bảng 3.88: Hàm mục tiêu và learning rate qua từng epoch
+[TABLE 88]
+| Epoch |  | BCE |  |  | Bộ đếm | Ghi chú |
+| 1 | 0,5 | 0,563479 | 0,563480 | 0,563480 | 0 | Cải thiện |
+| 2 | 0,5 | 0,370170 | 0,370179 | 0,370179 | 0 | Cải thiện |
+| 3 | 0,5 | 0,215192 | 0,215220 | 0,215220 | 0 | Cải thiện |
+| 4 | 0,5 | 0,119085 | 0,119144 | 0,119144 | 0 | Cải thiện |
+| 5 | 0,5 | 0,067536 | 0,067635 | 0,067635 | 0 | Cải thiện |
+| 6 | 0,5 | 0,041773 | 0,041915 | 0,041915 | 0 | Cải thiện |
+| 7 | 0,5 | 0,028059 | 0,028244 | 0,028244 | 0 | Cải thiện |
+| 8 | 0,5 | 0,020093 | 0,020320 | 0,020320 | 0 | Cải thiện |
+| 9 | 0,5 | 0,015144 | 0,015408 | 0,015408 | 0 | Cải thiện |
+| 10 | 0,5 | 0,011846 | 0,012144 | 0,012144 | 0 | Cải thiện |
+| … | … | … | … | … | … | … |
+| 87 | 0,00000128 | 0,002569 | 0,003115 | 0,003206 | 4 | Không cải thiện |
+| 88 | 0,00000128 | 0,002569 | 0,003115 | 0,003206 | 5 | Dừng |
+[P1020] Bảng 3.89: Hàm mục tiêu tại các mốc giảm learning rate và khi dừng
+[TABLE 89]
+| Epoch |   | BCE |   | Ghi chú |
+| 1 | 0,5 | 0,563479 | 0,563480 | Cải thiện |
+| 2 | 0,5 | 0,370170 | 0,370179 | Cải thiện |
+| 47 | 0,5 | 0,002685 | 0,003223 | Còn 0,1 |
+| 48 | 0,1 | 0,002667 | 0,003206 |  tốt nhất |
+| 53 | 0,1 | 0,002610 | 0,003153 | Còn 0,02 |
+| 58 | 0,02 | 0,002584 | 0,003129 | Còn 0,004 |
+| 63 | 0,004 | 0,002574 | 0,003120 | Còn 0,0008 |
+| 68 | 0,0008 | 0,002571 | 0,003117 | Còn 0,00016 |
+| 73 | 0,00016 | 0,002569 | 0,003115 | Còn 0,000032 |
+| 78 | 0,000032 | 0,002569 | 0,003115 | Còn 0,0000064 |
+| 83 | 0,0000064 | 0,002569 | 0,003115 | Còn 0,00000128 |
+| 88 | 0,00000128 | 0,002569 | 0,003115 | Dừng |
+[P1022] Bảng 3.90: Tham số tại các mốc giảm learning rate và khi dừng
+[TABLE 90]
+| Epoch |   |   |   |   |   |
+| 1 | −0,3083 | 0,2202 | −0,1270 | 0,2202 | −0,0644 |
+| 2 | −0,7698 | 0,7196 | −0,3171 | 0,7196 | 0,0502 |
+| 47 | −6,3465 | 5,5549 | −2,3441 | 5,5549 | −0,1254 |
+| 48 | −6,3540 | 5,5621 | −2,3454 | 5,5621 | −0,1248 |
+| 53 | −6,3783 | 5,5851 | −2,3503 | 5,5851 | −0,1238 |
+| 58 | −6,3894 | 5,5953 | −2,3526 | 5,5953 | −0,1237 |
+| 63 | −6,3938 | 5,5993 | −2,3536 | 5,5993 | −0,1236 |
+| 68 | −6,3954 | 5,6008 | −2,3539 | 5,6008 | −0,1236 |
+| 73 | −6,3960 | 5,6014 | −2,3540 | 5,6014 | −0,1236 |
+| 78 | −6,3962 | 5,6015 | −2,3541 | 5,6015 | −0,1236 |
+| 83 | −6,3962 | 5,6016 | −2,3541 | 5,6016 | −0,1236 |
+| 88 | −6,3963 | 5,6016 | −2,3541 | 5,6016 | −0,1236 |
+[P1024] Quá trình huấn luyện dừng ở epoch 88 vì bộ đếm bằng 5 và . Do không xảy ra phân kỳ, mô hình dùng tham số của epoch cuối, không khôi phục tham số của epoch có  tốt nhất:  và .
+#### [P1025] Giải thích cách mô hình tạo ra kết quả đầu ra
+[P1026] Khi dự đoán một đánh giá mới, mô hình chuyển văn bản thành vectơ TF-IDF theo từ vựng đã học, tính điểm , đưa qua hàm Sigmoid để được xác suất rồi so với ngưỡng quyết định. Từ có hệ số dương làm  tăng, từ có hệ số âm làm  giảm.
+[P1027] Ví dụ minh họa là đánh giá ở dòng 10537 của tập validation: “rooms very clean. service was great. wish they had movies to order on cable.” Khách cho đánh giá này 5 sao nên nhãn thật là không khẩn. Trong bốn từ của từ vựng, chỉ có “great” xuất hiện một lần:
+[P1031] Ứng dụng gắn cờ khẩn khi xác suất đạt ngưỡng . Mô hình nhỏ cho xác suất  nên kết luận không khẩn, đúng với thực tế. Mô hình đã chốt cho xác suất  trên cùng đánh giá và cũng kết luận đúng là không khẩn.
+#### [P1032] Ghép kết quả của Task 3, Task 4 và Task 5
+[P1033] Kết quả của ba mô hình đã chốt trên cùng đánh giá ở dòng 10537 gồm:
+[P1034] Task 3 (Số sao): Lasso dự đoán 4,5974 sao.
+[P1035] Task 4 (Cảm xúc): Softmax cho xác suất Tiêu cực 0,0016, Trung lập 0,0592 và Tích cực 0,9391, nên cảm xúc là Tích cực.
+[P1036] Task 5 (Cần phản hồi gấp): Logistic cho xác suất , nên đánh giá không khẩn.
+[P1037] Ba kết quả được đối chiếu theo từng điều kiện mâu thuẫn.
+[P1038] Bảng 3.91: Ba điều kiện mâu thuẫn trên đánh giá ở dòng 10537
+[TABLE 91]
+| Điều kiện | Vế thứ nhất | Vế thứ hai | Kết quả |
+| Cảm xúc Tiêu cực và số sao từ 3,5 trở lên | Tích cực: sai | : đúng | Sai |
+| Cảm xúc Tích cực và số sao dưới 2,5 | Tích cực: đúng | : sai | Sai |
+| Cờ khẩn và cảm xúc Tích cực | Không khẩn: sai | Tích cực: đúng | Sai |
+[P1040] Không điều kiện nào được thỏa mãn, nên ba dự đoán không mâu thuẫn với nhau. Các kết quả tính tay và kết quả ghép đã được đối chiếu và khớp với chương trình của đề tài.
+## [P1041] Thuật toán (Algorithm)
+[P1042] Thuật toán gồm hai giai đoạn: huấn luyện trên dữ liệu đã có nhãn và dự đoán cho dữ liệu mới. Random Forest của Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) được huấn luyện bằng cách dựng nhiều cây. Lasso Regression của Task 3 (Số sao), Softmax Regression của Task 4 (Cảm xúc) và Logistic Regression của Task 5 (Cần phản hồi gấp) được huấn luyện bằng Mini-batch Gradient Descent với Momentum. Trong giả mã, dấu  là phép gán.
+### [P1043] Thuật toán huấn luyện
+[P1044] Đầu vào của giai đoạn này là ma trận đặc trưng  và nhãn  của tập train sau tiền xử lý. Có hai cách học. Với Random Forest, một cây được dựng bằng cách chia nút cho đến khi không còn nút nào cần xét. Với Mini-batch Gradient Descent, các hệ số được cập nhật qua nhiều epoch cho đến khi hàm mục tiêu ngừng giảm hoặc đạt số epoch tối đa.
+[P1045] Dựng một cây trong Random Forest. Tại mỗi nút, thuật toán tìm đặc trưng  và ngưỡng  chia các mẫu thành hai nhánh đồng nhất hơn về nhãn. Chất lượng của một cách chia được đo bằng mức giảm độ hỗn tạp:
+[P1046]   (3.3)
+[P1047] Trong đó,  là tập mẫu tại nút,  và  là hai tập con sau khi chia,  là tổng trọng số mẫu của từng tập. Độ hỗn tạp  là Gini hoặc Entropy, tính từ tỷ lệ trọng số  của từng lớp :
+[P1048]   (3.4)
+[P1049] Mức giảm  càng lớn thì cách chia càng tốt.
+[TABLE 92]
+| Thuật toán 1. Dựng một cây trong Random Forest |
+| Đầu vào: Mẫu Bootstrap  có  mẫu,  đặc trưng,  lớp; độ đo ; độ sâu tối đa; số mẫu tối thiểu để chia nút; số mẫu tối thiểu mỗi lá. |
+| Đầu ra: Cây đã huấn luyện. |
+| 01 | Gán mỗi mẫu thuộc lớp  trọng số , với  là số mẫu của lớp . |
+| 02 | . |
+| 03 | Đưa nút gốc chứa toàn bộ mẫu, độ sâu 0, vào ngăn xếp. |
+| 04 | Trong khi ngăn xếp chưa rỗng: |
+| 05 | Lấy nút  ở đỉnh ngăn xếp. |
+| 06 | Nếu  chỉ còn một lớp, đạt độ sâu tối đa hoặc không đủ mẫu để chia: |
+| 07 | Giữ  làm lá và chuyển sang nút tiếp theo. |
+| 08 | Chọn ngẫu nhiên  đặc trưng khác nhau. |
+| 09 | Với mỗi đặc trưng  đã chọn: |
+| 10 | Sắp xếp các mẫu của  theo  tăng dần. |
+| 11 | Với mỗi cặp giá trị liên tiếp  sao cho hai nhánh đều có đủ số mẫu tối thiểu mỗi lá: |
+| 12 | ; tính  khi chia  theo . |
+| 13 | Nếu  lớn hơn mức tốt nhất: lưu . |
+| 14 | Nếu không có cách chia nào với : |
+| 15 | Giữ  làm lá và chuyển sang nút tiếp theo. |
+| 16 | Đưa các mẫu có  sang nút trái, các mẫu còn lại sang nút phải. |
+| 17 | Đưa hai nút con vào ngăn xếp. |
+| 18 | Tại mỗi lá, xác suất của lớp  là , với  là tổng trọng số của lớp  và  là tổng trọng số của lá. |
+| 19 | Trả về cây. |
+[P1051] Trọng số  làm các lớp có tổng trọng số bằng nhau tại nút gốc. Độ hỗn tạp và xác suất tại lá đều tính bằng trọng số, không tính bằng số mẫu.
+[P1052] [HINH]
+[P1053] Hình 3.4: Lưu đồ huấn luyện: (a) dựng một cây trong Random Forest; (b) Mini-batch Gradient Descent
+[P1054] Huấn luyện với Random Forest: Các cây được huấn luyện độc lập và khác nhau nhờ hai yếu tố ngẫu nhiên: mẫu Bootstrap riêng của từng cây và tập đặc trưng được chọn tại từng nút.
+[TABLE 93]
+| Thuật toán 2. Huấn luyện Random Forest |
+| Đầu vào: Tập train  có  mẫu, số cây , cấu hình của cây. |
+| Đầu ra: Rừng gồm  cây. |
+| 01 | Tạo  hạt giống ngẫu nhiên từ random_state. |
+| 02 | Với mỗi cây  (dựng song song): |
+| 03 | Lấy ngẫu nhiên có hoàn lại  mẫu từ tập train làm mẫu Bootstrap. |
+| 04 | Dựng cây  trên mẫu Bootstrap này. |
+| 05 | Trả về rừng gồm  cây. |
+[P1056] Mỗi cây có hạt giống riêng, nên kết quả không phụ thuộc vào thứ tự dựng cây hay số nhân CPU. Cả hai Random Forest đều có 100 cây. Task 1 dùng Entropy, không giới hạn độ sâu và cần ít nhất 7 mẫu mỗi lá. Task 2 dùng Gini, giới hạn độ sâu ở 12 và cần ít nhất 2 mẫu mỗi lá. Số đặc trưng xét tại mỗi nút là 47 trong 144 đặc trưng ở Task 1 và 22 trong 69 đặc trưng ở Task 2.
+[P1057] Huấn luyện các mô hình tuyến tính: Lasso, Softmax và Logistic dùng chung một quy trình. Với mỗi mẫu, mô hình tính , trong đó  là hệ số và  là hệ số chặn. Mục tiêu là tìm  và  làm nhỏ nhất hàm:
+[P1058]   (3.5)
+[P1059] Trong đó,  là hàm mất mát,  là trọng số của mẫu  và  là phần phạt với hệ số . Softmax cân bằng lớp bằng trọng số , với  là số mẫu train,  là số lớp và  là số mẫu của lớp chứa mẫu . Lasso và Logistic dùng . Ký hiệu  là đầu ra của mô hình.
+[P1060] Bảng 3.92: Thành phần của hàm mục tiêu ở ba mô hình tuyến tính
+[TABLE 94]
+| Mô hình | Đầu ra   | Hàm mất mát   | Đạo hàm theo   | Phần phạt   |
+| Lasso |   |   |   | L1:   |
+| Softmax | Softmax của   | Cross-entropy nhiều lớp |   | L2:   |
+| Logistic | Sigmoid của   | Cross-entropy hai lớp |   | L2:   |
+[P1062] Đạo hàm theo  của cả ba mô hình có cùng dạng , nên có thể viết chung một thuật toán.
+[TABLE 95]
+| Thuật toán 3. Huấn luyện bằng Mini-batch Gradient Descent với Momentum |
+| Đầu vào: Tập train ; learning rate ; hệ số Momentum ; hệ số phạt ; cỡ batch; số epoch tối đa; ngưỡng cải thiện tol; số epoch chờ . |
+| Đầu ra: Hệ số  và hệ số chặn . |
+| 01 | Chuẩn bị nhãn: Lasso chuẩn hóa z-score; Logistic mã hóa thành 0 và 1; Softmax mã hóa One-hot. |
+| 02 | Gán trọng số  cho từng mẫu. |
+| 03 | ; ; ; ; ; đếm . |
+| 04 | Với mỗi epoch, cho đến số epoch tối đa: |
+| 05 | Xáo trộn tập train và chia thành các batch. |
+| 06 | Với mỗi batch  có trọng số : |
+| 07 | Tính đầu ra  từ . |
+| 08 | , nhân từng dòng của  với trọng số của mẫu. |
+| 09 | ; . |
+| 10 | Nếu dùng phạt L2: . |
+| 11 | ; . |
+| 12 | ; . |
+| 13 | Nếu dùng phạt L1:  với mỗi hệ số . |
+| 14 | Tính  trên toàn bộ tập train. |
+| 15 | Nếu  phân kỳ: khôi phục ,  tốt nhất đã lưu và dừng. |
+| 16 | Nếu : ; lưu , ; đếm . |
+| 17 | Ngược lại: tăng biến đếm thêm 1. |
+| 18 | Nếu đếm : |
+| 19 | Nếu dùng learning rate thích ứng và : ; đếm . |
+| 20 | Ngược lại: dừng huấn luyện. |
+| 21 | Với Lasso, đổi  và  về đơn vị sao. |
+| 22 | Trả về  và . |
+[P1064] Momentum cộng một phần của bước cập nhật trước vào bước hiện tại, giúp giảm dao động giữa các batch. Soft-thresholding áp dụng cho Lasso: hệ số có trị tuyệt đối không vượt quá  được đưa về đúng 0. Hệ số chặn không bị phạt.
+[P1065] Lasso giữ learning rate cố định, còn Softmax và Logistic dùng learning rate thích ứng. Khi dừng do hàm mục tiêu không còn cải thiện hoặc khi hết số epoch, mô hình giữ trọng số của epoch cuối. Bộ trọng số tốt nhất đã lưu chỉ được dùng khi hàm mục tiêu phân kỳ.
+[P1066] Tính các thông số sau huấn luyện: Để ra quyết định, hệ thống cần thêm bộ hiệu chỉnh xác suất cho hai Random Forest, hai ngưỡng rủi ro cho Task 1 và ngưỡng khẩn cho Task 5. Các thông số này được tính trên tập validation, trong khi mô hình đã huấn luyện được giữ nguyên.
+[P1067] Trọng số cân bằng lớp làm xác suất thô  của Random Forest lệch khỏi tỷ lệ thật. Sigmoid Calibration sửa độ lệch này bằng hàm:
+[P1068]   (3.6)
+[P1069] Hai tham số  và  được học từ nhãn thật của tập validation. Với Task 2, mỗi lớp có một cặp ,  riêng, sau đó ba xác suất được chia cho tổng của chúng để có tổng bằng 1.
+[TABLE 96]
+| Thuật toán 4. Tính các thông số sau huấn luyện |
+| Đầu vào: Mô hình đã huấn luyện của Task 1, Task 2 và Task 5; tập validation. |
+| Đầu ra: Bộ hiệu chỉnh của Task 1 và Task 2; ngưỡng rủi ro Thấp , ngưỡng rủi ro Cao ; ngưỡng khẩn . |
+| 01 | Học ,  cho xác suất hủy của Task 1 trên các đơn validation. |
+| 02 | Học ,  cho từng lớp của Task 2 trên các đơn validation đã hủy. |
+| 03 |  xác suất hủy đã hiệu chỉnh của các đơn validation. |
+| 04 |  giá trị  lớn nhất sao cho các đơn có  có tỷ lệ hủy không quá 7%. |
+| 05 |  giá trị  nhỏ nhất sao cho các đơn có  có tỷ lệ hủy ít nhất 80%. |
+| 06 | Sắp xác suất khẩn của  đánh giá validation thực sự khẩn theo thứ tự giảm dần. |
+| 07 |  giá trị ở vị trí . |
+| 08 | Trả về bộ hiệu chỉnh và các ngưỡng , , . |
+[P1071] Cách chọn  này cho ngưỡng lớn nhất vẫn phát hiện được ít nhất 90% đánh giá khẩn trên tập validation.
+### [P1072] Thuật toán dự đoán cho dữ liệu mới
+[P1073] Khi dự đoán, hệ thống không học lại tham số nào; dữ liệu mới đi qua đúng pipeline đã lưu. Kết quả được tính riêng cho từng mô hình, sau đó được ghép lại theo từng chức năng.
+[TABLE 97]
+| Thuật toán 5. Dự đoán cho một mẫu mới |
+| Đầu vào: Mẫu mới và pipeline đã huấn luyện. |
+| Đầu ra: Xác suất từng lớp hoặc số sao dự đoán. |
+| 01 |  kết quả biến đổi đặc trưng của mẫu qua pipeline. |
+| 02 | Nếu mô hình là Random Forest: |
+| 03 | Với mỗi cây : |
+| 04 | Đi từ nút gốc đến lá: sang trái nếu , ngược lại sang phải. |
+| 05 |  xác suất các lớp tại lá. |
+| 06 |  (Soft Voting). |
+| 07 | Trả về  sau khi hiệu chỉnh bằng Sigmoid Calibration. |
+| 08 | . |
+| 09 | Lasso: trả về . |
+| 10 | Logistic: trả về xác suất khẩn . |
+| 11 | Softmax: trả về  với từng lớp . |
+[P1075] Dự đoán hủy phòng: Kết quả của Task 1 và Task 2 được ghép trên cùng một đơn. Cách ghép này dùng cho cả một đơn và một tệp nhiều đơn.
+[TABLE 98]
+| Thuật toán 6. Dự đoán hủy phòng cho một hoặc nhiều đơn |
+| Đầu vào: Các đơn đặt phòng; Random Forest đã hiệu chỉnh của Task 1 và Task 2; ngưỡng , . |
+| Đầu ra: Các đơn kèm kết quả dự đoán, mức rủi ro và việc nên làm. |
+| 01 | Chuẩn hóa mã và tính các đặc trưng suy ra của từng đơn. |
+| 02 | Với mỗi đơn: |
+| 03 |  xác suất hủy của Task 1. |
+| 04 |  xác suất ba lớp Sát ngày, Sớm, Vừa của Task 2. |
+| 05 | Có hủy  đúng nếu . |
+| 06 | Thời điểm hủy  lớp có xác suất lớn nhất trong . |
+| 07 | . |
+| 08 | Tiền nguy cơ mất , với  là giá mỗi đêm và  là số đêm;  nếu cọc là Non Refund. |
+| 09 | Mức rủi ro  Cao nếu ; Thấp nếu ; còn lại là Trung bình. |
+| 10 | Nếu rủi ro Thấp: không cần hành động. |
+| 11 | Nếu rủi ro Trung bình: gửi email hoặc SMS nhắc xác nhận. |
+| 12 | Nếu rủi ro Cao: |
+| 13 | Cọc Non Refund: gọi điện xác nhận, chuẩn bị bán lại phòng. |
+| 14 | Ngược lại, nếu thời điểm hủy là Sát ngày: đề nghị đặt cọc, gọi điện xác nhận trước ngày đến. |
+| 15 | Còn lại: gọi điện xác nhận sớm, đề nghị đặt cọc. |
+| 16 | Sắp xếp các đơn theo  giảm dần và trả về danh sách. |
+[P1077] Danh sách được xếp theo tiền nguy cơ mất, không theo xác suất hủy. Một đơn có xác suất hủy cao vẫn có thể đứng sau đơn khác nếu giá trị đơn nhỏ hoặc khả năng hủy sát ngày thấp.
+[P1078] Phân tích đánh giá: Ba mô hình được chạy trên cùng một đánh giá, sau đó ba kết quả được đối chiếu với nhau.
+[TABLE 99]
+| Thuật toán 7. Phân tích một hoặc nhiều đánh giá |
+| Đầu vào: Các đánh giá tiếng Anh; mô hình của Task 3, Task 4 và Task 5; ngưỡng khẩn . |
+| Đầu ra: Số sao, cảm xúc, mức khẩn, cờ khẩn và lý do mâu thuẫn của từng đánh giá. |
+| 01 | Chuẩn hóa văn bản: chuyển về chữ thường, sửa ký tự lỗi, đưa các dạng phủ định về “not”. |
+| 02 | Với mỗi đánh giá: |
+| 03 | Số sao  dự đoán của Lasso. |
+| 04 | Cảm xúc  lớp có xác suất lớn nhất của Softmax. |
+| 05 |  xác suất khẩn của Logistic; cờ khẩn  đúng nếu . |
+| 06 | Nếu cảm xúc là Tiêu cực và : |
+| 07 | Lý do mâu thuẫn  số sao cao nhưng cảm xúc tiêu cực. |
+| 08 | Ngược lại, nếu cảm xúc là Tích cực và : |
+| 09 | Lý do mâu thuẫn  số sao thấp nhưng cảm xúc tích cực. |
+| 10 | Ngược lại, nếu có cờ khẩn và cảm xúc là Tích cực: |
+| 11 | Lý do mâu thuẫn  cần phản hồi gấp nhưng cảm xúc tích cực. |
+| 12 | Ngược lại: lý do mâu thuẫn để trống. |
+| 13 | Trả về kết quả theo thứ tự đánh giá đầu vào. |
+[P1080] Chênh lệch một bậc, ví dụ 3,6 sao và cảm xúc Trung lập, không bị coi là mâu thuẫn. Khi có mâu thuẫn, ba kết quả được giữ nguyên để nhân viên đối chiếu với văn bản. Cờ khẩn chỉ phụ thuộc vào xác suất  và ngưỡng , không phụ thuộc vào số sao hay cảm xúc dự đoán.
