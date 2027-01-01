@@ -70,8 +70,13 @@ for f in sorted(glob.glob(os.path.join(D, '*.md'))):
     if f.endswith('QUY_UOC.md'):
         continue
     rows = []
+    bo = False  # bỏ mục 'Phạm vi đã kiểm' (ghi chú quá trình rà soát)
     for line in open(f, encoding='utf-8').read().split('\n') + ['']:
         line = line.rstrip()
+        if line.startswith('#'):
+            bo = 'Phạm vi đã kiểm' in line
+        if bo:
+            continue
         if line.startswith('|'):
             cells = [c.strip() for c in line.strip('|').split('|')]
             if not all(re.fullmatch(r':?-+:?', c) for c in cells):
