@@ -1,0 +1,312 @@
+[P291|Heading 1] MÔ HÌNH TRIỂN KHAI/ĐỀ XUẤT
+[P292|Heading 2] Kiến trúc tổng thể
+[P293|Heading 3] Sơ đồ kiến trúc
+[P294|Normal] Hệ thống có hai chức năng: Dự đoán hủy phòng và Phân tích đánh giá. Hai nguồn dữ liệu không có khóa chung để ghép một nhận xét với một đơn đặt phòng cụ thể. Mỗi chức năng là một luồng xử lý độc lập, từ dữ liệu nhập vào đến kết quả hiển thị cho nhân viên khách sạn.
+[P295|Hinh] [ẢNH media/image164.png]
+[P296|Caption] Hình 3.1: Kiến trúc sáu tầng của hai chức năng khi dự đoán
+[P297|Heading 3] Các thành phần chính
+[P298|Normal] Kiến trúc tách các phép biến đổi đã học khi huấn luyện khỏi các quy tắc nghiệp vụ. Tầng biến đổi đặc trưng và tầng mô hình được lưu chung thành một chuỗi xử lý, gọi là pipeline, riêng cho từng task. Tầng hậu xử lý nhận kết quả của các pipeline thuộc cùng chức năng.
+[P299|Caption] Bảng 3.1: Đầu vào, nhiệm vụ và kết quả của từng tầng
+[BẢNG 2]
+  | Tầng | Nhiệm vụ | Kết quả
+  | Dữ liệu gốc | Nhận dữ liệu nhập trực tiếp hoặc đọc tệp CSV | Đơn đặt phòng hoặc nhận xét tiếng Anh
+  | Tiền xử lý | Chuẩn hóa mã, tính đặc trưng của đơn hoặc chuẩn hóa văn bản | Các trường của đơn hoặc văn bản đã làm sạch
+  | Biến đổi đặc trưng | Mã hóa biến phân loại, giữ nguyên biến số hoặc biểu diễn văn bản bằng TF-IDF và thống kê văn bản | Ma trận đặc trưng của từng task
+  | Mô hình | Ước tính xác suất các lớp hoặc hồi quy số sao | Xác suất hoặc số sao dự đoán
+  | Hậu xử lý | Hiệu chỉnh xác suất của Task 1 và Task 2, áp dụng ngưỡng và đối chiếu dự đoán | Kết luận có hủy, thời điểm hủy, khả năng hủy sát ngày, mức rủi ro, tiền nguy cơ mất, việc nên làm; hoặc số sao, cảm xúc, cờ khẩn và cảnh báo mâu thuẫn
+  | Ứng dụng | Hiển thị từng kết quả hoặc sắp xếp danh sách | Chi tiết một mẫu hoặc danh sách theo thứ tự ưu tiên
+[P300|Normal] Bốn thuật toán được dùng để huấn luyện năm mô hình riêng cho năm task. Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) với hai nhãn và hai cấu hình khác nhau. Task 1 học trên cả đơn hủy và đơn không hủy. Task 2 chỉ học trên đơn đã hủy.
+[P301|Caption] Bảng 3.2: Nhãn, mô hình và đầu ra của từng task
+[BẢNG 3]
+  | Task | Nhãn | Mô hình | Số đặc trưng | Đầu ra
+  | Task 1: Có hủy không | is_canceled | Random Forest | 144 | Xác suất hủy
+  | Task 2: Thời điểm hủy | cancel_timing | Random Forest | 69 | Xác suất Sớm, Vừa, Sát ngày nếu hủy
+  | Task 3: Số sao | Rating | Lasso Regression | 10.004 | Số thực từ 1 đến 5
+  | Task 4: Cảm xúc | sentiment | Softmax Regression | 20.007 | Xác suất Tiêu cực, Trung lập, Tích cực
+  | Task 5: Cần phản hồi gấp | urgent | Logistic Regression | 20.000 | Xác suất cần phản hồi gấp
+[P302|Heading 3] Luồng dữ liệu
+[P303|Normal] Luồng đơn đặt phòng.
+[P304|Danh so] Hệ thống chuẩn hóa mã bữa ăn và quốc gia, tính tổng số đêm, tổng số khách, các thông tin lịch, mã đại lý và các cờ trẻ em, đại lý, công ty. Một số giá trị khác như giá mỗi khách, tổng tiền và tỷ lệ hủy trước đây cũng được tính nhưng không nằm trong các cấu hình đã chốt. Khi kiểm tra một đơn nhập trực tiếp, sáu trường ít thay đổi, như số em bé, khách quen và số lần sửa đơn, được đặt bằng 0.
+[P305|Danh so] Hai pipeline cùng nhận dữ liệu của đơn. Mỗi pipeline chọn và mã hóa các trường theo cấu hình riêng.
+[P306|Danh so] Ứng dụng dự đoán có hủy khi xác suất hủy đã hiệu chỉnh từ 0,5 trở lên. Thời điểm hủy là lớp có xác suất đã hiệu chỉnh cao nhất trong ba lớp của Task 2 và luôn được hiểu theo điều kiện khách hủy đơn.
+[P307|Danh so] Khi xử lý tệp CSV, ứng dụng chỉ hiển thị các đơn có ngày đến sau ngày được chọn và xếp theo tiền nguy cơ mất giảm dần. Nhân viên có thể xuất danh sách ra tệp CSV.
+[P308|Normal] Luồng đánh giá.
+[P309|Danh so] Hệ thống chuyển nhận xét về chữ thường, sửa ký tự lỗi và thống nhất cách viết phủ định. Khi kiểm tra một đánh giá, ứng dụng báo không phân tích được nếu không nhận ra từ nào trong bộ từ vựng của Task 4.
+[P310|Danh so] Ba pipeline nhận cùng văn bản đã chuẩn hóa. Task 3 và Task 4 bổ sung thống kê văn bản vào biểu diễn TF-IDF. Task 5 chỉ dùng TF-IDF.
+[P311|Danh so] Pipeline của Task 3 giới hạn số sao dự đoán trong đoạn từ 1 đến 5. Ứng dụng lấy cảm xúc có xác suất cao nhất và gắn cờ khẩn khi xác suất của Task 5 đạt ngưỡng 0,1366.
+[P312|Danh so] Với một nhận xét, ứng dụng hiển thị tối đa 10 từ khóa hoặc đặc điểm có đóng góp lớn nhất theo giá trị tuyệt đối vào số sao. Với tệp CSV, ứng dụng xếp nhận xét theo mức khẩn giảm dần và cho phép lọc riêng các đánh giá cần phản hồi gấp.
+[P313|Heading 3] Mối quan hệ giữa các thành phần
+[P314|Normal] Khả năng hủy sát ngày và tiền nguy cơ mất: Task 1 ước tính xác suất hủy . Task 2 ước tính xác suất  để đơn thuộc lớp Sát ngày với điều kiện khách hủy đơn. Từ hai xác suất đã hiệu chỉnh, hệ thống tính khả năng hủy sát ngày:
+[P315|Cong thuc so] (3.1)
+[P316|Normal] Phép tính vẫn dùng  khi lớp có xác suất cao nhất là Sớm hoặc Vừa. Việc ước tính doanh thu dựa trên giả định phòng hủy Sớm hoặc Vừa vẫn bán lại được. Với giá mỗi đêm  và số đêm lưu trú , tiền nguy cơ mất của đơn không thuộc loại cọc Non Refund là:
+[P317|Cong thuc so] (3.2)
+[P318|Normal] Với loại cọc Non Refund, ứng dụng đặt  nhưng vẫn xếp mức rủi ro của đơn theo .
+[P319|Normal] Mức rủi ro và việc nên làm: Ứng dụng xếp mức Thấp khi , mức Cao khi  và mức Trung bình khi  nằm giữa hai ngưỡng. Hai ngưỡng này được xác định trên tập validation khi chốt mô hình. Với mức Cao, quy tắc về loại cọc được xét trước quy tắc về thời điểm hủy.
+[P320|Caption] Bảng 3.3: Việc nên làm theo mức rủi ro của đơn
+[BẢNG 4]
+  | Rủi ro | Điều kiện bổ sung | Việc nên làm
+  | Thấp | Mọi trường hợp | Không cần hành động
+  | Trung bình | Mọi trường hợp | Gửi email hoặc SMS nhắc xác nhận
+  | Cao | Cọc Non Refund | Gọi điện xác nhận, chuẩn bị bán lại phòng
+  | Cao | Cọc khác, dự đoán Sát ngày | Đề nghị đặt cọc, gọi điện xác nhận trước ngày đến
+  | Cao | Cọc khác, dự đoán Sớm hoặc Vừa | Gọi điện xác nhận sớm, đề nghị đặt cọc
+[P321|Normal] Đối chiếu kết quả phân tích đánh giá: Ba pipeline dự đoán độc lập. Ứng dụng kiểm tra lần lượt ba điều kiện mâu thuẫn:
+[P322|Danh so] Cảm xúc Tiêu cực nhưng số sao dự đoán từ 3,5 trở lên.
+[P323|Danh so] Cảm xúc Tích cực nhưng số sao dự đoán dưới 2,5.
+[P324|Danh so] Đánh giá cần phản hồi gấp nhưng cảm xúc Tích cực.
+[P325|Normal] Ứng dụng hiển thị lý do đầu tiên thỏa điều kiện để nhân viên đọc lại nhận xét và giữ nguyên cả ba kết quả dự đoán.
+[P326|Heading 2] Các bước triển khai
+[P327|Normal] Quy trình triển khai gồm mười bước. Năm bước đầu xử lý riêng đơn đặt phòng và đánh giá. Từ khâu huấn luyện, mỗi task được thực hiện theo cùng một quy trình. Khi cần thử cấu hình khác, quy trình quay lại khâu biến đổi đặc trưng và giữ nguyên cách chia tập.
+[P328|Normal] Khâu đánh giá trên tập test và khâu đưa mô hình vào ứng dụng cùng sử dụng các pipeline đã chốt. Sau khi hiệu chỉnh xác suất và chọn ngưỡng trên tập validation, năm mô hình đã chốt được đánh giá độc lập một lần trên tập test để kiểm tra khả năng tổng quát hóa. Ứng dụng nạp trực tiếp chính các mô hình này để dự đoán trên dữ liệu mới.
+[P329|Hinh] [ẢNH media/image177.png]
+[P330|Caption] Hình 3.2: Quy trình triển khai từ dữ liệu gốc đến đánh giá độc lập và ứng dụng
+[P331|Heading 3] Bước 1: Thu thập dữ liệu và xác định bài toán
+[P332|Normal] Bộ Hotel Booking Demand [1], [2] có 119.390 dòng và 32 cột. Mỗi dòng là một đơn của City Hotel hoặc Resort Hotel, với ngày đến từ 01/07/2015 đến 31/08/2017. Dữ liệu đánh giá gồm 150.000 nhận xét tiếng Anh, lấy mẫu phân tầng theo số sao từ bộ Hotel Reviews [3]. Mỗi dòng có nội dung Review và số sao Rating.
+[P333|Normal] Năm task thuộc ba loại bài toán:
+[P334|Gach dau dong] Phân loại nhị phân: Task 1 (Có hủy không) và Task 5 (Cần phản hồi gấp).
+[P335|Gach dau dong] Phân loại ba lớp: Task 2 (Thời điểm hủy) và Task 4 (Cảm xúc).
+[P336|Gach dau dong] Hồi quy: Task 3 (Số sao).
+[P337|Heading 3] Bước 2: Phân tích khám phá dữ liệu (EDA)
+[P338|Normal] Trước hết, dữ liệu gốc được kiểm tra số dòng, giá trị thiếu và dòng trùng. Các thống kê về quan hệ giữa đặc trưng và nhãn chỉ tính trên phần dữ liệu thuộc tập train. Trong 16.792 đơn hủy của tập train, lớp Sớm có 8.985 đơn, lớp Vừa có 4.493 đơn và lớp Sát ngày có 3.314 đơn.
+[P339|Hinh] [ẢNH media/image178.png]
+[P340|Caption] Hình 3.3: Phân bố thời điểm hủy của các đơn đã hủy trong tập train
+[P341|Normal] Trung vị số ngày đặt trước của ba lớp Sớm, Vừa và Sát ngày lần lượt là 130, 35 và 18 ngày. Tỷ lệ hủy cũng thay đổi theo khoảng thời gian đặt trước (lead_time).
+[P342|Caption] Bảng 3.4: Phát hiện từ EDA và cách xử lý dữ liệu
+[BẢNG 5]
+  | Dữ liệu | Phát hiện | Cách xử lý
+  | Đơn | 31.994 dòng trùng trên cả 32 cột (26,8%) | Bỏ dòng trùng trước khi loại cột
+  | Đơn | 185 đơn vi phạm ít nhất một điều kiện: từ 1 đến 5 khách, giá mỗi đêm từ 0 đến 1.000 | Loại các đơn này khỏi dữ liệu huấn luyện và đánh giá
+  | Đơn | 5.650 đơn giống đơn khác ở mọi đặc trưng cơ bản | Giữ các đơn có cùng đặc trưng cơ bản trong cùng một tập
+  | Đơn | Tỷ lệ hủy là 7,1% khi thiếu quốc gia và 35,6% với mã PRT | Gán Unknown cho quốc gia bị thiếu, không thay bằng PRT
+  | Đơn | Tỷ lệ hủy là 8,2% khi đặt trước từ 0 đến 7 ngày và 41,9% khi đặt trước trên 365 ngày | Giữ lead_time cho cả hai task
+  | Đơn | Không có đơn nào yêu cầu chỗ đỗ xe bị hủy trên tập train | Loại trường này vì có dấu hiệu được ghi lúc khách đến và giá trị có thể thay đổi sau khi đặt
+  | Đánh giá | Tỷ lệ khẩn là 8,7% khi có từ “not” và 2,3% khi không có từ này | Chuẩn hóa dạng phủ định và giữ “not” khi tách từ
+  | Đánh giá | Chỉ 9.707 trong 150.000 đánh giá có 1 sao (6,5%) | Phân tầng theo số sao và đánh giá Task 5 bằng PR-AUC
+[P343|Heading 3] Bước 3: Tiền xử lý dữ liệu
+[P344|Normal] Bước đầu là làm sạch. Hệ thống loại dòng trùng trên bảng đơn gốc, gộp mã bữa ăn Undefined vào SC và điền Unknown cho quốc gia bị thiếu. Khi tính số khách, hệ thống coi số trẻ em bị thiếu là 0. Sau khi loại các đơn không hợp lệ, dữ liệu còn 87.211 đơn, trong đó có 23.993 đơn hủy.
+[P345|Normal] Văn bản được chuyển về chữ thường, loại ký tự lỗi và chuẩn hóa khoảng trắng. Các dạng “didn't” và “didnt” cùng chuyển thành “did not”. Hệ thống loại nhận xét rỗng sau chuẩn hóa.
+[P346|Normal] Tiếp đến là tạo nhãn. Task 2 chỉ có nhãn khi đơn đã hủy. Với đánh giá, cùng một số sao gốc xác định cả ba nhãn. Đánh giá 2 sao có cảm xúc Tiêu cực nhưng không mang nhãn khẩn.
+[P347|Caption] Bảng 3.5: Quy tắc tạo nhãn
+[BẢNG 6]
+  | Task | Quy tắc
+  | 1. Có hủy không | is_canceled bằng 1 nếu hủy, kể cả khách không đến; bằng 0 nếu không hủy
+  | 2. Thời điểm hủy | cancel_timing tính theo số ngày từ lúc hủy đến ngày đến. Sớm: trên 30 ngày; Vừa: 8 đến 30 ngày; Sát ngày: từ 7 ngày trở xuống hoặc khách không đến
+  | 3. Số sao | Rating nhận giá trị từ 1 đến 5
+  | 4. Cảm xúc | sentiment: 1 hoặc 2 sao là Tiêu cực, 3 sao là Trung lập, 4 hoặc 5 sao là Tích cực
+  | 5. Cần phản hồi gấp | urgent bằng 1 nếu đánh giá có 1 sao, bằng 0 trong các trường hợp còn lại
+[P348|Normal] Bước tiếp theo là tạo đặc trưng. Các quy tắc tạo đặc trưng chỉ cần dữ liệu của từng mẫu và từ điển cố định. Hệ thống tạo các cột suy ra của đơn trước khi chia tập. Với đánh giá, pipeline tính các thống kê trên từng nhận xét đã chuẩn hóa để dùng cùng quy tắc khi huấn luyện và dự đoán.
+[P349|Caption] Bảng 3.6: Đặc trưng tính theo quy tắc cố định
+[BẢNG 7]
+  | Dữ liệu | Đặc trưng | Cách tính
+  | Đơn | Lưu trú và khách | Cộng số đêm trong tuần và cuối tuần; cộng số người lớn, trẻ em và trẻ sơ sinh; ghi nhận có trẻ em hoặc trẻ sơ sinh
+  | Đơn | Kênh đặt | Kiểm tra sự hiện diện của mã đại lý và mã công ty; chuyển mã đại lý thành biến phân loại
+  | Đơn | Lịch | Tính ngày đặt bằng ngày đến trừ lead_time; xác định thứ của ngày đặt và ngày đến
+  | Đánh giá | Khen và chê | Tính tỷ lệ từ khen, tỷ lệ từ chê, mức lẫn lộn và độ cân bằng giữa lời khen và lời chê theo từ điển [4], [5]
+  | Đánh giá | Phủ định và độ dài | Tính tỷ lệ từ phủ định, tỷ lệ từ phủ định có từ khen trong hai từ tiếp theo và  với  là số từ
+[P350|Normal] Task 1 dùng thêm mã đại lý và các đặc trưng lịch gồm thứ của ngày đặt, thứ của ngày đến, tuần đến trong năm và số đêm cuối tuần. Task 2 chỉ dùng các đặc trưng cơ bản. Task 3 dùng bốn thống kê khen và chê. Task 4 dùng cả bảy thống kê văn bản. Task 5 không dùng thống kê bổ sung.
+[P351|Normal] Về loại cột rò rỉ, các trường reservation_status, reservation_status_date và assigned_room_type có thể tiết lộ kết quả của đơn. Các trường booking_changes, days_in_waiting_list và required_car_parking_spaces phản ánh trạng thái cuối của đơn. Cả sáu trường đều nằm ngoài tập đặc trưng dự đoán. Hai cột gốc agent và company cũng được loại sau khi đã chuyển thành cờ có đại lý, mã đại lý và cờ có công ty. Với đánh giá, đầu vào của ba task chỉ có nội dung nhận xét, không có Rating.
+[P352|Heading 3] Bước 4: Chia tập train, validation và test
+[P353|Normal] Tỷ lệ chia là 70% cho tập train, 15% cho tập validation và 15% cho tập test, với random_state bằng 42. Các task trên cùng nguồn dữ liệu dùng chung một lần chia.
+[P354|Gach dau dong] Đơn đặt phòng: các đơn giống nhau ở mọi đặc trưng cơ bản có cùng một dòng đại diện. Hệ thống phân tầng các dòng đại diện theo bốn lớp Không hủy, Sớm, Vừa và Sát ngày, rồi gán từng đơn vào cùng tập với dòng đại diện. Ba tập lần lượt có 61.051, 13.090 và 13.070 đơn. Task 2 chỉ lấy 16.792, 3.600 và 3.601 đơn đã hủy tương ứng.
+[P355|Gach dau dong] Đánh giá: hệ thống phân tầng theo Rating. Ba tập lần lượt có 105.000, 22.500 và 22.500 đánh giá.
+[P356|Heading 3] Bước 5: Biến đổi đặc trưng
+[P357|Normal] Mỗi pipeline chỉ học các tham số biến đổi trên tập train của task tương ứng. Khi xử lý tập validation, tập test hoặc dữ liệu mới, pipeline dùng lại các tham số này.
+[P358|Caption] Bảng 3.7: Các phép biến đổi học trên tập train
+[BẢNG 8]
+  | Task | Phép biến đổi | Phần học từ tập train
+  | 1 và 2 | One-hot Encoding cho biến phân loại; gộp mã quốc gia ít gặp ở cả hai task và mã đại lý ít gặp ở Task 1 | Danh mục và các mã được giữ riêng
+  | 3, 4 và 5 | TF-IDF cho từ đơn và cụm hai từ | Từ vựng và trọng số IDF
+  | 3 và 4 | Chia từng thống kê văn bản cho hệ số riêng, giới hạn kết quả trong đoạn từ −1 đến 1 | Phân vị 99% của giá trị tuyệt đối từng cột; dùng 1 nếu phân vị bằng 0
+[P359|Normal] Hai Random Forest giữ nguyên các biến số. Với quốc gia và đại lý, mã mới được gộp vào danh mục ít gặp nếu danh mục này tồn tại. Nếu không có danh mục này, các cột mã hóa của biến đó đều bằng 0. Các biến phân loại còn lại cũng nhận dãy số 0 khi gặp mã mới.
+[P360|Normal] Task 3 dùng tần suất từ gốc. Task 4 và Task 5 thay tần suất dương  bằng  trước khi nhân với IDF. Chuẩn hóa z-score chỉ áp dụng cho nhãn số sao khi huấn luyện Task 3. Sau huấn luyện, hệ số hồi quy được chuyển về thang đo số sao ban đầu.
+[P361|Heading 3] Bước 6: Huấn luyện mô hình
+[P362|Normal] Mỗi lần huấn luyện sử dụng một cấu hình xác định của bộ biến đổi và mô hình. Trình tự thực hiện gồm:
+[P363|Danh so] Huấn luyện Dummy trên tập train để tạo baseline cho từng task.
+[P364|Danh so] Với Task 1 và Task 2, dựng từng cây trên một mẫu Bootstrap. Mỗi nút xét một tập con đặc trưng chọn ngẫu nhiên. Random Forest tổng hợp xác suất của các cây bằng Soft Voting.
+[P365|Danh so] Với Task 3, Task 4 và Task 5, cập nhật trọng số bằng Mini-batch Gradient Descent kết hợp Momentum. Lasso Regression dùng phạt L1. Softmax Regression và Logistic Regression dùng phạt L2.
+[P366|Danh so] Tính các chỉ số trên tập train để đối chiếu với tập validation.
+[P367|Danh so] Lưu pipeline, cấu hình, chỉ số và nhật ký của lần huấn luyện.
+[P368|Normal] Task 1, Task 2 và Task 4 dùng trọng số lớp để xử lý mất cân bằng. Với ba mô hình văn bản, cấu hình đã chốt giữ trọng số của epoch cuối khi dừng bình thường. Chỉ khi hàm mục tiêu phân kỳ, thuật toán mới khôi phục bộ trọng số tốt nhất đã lưu.
+[P369|Heading 3] Bước 7: Đánh giá trên tập validation và tinh chỉnh
+[P370|Normal] Các cấu hình của cùng một task được so sánh trên cùng tập validation. Bước này sử dụng xác suất chưa hiệu chỉnh. Các chỉ số cần nhãn nhị phân dùng ngưỡng 0,5.
+[P371|Caption] Bảng 3.8: Chỉ số chính dùng để so sánh cấu hình
+[BẢNG 9]
+  | Task | Chỉ số chính | Ý nghĩa
+  | 1. Có hủy không | F1 | Cân bằng precision và recall của lớp Hủy
+  | 2. Thời điểm hủy và 4. Cảm xúc | macro-F1 | Tính trung bình F1 của ba lớp với trọng số bằng nhau
+  | 3. Số sao | MAE | Đo sai số tuyệt đối trung bình theo đơn vị sao
+  | 5. Cần phản hồi gấp | PR-AUC | Đánh giá quan hệ giữa precision và recall của lớp khẩn qua nhiều ngưỡng
+[P372|Normal] Kết quả trên tập validation được đối chiếu với baseline và với kết quả trên tập train. Các cấu hình thử nghiệm thay đổi số mẫu tối thiểu mỗi lá, độ sâu của cây, số đặc trưng xét tại mỗi nút, tiêu chuẩn chia nút, cách gộp phiếu (Hard Voting hoặc Soft Voting), số nhóm quốc gia và đại lý được giữ riêng, kích thước từ vựng, cách tính tần suất từ, các nhóm đặc trưng bổ sung, trọng số lớp, hệ số phạt và lịch điều chỉnh learning rate. Khi thay đổi cấu hình, quy trình lặp lại từ khâu biến đổi đặc trưng. Ngoài chỉ số chính, việc so sánh còn xét các chỉ số phụ, số đặc trưng và chênh lệch giữa tập train và tập validation.
+[P373|Heading 3] Bước 8: Hậu xử lý và chốt mô hình
+[P374|Normal] Các pipeline đã huấn luyện trên tập train được giữ nguyên. Tập validation được dùng để hiệu chỉnh xác suất và chọn ngưỡng:
+[P375|Gach dau dong] Task 1: Sigmoid Calibration hiệu chỉnh xác suất hủy. Ngưỡng Thấp là giá trị lớn nhất sao cho tỷ lệ hủy của các đơn từ ngưỡng này trở xuống không quá 7%. Ngưỡng Cao là giá trị nhỏ nhất sao cho tỷ lệ hủy của các đơn từ ngưỡng này trở lên đạt ít nhất 80%.
+[P376|Gach dau dong] Task 2: Sigmoid Calibration hiệu chỉnh xác suất từng lớp trên các đơn đã hủy. Khi chấm mô hình đã chốt, nhãn dự đoán vẫn lấy theo xác suất thô như lúc so sánh cấu hình. Khi dự đoán trong ứng dụng, nhãn là lớp có xác suất sau hiệu chỉnh cao nhất. Vì vậy, báo cáo ghi riêng kết quả theo mô hình gốc và kết quả theo cách kết luận của ứng dụng.
+[P377|Gach dau dong] Task 5: ngưỡng khẩn là giá trị lớn nhất vẫn bảo đảm recall của lớp khẩn đạt ít nhất 90% trên tập validation.
+[P378|Normal] Các pipeline đã chốt cùng thông số hậu xử lý được lưu theo từng task. Tập validation không được gộp vào tập train để huấn luyện lại mô hình.
+[P379|Heading 3] Bước 9: Đánh giá độc lập trên tập test
+[P380|Normal] Sau khi cố định cấu hình, phép hiệu chỉnh và ngưỡng quyết định, năm mô hình đã chốt được chấm một lần trên tập test gồm 13.070 đơn cho Task 1, 3.601 đơn đã hủy cho Task 2 và 22.500 đánh giá cho Task 3, Task 4 và Task 5. Tập test không tham gia huấn luyện, chọn cấu hình, hiệu chỉnh xác suất hay chọn ngưỡng, và kết quả của bước này không dùng để tinh chỉnh mô hình, mô hình giữ nguyên sau khi chấm. Lần chấm này thực hiện ngày 31/12/2026. Theo cách kết luận của ứng dụng, Task 1 đạt F1 0,6653, so với 0,6701 trên tập validation; Task 2 đạt macro-F1 0,6832, so với 0,6879. Task 3 đạt MAE 0,4812, so với 0,4805. Task 4 đạt macro-F1 0,7373, so với 0,7393. Task 5 đạt PR-AUC 0,7818, so với 0,7847. Kết quả được trình bày ở mục 4.4.
+[P381|Heading 3] Bước 10: Đưa mô hình vào ứng dụng
+[P382|Normal] Ứng dụng nạp các pipeline và ngưỡng đã lưu khi chốt mô hình. Mỗi mẫu mới được chuẩn hóa theo cùng quy tắc tiền xử lý rồi đi qua bộ biến đổi đã học trên tập train.
+[P383|Gach dau dong] Dự đoán hủy phòng: nhân viên kiểm tra một đơn hoặc tải tệp CSV để xem danh sách đơn sắp đến, mức rủi ro, tiền nguy cơ mất và việc nên làm.
+[P384|Gach dau dong] Phân tích đánh giá: nhân viên kiểm tra một nhận xét hoặc tải tệp CSV để tổng hợp cảm xúc, lọc đánh giá khẩn và xem các trường hợp có kết quả mâu thuẫn.
+[P385|Gach dau dong] Thông tin mô hình: nhân viên xem thuật toán, chỉ số chính trên tập validation, chỉ số theo cách kết luận của ứng dụng, mốc baseline và mã lần huấn luyện của cả năm task.
+[P741|Heading 2] Thuật toán (Algorithm)
+[P742|Normal] Thuật toán gồm hai giai đoạn: huấn luyện trên dữ liệu đã có nhãn và dự đoán cho dữ liệu mới. Random Forest của Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) được huấn luyện bằng cách dựng nhiều cây. Lasso Regression của Task 3 (Số sao), Softmax Regression của Task 4 (Cảm xúc) và Logistic Regression của Task 5 (Cần phản hồi gấp) được huấn luyện bằng Mini-batch Gradient Descent với Momentum. Trong giả mã, dấu  là phép gán.
+[P743|Heading 3] Thuật toán huấn luyện
+[P744|Normal] Đầu vào của giai đoạn này là ma trận đặc trưng  và nhãn  của tập train sau tiền xử lý. Có hai cách học. Với Random Forest, một cây được dựng bằng cách chia nút cho đến khi không còn nút nào cần xét. Với Mini-batch Gradient Descent, các hệ số được cập nhật qua nhiều epoch cho đến khi hàm mục tiêu ngừng giảm hoặc đạt số epoch tối đa.
+[P745|Normal] Dựng một cây trong Random Forest. Tại mỗi nút, thuật toán tìm đặc trưng  và ngưỡng  chia các mẫu thành hai nhánh đồng nhất hơn về nhãn. Chất lượng của một cách chia được đo bằng mức giảm độ hỗn tạp:
+[P746|Cong thuc so] (3.3)
+[P747|Normal] Trong đó,  là tập mẫu tại nút,  và  là hai tập con sau khi chia,  là tổng trọng số mẫu của từng tập. Độ hỗn tạp  là Gini hoặc Entropy, tính từ tỷ lệ trọng số  của từng lớp :
+[P748|Cong thuc so] (3.4)
+[P749|Normal] Mức giảm  càng lớn thì cách chia càng tốt.
+[BẢNG 94]
+  | Thuật toán 1. Dựng một cây trong Random Forest
+  | Đầu vào: Mẫu Bootstrap  có  mẫu,  đặc trưng,  lớp; độ đo ; độ sâu tối đa; số mẫu tối thiểu để chia nút; số mẫu tối thiểu mỗi lá.
+  | Đầu ra: Cây đã huấn luyện.
+  | 01 | Gán mỗi mẫu thuộc lớp  trọng số , với  là số mẫu của lớp .
+  | 02 | .
+  | 03 | Đưa nút gốc chứa toàn bộ mẫu, độ sâu 0, vào ngăn xếp.
+  | 04 | Trong khi ngăn xếp chưa rỗng:
+  | 05 | Lấy nút  ở đỉnh ngăn xếp.
+  | 06 | Nếu  chỉ còn một lớp, đạt độ sâu tối đa hoặc không đủ mẫu để chia:
+  | 07 | Giữ  làm lá và chuyển sang nút tiếp theo.
+  | 08 | Chọn ngẫu nhiên  đặc trưng khác nhau.
+  | 09 | Với mỗi đặc trưng  đã chọn:
+  | 10 | Sắp xếp các mẫu của  theo  tăng dần.
+  | 11 | Với mỗi cặp giá trị liên tiếp  sao cho hai nhánh đều có đủ số mẫu tối thiểu mỗi lá:
+  | 12 | ; tính  khi chia  theo .
+  | 13 | Nếu  lớn hơn mức tốt nhất: lưu .
+  | 14 | Nếu không có cách chia nào với :
+  | 15 | Giữ  làm lá và chuyển sang nút tiếp theo.
+  | 16 | Đưa các mẫu có  sang nút trái, các mẫu còn lại sang nút phải.
+  | 17 | Đưa hai nút con vào ngăn xếp.
+  | 18 | Tại mỗi lá, xác suất của lớp  là , với  là tổng trọng số của lớp  và  là tổng trọng số của lá.
+  | 19 | Trả về cây.
+[P750|Normal] Trọng số  làm các lớp có tổng trọng số bằng nhau tại nút gốc. Độ hỗn tạp và xác suất tại lá đều tính bằng trọng số, không tính bằng số mẫu.
+[P751|Hinh] [ẢNH media/image1290.png]
+[P752|Caption] Hình 3.4: Lưu đồ huấn luyện: (a) dựng một cây trong Random Forest; (b) Mini-batch Gradient Descent
+[P753|Normal] Ở lưu đồ (b),  là số epoch chờ, bằng 5 trong cả ba cấu hình đã chốt. Riêng với Lasso, sau khi kết thúc huấn luyện,  và  được đổi từ thang nhãn đã chuẩn hóa về đơn vị sao.
+[P754|Normal] Huấn luyện với Random Forest: Các cây được huấn luyện độc lập và khác nhau nhờ hai yếu tố ngẫu nhiên: mẫu Bootstrap riêng của từng cây và tập đặc trưng được chọn tại từng nút.
+[BẢNG 95]
+  | Thuật toán 2. Huấn luyện Random Forest
+  | Đầu vào: Tập train  có  mẫu, số cây , cấu hình của cây.
+  | Đầu ra: Rừng gồm  cây.
+  | 01 | Tạo  hạt giống ngẫu nhiên từ random_state.
+  | 02 | Với mỗi cây  (dựng song song):
+  | 03 | Lấy ngẫu nhiên có hoàn lại  mẫu từ tập train làm mẫu Bootstrap.
+  | 04 | Dựng cây  trên mẫu Bootstrap này.
+  | 05 | Trả về rừng gồm  cây.
+[P755|Normal] Mỗi cây có hạt giống riêng, nên kết quả không phụ thuộc vào thứ tự dựng cây hay số nhân CPU. Cả hai Random Forest đều có 100 cây. Task 1 dùng Entropy, không giới hạn độ sâu và cần ít nhất 7 mẫu mỗi lá. Task 2 dùng Gini, giới hạn độ sâu ở 12 và cần ít nhất 2 mẫu mỗi lá. Số đặc trưng xét tại mỗi nút là 47 trong 144 đặc trưng ở Task 1 và 22 trong 69 đặc trưng ở Task 2.
+[P756|Normal] Huấn luyện các mô hình tuyến tính: Lasso, Softmax và Logistic dùng chung một quy trình. Với mỗi mẫu, mô hình tính , trong đó  là hệ số và  là hệ số chặn. Mục tiêu là tìm  và  làm nhỏ nhất hàm:
+[P757|Cong thuc so] (3.5)
+[P758|Normal] Trong đó,  là hàm mất mát,  là trọng số của mẫu  và  là phần phạt với hệ số . Softmax cân bằng lớp bằng trọng số , với  là số mẫu train,  là số lớp và  là số mẫu của lớp chứa mẫu . Lasso và Logistic dùng . Ký hiệu  là đầu ra của mô hình.
+[P759|Caption] Bảng 3.93: Thành phần của hàm mục tiêu ở ba mô hình tuyến tính
+[BẢNG 96]
+  | Mô hình | Đầu ra | Hàm mất mát | Đạo hàm theo | Phần phạt
+  | Lasso |  |  |  | L1:
+  | Softmax | Softmax của | Cross-entropy nhiều lớp |  | L2:
+  | Logistic | Sigmoid của | Cross-entropy hai lớp |  | L2:
+[P760|Normal] Đạo hàm theo  của cả ba mô hình có cùng dạng , nên có thể viết chung một thuật toán.
+[BẢNG 97]
+  | Thuật toán 3. Huấn luyện bằng Mini-batch Gradient Descent với Momentum
+  | Đầu vào: Tập train ; learning rate ; hệ số Momentum ; hệ số phạt ; cỡ batch; số epoch tối đa; ngưỡng cải thiện tol; số epoch chờ .
+  | Đầu ra: Hệ số  và hệ số chặn .
+  | 01 | Chuẩn bị nhãn: Lasso chuẩn hóa z-score; Logistic mã hóa thành 0 và 1; Softmax mã hóa One-hot.
+  | 02 | Gán trọng số  cho từng mẫu.
+  | 03 | ; ; ; ; ; đếm .
+  | 04 | Với mỗi epoch, cho đến số epoch tối đa:
+  | 05 | Xáo trộn tập train và chia thành các batch.
+  | 06 | Với mỗi batch  có trọng số :
+  | 07 | Tính đầu ra  từ .
+  | 08 | , nhân từng dòng của  với trọng số của mẫu.
+  | 09 | ; .
+  | 10 | Nếu dùng phạt L2: .
+  | 11 | ; .
+  | 12 | ; .
+  | 13 | Nếu dùng phạt L1:  với mỗi hệ số .
+  | 14 | Tính  trên toàn bộ tập train.
+  | 15 | Nếu  không hữu hạn hoặc  (phân kỳ): khôi phục ,  tốt nhất đã lưu và dừng.
+  | 16 | Nếu : ; lưu , ; đếm .
+  | 17 | Ngược lại: tăng biến đếm thêm 1.
+  | 18 | Nếu đếm :
+  | 19 | Nếu dùng learning rate thích ứng và : ; đếm .
+  | 20 | Ngược lại: dừng huấn luyện.
+  | 21 | Với Lasso, đổi  và  về đơn vị sao.
+  | 22 | Trả về  và .
+[P761|Normal] Momentum cộng một phần của bước cập nhật trước vào bước hiện tại, giúp giảm dao động giữa các batch. Soft-thresholding áp dụng cho Lasso: hệ số có trị tuyệt đối không vượt quá  được đưa về đúng 0. Hệ số chặn không bị phạt.
+[P762|Normal] Lasso giữ learning rate cố định, còn Softmax và Logistic dùng learning rate thích ứng. Khi dừng do hàm mục tiêu không còn cải thiện hoặc khi hết số epoch, mô hình giữ trọng số của epoch cuối. Bộ trọng số tốt nhất đã lưu chỉ được dùng khi hàm mục tiêu phân kỳ.
+[P763|Normal] Tính các thông số sau huấn luyện: Để ra quyết định, hệ thống cần thêm bộ hiệu chỉnh xác suất cho hai Random Forest, hai ngưỡng rủi ro cho Task 1 và ngưỡng khẩn cho Task 5. Các thông số này được tính trên tập validation, trong khi mô hình đã huấn luyện được giữ nguyên.
+[P764|Normal] Trọng số cân bằng lớp làm xác suất thô  của Random Forest lệch khỏi tỷ lệ thật. Sigmoid Calibration sửa độ lệch này bằng hàm:
+[P765|Cong thuc so] (3.6)
+[P766|Normal] Hai tham số  và  được học từ nhãn thật của tập validation. Với Task 2, mỗi lớp có một cặp ,  riêng, sau đó ba xác suất được chia cho tổng của chúng để có tổng bằng 1.
+[BẢNG 98]
+  | Thuật toán 4. Tính các thông số sau huấn luyện
+  | Đầu vào: Mô hình đã huấn luyện của Task 1, Task 2 và Task 5; tập validation.
+  | Đầu ra: Bộ hiệu chỉnh của Task 1 và Task 2; ngưỡng rủi ro Thấp , ngưỡng rủi ro Cao ; ngưỡng khẩn .
+  | 01 | Học ,  cho xác suất hủy của Task 1 trên các đơn validation.
+  | 02 | Học ,  cho từng lớp của Task 2 trên các đơn validation đã hủy.
+  | 03 | xác suất hủy đã hiệu chỉnh của các đơn validation.
+  | 04 | giá trị  lớn nhất sao cho các đơn có  có tỷ lệ hủy không quá 7%.
+  | 05 | giá trị  nhỏ nhất sao cho các đơn có  có tỷ lệ hủy ít nhất 80%.
+  | 06 | Sắp xác suất khẩn của  đánh giá validation thực sự khẩn theo thứ tự giảm dần.
+  | 07 | giá trị ở vị trí .
+  | 08 | Trả về bộ hiệu chỉnh và các ngưỡng , , .
+[P767|Normal] Cách chọn  này cho ngưỡng lớn nhất vẫn phát hiện được ít nhất 90% đánh giá khẩn trên tập validation.
+[P768|Heading 3] Thuật toán dự đoán cho dữ liệu mới
+[P769|Normal] Khi dự đoán, hệ thống không học lại tham số nào; dữ liệu mới đi qua đúng pipeline đã lưu. Kết quả được tính riêng cho từng mô hình, sau đó được ghép lại theo từng chức năng.
+[BẢNG 99]
+  | Thuật toán 5. Dự đoán cho một mẫu mới
+  | Đầu vào: Mẫu mới và pipeline đã huấn luyện.
+  | Đầu ra: Xác suất từng lớp hoặc số sao dự đoán.
+  | 01 | kết quả biến đổi đặc trưng của mẫu qua pipeline.
+  | 02 | Nếu mô hình là Random Forest:
+  | 03 | Với mỗi cây :
+  | 04 | Đi từ nút gốc đến lá: sang trái nếu , ngược lại sang phải.
+  | 05 | xác suất các lớp tại lá.
+  | 06 | (Soft Voting).
+  | 07 | Hiệu chỉnh  bằng Sigmoid Calibration để được ; với ba lớp, chia từng giá trị cho tổng của chúng để tổng bằng 1. Trả về .
+  | 08 | .
+  | 09 | Lasso: trả về .
+  | 10 | Logistic: trả về xác suất khẩn .
+  | 11 | Softmax: trả về  với từng lớp .
+[P770|Normal] Dự đoán hủy phòng: Kết quả của Task 1 và Task 2 được ghép trên cùng một đơn. Cách ghép này dùng cho cả một đơn và một tệp nhiều đơn.
+[BẢNG 100]
+  | Thuật toán 6. Dự đoán hủy phòng cho một hoặc nhiều đơn
+  | Đầu vào: Các đơn đặt phòng; Random Forest đã hiệu chỉnh của Task 1 và Task 2; ngưỡng , .
+  | Đầu ra: Các đơn kèm kết quả dự đoán, mức rủi ro và việc nên làm.
+  | 01 | Chuẩn hóa mã và tính các đặc trưng suy ra của từng đơn.
+  | 02 | Với mỗi đơn:
+  | 03 | xác suất hủy của Task 1.
+  | 04 | xác suất ba lớp Sát ngày, Sớm, Vừa của Task 2.
+  | 05 | Có hủy  đúng nếu .
+  | 06 | Thời điểm hủy  lớp có xác suất lớn nhất trong .
+  | 07 | .
+  | 08 | Tiền nguy cơ mất , với  là giá mỗi đêm và  là số đêm;  nếu cọc là Non Refund.
+  | 09 | Mức rủi ro  Cao nếu ; Thấp nếu ; còn lại là Trung bình.
+  | 10 | Nếu rủi ro Thấp: không cần hành động.
+  | 11 | Nếu rủi ro Trung bình: gửi email hoặc SMS nhắc xác nhận.
+  | 12 | Nếu rủi ro Cao:
+  | 13 | Cọc Non Refund: gọi điện xác nhận, chuẩn bị bán lại phòng.
+  | 14 | Ngược lại, nếu thời điểm hủy là Sát ngày: đề nghị đặt cọc, gọi điện xác nhận trước ngày đến.
+  | 15 | Còn lại: gọi điện xác nhận sớm, đề nghị đặt cọc.
+  | 16 | Sắp xếp các đơn theo  giảm dần và trả về danh sách.
+[P771|Normal] Danh sách được xếp theo tiền nguy cơ mất, không theo xác suất hủy. Một đơn có xác suất hủy cao vẫn có thể đứng sau đơn khác nếu giá trị đơn nhỏ hoặc khả năng hủy sát ngày thấp.
+[P772|Normal] Phân tích đánh giá: Ba mô hình được chạy trên cùng một đánh giá, sau đó ba kết quả được đối chiếu với nhau.
+[BẢNG 101]
+  | Thuật toán 7. Phân tích một hoặc nhiều đánh giá
+  | Đầu vào: Các đánh giá tiếng Anh; mô hình của Task 3, Task 4 và Task 5; ngưỡng khẩn .
+  | Đầu ra: Số sao, cảm xúc, mức khẩn, cờ khẩn và lý do mâu thuẫn của từng đánh giá.
+  | 01 | Chuẩn hóa văn bản: chuyển về chữ thường, sửa ký tự lỗi, đưa các dạng phủ định về “not”.
+  | 02 | Với mỗi đánh giá:
+  | 03 | Số sao  dự đoán của Lasso.
+  | 04 | Cảm xúc  lớp có xác suất lớn nhất của Softmax.
+  | 05 | xác suất khẩn của Logistic; cờ khẩn  đúng nếu .
+  | 06 | Nếu cảm xúc là Tiêu cực và :
+  | 07 | Lý do mâu thuẫn  số sao cao nhưng cảm xúc tiêu cực.
+  | 08 | Ngược lại, nếu cảm xúc là Tích cực và :
+  | 09 | Lý do mâu thuẫn  số sao thấp nhưng cảm xúc tích cực.
+  | 10 | Ngược lại, nếu có cờ khẩn và cảm xúc là Tích cực:
+  | 11 | Lý do mâu thuẫn  cần phản hồi gấp nhưng cảm xúc tích cực.
+  | 12 | Ngược lại: lý do mâu thuẫn để trống.
+  | 13 | Trả về kết quả theo thứ tự đánh giá đầu vào.
+[P773|Normal] Chênh lệch một bậc, ví dụ 3,6 sao và cảm xúc Trung lập, không bị coi là mâu thuẫn. Khi có mâu thuẫn, ba kết quả được giữ nguyên để nhân viên đối chiếu với văn bản. Cờ khẩn chỉ phụ thuộc vào xác suất  và ngưỡng , không phụ thuộc vào số sao hay cảm xúc dự đoán.

@@ -1,0 +1,479 @@
+[P774|Heading 1] THỰC NGHIỆM VÀ ĐÁNH GIÁ
+[P775|Heading 2] Dữ liệu thực nghiệm
+[P776|Normal] Hai bộ dữ liệu được xử lý độc lập. Phần mô tả quy mô và phân bố nhãn sử dụng toàn bộ dữ liệu sau khi làm sạch, còn các phân tích quan hệ giữa đặc trưng và nhãn sử dụng tập train.
+[P777|Heading 3] Nguồn dữ liệu
+[P778|Normal] Dữ liệu đơn đặt phòng là bộ Hotel Booking Demand của Antonio, de Almeida và Nunes [1], phân phối qua Kaggle [2]. Bộ dữ liệu ghi các đơn của City Hotel và Resort Hotel có ngày đến từ 01/07/2015 đến 31/08/2017, dùng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy).
+[P779|Normal] Nguồn TripAdvisor là bộ Hotel Reviews trên Kaggle [3], gồm 878.561 đánh giá do Jiwei Li và cộng sự công bố, sau khi lọc còn 765.959 đánh giá. Đầu vào của Task 3 (Số sao), Task 4 (Cảm xúc) và Task 5 (Cần phản hồi gấp) là mẫu 150.000 đánh giá được lấy phân tầng theo Rating từ phần đã lọc, với random_state bằng 42.
+[P780|Normal] Vì hai bộ dữ liệu không có khóa chung, không thể liên hệ một đánh giá với một đơn đặt phòng cụ thể.
+[P781|Heading 3] Mô tả dữ liệu
+[P782|Normal] Bộ đơn đặt phòng có 119.390 dòng và 32 cột, mỗi dòng là một đơn. Các cột ghi kỳ lưu trú, thông tin khách, điều kiện đặt phòng và trạng thái cuối của đơn. Mẫu đánh giá có 150.000 dòng và hai cột: nội dung nhận xét (Review) và số sao nguyên từ 1 đến 5 (Rating).
+[P783|Caption] Bảng 4.1: Nhãn của năm task
+[BẢNG 102]
+  | Task | Nhãn | Cách xác định
+  | 1. Có hủy không | is_canceled | Có sẵn trong dữ liệu: Hủy hoặc Không hủy
+  | 2. Thời điểm hủy | cancel_timing | Số ngày từ lúc hủy đến ngày đến: Sớm trên 30, Vừa từ 8 đến 30, Sát ngày từ 7 trở xuống hoặc No-Show
+  | 3. Số sao | Rating | Có sẵn trong dữ liệu: từ 1 đến 5
+  | 4. Cảm xúc | sentiment | Tiêu cực là 1 và 2 sao, Trung lập là 3 sao, Tích cực là 4 và 5 sao
+  | 5. Cần phản hồi gấp | urgent | Có là 1 sao, Không là các mức còn lại
+[P784|Normal] Task 1 dùng toàn bộ đơn hợp lệ. Task 2 chỉ xét các đơn có is_canceled bằng 1, trong đó ngày hủy lấy từ cột reservation_status_date và đơn No-Show luôn thuộc lớp Sát ngày. Với đánh giá, hai nhãn sentiment và urgent được tính lại từ Rating mỗi khi đọc dữ liệu, không lấy từ nhãn lưu sẵn trong tệp. Nhãn khẩn đại diện cho đánh giá 1 sao, chưa đo trực tiếp mức độ cần can thiệp.
+[P785|Heading 3] Đặc điểm và quy mô dữ liệu
+[P786|Normal] Sau khi làm sạch, dữ liệu đơn đặt phòng còn 87.211 đơn, trong đó 23.993 đơn bị hủy (27,5%), gồm 22.981 đơn Canceled và 1.012 đơn No-Show. Tỷ lệ hủy thay đổi theo điều kiện đặt phòng.
+[P787|Hinh] [ẢNH media/image1452.png]
+[P788|Caption] Hình 4.1: Tỷ lệ hủy trên tập train theo loại cọc, phân khúc thị trường, số ngày đặt trước và tháng đến
+[P789|Normal] Trên tập train, tỷ lệ hủy tăng từ 8,2% ở các đơn đặt trước không quá 7 ngày lên 41,9% ở các đơn đặt trước trên 365 ngày. Đơn có cọc Non Refund bị hủy tới 93,9%, nhưng loại này chỉ có 742 đơn. Đường đứt nét là tỷ lệ hủy chung của tập train (27,5%), còn cột Undefined ở phân khúc thị trường chỉ có một đơn. Trong toàn bộ dữ liệu đã làm sạch, 5.650 đơn (6,5%) giống hệt ít nhất một đơn khác ở mọi đặc trưng cơ bản.
+[P790|Normal] Trong 23.993 đơn hủy, có 12.832 đơn Sớm (53,5%), 6.417 đơn Vừa (26,7%) và 4.744 đơn Sát ngày (19,8%). Trung vị số ngày đặt trước của ba lớp lần lượt là 130, 36 và 17 ngày. Riêng tập train có 16.792 đơn hủy, với trung vị lần lượt là 130, 35 và 18 ngày.
+[P791|Hinh] [ẢNH media/image178.png]
+[P792|Caption] Hình 4.2: Phân bố ba lớp Sớm, Vừa và Sát ngày trên tập train
+[P793|Normal] Mẫu 150.000 đánh giá không có giá trị thiếu và không có dòng trùng. Số sao lệch về phía điểm cao, trung bình 3,942: đánh giá 5 sao chiếm 41,0%, còn đánh giá 1 sao chỉ chiếm 6,5%.
+[P794|Hinh] [ẢNH media/image1453.png]
+[P795|Caption] Hình 4.3: Phân bố số sao của 150.000 đánh giá
+[P796|Normal] Phân bố số sao làm cho hai nhãn phân loại mất cân bằng: lớp Tích cực có 109.663 đánh giá (73,1%), lớp Tiêu cực 20.108 (13,4%), lớp Trung lập 20.229 (13,5%), còn lớp Có của Task 5 chỉ chiếm 6,5%. Trên tập train, 8,7% đánh giá chứa từ “not” thuộc lớp khẩn, so với 2,3% ở các đánh giá không chứa từ này.
+[P797|Heading 3] Tiền xử lý dữ liệu
+[P798|Normal] Dữ liệu đơn đặt phòng được làm sạch như sau. Trước hết, 31.994 dòng trùng ở cả 32 cột (26,8%) bị loại, còn 87.396 dòng. Tiếp theo, quốc gia thiếu được gán thành Unknown, còn Undefined ở cột meal được gộp vào SC. Khi tạo các cột suy ra như tổng số đêm, tổng số khách, có trẻ em, có đại lý và có công ty, 4 giá trị thiếu của children được tính như 0. Sau khi tạo đặc trưng và nhãn, các cột tiết lộ kết quả (reservation_status, reservation_status_date, assigned_room_type) cùng hai mã gốc agent và company bị bỏ khỏi bảng. Sau đó, 185 đơn có tổng số khách bằng 0 hoặc trên 5, giá phòng âm hoặc trên 1.000 bị loại, còn 87.211 đơn. Ba cột được ghi ở trạng thái cuối của đơn (booking_changes, days_in_waiting_list, required_car_parking_spaces) vẫn có trong bảng nhưng không được chọn làm đầu vào.
+[P799|Normal] Khi làm sạch đánh giá, văn bản được chuyển về chữ thường, sửa lỗi mã hóa ký tự và chuẩn hóa dấu nháy. Các dạng phủ định tách rời hoặc viết dính như “did n't” và “didnt” được đưa về dạng đầy đủ có từ “not”.
+[P800|Normal] Ở bước biến đổi đặc trưng, các phép biến đổi chỉ học trên tập train, sau đó áp dụng giữ nguyên cho hai tập còn lại. Đối với đơn đặt phòng, cả hai mô hình mã hóa các cột phân loại và quốc gia bằng One-hot Encoding, riêng Task 1 mã hóa thêm mã đại lý. Cột số giữ nguyên thang đo vì cây chỉ so sánh giá trị với ngưỡng chia. Đối với đánh giá, văn bản được biểu diễn bằng TF-IDF trên từ đơn và cụm hai từ. Stop words được giữ lại: danh sách tiếng Anh có sẵn của thư viện chứa các từ phủ định như “not” và “never” nên không được bật. Ngoài TF-IDF, Task 3 dùng bốn đặc trưng khen chê tính theo từ điển của Hu và Liu [4], [5]. Task 4 dùng thêm hai tỷ lệ phủ định và , với  là số từ của đánh giá. Mỗi đặc trưng thống kê được chia cho phân vị thứ 99 của trị tuyệt đối trên tập train (chia cho 1 nếu phân vị này bằng 0), rồi cắt về đoạn  để có độ lớn tương đương giá trị TF-IDF. Chuẩn hóa z-score chỉ áp dụng cho nhãn Rating khi huấn luyện Task 3.
+[P801|Heading 3] Phương pháp chia tập dữ liệu
+[P802|Normal] Mỗi bộ dữ liệu được chia một lần thành tập train, validation và test theo tỷ lệ 70/15/15 với random_state bằng 42, không dùng cross-validation.
+[P803|Normal] Với đơn đặt phòng, các dòng giống nhau ở cả 20 đặc trưng cơ bản được gom thành một nhóm. Phép chia phân tầng theo nhãn của dòng đầu mỗi nhóm (Không hủy, Sớm, Vừa hoặc Sát ngày), rồi gán toàn nhóm vào cùng một tập. Nhờ vậy, tỷ lệ lớp của Task 1 và Task 2 ở ba tập xấp xỉ nhau, đồng thời mẫu dùng để đánh giá không lặp lại mẫu đã dùng khi huấn luyện.
+[P804|Normal] Dữ liệu đánh giá được chia phân tầng theo số sao, dùng chung cho Task 3, Task 4 và Task 5.
+[P805|Normal] Tập train dùng để huấn luyện, tập validation dùng để chọn cấu hình, hiệu chỉnh xác suất và chọn ngưỡng, tập test dùng để đánh giá các mô hình đã chốt.
+[P806|Caption] Bảng 4.2: Số mẫu theo từng tập của năm task
+[BẢNG 103]
+  | Dữ liệu | Sử dụng cho | Train | Validation | Test
+  | Toàn bộ đơn | Task 1 | 61.051 | 13.090 | 13.070
+  | Đơn đã hủy | Task 2 | 16.792 | 3.600 | 3.601
+  | Đánh giá | Task 3, Task 4, Task 5 | 105.000 | 22.500 | 22.500
+[P807|Caption] Bảng 4.3: Số mẫu theo từng lớp trên tập train, validation và test
+[BẢNG 104]
+  | Task | Lớp | Train | Validation | Test
+  | 1 | Không hủy / Hủy | 44.259 / 16.792 | 9.490 / 3.600 | 9.469 / 3.601
+  | 2 | Sớm / Vừa / Sát ngày | 8.985 / 4.493 / 3.314 | 1.923 / 961 / 716 | 1.924 / 963 / 714
+  | 3 | 1 / 2 / 3 / 4 / 5 sao | 6.795 / 7.281 / 14.161 / 33.730 / 43.033 | 1.456 / 1.560 / 3.034 / 7.228 / 9.222 | 1.456 / 1.560 / 3.034 / 7.228 / 9.222
+  | 4 | Tiêu cực / Trung lập / Tích cực | 14.076 / 14.161 / 76.763 | 3.016 / 3.034 / 16.450 | 3.016 / 3.034 / 16.450
+  | 5 | Không / Có | 98.205 / 6.795 | 21.044 / 1.456 | 21.044 / 1.456
+[P808|Heading 2] Cấu hình mô hình và môi trường thực nghiệm
+[P809|Heading 3] Tham số và siêu tham số
+[P810|Normal] Tham số là các giá trị mô hình học từ tập train. Với Random Forest, đó là đặc trưng và ngưỡng chia tại từng nút cùng phân bố lớp ở mỗi lá. Với Lasso Regression, Softmax Regression và Logistic Regression, đó là trọng số của từng đặc trưng và hệ số chặn.
+[P811|Normal] Siêu tham số được đặt trước khi huấn luyện. Random Forest được huấn luyện riêng cho Task 1 (Có hủy không) và Task 2 (Thời điểm hủy) với hai cấu hình khác nhau. Mỗi mô hình còn lại có một cấu hình riêng.
+[P812|Caption] Bảng 4.4: Cấu hình Random Forest của Task 1 và Task 2
+[BẢNG 105]
+  | Siêu tham số | Task 1. Có hủy không | Task 2. Thời điểm hủy
+  | Số cây (n_estimators) | 100 | 100
+  | Độ đo chia nút (criterion) | Entropy | Gini
+  | Độ sâu tối đa (max_depth) | Không giới hạn | 12
+  | Số mẫu tối thiểu mỗi lá (min_samples_leaf) | 7 | 2
+  | Số mẫu tối thiểu để chia nút (min_samples_split) | 2 | 2
+  | Đặc trưng xét mỗi nút (max_features) | 33%, tức 47 | 33%, tức 22
+  | Cân bằng lớp (class_weight) | Có | Có
+  | Cách gộp kết quả (voting) | Soft Voting | Soft Voting
+  | Số nhóm quốc gia | 31 | 11
+  | Số nhóm đại lý | 51 | Không dùng
+  | Nhóm đặc trưng lịch bổ sung | Có | Không
+  | Số đặc trưng sau biến đổi | 144 | 69
+[P813|Normal] Số đặc trưng xét mỗi nút được làm tròn xuống. Nhóm đặc trưng lịch bổ sung gồm thứ của ngày đến, thứ của ngày đặt, tuần đến trong năm và số đêm cuối tuần. Tháng đến được dùng ở cả hai task.
+[P814|Normal] Mã lần chạy của Task 1 và Task 2 lần lượt là 20261229-230402-213252 và 20261227-143500-938150.
+[P815|Caption] Bảng 4.5: Cấu hình của ba mô hình dùng cho đánh giá
+[BẢNG 106]
+  | Siêu tham số | Task 3. Số sao | Task 4. Cảm xúc | Task 5. Cần phản hồi gấp
+  | Mô hình | Lasso | Softmax | Logistic
+  | Số từ và cụm từ TF-IDF | 10.000 | 20.000 | 20.000
+  | Số văn bản tối thiểu (min_df) | 2 | 3 | 3
+  | Cách tính tần suất |  |  | 
+  | Đặc trưng thêm | 4 (khen chê) | 7 (khen chê, phủ định, độ dài) | Không
+  | Tổng số đặc trưng | 10.004 | 20.007 | 20.000
+  | Loại phạt | L1 | L2 | L2
+  | Hệ số phạt | 0,000001 | 0,00002 | 0,00001
+  | Learning rate | 0,1 cố định | 0,5 thích ứng | 0,5 thích ứng
+  | Batch size | 256 | 256 | 256
+  | Momentum | 0,9 | 0,9 | 0,9
+  | Số epoch tối đa | 200 | 200 | 200
+  | Ngưỡng cải thiện (tol) | 0,001 | 0,0001 | 0,0001
+  | Số epoch chờ | 5 | 5 | 5
+  | Cân bằng lớp (class_weight) | Không áp dụng | Có | Không
+[P816|Normal] Mã lần chạy của Task 3, Task 4 và Task 5 lần lượt là 20261228-122152-009276, 20261230-001006-052997 và 20261231-001320-837884.
+[P817|Normal] Ba mô hình này dùng Mini-batch Gradient Descent và theo dõi hàm mục tiêu  trên tập train sau mỗi epoch. Một epoch được ghi nhận là có cải thiện nếu , với  là giá trị nhỏ nhất đã ghi nhận. Sau 5 epoch liên tiếp không cải thiện, Task 3 dừng huấn luyện với learning rate cố định 0,1. Task 4 và Task 5 bắt đầu ở learning rate 0,5; khi đủ 5 epoch không cải thiện, learning rate được chia cho 5 và bộ đếm được đặt lại nếu giá trị mới còn lớn hơn , nếu không thì dừng. Số epoch tối đa là 200. Ba lần huấn luyện lần lượt dừng sau 37, 84 và 104 epoch, và mô hình giữ trọng số của epoch cuối, không khôi phục trọng số của epoch có  nhỏ nhất.
+[P818|Heading 3] Cách lựa chọn tham số
+[P819|Normal] Các cấu hình được huấn luyện trên tập train và xếp theo chỉ số chính của từng task trên tập validation. Việc chốt mô hình còn cân nhắc chất lượng xác suất, mức chênh lệch giữa tập train và tập validation, và số đặc trưng; không có quy tắc tự động cho bước này. Vì vậy, cấu hình được chốt không nhất thiết có chỉ số chính cao nhất. Tập test không tham gia chọn cấu hình.
+[P820|Normal] Sau khi chọn cấu hình, tập validation được dùng tiếp cho ba bước hậu xử lý. Trước tiên, xác suất của Task 1 và Task 2 được hiệu chỉnh bằng Sigmoid Calibration. Tiếp theo, Task 1 được chọn hai ngưỡng để chia nhóm rủi ro Thấp, Trung bình và Cao: mỗi ngưỡng lấy nhóm lớn nhất đạt điều kiện về tỷ lệ hủy, và các đơn có cùng xác suất luôn nằm cùng một phía. Cuối cùng, ngưỡng gắn cờ khẩn của Task 5 là ngưỡng lớn nhất vẫn đạt recall ít nhất 90%. Ngưỡng này bằng xác suất của đánh giá khẩn thứ  khi xếp các đánh giá khẩn theo xác suất giảm dần.
+[P821|Normal] Phép chia tập và các lần huấn luyện đều dùng hạt giống gốc random_state bằng 42. Random Forest sinh hạt giống riêng cho từng cây từ hạt giống gốc này.
+[P822|Heading 3] Ngôn ngữ, công cụ và thư viện
+[P823|Normal] Bốn thuật toán được tự cài đặt trong Python 3.14, sử dụng NumPy cho phép toán trên mảng, SciPy cho ma trận thưa và joblib để huấn luyện song song các cây. scikit-learn hỗ trợ chia tập, biến đổi đặc trưng, ghép pipeline, hiệu chỉnh xác suất và đánh giá. Tkinter có sẵn trong Python nên không có số phiên bản riêng.
+[P824|Caption] Bảng 4.6: Các thư viện chính
+[BẢNG 107]
+  | Thư viện | Vai trò
+  | NumPy 2.5.5 | Cài đặt thuật toán huấn luyện, tính toán trên mảng
+  | SciPy 1.18.1 | Lưu và tính toán ma trận thưa của văn bản
+  | pandas 3.1.2, PyArrow 26.0.1 | Đọc, xử lý và lưu dữ liệu dạng bảng
+  | scikit-learn 1.10.0 | Chia tập, biến đổi đặc trưng, pipeline, chỉ số đánh giá, hiệu chỉnh xác suất
+  | joblib 1.6.0 | Huấn luyện song song các cây, lưu mô hình
+  | Matplotlib 3.11.2, Tkinter | Vẽ biểu đồ, xây dựng giao diện
+[P825|Heading 3] Cấu hình phần cứng và phần mềm
+[P826|Caption] Bảng 4.7: Thông số môi trường huấn luyện
+[BẢNG 108]
+  | Hạng mục | Thông số / Mô tả
+  | Bộ xử lý (CPU) | Tính toán ma trận, ma trận thưa cho văn bản
+  | Card đồ họa (GPU) | NVIDIA GeForce RTX 4060 (8 GB VRAM)
+  | Bộ nhớ (RAM) | 16 GB
+  | Hệ điều hành | Windows 11
+[P827|Normal] Thời gian huấn luyện từ Task 1 đến Task 5 lần lượt là 130, 12, 60, 222 và 97 giây. Cả năm lần chạy dùng NumPy 2.5.5. Task 3 dùng Python 3.14.6 trên Windows 11 build 26100, các task còn lại dùng Python 3.14.10 trên Windows 11 build 26300. Các thời gian này mô tả từng lần chạy với dữ liệu và môi trường tương ứng, không dùng để so sánh tốc độ giữa các thuật toán.
+[P828|Heading 2] Phương pháp đánh giá
+[P829|Normal] Mỗi task có một chỉ số chính trên tập validation để so sánh các cấu hình. Các chỉ số khác được dùng để phân tích thêm từng lớp và chất lượng xác suất.
+[P830|Caption] Bảng 4.8: Chỉ số chính của năm task
+[BẢNG 109]
+  | Task | Chỉ số chính | Căn cứ lựa chọn
+  | 1. Có hủy không | F1 của lớp Hủy | Cân đối giữa bỏ sót đơn hủy và báo nhầm
+  | 2. Thời điểm hủy | macro-F1 | Ba lớp có vai trò ngang nhau dù số mẫu lệch
+  | 3. Số sao | MAE | Sai số tính trực tiếp bằng số sao
+  | 4. Cảm xúc | macro-F1 | Không để lớp Tích cực (73,1%) lấn át hai lớp còn lại
+  | 5. Cần phản hồi gấp | PR-AUC | Đo khả năng xếp hạng khi lớp khẩn chỉ chiếm 6,5%
+[P831|Normal] Kết quả được báo cáo theo hai cách tính, trên tập validation và trên tập test. Với Task 1, mô hình đã chốt gồm cả bước hiệu chỉnh, nên số trên tập test chỉ có theo cách tính thứ hai.
+[P832|Normal] Cách thứ nhất là điểm khi chọn cấu hình, dùng xác suất do mô hình trả về trực tiếp (xác suất thô). Task 1 kết luận Hủy khi xác suất từ 0,5 trở lên, Task 2 và Task 4 lấy lớp có xác suất lớn nhất. Task 5 dùng toàn bộ điểm dự đoán để tính PR-AUC, ngưỡng 0,5 chỉ dùng cho các chỉ số phụ thuộc nhãn. Task 3 dùng số sao dự đoán đã cắt về đoạn .
+[P833|Normal] Cách thứ hai là điểm khi ứng dụng kết luận, dùng đúng xác suất và ngưỡng của ứng dụng. Task 1 (Có hủy không) kết luận Hủy khi xác suất đã hiệu chỉnh từ 0,5 trở lên, Task 2 (Thời điểm hủy) lấy lớp có xác suất đã hiệu chỉnh lớn nhất. Task 5 (Cần phản hồi gấp) gắn cờ khi xác suất từ ngưỡng đã chọn trên validation trở lên. Ngưỡng này xấp xỉ 0,1366 và được lưu với đầy đủ chữ số. Với Task 3 (Số sao) và Task 4 (Cảm xúc), hai cách tính cho cùng kết quả. Khi so sánh validation với test, hai tập được chấm theo cùng một cách.
+[P834|Heading 3] Chỉ số cho bài toán phân loại
+[P835|Normal] Accuracy không được dùng làm chỉ số chính vì dữ liệu mất cân bằng. Ở Task 1, dự đoán mọi đơn là Không hủy vẫn đạt accuracy 72,5% trên tập validation nhưng không phát hiện được đơn hủy nào.
+[P836|Normal] Precision và recall được tính từ ,  và  lần lượt là số mẫu dương được dự đoán đúng, số mẫu âm bị dự đoán thành dương và số mẫu dương bị bỏ sót:
+[P837|Cong thuc so] (4.1)
+[P838|Normal] Precision cho biết tỷ lệ đúng trong các mẫu được dự đoán là dương. Recall cho biết tỷ lệ mẫu dương được phát hiện. Với bài toán nhiều lớp, hai chỉ số được tính riêng cho từng lớp so với các lớp còn lại. Khi mẫu số bằng 0, chỉ số được gán bằng 0, chẳng hạn khi baseline của Task 1 không dự đoán đơn nào bị hủy.
+[P839|Normal] Chỉ số F1 là trung bình điều hòa của precision và recall, chỉ cao khi cả hai cùng cao. Với  lớp, macro-F1 là trung bình cộng F1 của các lớp:
+[P840|Cong thuc so] (4.2)
+[P841|Normal] PR-AUC trong báo cáo là Average Precision (AP). Khi hạ dần ngưỡng qua các mức điểm khác nhau, precision ở mỗi mức được nhân với phần recall tăng thêm.  và  là precision và recall tại ngưỡng thứ  theo thứ tự giảm dần, với :
+[P842|Cong thuc so] (4.3)
+[P843|Normal] Trên tập validation của Task 5, mô hình cho mọi đánh giá cùng một điểm có PR-AUC bằng đúng tỷ lệ lớp dương: 1.456 trong 22.500 đánh giá, xấp xỉ 0,0647.
+[P844|Normal] Ngoài ra, một số chỉ số bổ sung cũng được sử dụng. ROC-AUC đo khả năng xếp mẫu dương cao hơn mẫu âm. Ma trận nhầm lẫn cho biết các lớp hay bị nhầm với nhau. Brier và log loss đo sai số của xác suất, giá trị càng thấp càng tốt. Với bài toán hai lớp, Brier là trung bình của bình phương chênh lệch giữa xác suất lớp dương và nhãn 0 hoặc 1. Log loss là trung bình của âm logarit xác suất mà mô hình gán cho lớp thật.
+[P845|Heading 3] Chỉ số cho bài toán hồi quy
+[P846|Normal] Với  là số sao thật,  là số sao dự đoán đã cắt về đoạn  nhưng không làm tròn thành số nguyên,  là trung bình của  trên tập đang đánh giá và  là số mẫu:
+[P847|Cong thuc so] (4.4)
+[P848|Cong thuc so] (4.5)
+[P849|Normal] MAE là sai số tuyệt đối trung bình, tính bằng số sao. RMSE phạt nặng hơn các dự đoán lệch xa, còn  so sánh tổng bình phương sai số với mốc luôn dự đoán . Mốc này cho , và  có thể âm nếu sai số của mô hình lớn hơn mốc. Bias dương cho biết dự đoán trung bình cao hơn thực tế, bias âm cho biết điều ngược lại.
+[P850|Heading 2] Kết quả thực nghiệm
+[P851|Normal] Phần tổng hợp phân biệt kết quả khi chọn cấu hình, kết quả sau hậu xử lý và kết quả trên tập test. Các phân tích theo nhóm rủi ro, theo mức sao và theo trường hợp mâu thuẫn sử dụng tập validation.
+[P852|Heading 3] Kết quả tổng hợp
+[P853|Normal] Khi chọn cấu hình, các chỉ số dựa trên nhãn của bài toán hai lớp dùng xác suất thô và ngưỡng 0,5. PR-AUC không phụ thuộc vào ngưỡng, còn MAE được tính bằng số sao. MAE càng thấp càng tốt, các chỉ số còn lại càng cao càng tốt.
+[P854|Caption] Bảng 4.9: Chỉ số chính của năm task trên tập train, validation và test
+[BẢNG 110]
+  | Task | Mô hình | Chỉ số chính | Train | Validation | Test | Chỉ số phụ (val / test)
+  | 1. Có hủy không | Random Forest | F1 | 0,8598 | 0,7014 | 0,6653 (*) | Accuracy 0,8255 / 0,8312 (*)
+  | 2. Thời điểm hủy | Random Forest | macro-F1 | 0,7915 | 0,6985 | 0,6830 | Accuracy 0,7464 / 0,7348
+  | 3. Số sao | Lasso Regression | MAE (sao) | 0,4579 | 0,4805 | 0,4812 | 0,7114 / 0,7118
+  | 4. Cảm xúc | Softmax Regression | macro-F1 | 0,7982 | 0,7393 | 0,7373 | Accuracy 0,8286 / 0,8275
+  | 5. Cần phản hồi gấp | Logistic Regression | PR-AUC | 0,8515 | 0,7847 | 0,7818 | Accuracy 0,9619 / 0,9615
+[P855|Normal] (*) Số test của Task 1 tính trên xác suất đã hiệu chỉnh, nên đối chiếu với cột “Khi ứng dụng kết luận” ở Bảng 4.10 (F1 0,6701).
+[P856|Normal] Hai task về đơn đặt phòng có chênh lệch lớn hơn giữa tập train và tập validation: F1 của Task 1 (Có hủy không) giảm 0,1585 và macro-F1 của Task 2 (Thời điểm hủy) giảm 0,0930. Ở nhóm đánh giá, macro-F1 của Task 4 (Cảm xúc) giảm 0,0589, PR-AUC của Task 5 (Cần phản hồi gấp) giảm 0,0668 và MAE của Task 3 (Số sao) tăng 0,0226 sao. Các chênh lệch được tính trước khi làm tròn.
+[P857|Normal] Trên tập test, chỉ số chính của cả năm task gần với validation. Khi so cùng cách tính, F1 của Task 1 thấp hơn 0,0048 (0,6653 so với 0,6701), macro-F1 của Task 2 thấp hơn 0,0155 theo xác suất thô và 0,0047 theo cách ứng dụng kết luận, MAE của Task 3 cao hơn 0,0007 sao, macro-F1 của Task 4 thấp hơn 0,0020 và PR-AUC của Task 5 thấp hơn 0,0029. Task 2 được chấm trên toàn bộ 3.601 đơn thực sự bị hủy, không giới hạn ở các đơn mà Task 1 phát hiện. Các chỉ số trên hai tập gần nhau trong lần chia này, nhưng kết quả chưa cho biết hiệu quả ở khách sạn khác hoặc giai đoạn khác.
+[P858|Normal] Task 1, Task 2 và Task 5 có thêm bước hậu xử lý trước khi ứng dụng kết luận. Vì vậy, điểm của ba task này được tính cả trước và sau hậu xử lý. Bộ hiệu chỉnh và các ngưỡng được chốt trên tập validation, sau đó áp dụng nguyên vẹn cho tập test.
+[P859|Caption] Bảng 4.10: Điểm khi chọn cấu hình và điểm khi ứng dụng kết luận trên tập validation và test
+[BẢNG 111]
+  | Task | Chỉ số | Val: khi chọn cấu hình | Val: khi ứng dụng kết luận | Test: khi chọn cấu hình | Test: khi ứng dụng kết luận
+  | 1. Có hủy không | F1 | 0,7014 | 0,6701 | Không có | 0,6653
+  | 1. Có hủy không | Precision / recall | 0,6625 / 0,7450 | 0,7332 / 0,6169 | Không có | 0,7334 / 0,6087
+  | 1. Có hủy không | Accuracy | 0,8255 | 0,8329 | Không có | 0,8312
+  | 2. Thời điểm hủy | macro-F1 | 0,6985 | 0,6879 | 0,6830 | 0,6832
+  | 2. Thời điểm hủy | Accuracy | 0,7464 | 0,7464 | 0,7348 | 0,7442
+  | 5. Cần phản hồi gấp | F1 | 0,6472 | 0,6608 | 0,6466 | 0,6672
+  | 5. Cần phản hồi gấp | Precision / recall | 0,8078 / 0,5398 | 0,5219 / 0,9004 | 0,7954 / 0,5446 | 0,5266 / 0,9100
+  | 5. Cần phản hồi gấp | Accuracy | 0,9619 | 0,9402 | 0,9615 | 0,9412
+[P860|Heading 3] Nhóm bài toán về đơn đặt phòng
+[P861|Normal] Đối với Task 1 (Có hủy không), ở ngưỡng 0,5 trên xác suất thô, mô hình phát hiện 2.682 trong 3.600 đơn hủy và báo nhầm 1.366 trong 9.490 đơn không hủy. ROC-AUC đạt 0,8923 và PR-AUC đạt 0,7660.
+[P862|Hinh] [ẢNH media/image1489.png]
+[P863|Caption] Hình 4.4: Ma trận nhầm lẫn của Task 1 và Task 5 trên tập validation ở ngưỡng 0,5, trước hậu xử lý
+[P864|Normal] Xác suất hủy thô trung bình trên tập validation là 0,3419, cao hơn tỷ lệ hủy thật 0,2750. Sau Sigmoid Calibration trên chính tập này, xác suất trung bình là 0,2750 và Brier giảm từ 0,1222 xuống 0,1156. Ở ngưỡng 0,5, số đơn được dự đoán là Hủy giảm từ 4.048 xuống 3.029, trong đó số đơn dự đoán đúng giảm từ 2.682 xuống 2.221. Do đó, precision tăng, còn recall và F1 giảm.
+[P865|Normal] Trên tập test, với xác suất đã hiệu chỉnh và ngưỡng 0,5, mô hình phát hiện 2.192 trong 3.601 đơn hủy và báo nhầm 797 trong 9.469 đơn không hủy. ROC-AUC đạt 0,8932, PR-AUC đạt 0,7651, Brier bằng 0,1157 và log loss bằng 0,3624.
+[P866|Normal] Ứng dụng chia đơn thành ba nhóm rủi ro theo xác suất đã hiệu chỉnh. Hai ngưỡng xấp xỉ 0,2648 và 0,6457 được chọn trên tập validation, sao cho tỷ lệ hủy của nhóm Thấp không quá 7% và của nhóm Cao ít nhất 80%. Khi chia nhóm, ứng dụng dùng giá trị ngưỡng chưa làm tròn; đơn có xác suất đúng bằng ngưỡng thấp thuộc nhóm Thấp, đúng bằng ngưỡng cao thuộc nhóm Cao. Ba nhóm Thấp, Trung bình và Cao lần lượt có 554, 1.398 và 1.648 đơn bị hủy. Nhóm Cao chỉ chiếm 15,7% số đơn nhưng chứa 45,8% số đơn hủy.
+[P867|Caption] Bảng 4.11: Ba nhóm rủi ro trên tập validation
+[BẢNG 112]
+  | Nhóm rủi ro | Số đơn | Tỷ lệ số đơn | Tỷ lệ hủy thật | Phần đơn hủy chứa trong nhóm
+  | Thấp (từ ngưỡng thấp, khoảng 0,2648, trở xuống) | 7.924 | 60,5% | 6,99% | 15,4%
+  | Trung bình | 3.106 | 23,7% | 45,0% | 38,8%
+  | Cao (từ ngưỡng cao, khoảng 0,6457, trở lên) | 2.060 | 15,7% | 80,0% | 45,8%
+[P868|Normal] Mô hình Task 2 (Thời điểm hủy) được đánh giá trên 3.600 đơn đã hủy. Lớp Sớm được nhận diện tốt nhất, lớp Vừa kém nhất. Có 340 trong 961 đơn Vừa bị xếp sang lớp Sớm.
+[P869|Caption] Bảng 4.12: Kết quả theo lớp của Task 2 theo xác suất thô trên tập validation và test
+[BẢNG 113]
+  | Lớp | Số đơn val | P val | R val | F1 val | Số đơn test | P test | R test | F1 test
+  | Sớm | 1.923 | 0,7827 | 0,9028 | 0,8384 | 1.924 | 0,7795 | 0,8929 | 0,8324
+  | Vừa | 961 | 0,6360 | 0,5473 | 0,5884 | 963 | 0,6193 | 0,5524 | 0,5840
+  | Sát ngày | 716 | 0,7658 | 0,5936 | 0,6688 | 714 | 0,7361 | 0,5546 | 0,6326
+[P870|Normal] Trên 3.601 đơn đã hủy của tập test, lớp Sớm vẫn được nhận diện tốt nhất và lớp Vừa kém nhất. Có 333 trong 963 đơn Vừa bị xếp sang lớp Sớm.
+[P871|Hinh] [ẢNH media/image1490.png]
+[P872|Caption] Hình 4.5: Ma trận nhầm lẫn của Task 2 và Task 4 trên tập validation
+[P873|Normal] Với Task 2, Sigmoid Calibration làm log loss giảm từ 0,6507 xuống 0,6157. Xác suất trung bình của ba lớp Sớm, Vừa và Sát ngày chuyển từ 0,4435, 0,2999 và 0,2566 sang 0,5257, 0,2701 và 0,2041, gần hơn với tỷ lệ thật 0,5342, 0,2669 và 0,1989. Khi lấy lớp có xác suất đã hiệu chỉnh lớn nhất, accuracy vẫn là 0,7464 nhưng các dự đoán thay đổi: F1 của lớp Sớm tăng từ 0,8384 lên 0,8404, còn F1 của lớp Vừa và lớp Sát ngày giảm xuống 0,5697 và 0,6535.
+[P874|Normal] Trên tập test, log loss của xác suất đã hiệu chỉnh bằng 0,6256. Khi lấy lớp có xác suất đã hiệu chỉnh lớn nhất, accuracy tăng từ 0,7348 lên 0,7442, macro-F1 gần như không đổi (0,6830 và 0,6832), còn F1 của lớp Sát ngày giảm từ 0,6326 xuống 0,6267.
+[P875|Normal] Khi ghép kết quả của hai task, khả năng hủy sát ngày của một đơn là tích của xác suất hủy (Task 1) và xác suất Sát ngày khi đã hủy (Task 2). Trên tập validation, giá trị trung bình là 0,0541, gần với tỷ lệ thật 0,0547. Nhóm 10% đơn có giá trị cao nhất chứa 42,5% số đơn hủy sát ngày.
+[P876|Caption] Bảng 4.13: Việc nên làm với 13.090 đơn của tập validation
+[BẢNG 114]
+  | Trường hợp | Việc nên làm | Số đơn
+  | Rủi ro Thấp | Không cần hành động | 7.924
+  | Rủi ro Trung bình | Gửi email hoặc SMS nhắc xác nhận | 3.106
+  | Rủi ro Cao, cọc Non Refund | Gọi điện xác nhận, chuẩn bị bán lại phòng | 141
+  | Rủi ro Cao, không thuộc Non Refund, dự đoán Sát ngày | Đề nghị đặt cọc, gọi điện xác nhận trước ngày đến | 48
+  | Rủi ro Cao còn lại | Gọi điện xác nhận sớm, đề nghị đặt cọc | 1.871
+[P877|Heading 3] Nhóm bài toán về đánh giá của khách
+[P878|Normal] Đối với Task 3 (Số sao), mô hình đạt MAE 0,4805 sao, RMSE 0,6359 sao và  0,7114. Bias bằng 0,0220 sao, nghĩa là dự đoán gần như không lệch về một phía khi tính chung. Theo từng mức sao, dự đoán bị kéo về giữa thang: đánh giá 1 sao được chấm trung bình 1,89 sao, còn đánh giá 5 sao được chấm 4,61 sao.
+[P879|Normal] Trên tập test, mô hình đạt MAE 0,4812 sao, RMSE 0,6354 sao và  0,7118. Bias bằng 0,0225 sao. Trung vị sai số tuyệt đối là 0,4001 sao và sai số lớn nhất là 4,0000 sao.
+[P880|Caption] Bảng 4.14: Kết quả của Task 3 theo số sao thật trên tập validation
+[BẢNG 115]
+  | Số sao thật | 1 | 2 | 3 | 4 | 5
+  | Số đánh giá | 1.456 | 1.560 | 3.034 | 7.228 | 9.222
+  | Dự đoán trung bình (sao) | 1,89 | 2,51 | 3,27 | 4,17 | 4,61
+  | MAE (sao) | 0,8886 | 0,6590 | 0,5688 | 0,4360 | 0,3917
+[P881|Normal] Ở Task 4 (Cảm xúc), mô hình đạt macro-F1 0,7393 và accuracy 0,8286. Lớp Tích cực có F1 cao nhất, lớp Trung lập thấp nhất. Trong 4.517 đánh giá được dự đoán là Trung lập, 1.986 đánh giá thực sự Trung lập, 2.000 là Tích cực và 531 là Tiêu cực, nên precision của lớp Trung lập chỉ đạt 0,4397.
+[P882|Caption] Bảng 4.15: Kết quả theo lớp của Task 4 trên tập validation và test
+[BẢNG 116]
+  | Lớp | Số đánh giá | P val | R val | F1 val | P test | R test | F1 test
+  | Tiêu cực | 3.016 | 0,7532 | 0,8097 | 0,7804 | 0,7515 | 0,8064 | 0,7780
+  | Trung lập | 3.034 | 0,4397 | 0,6546 | 0,5260 | 0,4379 | 0,6493 | 0,5230
+  | Tích cực | 16.450 | 0,9644 | 0,8642 | 0,9115 | 0,9629 | 0,8643 | 0,9109
+[P883|Normal] Trên tập test, mô hình đạt macro-F1 0,7373 và accuracy 0,8275. Lớp Trung lập tiếp tục có F1 thấp nhất. Có 1.989 trong 16.450 đánh giá Tích cực bị xếp vào lớp Trung lập.
+[P884|Normal] Với Task 5 (Cần phản hồi gấp), mô hình đạt PR-AUC 0,7847 và ROC-AUC 0,9789. Ở ngưỡng 0,5, mô hình chỉ phát hiện 786 trong 1.456 đánh giá khẩn. Ứng dụng dùng ngưỡng 0,1366, được chọn trên tập validation để đạt recall ít nhất 90%.
+[P885|Normal] Ở ngưỡng này, mô hình phát hiện 1.311 đánh giá khẩn, bỏ sót 145 và gắn cờ tổng cộng 2.512 đánh giá, bằng 11,16% tập validation. Trong 1.201 đánh giá bị gắn cờ nhầm, 761 là đánh giá 2 sao, 312 là 3 sao, 70 là 4 sao và 58 là 5 sao.
+[P886|Normal] Trên tập test, mô hình đạt PR-AUC 0,7818 và ROC-AUC 0,9786. Ở ngưỡng 0,5, mô hình phát hiện 793 trong 1.456 đánh giá khẩn. Ở ngưỡng 0,1366 đã chọn trên validation, mô hình phát hiện 1.325 đánh giá khẩn (recall 91,00%), bỏ sót 131 và gắn cờ tổng cộng 2.516 đánh giá, bằng 11,18% tập test. Trong đó có 1.191 đánh giá bị gắn cờ nhầm, precision bằng 0,5266.
+[P887|Normal] Khi ghép kết quả của ba task, ứng dụng cảnh báo mâu thuẫn ở 97 trong 22.500 đánh giá (0,43%). Trong đó, 75 đánh giá được dự đoán Tiêu cực nhưng số sao dự đoán từ 3,5 trở lên, 22 đánh giá bị gắn cờ khẩn nhưng được dự đoán Tích cực, và không có đánh giá nào được dự đoán Tích cực với số sao dưới 2,5. So với phần còn lại, nhóm có cảnh báo có MAE của số sao cao hơn (1,1340 so với 0,4776) và accuracy của cảm xúc thấp hơn (0,3505 so với 0,8307). Tuy nhiên, 3.793 trong 3.856 đánh giá bị dự đoán sai cảm xúc nằm ngoài nhóm này, tức cảnh báo chỉ bao phủ 1,63% số lỗi. Cảnh báo vì vậy chỉ giúp chọn ra một số trường hợp cần đọc lại.
+[P888|Heading 2] Phân tích và so sánh
+[P889|Normal] Các so sánh dùng điểm khi chọn cấu hình, trước hiệu chỉnh xác suất và trước khi thay ngưỡng gắn cờ, trừ kết quả test của Task 1. Trong mỗi task, các cấu hình được đối chiếu trên cùng một phép chia dữ liệu. Cấu hình đã chốt là cấu hình được chọn ở giai đoạn này.
+[P890|Heading 3] So sánh với mô hình cơ sở (Baseline)
+[P891|Normal] Baseline của bài toán phân loại luôn chọn lớp đông nhất trên tập train và lấy tỷ lệ lớp làm xác suất. Baseline của bài toán hồi quy luôn dự đoán số sao trung bình của tập train, bằng 3,942143 sao. Hai phía được so sánh bằng chỉ số chính trên tập validation.
+[P892|Hinh] [ẢNH media/image1492.png]
+[P893|Caption] Hình 4.6: Chỉ số chính của mô hình đã chốt và baseline trên tập validation
+[P894|Caption] Bảng 4.16: Chỉ số chính của năm task và baseline trên tập validation và test
+[BẢNG 117]
+  | Task | Chỉ số chính | Baseline (val) | Mô hình (val) | Baseline (test) | Mô hình (test)
+  | 1. Có hủy không | F1 | 0 | 0,7014 | 0 | 0,6653 (*)
+  | 2. Thời điểm hủy | macro-F1 | 0,2321 | 0,6985 | 0,2322 | 0,6830
+  | 3. Số sao | MAE (sao) | 0,9043 | 0,4805 | 0,9043 | 0,4812
+  | 4. Cảm xúc | macro-F1 | 0,2816 | 0,7393 | 0,2816 | 0,7373
+  | 5. Cần phản hồi gấp | PR-AUC | 0,0647 | 0,7847 | 0,0647 | 0,7818
+[P895|Normal] (*) tính trên xác suất đã hiệu chỉnh. Trên tập test, cả năm task vẫn tốt hơn baseline. MAE của Task 3 giảm từ 0,9043 xuống 0,4812 sao, tương ứng 46,8%. Accuracy của Task 4 tăng từ 0,7311 lên 0,8275, của Task 5 tăng từ 0,9353 lên 0,9615.
+[P896|Normal] Cả năm task đều có chỉ số chính tốt hơn baseline. Với Task 3 (Số sao), MAE giảm từ 0,9043 xuống 0,4805 sao, tương ứng 46,9%. Nếu thay số trung bình bằng trung vị của tập train, tức luôn dự đoán 4 sao, MAE trên tập validation là 0,8775 sao, vẫn cao hơn nhiều so với mô hình.
+[P897|Normal] Accuracy cho thấy khoảng cách nhỏ hơn ở hai task mất cân bằng nhiều. Ở Task 4 (Cảm xúc), accuracy tăng từ 0,7311 lên 0,8286. Ở Task 5 (Cần phản hồi gấp), baseline luôn dự đoán Không khẩn nên đạt accuracy 0,9353 nhưng recall của lớp khẩn bằng 0. Ở ngưỡng 0,5, Logistic Regression đạt accuracy 0,9619 và recall 0,5398. Khi hạ ngưỡng để phát hiện ít nhất 90% đánh giá khẩn trên validation, accuracy giảm còn 0,9402 và recall tăng lên 0,9004. Macro-F1 và PR-AUC phản ánh khả năng nhận diện các lớp ít mẫu rõ hơn accuracy.
+[P898|Heading 3] So sánh với phương pháp khác
+[P899|Normal] Các lần chạy được lưu của dự án không có kết quả của Gradient Boosting, SVM hay mạng nơ-ron, nên báo cáo không có số liệu để so sánh với các phương pháp này. Phần đối chiếu giới hạn ở hai cách gộp kết quả của Random Forest cho Task 1 (Có hủy không).
+[P900|Normal] Cấu hình Hard Voting có F1 cao nhất được so sánh với cấu hình Soft Voting đã chốt.
+[P901|Caption] Bảng 4.17: Hai cấu hình Random Forest của Task 1 trên tập validation
+[BẢNG 118]
+  | Chỉ số | Hard Voting | Soft Voting (đã chốt)
+  | F1 | 0,7029 | 0,7014
+  | Chênh lệch F1 giữa train và validation | 0,1749 | 0,1585
+  | Accuracy | 0,8222 | 0,8255
+  | PR-AUC | 0,7552 | 0,7660
+  | Brier | 0,1253 | 0,1222
+  | Log loss | 0,3947 | 0,3786
+[P902|Normal] Cấu hình Hard Voting có F1 cao hơn 0,0015 (0,00155 trước khi làm tròn). Cấu hình Soft Voting có chênh lệch F1 giữa train và validation nhỏ hơn, accuracy và PR-AUC cao hơn, Brier và log loss trước hiệu chỉnh thấp hơn. Hai cấu hình còn khác nhau về độ đo chia nút, số mẫu tối thiểu mỗi lá và giới hạn số nhóm: 11 nhóm quốc gia và 21 nhóm đại lý ở cấu hình Hard Voting, so với 31 và 51 ở cấu hình Soft Voting. Kết quả phản ánh tổng hợp các thay đổi này, chưa tách được phần do cách gộp kết quả.
+[P903|Heading 3] So sánh các cấu hình mô hình
+[P904|Normal] Trong từng nhóm so sánh, các cấu hình chỉ khác nhau một siêu tham số.
+[P905|Caption] Bảng 4.18: Ảnh hưởng của từng siêu tham số khi giữ nguyên các yếu tố còn lại
+[BẢNG 119]
+  | Task, chỉ số | Siêu tham số | Giá trị | Train | Validation
+  | 1, F1 | Số mẫu tối thiểu mỗi lá | 2 | 0,9608 | 0,6941
+  | 1, F1 | Số mẫu tối thiểu mỗi lá | 5 | 0,8778 | 0,7029
+  | 1, F1 | Số mẫu tối thiểu mỗi lá | 10 | 0,8113 | 0,6965
+  | 1, F1 | Đặc trưng xét mỗi nút | 20% | 0,8474 | 0,6981
+  | 1, F1 | Đặc trưng xét mỗi nút | 33% | 0,8778 | 0,7029
+  | 2, macro-F1 | Độ sâu tối đa | Không giới hạn | 0,9786 | 0,6963
+  | 2, macro-F1 | Độ sâu tối đa | 12 | 0,7915 | 0,6985
+  | 2, macro-F1 | Cân bằng lớp | Không | 0,9534 | 0,6941
+  | 2, macro-F1 | Cân bằng lớp | Có | 0,9786 | 0,6963
+  | 3, MAE | Hệ số phạt | 0,00003 | 0,4768 | 0,4906
+  | 3, MAE | Hệ số phạt | 0,00001 | 0,4600 | 0,4844
+  | 3, MAE | Hệ số phạt | 0,000001 | 0,4533 | 0,4851
+  | 4, macro-F1 | Cân bằng lớp | Không | 0,7915 | 0,7280
+  | 4, macro-F1 | Cân bằng lớp | Có | 0,8001 | 0,7325
+  | 4, macro-F1 | Hệ số phạt | 0,0001 | 0,7520 | 0,7252
+  | 4, macro-F1 | Hệ số phạt | 0,00001 | 0,8001 | 0,7325
+  | 5, PR-AUC | Hệ số phạt | 0,00003 | 0,8008 | 0,7681
+  | 5, PR-AUC | Hệ số phạt | 0,00001 | 0,8344 | 0,7817
+[P906|Normal] Cấu hình nền giữa các nhóm so sánh khác nhau. Ở Task 1, các cấu hình dùng Gini, Hard Voting, 11 nhóm quốc gia và 21 nhóm đại lý. Ở Task 2, độ sâu được thử khi có cân bằng lớp, còn cân bằng lớp được thử khi không giới hạn độ sâu. Task 3 dùng learning rate thích ứng và tol bằng 0,0001; cấu hình đã chốt dùng learning rate cố định và tol bằng 0,001, nên với cùng , MAE trên validation là 0,4851 ở phép thử này và 0,4805 ở cấu hình đã chốt. Ở Task 4 và Task 5,  được thử với 10.000 từ đơn và cụm từ, min_df bằng 2. Các xu hướng quan sát được chỉ áp dụng cho từng cấu hình nền.
+[P907|Normal] Sáu chữ số cuối của mã lần chạy, theo thứ tự các dòng trong bảng, là: Task 1: 872645, 830283, 059321, 664007, 830283; Task 2: 539321, 938150, 022815, 539321; Task 3: 040615, 268259, 026932; Task 4: 514998, 220731, 979643, 220731; Task 5: 144927, 751302.
+[P908|Normal] Về độ phức tạp của cây, ở Task 1, tăng số mẫu tối thiểu mỗi lá từ 2 lên 5 làm F1 trên tập train giảm nhưng F1 trên tập validation tăng. Tăng tiếp lên 10 làm cả hai cùng giảm. Ở Task 2 (Thời điểm hủy), giới hạn độ sâu ở 12 làm macro-F1 trên tập train giảm 0,1871, trong khi tập validation tăng 0,0022.
+[P909|Normal] Về số đặc trưng xét mỗi nút, việc tăng từ 20% lên 33% làm F1 của Task 1 tăng trên cả hai tập.
+[P910|Normal] Về hệ số phạt, ở Task 3, việc giảm  xuống dưới 0,00001 chỉ làm MAE trên tập train giảm tiếp, còn MAE trên tập validation không giảm nữa. Ở Task 4 và Task 5, mức phạt nhỏ hơn cho kết quả tốt hơn trên cả hai tập trong các giá trị đã thử.
+[P911|Normal] Về cân bằng lớp, macro-F1 trên tập validation tăng 0,0022 ở Task 2 và 0,0045 ở Task 4.
+[P912|Normal] Một số chênh lệch chỉ ở mức vài phần nghìn. Các cấu hình được so sánh trên một lần chia tập, nên những chênh lệch này chưa đủ để khẳng định cấu hình nào tốt hơn trên dữ liệu khác.
+[P913|Normal] Mỗi cấu hình đã chốt còn được so sánh với một cấu hình đối chứng khác ở một hoặc nhiều yếu tố.
+[P914|Caption] Bảng 4.19: Cấu hình đối chứng và cấu hình đã chốt trên tập validation
+[BẢNG 120]
+  | Task, chỉ số | Điểm khác của cấu hình đối chứng | Đối chứng | Đã chốt
+  | 1, F1 | Gini, Hard Voting, 5 mẫu mỗi lá, ít nhóm quốc gia và đại lý hơn | 0,7029 | 0,7014
+  | 2, macro-F1 | Thêm 31 nhóm đại lý | 0,6999 | 0,6985
+  | 3, MAE | Thêm đặc trưng phủ định và độ dài, dùng | 0,4762 | 0,4805
+  | 4, macro-F1 | 10.000 từ đơn và cụm từ, min_df bằng 2, không có đặc trưng thêm,  bằng 0,00001 | 0,7325 | 0,7393
+  | 5, PR-AUC | 10.000 từ đơn và cụm từ, min_df bằng 2 | 0,7817 | 0,7847
+[P915|Normal] Sáu chữ số cuối của mã lần chạy đối chứng từ Task 1 đến Task 5 là 830283, 089017, 277556, 220731 và 751302.
+[P916|Normal] Ở Task 4 và Task 5, cấu hình đã chốt có điểm cao hơn cấu hình đối chứng. Ở Task 2, việc bỏ mã đại lý làm số đặc trưng giảm từ 100 xuống 69, với macro-F1 thấp hơn 0,0014. Ở Task 3, cấu hình đã chốt có 10.004 thay vì 10.007 đặc trưng và dùng  thay cho , với MAE cao hơn 0,0043 sao. Ở Task 1, cấu hình đã chốt có F1 thấp hơn 0,0015, đổi lại accuracy, PR-AUC, Brier và log loss đều tốt hơn. Các kết quả này chỉ mô tả một lần chia tập.
+[P917|Heading 2] Thảo luận
+[P918|Normal] Kết quả test cho biết chất lượng dự đoán trên dữ liệu giữ riêng. Các phân tích trên validation giúp nhận diện nhóm dễ sai và ước tính khối lượng cần kiểm tra. Các chỉ số này không đo doanh thu giữ lại hay tốc độ phản hồi, và hiệu quả của các hành động đề xuất chưa được đo trong vận hành.
+[P919|Heading 3] Mức độ hiệu quả của mô hình
+[P920|Normal] Cả năm cấu hình đều cải thiện chỉ số chính so với baseline trên tập validation, nhưng mức độ nhận diện từng lớp khác nhau.
+[P921|Normal] Trên tập validation, lớp khẩn của Task 5 (Cần phản hồi gấp) chỉ chiếm 6,5% nhưng mô hình đạt ROC-AUC 0,9789 và PR-AUC 0,7847. Task 3 (Số sao) có MAE 0,4805 sao và  0,7114. Task 4 (Cảm xúc) có precision của lớp Trung lập chỉ 0,4397. Task 1 (Có hủy không) có ROC-AUC 0,8923.
+[P922|Normal] Trên tập test, Task 1 có ROC-AUC 0,8932 nhưng recall chỉ đạt 0,6087 ở ngưỡng 0,5 sau hiệu chỉnh, nên phù hợp để xếp thứ tự ưu tiên hơn là kết luận chắc chắn cho từng đơn. Task 2 (Thời điểm hủy) có F1 của lớp Sớm là 0,8385, cao hơn lớp Vừa (0,5843) và lớp Sát ngày (0,6267). Task 3 có MAE 0,4812 sao. Task 4 có precision của lớp Trung lập là 0,4379. Task 5 đạt PR-AUC 0,7818 và phát hiện 91,00% đánh giá 1 sao, nhưng chỉ 52,66% số đánh giá bị gắn cờ thực sự là 1 sao.
+[P923|Normal] Kết quả trên tập test gần với validation ở cả năm task, nên các nhận xét trên vẫn đúng với phần dữ liệu không tham gia huấn luyện và lựa chọn.
+[P924|Heading 3] Ưu điểm và hạn chế
+[P925|Normal] Về ưu điểm, mỗi task trả lời một câu hỏi riêng, sau đó các kết quả được ghép thành thông tin dùng được ngay như số tiền nguy cơ mất và việc nên làm. Có thể xem mô hình dựa vào đâu qua độ quan trọng của đặc trưng (Random Forest) và hệ số của từng từ (ba mô hình còn lại), tuy độ quan trọng chỉ phản ánh toàn mô hình, không trực tiếp giải thích từng đơn. Ứng dụng dùng chung các bước làm sạch với lúc huấn luyện và tái sử dụng các phép biến đổi đã học được lưu cùng mô hình.
+[P926|Normal] Về hạn chế, chênh lệch giữa train và validation là dấu hiệu quá khớp, rõ nhất ở hai mô hình Random Forest với mức giảm F1 0,1585 ở Task 1 và macro-F1 0,0930 ở Task 2. Task 4 và Task 5 cũng vượt mốc cảnh báo 0,05 đặt sẵn trong chương trình; mốc này chỉ để nhắc kiểm tra lại, không phải một kiểm định thống kê. Tập validation vừa dùng để chọn cấu hình, vừa dùng để hiệu chỉnh xác suất và chọn ngưỡng. Trên tập test, recall của Task 5 đạt 0,9100 so với 0,9004 trên validation, còn tỷ lệ hủy của ba nhóm rủi ro chưa được kiểm tra. Việc chia ngẫu nhiên theo nhóm cũng chưa kiểm chứng khả năng dự báo theo thời gian hoặc ở khách sạn mới. Dữ liệu không ghi thời điểm cập nhật cột quốc gia, nên chưa xác nhận được đặc trưng này luôn có sẵn lúc đặt phòng; nếu cột này chỉ được cập nhật khi khách nhận phòng, kết quả của Task 1 và Task 2 có thể cao hơn thực tế. Với hệ số phạt đã chọn, cả 10.004 hệ số của Lasso đều khác 0, tức phạt L1 chưa loại được đặc trưng nào.
+[P927|Heading 3] Nguyên nhân của kết quả
+[P928|Normal] Đối với Task 1, độ quan trọng phân tán trên nhiều đặc trưng: lead_time 0,1625, quốc gia PRT 0,1026, adr 0,0835, số yêu cầu đặc biệt 0,0661 và tuần đến 0,0607. Trong dữ liệu đã làm sạch, có 312 nhóm đơn trùng nhau ở mọi cột đầu vào của Task 1 nhưng chứa cả đơn hủy lẫn đơn không hủy. Các đặc trưng hiện có chưa phân biệt được những trường hợp này.
+[P929|Normal] Ở Task 2, số ngày đặt trước chiếm 0,5224 tổng độ quan trọng. Đơn đặt trước không quá 30 ngày không thể thuộc lớp Sớm, nên đặc trưng này loại được một lớp. Điều này đúng với toàn bộ 23.993 đơn hủy, vì không có đơn nào có số ngày từ lúc hủy đến ngày đến lớn hơn số ngày đặt trước. Trên tập validation, 839 đơn hủy đặt trước không quá 30 ngày gồm 394 đơn Vừa và 445 đơn Sát ngày. Đơn đặt trước hơn 30 ngày có thể thuộc cả ba lớp. Trong nhóm này trên tập validation, lớp Sớm chiếm 69,6% (1.923 trong 2.761 đơn). Khi lấy lớp có xác suất thô lớn nhất, cả 340 đơn Vừa bị xếp nhầm sang lớp Sớm đều thuộc nhóm này.
+[P930|Normal] Đối với các task về đánh giá, mô hình dựa nhiều vào những từ có sắc thái rõ. Ở Task 5, hệ số lớn nhất thuộc về “dirty” (7,06), “worst” (6,32) và “rude” (6,01), hệ số nhỏ nhất thuộc về “great” (−8,10). Ở Task 4, lớp Trung lập gắn với “average” (4,63), “however” (2,76) và “but” (2,50). “Average” biểu thị mức đánh giá, còn “however” và “but” thường nối các ý tương phản. Những từ này cũng có thể xuất hiện trong đánh giá Tích cực có kèm lời chê. Hệ số chỉ là dấu hiệu chung về từ vựng, tác động của một từ trong một đánh giá cụ thể còn phụ thuộc vào giá trị TF-IDF của từ đó. TF-IDF với từ đơn và cụm hai từ không mô tả đầy đủ quan hệ giữa các ý cách xa nhau.
+[P931|Heading 3] Những trường hợp mô hình hoạt động tốt và chưa tốt
+[P932|Caption] Bảng 4.20: Trường hợp mô hình hoạt động tốt và chưa tốt trên tập validation
+[BẢNG 121]
+  | Task | Hoạt động tốt | Chưa tốt
+  | 1. Có hủy không | Nhóm rủi ro Cao: 80,0% đơn bị hủy | Nhóm Trung bình: 45,0% đơn bị hủy, khó kết luận từng đơn
+  | 2. Thời điểm hủy | Lớp Sớm: recall 0,9028 | Lớp Vừa: recall 0,5473
+  | 3. Số sao | Đánh giá 5 sao: MAE 0,3917 sao | Đánh giá 1 sao: MAE 0,8886 sao, sai số lớn nhất 3,4838 sao. Sai số lớn nhất toàn tập là 3,6590 sao, thuộc nhóm 5 sao
+  | 4. Cảm xúc | Lớp Tích cực: F1 0,9115 | Lớp Trung lập: F1 0,5260
+  | 5. Cần phản hồi gấp | Ngưỡng 0,1366: phát hiện 1.311 trong 1.456 đánh giá khẩn | 1.201 đánh giá bị gắn cờ nhầm, trong đó 761 đánh giá 2 sao
+[P933|Normal] Task 1 sử dụng nhóm rủi ro sau hiệu chỉnh, Task 2 sử dụng lớp có xác suất thô lớn nhất, Task 5 sử dụng ngưỡng gắn cờ đã chọn. Ở Task 3, sai số trung bình lớn nhất thuộc nhóm 1 sao, còn trường hợp sai lệch nhiều nhất thuộc nhóm 5 sao.
+[P934|Heading 3] Khả năng áp dụng thực tế
+[P935|Normal] Hệ thống phù hợp để hỗ trợ nhân viên sắp thứ tự công việc, chưa phù hợp để tự động hủy đơn hoặc tự động trả lời khách.
+[P936|Normal] Đối với đơn đặt phòng, nhân viên có thể ưu tiên các đơn sắp đến theo ước tính tiền có nguy cơ mất do hủy sát ngày. Đây là số ước tính theo quy tắc, không phải tổn thất đã quan sát, và thứ tự này có thể khác thứ tự theo xác suất hủy. Riêng việc gọi điện dựa vào nhóm rủi ro: trên tập validation, 15,7% số đơn thuộc nhóm Cao được đề xuất gọi xác nhận.
+[P937|Normal] Đối với đánh giá, danh sách gắn cờ chiếm 11,16% số đánh giá trên tập validation và 11,18% trên tập test, bao phủ lần lượt 90,04% và 91,00% đánh giá 1 sao. Nhân viên cũng cần đọc các đánh giá có kết quả mâu thuẫn; danh sách này tách riêng với danh sách gắn cờ và có thể trùng một phần, nên cần loại trùng thay vì cộng hai con số.
+[P938|Normal] Trước khi áp dụng cho khách sạn khác, cần đánh giá mô hình trên dữ liệu tại chỗ để quyết định có cần huấn luyện lại, hiệu chỉnh xác suất hay chọn lại các ngưỡng.
+[P939|Heading 1] KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+[P940|Heading 2] Những kết quả đã triển khai được
+[P941|Normal] Đề tài đã xây dựng một ứng dụng hỗ trợ khách sạn gồm hai chức năng: dự đoán hủy phòng và phân tích đánh giá của khách. Năm task của ứng dụng sử dụng bốn mô hình: Random Forest, Lasso Regression, Softmax Regression và Logistic Regression. Phần huấn luyện của cả bốn mô hình được tự cài đặt bằng NumPy, dùng thêm SciPy cho ma trận thưa và joblib để chạy song song các cây; bước TF-IDF dùng scikit-learn.
+[P942|Normal] Quy trình được thực hiện đầy đủ từ làm sạch dữ liệu, chia tập, huấn luyện, chọn cấu hình đến hậu xử lý và đưa mô hình vào ứng dụng. Nhân viên có thể kiểm tra từng đơn, từng đánh giá hoặc mở một tệp CSV để nhận danh sách đã xếp theo mức ưu tiên.
+[P943|Heading 2] Mức độ hoàn thành mục tiêu
+[P944|Normal] Kết quả trên tập validation và tập test được đối chiếu với từng mục tiêu đã đặt ra.
+[P945|Caption] Bảng 5.1: Mức độ hoàn thành các mục tiêu
+[BẢNG 122]
+  | Mục tiêu | Kết quả trên tập validation | Kết quả trên tập test | Mức độ
+  | Task 1 (Có hủy không): F1 cao hơn baseline | 0,7014 so với 0 | 0,6653 so với 0 (đã hiệu chỉnh) | Đạt
+  | Task 1: nhóm Thấp hủy không quá 7%, nhóm Cao ít nhất 80% | Nhóm Thấp 6,99%, nhóm Cao 80,0% | Chưa tính | Đạt trên tập dùng để chọn ngưỡng
+  | Task 2 (Thời điểm hủy): macro-F1 cao hơn baseline, cho xác suất từng thời điểm | 0,6985 so với 0,2321 | 0,6830 so với 0,2322 | Đạt, lớp Vừa còn yếu
+  | Task 3 (Số sao): MAE thấp hơn baseline | 0,4805 so với 0,9043 sao | 0,4812 so với 0,9043 sao | Đạt
+  | Task 4 (Cảm xúc): macro-F1 cao hơn baseline | 0,7393 so với 0,2816 | 0,7373 so với 0,2816 | Đạt, lớp Trung lập còn yếu
+  | Task 5 (Cần phản hồi gấp): PR-AUC cao hơn baseline | 0,7847 so với 0,0647 | 0,7818 so với 0,0647 | Đạt
+  | Task 5: phát hiện ít nhất 90% đánh giá khẩn | Recall 0,9004, precision 0,5219 | Recall 0,9100, precision 0,5266 | Đạt trên cả validation và test
+  | Ứng dụng trả về kết quả mọi task và kết quả ghép | Hai chức năng, nhập từng mẫu hoặc tệp CSV | Không áp dụng | Đạt
+[P946|Normal] Với Task 1, hai nhóm rủi ro được chia bằng ngưỡng thấp khoảng 0,2648 và ngưỡng cao khoảng 0,6457 trên xác suất đã hiệu chỉnh.
+[P947|Heading 2] Những hạn chế còn tồn tại
+[P948|Normal] Trước hết, mô hình còn overfitting khi F1 của Task 1 giảm từ 0,8598 trên tập train xuống 0,7014 trên tập validation. Macro-F1 của Task 2 giảm từ 0,7915 xuống 0,6985.
+[P949|Normal] Bên cạnh đó, các lớp ở giữa vẫn khó nhận diện, thể hiện ở việc lớp Vừa của Task 2 và lớp Trung lập của Task 4 có F1 thấp nhất trong từng task, lần lượt là 0,5884 và 0,5260.
+[P950|Normal] Số cờ khẩn báo nhầm cũng còn nhiều, bởi ở ngưỡng đã chọn, gần một nửa số đánh giá bị gắn cờ không phải đánh giá 1 sao (1.201 trong 2.512, tức 47,8%). Phần lớn trong số này là đánh giá 2 sao (761 đánh giá, tức 63,4% số cờ nhầm).
+[P951|Normal] Đối với số sao, dự đoán bị kéo về giữa thang: mô hình dự đoán trung bình 1,89 sao cho các đánh giá 1 sao, và MAE ở mức sao này cao nhất (0,8886 sao).
+[P952|Normal] Về mặt đánh giá, cấu hình, phép hiệu chỉnh và các ngưỡng đều được chọn trên cùng tập validation, nên số trên tập này có thể lạc quan. Các mô hình đã chốt được chấm một lần trên tập test, và theo cùng cách kết luận, kết quả chênh lệch nhỏ so với validation: F1 của Task 1 là 0,6653 so với 0,6701, macro-F1 của Task 2 là 0,6832 so với 0,6879, MAE của Task 3 là 0,4812 so với 0,4805, macro-F1 của Task 4 là 0,7373 so với 0,7393, PR-AUC của Task 5 là 0,7818 so với 0,7847. Tuy nhiên, tập test được chia ngẫu nhiên từ cùng nguồn dữ liệu, nên chưa cho biết mô hình hoạt động ra sao ở khách sạn khác hoặc giai đoạn khác. Tỷ lệ hủy của ba nhóm rủi ro chưa được kiểm tra trên tập test.
+[P953|Normal] Cuối cùng, phạm vi dữ liệu còn hẹp khi dữ liệu đặt phòng chỉ gồm hai khách sạn, dữ liệu đánh giá chỉ có tiếng Anh. Hai bộ dữ liệu không có khóa chung, nên chưa thể liên hệ đánh giá với đơn đặt phòng của cùng một khách.
+[P954|Heading 2] Hướng cải tiến mô hình
+[P955|Normal] Để giảm overfitting cho Random Forest, có thể thử đồng thời các mức độ sâu và số mẫu tối thiểu mỗi lá, kiểm tra lại bằng cross-validation theo nhóm đơn giống nhau.
+[P956|Normal] Nhằm cải thiện lớp Vừa của Task 2 và lớp Trung lập của Task 4, hướng tiếp theo là phân tích các mẫu bị nhầm, bổ sung đặc trưng giúp tách từng lớp khỏi các lớp còn lại và thử các mức trọng số lớp khác nhau.
+[P957|Normal] Để giảm cờ khẩn báo nhầm, có thể bổ sung đặc trưng cho Task 5 và so sánh các mức recall khác nhau để chọn ngưỡng phù hợp với khối lượng đánh giá mà nhân viên xử lý được.
+[P958|Normal] Mô hình số sao có thể được rút gọn bằng cách thử hệ số phạt  lớn hơn, vì với giá trị hiện tại mọi hệ số của Lasso đều khác 0 và mô hình chưa loại được đặc trưng nào.
+[P959|Normal] Để kết quả độc lập hơn, các lần thực nghiệm sau nên tách riêng một phần dữ liệu để hiệu chỉnh xác suất và chọn ngưỡng, rồi mới chấm các mô hình đã chốt trên tập test; hiện cả hai bước này đều dùng tập validation. Bên cạnh đó, cần kiểm tra mô hình trên dữ liệu của giai đoạn hoặc khách sạn khác.
+[P960|Normal] Cuối cùng, dữ liệu có thể được mở rộng bằng cách thu thập đơn của nhiều khách sạn trong nhiều năm và đánh giá bằng tiếng Việt. Nếu có mã khách hàng hoặc mã đơn chung, hai chức năng có thể dùng chung thông tin.
+[P961|Heading 1] TÀI LIỆU THAM KHẢO
+[P962|Tai lieu tham khao] [1]	N. Antonio, A. de Almeida và L. Nunes, “Hotel booking demand datasets,” Data in Brief, tập 22, tr. 41–49, 2019. [Trực tuyến]. Truy cập tại: https://www.sciencedirect.com/science/article/pii/S2352340918315191.
+[P963|Tai lieu tham khao] [2]	Kaggle, “Hotel Booking Demand,” không rõ năm. [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand.
+[P964|Tai lieu tham khao] [3]	Kaggle, “Hotel Reviews” (joebeachcapital). [Trực tuyến]. Truy cập tại: https://www.kaggle.com/datasets/joebeachcapital/hotel-reviews. Dữ liệu gốc của Jiwei Li và cộng sự: https://www.cs.cmu.edu/~jiweil/html/hotel-review.html.
+[P965|Tai lieu tham khao] [4]	M. Hu và B. Liu, “Mining and summarizing customer reviews,” Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, tr. 168–177, ACM, 2004, doi: 10.1145/1014052.1014073.
+[P966|Tai lieu tham khao] [5]	B. Liu, M. Hu và J. Cheng, “Opinion observer: analyzing and comparing opinions on the web,” Proceedings of the 14th international conference on World Wide Web - WWW ’05, tr. 342–351, ACM Press, 2005, doi: 10.1145/1060745.1060797.
+[P967|Tai lieu tham khao] [6]	R. Tibshirani, “Regression Shrinkage and Selection via the Lasso,” Journal of the Royal Statistical Society: Series B (Methodological), tập 58, số 1, tr. 267–288, 1996.
+[P968|Tai lieu tham khao] [7]	T. Hastie, R. Tibshirani và J. Friedman, “The Elements of Statistical Learning: Data Mining, Inference, and Prediction,” ấn bản lần 2, Springer, 2009.
+[P969|Tai lieu tham khao] [8]	L. Breiman, J. Friedman, R. Olshen và C. Stone, “Classification and Regression Trees,” Wadsworth, 1984.
+[P970|Tai lieu tham khao] [9]	L. Breiman, “Random Forests,” Machine Learning, tập 45, số 1, tr. 5–32, Springer Science and Business Media LLC, 2001, doi: 10.1023/a:1010933404324.
+[P971|Heading 1] SOURCE CODE
+[P972|Normal] Mã nguồn của dự án được chia theo nhiệm vụ, từ khâu chuẩn bị dữ liệu đến khi ứng dụng trả kết quả.
+[P973|Khoi ma] ML/
+[P974|Khoi ma] ├── app/               Ứng dụng khách sạn và giao diện huấn luyện
+[P975|Khoi ma] ├── bao_cao/           Báo cáo và tài liệu biên soạn
+[P976|Khoi ma] ├── data/raw/          Dữ liệu đầu vào
+[P977|Khoi ma] ├── docs/              Khảo sát, tiền xử lý và kết quả validation và test
+[P978|Khoi ma] ├── models/
+[P979|Khoi ma] │   ├── final/         Tệp .pkl và .json của từng task
+[P980|Khoi ma] │   ├── runs/          Kết quả từng lần huấn luyện
+[P981|Khoi ma] │   └── logs/          Nhật ký thực nghiệm
+[P982|Khoi ma] ├── reports/figures/   Biểu đồ khảo sát dữ liệu
+[P983|Khoi ma] ├── src/               Xử lý dữ liệu, huấn luyện và dự đoán
+[P984|Khoi ma] ├── tests/             Kiểm thử chức năng và rò rỉ dữ liệu
+[P985|Khoi ma] ├── README.md          Mô tả hệ thống và cách chạy
+[P986|Khoi ma] ├── requirements.txt   Phiên bản thư viện
+[P987|Khoi ma] └── run_all.sh         Chạy quy trình thực nghiệm bằng Bash
+[P988|Normal] Hai thư mục data/processed/ và data/demo/ được tạo ra khi chạy chương trình, không lưu trong kho mã. Thư mục data/raw/ có sẵn tệp hotel_bookings.csv, còn tệp tripadvisor_hotel_reviews.csv cần được chép thêm. Thư mục models/final/ còn có test_done.json và test_metrics.json, ghi lại lần chấm trên tập test.
+[P989|Caption] Bảng PL.1: Vai trò của các thành phần chính trong mã nguồn
+[BẢNG 123]
+  | Thành phần | Vai trò
+  | app/hotel_app.py, app/trang_*.py | Hiển thị hai chức năng dự đoán hủy phòng và phân tích đánh giá, cùng trang thông tin mô hình
+  | app/mo_hinh.py | Nạp mô hình và thông tin cấu hình từ models/final/
+  | app/train_ui.py | Cung cấp giao diện cấu hình, huấn luyện, đánh giá và chốt mô hình
+  | app/giao_dien.py, app/ui_common.py | Cung cấp các thành phần giao diện dùng chung
+  | src/config.py, src/tasks.py | Khai báo đường dẫn, lưới tham số, nhãn và chỉ số chính của từng task
+  | src/clean.py, src/labels.py | Làm sạch dữ liệu, tạo nhãn và chia tập
+  | src/eda_*.py | Khảo sát dữ liệu đơn đặt phòng và đánh giá
+  | src/features.py | Biến đổi đặc trưng đơn đặt phòng và văn bản đánh giá
+  | src/train_*.py, src/fit.py | Cài đặt thuật toán và huấn luyện pipeline cho từng task
+  | src/runs.py, src/log_run/ | Quản lý kết quả và ghi nhật ký từng lần huấn luyện
+  | src/validate.py, src/metrics.py | Tính chỉ số trên tập validation
+  | src/test.py | Chấm các mô hình đã chốt trên tập test
+  | src/finalize.py, src/calibrate.py | Hiệu chỉnh xác suất, chọn ngưỡng và lưu mô hình theo yêu cầu của từng task
+  | src/interpret.py, src/report*.py | Xem đặc trưng quan trọng của mô hình, tạo bảng kết quả trong docs/
+  | src/huy_phong.py | Kết hợp xác suất hủy và thời điểm hủy để ước tính tiền nguy cơ mất và đề xuất hành động
+  | src/danh_gia.py | Đối chiếu số sao, cảm xúc và cờ khẩn để phát hiện kết quả mâu thuẫn
+  | src/make_demo.py | Tạo dữ liệu minh họa trong data/demo/
+[P990|Heading 1] LINK GITHUB
+[P991|Normal] Mã nguồn của dự án: https://github.com/doantuan22/ML
+[P992|Heading 1] HƯỚNG DẪN CÀI ĐẶT VÀ THỰC THI
+[P993|Normal] Bước 1. Mở Command Prompt trên Windows có cài Git và Python 3.14. Tải mã nguồn, tạo môi trường ảo và cài đúng phiên bản thư viện trong requirements.txt để nạp các tệp .pkl.
+[P994|Khoi ma] git clone https://github.com/doantuan22/ML.git
+[P995|Khoi ma] cd ML
+[P996|Khoi ma] python -m venv .venv
+[P997|Khoi ma] .venv\Scripts\activate.bat
+[P998|Khoi ma] python -m pip install -r requirements.txt
+[P999|Normal] Bước 2. Chuẩn bị dữ liệu. Kho mã đã có data/raw/hotel_bookings.csv. Chép tệp tripadvisor_hotel_reviews.csv vào data/raw/. Tệp này gồm hai cột Review và Rating, chứa 150.000 đánh giá lấy mẫu phân tầng theo Rating, với random_state bằng 42, từ 765.959 đánh giá còn lại sau khi lọc bộ Hotel Reviews [3]. Bộ gốc được tải tại https://www.kaggle.com/datasets/joebeachcapital/hotel-reviews.
+[P1000|Normal] Bước 3. Làm sạch dữ liệu, chia tập và lưu kết quả vào data/processed/. Chạy kiểm thử rồi tạo dữ liệu minh họa trong data/demo/.
+[P1001|Khoi ma] python -m src.clean
+[P1002|Khoi ma] python -m pytest -q tests
+[P1003|Khoi ma] python -m src.make_demo
+[P1004|Normal] Tệp upcoming_bookings.csv chứa các đơn mô phỏng với ngày tham chiếu ghi trong demo_today.txt. Tệp reviews_batch.csv chỉ chứa nội dung đánh giá.
+[P1005|Normal] Bước 4. Chạy lệnh thứ nhất để mở ứng dụng khách sạn hoặc lệnh thứ hai để mở giao diện huấn luyện. Ứng dụng nạp trực tiếp các tệp trong models/final/.
+[P1006|Khoi ma] python app/hotel_app.py
+[P1007|Khoi ma] python app/train_ui.py
+[P1008|Normal] Đánh giá trên tập test (tùy chọn). Lệnh chấm năm mô hình đã chốt, ghi docs/results_summary.md và models/final/test_metrics.json. Nếu đã có models/final/test_done.json, lệnh không chạy lại trừ khi thêm --force.
+[P1009|Khoi ma] python -m src.test
+[P1010|Normal] Bước 5 (tùy chọn). Huấn luyện lại Logistic Regression cho Task 5 (Cần phản hồi gấp) theo trường params trong models/final/review_khan__logistic.json. Sao lưu models/final/ trước khi chốt vì lệnh src.finalize ghi đè các tệp cùng tên.
+[P1011|Khoi ma] python -m src.train_logistic --task review_khan ^
+[P1012|Khoi ma] --max_features 20000 --min_df 3 --ngram_max 2 --sublinear_tf True ^
+[P1013|Khoi ma] --them_khen_che False --them_phu_dinh False --them_do_dai False ^
+[P1014|Khoi ma] --learning_rate 0.5 --lr_schedule adaptive --power_t 0.5 ^
+[P1015|Khoi ma] --epochs 200 --batch_size 256 --momentum 0.9 ^
+[P1016|Khoi ma] --early_stopping False --validation_fraction 0.1 ^
+[P1017|Khoi ma] --n_iter_no_change 5 --tol 0.0001 --fit_intercept True ^
+[P1018|Khoi ma] --shuffle True --random_state 42 --alpha 0.00001 ^
+[P1019|Khoi ma] --l1_ratio 0.0 --class_weight None
+[P1020|Normal] Trên dòng kết quả bắt đầu bằng review_khan, sao chép chuỗi đứng ngay sau tên task. Thay RUN_ID trong cả hai lệnh bằng chuỗi đó để đánh giá trên tập validation rồi chốt đúng kết quả vừa huấn luyện.
+[P1021|Khoi ma] python -m src.validate --task review_khan --run RUN_ID
+[P1022|Khoi ma] python -m src.finalize --task review_khan --run RUN_ID
+[P1023|Normal] Trong Bash, lệnh bash run_all.sh chạy khảo sát dữ liệu, làm sạch, chia tập, kiểm thử, huấn luyện theo lưới, đánh giá trên tập validation, chốt kết quả và tạo dữ liệu minh họa. Lệnh này không chấm tập test. Lệnh có thể ghi đè các tệp trong models/final/. Lưới mặc định không chứa toàn bộ cấu hình đã chốt. Chẳng hạn, learning rate 0,5 của Task 5 nằm ngoài lưới của Logistic Regression.
+[P1024|Normal] Sau khi tạo dữ liệu minh họa, có thể chạy bash run_all.sh --smoke trên dữ liệu rút gọn. Chế độ này bỏ qua khảo sát, làm sạch, kiểm thử và tạo dữ liệu minh họa. Nếu chưa đặt biến HOTEL_ML_MODEL_DIR, chương trình ghi mô hình vào thư mục tạm.
+[P1025|Heading 1] KẾT QUẢ THỰC NGHIỆM BỔ SUNG
+[P1026|Normal] Brier và log loss được tính trên tập validation và tập test. Khi so sánh các dự đoán trên cùng một task, giá trị thấp hơn biểu thị sai số nhỏ hơn. Hệ thống chỉ tính Brier cho phân loại nhị phân.
+[P1027|Caption] Bảng PL.2: Chất lượng xác suất dự đoán trên tập validation và test
+[BẢNG 124]
+  | Task | Xác suất | Brier val | Log loss val | Brier test | Log loss test
+  | Task 1. Có hủy không | Thô | 0,1222 | 0,3786 | Không có | Không có
+  | Task 1. Có hủy không | Đã hiệu chỉnh | 0,1156 | 0,3605 | 0,1157 | 0,3624
+  | Task 2. Thời điểm hủy | Thô | Không tính | 0,6507 | Không tính | Không có
+  | Task 2. Thời điểm hủy | Đã hiệu chỉnh | Không tính | 0,6157 | Không tính | 0,6256
+  | Task 4. Cảm xúc | Thô | Không tính | 0,4230 | Không tính | 0,4218
+  | Task 5. Cần phản hồi gấp | Thô | 0,0269 | 0,0916 | 0,0269 | 0,0914
+[P1028|Normal] Log loss giảm sau hiệu chỉnh ở cả Task 1 và Task 2. Kết quả này được đo trên chính tập validation dùng để học phép hiệu chỉnh. Với Task 3 (Số sao), đầu ra là giá trị liên tục. Trung vị sai số tuyệt đối trên tập validation là 0,4023 sao.
+[P1029|Normal] Mức ảnh hưởng của đặc trưng được đo bằng độ quan trọng trong Random Forest và bằng hệ số của từ hoặc cụm từ trong ba mô hình xử lý văn bản. Với Softmax Regression, mỗi lớp cảm xúc có một bộ hệ số riêng.
+[P1030|Caption] Bảng PL.3: Đặc trưng nổi bật theo từng task
+[BẢNG 125]
+  | Task | Căn cứ | Đặc trưng và giá trị
+  | 1 | Độ quan trọng | lead_time (0,1625), quốc gia PRT (0,1026), adr (0,0835)
+  | 2 | Độ quan trọng | lead_time (0,5224), adr (0,0684), total_nights (0,0562)
+  | 3 | Hệ số dương | “not disappointed” (2,03), “minor” (1,67), “excellent” (1,58)
+  | 3 | Hệ số âm | “refund” (−2,79), “worst” (−2,61), “not recommend” (−2,56)
+  | 4 | Tiêu cực | “not stay” (3,59), “better” (3,02), “dirty” (2,85)
+  | 4 | Trung lập | “average” (4,63), “however” (2,76), “but” (2,50)
+  | 4 | Tích cực | “great” (3,77), “excellent” (3,48), “perfect” (3,00)
+  | 5 | Hệ số dương | “dirty” (7,06), “worst” (6,32), “rude” (6,01)
+  | 5 | Hệ số âm | “great” (−8,10), “nice” (−5,74), “comfortable” (−5,02)
+[P1031|Normal] Task 3 chạy trên một máy Windows 11 khác với bốn task còn lại: build 26100 với Python 3.14.6, so với build 26300 với Python 3.14.10.
+[P1032|Caption] Bảng PL.4: Thời gian train, số epoch và cấu trúc theo task
+[BẢNG 126]
+  | Task | Mô hình | Thời gian train | Epoch chạy / tối đa | Cấu trúc
+  | 1 | Random Forest | 130 s | Không áp dụng | 144 đặc trưng, 100 cây, 366.624 lá
+  | 2 | Random Forest | 12 s | Không áp dụng | 69 đặc trưng, 100 cây, 65.828 lá
+  | 3 | Lasso Regression | 60 s | 37 / 200 | 10.004 đặc trưng, phạt L1
+  | 4 | Softmax Regression | 222 s | 84 / 200 | 20.007 đặc trưng, 3 lớp, phạt L2
+  | 5 | Logistic Regression | 97 s | 104 / 200 | 20.000 đặc trưng, 2 lớp, phạt L2
+[P1033|Normal] Cây sâu nhất của Task 1 có độ sâu 55. Task 2 giới hạn độ sâu ở 12. Với Task 3, Task 4 và Task 5, lần cuối hàm mục tiêu giảm quá ngưỡng tol là tại epoch 32, 54 và 69. Cả ba mô hình giữ trọng số của epoch cuối.
