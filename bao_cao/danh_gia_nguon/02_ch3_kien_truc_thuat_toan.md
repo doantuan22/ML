@@ -201,7 +201,7 @@ Các cấu hình thử nghiệm thay đổi các tham số như số mẫu tối
 **Cần bớt:**
 - Loại bỏ hàm ý cho rằng chưa có đánh giá trên tập test.
 **Đoạn viết lại:** (Thay toàn bộ đoạn [P418], trang 26):
-Tập test được dành cho lần đánh giá độc lập duy nhất sau khi đã cố định cấu hình, phép hiệu chỉnh xác suất và các ngưỡng quyết định; kết quả bước này tuyệt đối không dùng để tinh chỉnh lại mô hình. Lần chạy kiểm tra trên tập test được thực hiện vào ngày 31/12/2026 cho thấy độ ổn định sát với tập validation trên cả năm task: Task 1 đạt F1 = 0,6653, ROC-AUC = 0,8932 và PR-AUC = 0,7651 (n = 13.070 đơn, tại ngưỡng 0,5 sau hiệu chỉnh; so với validation là F1 = 0,7014 và F1 theo kết luận ứng dụng = 0,6701); Task 2 đạt macro-F1 = 0,6830 và accuracy = 0,7348 theo nhãn thô, hoặc macro-F1 = 0,6832 và accuracy = 0,7442 theo xác suất đã hiệu chỉnh của ứng dụng (n = 3.601 đơn hủy; validation lần lượt là 0,6985 và 0,6879); Task 3 đạt MAE = 0,4812, RMSE = 0,6354 và R² = 0,7118 (n = 22.500 đánh giá; validation là MAE = 0,4805); Task 4 đạt macro-F1 = 0,7373 và accuracy = 0,8275 (n = 22.500 đánh giá; validation là 0,7393); Task 5 đạt PR-AUC = 0,7818 và ROC-AUC = 0,9786 (n = 22.500 đánh giá; validation là PR-AUC = 0,7847), và khi áp dụng ngưỡng khẩn 0,1366 của ứng dụng đạt recall = 0,9100 (vượt mức mục tiêu 90%), precision = 0,5266 và F1 = 0,6672.
+Tập test được dành cho lần đánh giá độc lập sau khi đã cố định cấu hình, phép hiệu chỉnh xác suất và các ngưỡng quyết định; kết quả bước này không dùng để chỉnh lại mô hình. Tập test được chạy một lần ngày 31/12/2026 trên năm mô hình đã chốt. Task 1 đạt F1 0,6653 (xác suất đã hiệu chỉnh, ngưỡng 0,5), so với 0,6701 trên validation theo cùng cách kết luận. Task 2 đạt macro-F1 0,6832 theo cách kết luận của ứng dụng, Task 3 đạt MAE 0,4812 (validation 0,4805), Task 4 đạt macro-F1 0,7373 (validation 0,7393) và Task 5 đạt PR-AUC 0,7818 (validation 0,7847). Bảng số đầy đủ được trình bày ở Chương 4.
 
 ## 3.2.10 Bước 10: Đưa mô hình vào ứng dụng
 **Đánh giá:** Nội dung tóm tắt đúng hai chức năng chính trong `app/hotel_app.py` (`trang_huy_phong.py` và `trang_danh_gia.py`), khớp với luồng nạp mô hình trong `app/mo_hinh.py`. Tuy nhiên, ứng dụng thực tế còn có màn hình Thông tin mô hình (`app/trang_mo_hinh.py`) và tự động nạp sẵn tệp dữ liệu minh họa trong `data/demo/` nếu tồn tại.
@@ -229,11 +229,11 @@ Tập test được dành cho lần đánh giá độc lập duy nhất sau khi 
 **Đoạn viết lại:** Không cần.
 
 ## 3.4.1 Thuật toán huấn luyện
-**Đánh giá:** Các công thức (3.3), (3.4), (3.5), (3.6), Bảng 3.92, lưu đồ Hình 3.4 và các Thuật toán 1–4 trình bày có hệ thống, sát với mã nguồn tự cài đặt trong `src/train_decision_tree.py`, `src/train_random_forest.py`, `src/train_lasso.py`, `src/train_softmax.py`, `src/train_logistic.py` và `src/finalize.py`. Công thức Sigmoid Calibration (3.6) đã được đối chiếu với cài đặt nội bộ của `scikit-learn 1.10.0` (`LogitLink` + `expit(-(aT + b))`) và hoàn toàn chính xác. Tuy nhiên, có một lỗi ký hiệu chữ hoa/thường (`S_i` thay vì `s_i`) ở dòng 09 của Thuật toán 3 và một số chi tiết biên (ngưỡng phân kỳ `J > 10^12`, sai số tie-break `10^-12`, làm tròn trung điểm trong cây, chuẩn hóa tổng 3 xác suất về 1 ở Thuật toán 4) nên được bổ sung để giả mã và lưu đồ chặt chẽ tuyệt đối.
+**Đánh giá:** Các công thức (3.3), (3.4), (3.5), (3.6), Bảng 3.92, lưu đồ Hình 3.4 và các Thuật toán 1–4 trình bày có hệ thống, sát với mã nguồn tự cài đặt trong `src/train_decision_tree.py`, `src/train_random_forest.py`, `src/train_lasso.py`, `src/train_softmax.py`, `src/train_logistic.py` và `src/finalize.py`. Công thức Sigmoid Calibration (3.6) đã được đối chiếu với cài đặt nội bộ của `scikit-learn 1.10.0` (`LogitLink` + `expit(-(aT + b))`) và hoàn toàn chính xác. Tuy nhiên, có một chỗ ký hiệu s_i hiển thị lệch cỡ chữ ở dòng 09 của Thuật toán 3 và một số chi tiết biên (ngưỡng phân kỳ `J > 10^12`, sai số tie-break `10^-12`, làm tròn trung điểm trong cây, chuẩn hóa tổng 3 xác suất về 1 ở Thuật toán 4) nên được bổ sung để giả mã và lưu đồ chặt chẽ tuyệt đối.
 
 | STT | Trang | Vị trí / trích nguyên văn | Vấn đề | Bằng chứng | Mức độ | Sửa thành |
 |---|---|---|---|---|---|---|
-| 1 | 96 | Thuật toán 3, dòng 09: `g_b ← (Σ_{i∈B} E_i) / Σ_{i∈B} S_i` | Lỗi đánh máy ký hiệu ở mẫu số của `g_b`: viết chữ hoa `S_i` thay vì `s_i` như ở `g_W` ngay bên cạnh và trong công thức (3.5) | `p106.png` dòng 09, `src/train_softmax.py:105`, `src/train_logistic.py:99` | Sai | Sửa `Σ_{i∈B} S_i` thành `Σ_{i∈B} s_i` |
+| 1 | 96 | Thuật toán 3, dòng 09: công thức g_b | Ký hiệu s_i ở mẫu số của g_b hiển thị to hơn hẳn s_i trong g_W, trông như chữ hoa S_i | ảnh trang in 96 | Nên sửa | Mở công thức bằng MathType, đặt lại cỡ chữ để hai mẫu số giống nhau |
 | 2 | 93 | Thuật toán 1, dòng 01–02: `w_c = m / (K m_c)` và `k ← max(1, ⌊0,33d⌋)` | Cố định riêng cho cấu hình đã chốt (`class_weight="balanced"`, `max_features=0.33`) thay vì tham số tổng quát; ngoài ra dòng 12–14 chưa nêu ngưỡng phân biệt làm tròn trung điểm (`t = a` nếu `(a+b)/2` làm tròn thành `b`), sai số so sánh `+ 10^-12` và điều kiện `min_impurity_decrease` | `src/train_decision_tree.py:72-73, 95-100, 118-121, 146` | Gợi ý | Ghi chú rõ Thuật toán 1 trình bày theo thiết lập đã chốt của Task 1 và Task 2 |
 | 3 | 94 | Hình 3.4(b), nhánh `Còn epoch? -> Không -> Giữ W, b của epoch cuối` và nhánh `Phân kỳ? -> Có -> Khôi phục W, b tốt nhất đã lưu` | Lưu đồ chưa thể hiện bước cuối cùng của Lasso (đổi `W, b` từ thang chuẩn hóa z-score về đơn vị sao ở dòng 21 Thuật toán 3) và ghi cứng `5 epoch` thay cho `r epoch` | `p104.png`, `src/train_lasso.py:179-181` | Thiếu | Bổ sung chú thích bước quy đổi đơn vị sao cho Lasso (hoặc thêm một khối sau nhánh kết thúc nếu trình bày chung) và thay `5` bằng `r (= 5)` |
 | 4 | 97 | Thuật toán 3, dòng 15: `Nếu J phân kỳ: khôi phục W, b tốt nhất đã lưu và dừng.` | Chưa định nghĩa tiêu chí phân kỳ cụ thể trong mã nguồn (`J` không hữu hạn hoặc `J > 10^12`) | `src/train_lasso.py:148`, `src/train_softmax.py:175`, `src/train_logistic.py:177` | Thiếu | Sửa thành "Nếu J không hữu hạn hoặc J > 10^12 (phân kỳ): khôi phục W, b tốt nhất đã lưu và dừng." |
@@ -241,12 +241,12 @@ Tập test được dành cho lần đánh giá độc lập duy nhất sau khi 
 | 6 | 98 | Thuật toán 4, dòng 02 và 08 | Trong giả mã chưa nhắc lại bước chuẩn hóa ba xác suất của Task 2 bằng cách chia cho tổng của chúng (dù đoạn [P1069] trang 97 có nêu) | `p107.png` [P1069], `p108.png`, `sklearn.calibration._CalibratedClassifier.predict_proba` | Gợi ý | Thêm chú thích "chuẩn hóa tổng ba xác suất về 1" ngay ở dòng 02 hoặc dòng 08 của Thuật toán 4 |
 
 **Cần thêm:**
-- Sửa ký hiệu `S_i` thành `s_i` ở dòng 09 Thuật toán 3.
+- Chỉnh cỡ chữ s_i ở mẫu số của g_b (dòng 09 Thuật toán 3).
 - Nêu rõ điều kiện phân kỳ (`J` không hữu hạn hoặc `J > 10^12`) ở dòng 15 Thuật toán 3.
 - Bổ sung bước đổi đơn vị sao cho Lasso trong Hình 3.4(b) hoặc chú thích dưới hình.
 **Cần bớt:** Không.
-**Đoạn viết lại:** (Thay dòng 09 và dòng 15 trong Thuật toán 3, trang 96–97):
-- Dòng 09: `g_W ← (X_B^T E) / Σ_{i∈B} s_i ; g_b ← (Σ_{i∈B} E_i) / Σ_{i∈B} s_i.`
+**Đoạn viết lại:** (Thay dòng 15 trong Thuật toán 3, trang 97):
+
 - Dòng 15: `Nếu J không hữu hạn hoặc J > 10^12 (phân kỳ): khôi phục W, b tốt nhất đã lưu và dừng.`
 
 ## 3.4.2 Thuật toán dự đoán cho dữ liệu mới
