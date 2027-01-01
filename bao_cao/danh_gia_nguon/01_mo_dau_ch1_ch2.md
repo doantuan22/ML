@@ -336,8 +336,9 @@ Thay `[P286]`–`[P287]` bằng:
 | STT | Trang | Vị trí / trích nguyên văn | Vấn đề | Bằng chứng | Mức độ | Sửa thành |
 |---|---|---|---|---|---|---|
 | 1 | 10 | Công thức (2.19): L = -(Σ_i s_i ln(p_i, y_i)) / (Σ_i s_i) + (α/2) Σ_{k=1}^K Σ_j w_{kj}^2 | Lỗi công thức: "ln(p_i, y_i)" bị tụt chỉ số y_i lên ngang hàng thành hàm 2 đối số p_i và y_i thay vì chỉ số dưới ln(p_{i, y_i}); ngoài ra tổng theo i thiếu cận từ i = 1 đến m. | Ảnh trang p020.png (so sánh với p_{i, y_i} ở p015.png); src/train_softmax.py:69-74 | Sai | Sửa thành J = -(Σ_{i=1}^m s_i ln(p_{i, y_i})) / (Σ_{i=1}^m s_i) + (α/2) Σ_{k=1}^K Σ_j w_{kj}^2. |
-| 2 | 10 | Công thức (2.19): Ký hiệu L cho hàm mục tiêu | Không thống nhất với ký hiệu J ở (2.15) và Chương 3 (3.5), đồng thời trùng ký hiệu L (số từ) ở mục 2.1.2. | Ảnh trang p019.png, p020.png; bc_pdf.txt:trang 95-96 | Nên sửa | Đổi L thành J. |
-| 3 | 9–10 | P290–P292 | Chưa ghi chú kỹ thuật ổn định số khi tính hàm mũ (trừ max_r z_{ir} trên mỗi mẫu) và cắt xác suất về [10^-15; 1] trước khi lấy logarit trong cài đặt. | src/train_softmax.py:53, 70 | Gợi ý | Thêm 1 câu ngắn trong phần nguyên lý hoặc chú thích công thức (2.18). |
+| 2 | 10 | Công thức (2.19): số hạng phạt Σ_{k=1}^K Σ_{j}^K w_{kj}^2 | Dấu tổng thứ hai (theo đặc trưng j) bị ghi cận trên K; K là số lớp, không phải số đặc trưng | ảnh trang in 10; src/train_softmax.py:69-74 | Sai | Bỏ cận trên K ở tổng theo j |
+| 3 | 10 | Công thức (2.19): Ký hiệu L cho hàm mục tiêu | Không thống nhất với ký hiệu J ở (2.15) và Chương 3 (3.5), đồng thời trùng ký hiệu L (số từ) ở mục 2.1.2. | Ảnh trang p019.png, p020.png; bc_pdf.txt:trang 95-96 | Nên sửa | Đổi L thành J. |
+| 4 | 9–10 | P290–P292 | Chưa ghi chú kỹ thuật ổn định số khi tính hàm mũ (trừ max_r z_{ir} trên mỗi mẫu) và cắt xác suất về [10^-15; 1] trước khi lấy logarit trong cài đặt. | src/train_softmax.py:53, 70 | Gợi ý | Thêm 1 câu ngắn trong phần nguyên lý hoặc chú thích công thức (2.18). |
 
 **Cần thêm:**
 - Ghi chú ngắn về kỹ thuật trừ `max_r z_{ir}` để tránh tràn số khi tính `exp(z_{ik})`.

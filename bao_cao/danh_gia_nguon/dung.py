@@ -11,7 +11,20 @@ OUT = os.path.join(D, '..', 'Danh_gia_bao_cao_Nhom05.docx')
 RONG = [1.0, 1.2, 4.5, 4.5, 4.5, 1.6, 8.4]  # cm, bảng 7 cột
 
 
+TEX = {'alpha': 'α', 'eta': 'η', 'mu': 'μ', 'theta': 'θ', 'tau': 'τ', 'sum': 'Σ', 'le': '≤', 'ge': '≥', 'in': '∈', 'cdot': '·', 'times': '×'}
+
+
+def tex(m):  # đổi công thức LaTeX ngắn thành chữ Unicode để dán được vào Word
+    s = re.sub(r'\\hat\{(\w+)\}', lambda g: g[1] + '\u0302', m[1])
+    s = re.sub(r'\\mathrm\{([^{}]*)\}', r'\1', s)
+    while re.search(r'\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}', s):
+        s = re.sub(r'\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}', r'(\1)/(\2)', s)
+    s = re.sub(r'\\([a-zA-Z]+)', lambda g: TEX.get(g[1], g[1]), s)
+    return s.replace('\\{', '{').replace('\\}', '}')
+
+
 def chu(p, s):
+    s = re.sub(r'\$([^$]+)\$', tex, s)
     for i, x in enumerate(re.split(r'(\*\*.+?\*\*|`[^`]+`)', s)):
         if x.startswith('**'):
             p.add_run(x[2:-2]).bold = True
@@ -64,6 +77,8 @@ for f in sorted(glob.glob(os.path.join(D, '*.md'))):
             if not all(re.fullmatch(r':?-+:?', c) for c in cells):
                 rows.append(cells)
             continue
+        if len(rows) == 1:
+            rows = []
         if rows:
             bang(d, rows)
             rows = []
